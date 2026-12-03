@@ -34,6 +34,7 @@ log = logging.getLogger(__name__)
 BROWSER_TRANSPORT = "playwright"
 HTTP_TRANSPORT = "httpx"
 AUTO_TRANSPORT = "auto"
+HOST_PAUSED_PREFIX = "host paused after HTTP "
 #: How many times one run may replace a page that crashed before it gives up
 #: and lets the rest of the run fail, which the alert then reports.
 MAX_BROWSER_RESTARTS = 2
@@ -58,6 +59,16 @@ class PageResult:
     @property
     def ok(self) -> bool:
         return self.status == 200 and bool(self.html)
+
+    @property
+    def deferred(self) -> bool:
+        # This also recognizes results from harvest files written before
+        # deferred targets were recorded separately.
+        return is_host_paused(self.status, self.error)
+
+
+def is_host_paused(status: int | None, error: str | None) -> bool:
+    return status is None and (error or "").startswith(HOST_PAUSED_PREFIX)
 
 
 def redirected_up(requested: str, final: str | None) -> bool:
@@ -226,7 +237,7 @@ class OfficialFetcher:
         # the rest of the run. Keep other hosts independent and retain good data.
         if result.status in (403, 429):
             self._closed_hosts[host] = (
-                f"host paused after HTTP {result.status}; no further requests this run"
+                f"{HOST_PAUSED_PREFIX}{result.status}; no further requests this run"
             )
             log.warning("%s: %s", host, self._closed_hosts[host])
         return result

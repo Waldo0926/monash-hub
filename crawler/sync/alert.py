@@ -24,6 +24,8 @@ from app.core.db import SessionLocal
 from app.models.crawl import CrawlHistory, CrawlJob
 from sqlalchemy import select
 
+from crawler.official.fetch import HOST_PAUSED_PREFIX
+
 #: A run where more than this share of the targets it tried failed is worth a
 #: look...
 FAILED_SHARE = 0.05
@@ -34,19 +36,20 @@ FAILED_AT_LEAST = 5
 TOP_REASONS = 3
 #: Failures that are the host turning this server away, not a page that broke.
 #: robots.txt answered with a 403 closes the host before any page is asked for.
-REFUSED = ("robots.txt unavailable", "HTTP 403")
+REFUSED = ("robots.txt unavailable", "HTTP 403", f"{HOST_PAUSED_PREFIX}403;")
 
 _URL = re.compile(r"https?://\S+")
 
 
-def tried(job: CrawlJob) -> int:
-    """Targets the run actually asked about.
+def considered(job: CrawlJob) -> int:
+    """Targets the run reached, including those deferred after a host pause.
 
     ``targets`` is the whole list the run was handed. The official refresh
     only asks about the pages that are due, so on 2026-10-27 a run where every
     one of its 194 pages failed was reported as 194 of 2917, and a run with
     fewer than 146 due pages could fail all of them without a mail.
-    ``fetched`` leaves the failed ones out, so they are added back.
+    ``failed`` covers incomplete targets, including deferrals, that are
+    excluded from ``fetched``.
     """
     return (job.fetched or 0) + job.failed
 
@@ -63,7 +66,7 @@ def reason(message: str | None) -> str:
 def failure_reasons(db, job: CrawlJob) -> list[tuple[str, int]]:
     messages = db.scalars(
         select(CrawlHistory.message)
-        .where(CrawlHistory.job_id == job.id, CrawlHistory.outcome == "failed")
+        .where(CrawlHistory.job_id == job.id, CrawlHistory.outcome.in_(("failed", "deferred")))
     )
     return Counter(reason(m) for m in messages).most_common()
 
@@ -83,17 +86,25 @@ def problems(job: CrawlJob | None, job_type: str,
         return [f"{job_type} run #{job.id} ({when}) failed: {job.notes or 'no reason recorded'}"]
     if job.status == "running":
         return [f"{job_type} run #{job.id} ({when}) is still marked running"]
-    asked = max(tried(job), 1)
-    if job.failed < FAILED_AT_LEAST or job.failed <= FAILED_SHARE * asked:
+    due = max(considered(job), 1)
+    if job.failed < FAILED_AT_LEAST or job.failed <= FAILED_SHARE * due:
         return []
-    found = [f"{job_type} run #{job.id} ({when}): {job.failed} of the {asked} targets it "
-             f"tried failed ({job.targets} on its list); SELECT target_key, message "
-             f"FROM crawl_history WHERE job_id = {job.id} AND outcome = 'failed'"]
+    deferred = 0
+    if job_type == "official":
+        deferred = sum(count for text, count in (reasons or [])
+                       if text.startswith(HOST_PAUSED_PREFIX))
+    if deferred:
+        found = [f"{job_type} run #{job.id} ({when}): {job.failed - deferred} of "
+                 f"{due - deferred} attempted targets failed; {deferred} targets were deferred "
+                 f"after a host pause ({job.targets} on its list)."]
+    else:
+        found = [f"{job_type} run #{job.id} ({when}): {job.failed} of the {due} targets it "
+                 f"tried failed ({job.targets} on its list)."]
     found += [f"  {count} x {text}" for text, count in (reasons or [])[:TOP_REASONS]]
     if job_type == "official" and _refused(reasons or []):
-        found.append("  Most of them were refused: the site is turning this server away. "
-                     "Read the pages on a computer it answers with crawler.official.harvest "
-                     "and store them with deployment/crawl.sh official-harvest.")
+        found.append("  Refusals or unavailable robots rules account for most incomplete "
+                     "targets. Review upstream access and, if using crawler.official.harvest, "
+                     "check the relay logs.")
     return found
 
 
