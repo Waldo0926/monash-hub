@@ -38,7 +38,8 @@ class CrawlHistory(Base):
     target_type: Mapped[str] = mapped_column(String(24))
     target_key: Mapped[str] = mapped_column(String(600), index=True)
     url: Mapped[str] = mapped_column(String(600))
-    outcome: Mapped[str] = mapped_column(String(24), index=True)  # changed|unchanged|failed|new
+    # changed | unchanged | failed | new | deferred
+    outcome: Mapped[str] = mapped_column(String(24), index=True)
     http_status: Mapped[int | None] = mapped_column(Integer)
     content_hash: Mapped[str | None] = mapped_column(String(64))
     transport: Mapped[str | None] = mapped_column(String(24))

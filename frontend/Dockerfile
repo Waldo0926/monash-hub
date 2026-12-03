@@ -5,6 +5,7 @@ WORKDIR /app
 
 ARG NPM_REGISTRY=""
 COPY frontend/package.json frontend/package-lock.json* ./
+COPY frontend/scripts/patch-node-pre-gyp.mjs ./scripts/
 RUN npm ci --no-audit --no-fund ${NPM_REGISTRY:+--registry="$NPM_REGISTRY"}
 
 COPY frontend .

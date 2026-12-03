@@ -6,7 +6,7 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "postinstall": "node scripts/patch-node-pre-gyp.mjs && nuxt prepare",
     "typecheck": "nuxi typecheck",
     "test": "vitest run",
     "audit": "node scripts/audit.mjs"
@@ -22,5 +22,10 @@
   },
   "dependencies": {
     "tesseract.js": "^7.0.0"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp@2.0.3": {
+      "tar": "^8.1.0"
+    }
   }
 }
