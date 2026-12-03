@@ -22,5 +22,10 @@
   },
   "dependencies": {
     "tesseract.js": "^7.0.0"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp@2.0.3": {
+      "tar": "^8.1.0"
+    }
   }
 }
