@@ -116,7 +116,7 @@ def crawl(seeds: tuple[Seed, ...], *, min_interval: float, transport: str,
     from app.models.knowledge import OfficialPage
     from sqlalchemy import select
 
-    summary = {"new": 0, "changed": 0, "unchanged": 0, "failed": 0, "not_due": 0}
+    summary = {"new": 0, "changed": 0, "unchanged": 0, "failed": 0, "deferred": 0, "not_due": 0}
     throttle = Throttle(RateLimit(min_interval=min_interval))
 
     with (
@@ -140,6 +140,12 @@ def crawl(seeds: tuple[Seed, ...], *, min_interval: float, transport: str,
             started = time.monotonic()
             result = fetcher.fetch(seed.url)
             elapsed = int((time.monotonic() - started) * 1000)
+
+            if result.deferred:
+                summary["deferred"] += 1
+                record(db, job, target_type="official_page", target_key=seed.slug,
+                       url=seed.url, outcome="deferred", message=result.error)
+                continue
 
             if result.ok and result.final_url and not _allowed_redirect(seed.url, result.final_url):
                 # The fetcher checks this too; a harvest read before it did

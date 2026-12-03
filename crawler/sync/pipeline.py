@@ -124,7 +124,9 @@ def record(
         job.changed += 1
     elif outcome == "unchanged":
         job.skipped += 1
-    elif outcome == "failed":
+    elif outcome in ("failed", "deferred"):
+        # Keep the public job total as the number of targets left incomplete.
+        # History distinguishes failures from targets the crawler never asked for.
         job.failed += 1
         job.fetched -= 1
     db.commit()
