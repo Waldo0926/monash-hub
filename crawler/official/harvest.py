@@ -32,7 +32,7 @@ from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlparse
 
-from crawler.official.fetch import OfficialFetcher, PageResult
+from crawler.official.fetch import OfficialFetcher, PageResult, is_host_paused
 from crawler.official.seeds import SEEDS, Seed
 from crawler.throttling.limiter import RateLimit, Throttle
 
@@ -143,11 +143,14 @@ def harvest(host: str, out: str, *, min_interval: float, transport: str = "auto"
             slugs: set[str] | None = None) -> dict[str, int]:
     """Fetch every seed page on ``host`` into ``out``, or only ``slugs``;
     resumes from what is there."""
-    done = {record["url"] for record in _records(out)}
+    # A paused host's remaining pages were never requested. Ask for them
+    # on a later run if this file is resumed.
+    done = {record["url"] for record in _records(out)
+            if not is_host_paused(record["status"], record["error"])}
     seeds = [s for s in seeds_on(host)
              if s.url not in done and (slugs is None or s.slug in slugs)]
     log.info("%s: %d pages to read, %d already read", host, len(seeds), len(done))
-    summary = {"ok": 0, "failed": 0}
+    summary = {"ok": 0, "failed": 0, "deferred": 0}
     fetcher = fetcher or OfficialFetcher(Throttle(RateLimit(min_interval=min_interval)),
                                          transport=transport)
     with fetcher, open(out, "ab") as handle:
@@ -163,8 +166,12 @@ def harvest(host: str, out: str, *, min_interval: float, transport: str = "auto"
             # the page it was writing.
             handle.write(gzip.compress(line) if out.endswith(".gz") else line)
             handle.flush()
-            summary["ok" if result.ok else "failed"] += 1
-            if not result.ok:
+            if result.deferred:
+                summary["deferred"] += 1
+            elif result.ok:
+                summary["ok"] += 1
+            else:
+                summary["failed"] += 1
                 log.warning("%s: %s", seed.url, result.error)
             if index % 20 == 0:
                 log.info("%d/%d read, %s", index, len(seeds), summary)

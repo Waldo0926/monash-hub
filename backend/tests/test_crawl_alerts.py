@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from app.models.crawl import CrawlJob
+from app.models.crawl import CrawlHistory, CrawlJob
 from sqlalchemy import select
 
 from crawler.official.fetch import OfficialFetcher
@@ -170,6 +170,37 @@ def test_a_refused_server_is_told_to_harvest():
     assert "harvest" not in "\n".join(alert.problems(job, "handbook", reasons))
     mixed = [("HTTP 404", 100), ("HTTP 403", 94)]
     assert "harvest" not in "\n".join(alert.problems(job, "official", mixed))
+
+
+def test_official_alert_counts_unattempted_targets_and_keeps_the_alert():
+    job = _job(status="partial", targets=2885, fetched=1465, failed=1420)
+    reasons = [("host paused after HTTP 403; no further requests this run", 1380),
+               ("HTTP 404", 30), ("redirected to <url>", 4), ("HTTP 403", 1),
+               ("other errors", 5)]
+    found = alert.problems(job, "official", reasons)
+    assert "40 of 1505 attempted targets failed" in found[0]
+    assert "1380 targets were deferred" in found[0]
+    assert "Refusals or unavailable robots rules" in found[-1]
+
+    # Deferrals can be enough to warrant an alert even if few requests failed.
+    job = _job(status="partial", targets=100, fetched=80, failed=20)
+    found = alert.problems(job, "official", [
+        ("host paused after HTTP 429; no further requests this run", 19), ("HTTP 429", 1)])
+    assert "1 of 81 attempted targets failed" in found[0]
+    assert "19 targets were deferred" in found[0]
+    assert "harvest" not in "\n".join(found)
+
+
+def test_official_alert_reads_old_and_new_pause_history(db):
+    message = "host paused after HTTP 403; no further requests this run"
+    with crawl_job(db, "official", targets=2) as job:
+        for outcome in ("failed", "deferred"):
+            record(db, job, target_type="official_page", target_key=outcome,
+                   url="https://www.monash.edu/page", outcome=outcome, message=message)
+    assert job.failed == 2 and job.fetched == 0 and job.status == "partial"
+    assert list(db.scalars(select(CrawlHistory.outcome).order_by(CrawlHistory.id))) == [
+        "failed", "deferred"]
+    assert alert.failure_reasons(db, job) == [(message, 2)]
 
 
 def test_a_harvest_that_stopped_coming_is_reported():

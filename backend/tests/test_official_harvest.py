@@ -45,7 +45,7 @@ def test_only_the_hosts_public_pages_are_read_and_a_rerun_resumes(tmp_path, monk
     out = str(tmp_path / "my.jsonl.gz")
     first = Scripted()
     assert harvest.harvest("www.monash.edu.my", out, min_interval=0, fetcher=first) == {
-        "ok": 1, "failed": 1}
+        "ok": 1, "failed": 1, "deferred": 0}
     assert first.asked == [SEEDS[0].url, SEEDS[1].url]
     again = Scripted()
     harvest.harvest("www.monash.edu.my", out, min_interval=0, fetcher=again)
@@ -145,6 +145,51 @@ def test_a_forced_run_that_cannot_read_a_page_keeps_its_last_good_date(db, engin
     db.expire_all()
     page = db.scalar(select(OfficialPage).where(OfficialPage.slug == "my-pass"))
     assert page.last_checked == read_at and page.status == "ok"
+
+
+def test_resuming_a_harvest_retries_deferred_pages(tmp_path, monkeypatch):
+    monkeypatch.setattr(harvest, "SEEDS", SEEDS)
+    path = str(tmp_path / "paused.jsonl.gz")
+    now = datetime.now(UTC)
+    delayed = _record(SEEDS[0].url, now, status=None, html=None)
+    delayed["error"] = "host paused after HTTP 403; no further requests this run"
+    _write(path, [delayed, _record(SEEDS[1].url, now, status=403, html=None)])
+
+    result = harvest.HarvestedFetcher(path).fetch(SEEDS[0].url)
+    assert result.deferred and not result.ok
+    retry = Scripted()
+    harvest.harvest("www.monash.edu.my", path, min_interval=0, fetcher=retry)
+    assert retry.asked == [SEEDS[0].url]
+    assert harvest.HarvestedFetcher(path).fetch(SEEDS[0].url).ok
+
+
+def test_storing_a_deferred_page_preserves_its_last_good_read(db, engine, tmp_path, monkeypatch):
+    from app.models.crawl import CrawlHistory, CrawlJob
+    from app.models.knowledge import OfficialPage
+    from sqlalchemy import select
+    from sqlalchemy.orm import sessionmaker
+
+    from crawler.official import run
+
+    monkeypatch.setattr(run, "SessionLocal", sessionmaker(bind=engine))
+    seeds = SEEDS[:1]
+    run.register(seeds)
+    run.crawl(seeds, min_interval=0, transport="auto", fetcher=Scripted())
+    read_at = db.scalar(select(OfficialPage)).last_checked
+
+    path = str(tmp_path / "paused.jsonl.gz")
+    delayed = _record(seeds[0].url, datetime.now(UTC), status=None, html=None)
+    delayed["error"] = "host paused after HTTP 403; no further requests this run"
+    _write(path, [delayed])
+    summary = run.crawl(seeds, min_interval=0, transport="relayed",
+                        fetcher=harvest.HarvestedFetcher(path), force=True)
+
+    db.expire_all()
+    page = db.scalar(select(OfficialPage))
+    assert page.last_checked == read_at and page.fetch_error is None and page.status == "ok"
+    assert summary["deferred"] == 1 and summary["failed"] == 0
+    assert db.scalar(select(CrawlJob).order_by(CrawlJob.id.desc())).status == "partial"
+    assert db.scalar(select(CrawlHistory).order_by(CrawlHistory.id.desc())).outcome == "deferred"
 
 
 def test_a_run_stopped_mid_write_loses_only_that_page(tmp_path):
