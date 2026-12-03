@@ -23,7 +23,10 @@ RUN pip install --no-cache-dir -r /srv/backend/requirements.txt \
 
 # Chromium and the system libraries it needs, for exactly the playwright
 # version pinned above. Only Chromium: the crawler never uses Firefox or WebKit.
-RUN playwright install --with-deps chromium \
+# Playwright's bundled Node needs libatomic before it can install the browser.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 \
+ && python -m playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 
 # Translation models, baked in rather than downloaded per run: a `compose run`
