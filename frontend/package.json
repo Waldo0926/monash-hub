@@ -6,7 +6,7 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "postinstall": "node scripts/patch-node-pre-gyp.mjs && nuxt prepare",
     "typecheck": "nuxi typecheck",
     "test": "vitest run",
     "audit": "node scripts/audit.mjs"
