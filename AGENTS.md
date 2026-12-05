@@ -47,6 +47,13 @@ Repository rules for human and automated contributors. The project handles offic
 - Parser behaviour changes include or update a synthetic fixture test.
 - Production credentials are injected through environment variables or GitHub environment secrets; they never belong in the repository.
 
+## Project-status synchronization
+
+- Treat GitHub Issues (`priority:P0`–`P3`, `area:*`) as the executable backlog. `TODO.md` and `docs/ROADMAP-STATUS.md` are prioritized summaries and must link to Issues rather than maintain independent lists.
+- When a PR changes user-visible behaviour, deployment topology, or backlog state, update `CHANGELOG.md`, `README.md`/`README.zh-CN.md` (when applicable), and `TODO.md` / `docs/ROADMAP-STATUS.md` in the same PR.
+- Use `.github/pull_request_template.md` as the evidence checklist. State skipped suites explicitly; never report a skipped check as passed.
+- A runtime or deployment change is not complete on merge alone: verify production reaches the merged SHA, check health and affected user flows, and record evidence before closing its Issue.
+
 ## Where things live
 
 | I want to change… | Look in |
