@@ -494,7 +494,8 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
     # now describes course completion, monthly conferral rounds and documents,
     # with no application step. Monash Malaysia's graduation FAQ still says you
     # must apply through the Graduation portal, so the answer is split by
-    # campus, Malaysia first. Recheck the Malaysia page each time it is
+    # campus (written Australia then Malaysia, as every two-campus answer is;
+    # search/router.py shows Malaysia first). Recheck the Malaysia page each time it is
     # harvested and merge the two halves once it changes.
     # The delay rule (3 months in the system, up to 12 through Monash Connect)
     # is still on no page: the graduations office confirmed it in writing in
@@ -502,21 +503,21 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
     FaqSeed(
         "automatic-conferral",
         "Do I still need to apply to graduate?",
-        "It depends on your campus. Monash Malaysia: the Malaysia graduation pages still "
-        "say you must apply to graduate through the Graduation portal during your final "
-        "teaching period, even if you will not attend a ceremony, so follow them until they "
-        "change. Australia: you no longer apply. Complete every course requirement, "
-        "including placements, and make sure you owe the University no fees. Your faculty "
-        "then marks you course complete, usually within 10 days of results release, and "
-        "you can check your status with the virtual assistant after signing in. You confirm "
-        "a few details, join the next monthly conferral round, receive your digital "
-        "documents through My eQuals, and your printed testamur is mailed to you. The "
-        "ceremony invite comes by email after conferral. "
-        "Not on the website, but confirmed by Monash's graduations office in October 2026: "
-        "after you complete your course you can delay conferral yourself in the system by "
-        "up to 3 months. For a longer delay, for example for a graduate recruitment "
-        "program, ask Monash Connect; it can be up to 12 months after you complete. Your "
-        "testamur shows the date the award was actually conferred.",
+        "It depends on your campus. "
+        "Australia: you no longer apply. Complete every course requirement, including "
+        "placements, and make sure you owe the University no fees. Your faculty then marks "
+        "you course complete, usually within 10 days of results release, and you can check "
+        "your status with the virtual assistant after signing in. You confirm a few details, "
+        "join the next monthly conferral round, receive your digital documents through My "
+        "eQuals, and your printed testamur is mailed to you. The ceremony invite comes by "
+        "email after conferral. Not on the website, but confirmed by Monash's graduations "
+        "office in October 2026: after you complete your course you can delay conferral "
+        "yourself in the system by up to 3 months. For a longer delay, for example for a "
+        "graduate recruitment program, ask Monash Connect; it can be up to 12 months after "
+        "you complete. Your testamur shows the date the award was actually conferred. "
+        "Malaysia: the Malaysia graduation pages still say you must apply to graduate "
+        "through the Graduation portal during your final teaching period, even if you will "
+        "not attend a ceremony, so follow them until they change.",
         "graduation",
         ("graduation", "graduate", "graduating", "ceremony", "degree", "award", "awards",
          "automatic", "automatically", "december", "2026", "monthly", "faculty",
