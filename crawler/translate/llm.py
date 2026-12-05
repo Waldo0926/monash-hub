@@ -225,6 +225,7 @@ class LLMModel:
     """English in, Chinese out, through ``/chat/completions``."""
 
     def __init__(self, locale: str, *, url: str, key: str, model: str,
+                 extra: dict | None = None,
                  opener=urllib.request.urlopen, sleep=time.sleep) -> None:
         if locale not in SYSTEMS:
             raise ValueError(f"the chat-model engine has no prompt for {locale!r}")
@@ -232,6 +233,7 @@ class LLMModel:
         self.url = url.rstrip("/") + "/chat/completions"
         self.model = model
         self._key = key
+        self._extra = dict(extra) if extra else {}
         self._open = opener
         self._sleep = sleep
         self._failures = 0
@@ -246,8 +248,9 @@ class LLMModel:
                 {"role": "system", "content": self.system},
                 {"role": "user", "content": prompt(text)},
             ],
+            **self._extra,
         }
-        if THINKING_MODELS.match(self.model):
+        if THINKING_MODELS.match(self.model) and "thinking" not in request_body:
             # GLM 4.5 and later reason before answering unless told not to. A
             # translation gains nothing from it and takes several times longer.
             request_body["thinking"] = {"type": "disabled"}
@@ -304,9 +307,20 @@ def load(locale: str) -> LLMModel:
     key = os.environ.get("TRANSLATE_LLM_KEY", "").strip()
     if not key:
         raise SystemExit("--engine llm needs TRANSLATE_LLM_KEY in the environment")
+    raw_extra = os.environ.get("TRANSLATE_LLM_EXTRA", "").strip()
+    extra: dict | None = None
+    if raw_extra:
+        try:
+            parsed = json.loads(raw_extra)
+        except ValueError as exc:
+            raise SystemExit(f"TRANSLATE_LLM_EXTRA is not valid JSON: {exc}") from exc
+        if not isinstance(parsed, dict):
+            raise SystemExit("TRANSLATE_LLM_EXTRA must be a JSON object")
+        extra = parsed
     return LLMModel(
         locale,
         url=os.environ.get("TRANSLATE_LLM_URL", "").strip() or DEFAULT_URL,
         key=key,
         model=os.environ.get("TRANSLATE_LLM_MODEL", "").strip() or DEFAULT_MODEL,
+        extra=extra,
     )

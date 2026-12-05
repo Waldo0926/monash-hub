@@ -297,3 +297,24 @@ def test_a_run_of_rejected_replies_fails_strings_before_it_stops_the_pass():
     with pytest.raises(Blocked):
         model("hello")
 
+
+def test_extra_payload_is_forwarded_for_local_ollama_models(monkeypatch):
+    from crawler.translate.llm import LLMModel, load
+
+    opener = Opener([chat("你好")])
+    model = LLMModel(
+        "zh", url="http://127.0.0.1:11435/v1", key="ollama", model="gemma4:26b",
+        extra={"reasoning_effort": "none"}, opener=opener, sleep=lambda _s: None,
+    )
+    assert model("hello") == "你好"
+    sent = json.loads(opener.last)
+    assert sent["model"] == "gemma4:26b"
+    assert sent["reasoning_effort"] == "none"
+
+    monkeypatch.setenv("TRANSLATE_LLM_KEY", "ollama")
+    monkeypatch.setenv("TRANSLATE_LLM_MODEL", "gemma4:26b")
+    monkeypatch.setenv("TRANSLATE_LLM_EXTRA", '{"reasoning_effort": "none"}')
+    loaded = load("zh")
+    assert loaded._extra == {"reasoning_effort": "none"}
+
+
