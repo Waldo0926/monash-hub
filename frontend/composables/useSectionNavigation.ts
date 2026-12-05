@@ -16,6 +16,7 @@ export function useSectionNavigation() {
     ]
     if (!cnReadonly.value) {
       items.push({ to: '/community', label: $t('nav.community'), icon: '☰' })
+      items.push({ to: '/exchange', label: $t('nav.exchange'), icon: '⇄' })
     }
     return items
   })

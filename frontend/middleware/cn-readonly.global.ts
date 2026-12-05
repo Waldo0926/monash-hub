@@ -12,7 +12,10 @@ const BLOCKED_PREFIXES = [
   '/auth',
   '/profile',
   '/notifications',
-  '/moderation'
+  '/moderation',
+  // A paid service page; not shown on the mainland site until its ICP filing
+  // is confirmed to allow it.
+  '/exchange'
 ]
 
 function isBlockedInReadonly(path: string): boolean {

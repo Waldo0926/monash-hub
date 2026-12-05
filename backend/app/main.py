@@ -18,7 +18,6 @@ from app.api.v1 import (
     community,
     courses,
     dates,
-    exchange,
     fees,
     guides,
     health,
@@ -65,7 +64,7 @@ app.add_middleware(
 # script probe it, and neither should have to know about /v1.
 app.include_router(health.router, prefix="/api")
 
-_READONLY_MODULES = (units, courses, plan, search, guides, exchange, marks, dates, fees)
+_READONLY_MODULES = (units, courses, plan, search, guides, marks, dates, fees)
 _INTERACTIVE_MODULES = (ask, community, auth, notifications, profile, reviews)
 
 for module in _READONLY_MODULES:

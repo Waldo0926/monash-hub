@@ -100,6 +100,7 @@ const en: Messages = {
   'nav.guides': 'Guides',
   'nav.community': 'Community',
   'nav.mamo': 'MUM Guide',
+  'nav.exchange': 'Exchange service',
   // --- unit tree ----------------------------------------------------------
   'nav.tree': 'Unit tree',
   'nav.electives': 'Electives',
@@ -1082,15 +1083,8 @@ const en: Messages = {
   'error.goHome': 'Go home',
 
   // --- exchange -----------------------------------------------------------
-  'exchange.title': 'Exchange',
-  'exchange.metaTitle': 'Exchange',
-  'exchange.summary':
-    'Exchange data currently lives in the Monash Abroad Tracker. The Hub will link to it through an API rather than copy the data.',
-  'exchange.topic.eligibility': 'Eligibility and application',
-  'exchange.topic.partners': 'Partner institutions',
-  'exchange.topic.credit': 'Credit transfer and course mapping',
-  'exchange.note':
-    'In the meantime, the official Monash exchange page is indexed under Official guides, and exchange questions belong in Community.',
+  'exchange.title': 'Exchange application service',
+  'exchange.metaTitle': 'Exchange application service',
   'unlocks.before': 'Before {code}',
   'unlocks.after': 'After {code}',
   'unlocks.none': 'No unit in the {year} Handbook lists {code} as a prerequisite or corequisite.',
@@ -1315,6 +1309,7 @@ const zh: Messages = {
   'nav.guides': '官方指南',
   'nav.community': '社区',
   'nav.mamo': '马莫百科',
+  'nav.exchange': '交换申请服务',
   // --- 先修图 -------------------------------------------------------------
   'nav.tree': '先修图',
   'nav.electives': '找选修课',
@@ -2260,14 +2255,8 @@ const zh: Messages = {
   'error.genericHint': '是我们这边出了问题，和你的网络无关，请稍后再试',
   'error.goHome': '回首页',
 
-  'exchange.title': '交换',
-  'exchange.metaTitle': '交换',
-  'exchange.summary': '交换数据目前在Monash Abroad Tracker里。Hub以后会通过API接入，不会再复制一份数据',
-  'exchange.topic.eligibility': '申请条件和流程',
-  'exchange.topic.partners': '合作院校',
-  'exchange.topic.credit': '学分转换和课程对应',
-  'exchange.note':
-    '在那之前，Monash官方的交换页面已经收录在「官方指南」里，交换相关的问题可以发到「社区」',
+  'exchange.title': '交换申请与课程规划',
+  'exchange.metaTitle': '交换申请与课程规划',
   'unlocks.before': '修 {code} 之前',
   'unlocks.after': '修完 {code} 之后',
   'unlocks.none': '{year} 年Handbook里没有课程把 {code} 列为先修或同修',
@@ -2492,6 +2481,7 @@ const ja: Messages = {
   'nav.guides': '公式ガイド',
   'nav.community': 'コミュニティ',
   'nav.mamo': '馬莫百科',
+  'nav.exchange': '交換留学サポート',
   // --- 履修条件マップ -----------------------------------------------------
   'nav.tree': '履修条件マップ',
   'nav.marks': 'WAM/GPA 計算',
@@ -3424,14 +3414,8 @@ const ja: Messages = {
   'error.genericHint': 'こちら側の問題です。少し待ってからお試しください。',
   'error.goHome': 'ホームへ',
 
-  'exchange.title': '交換留学',
-  'exchange.metaTitle': '交換留学',
-  'exchange.summary': '交換留学のデータは現在 Monash Abroad Tracker にあります。Hub では今後 API で連携し、データを複製することはしません。',
-  'exchange.topic.eligibility': '応募資格と申請',
-  'exchange.topic.partners': '協定校',
-  'exchange.topic.credit': '単位認定と科目の対応',
-  'exchange.note':
-    'それまでは、Monash 公式の交換留学ページを「公式ガイド」に収録しています。交換留学の質問は「コミュニティ」へどうぞ。',
+  'exchange.title': '交換留学の申請サポート',
+  'exchange.metaTitle': '交換留学の申請サポート',
   'unlocks.before': '{code} の前に',
   'unlocks.after': '{code} の後に',
   'unlocks.none': '{year} 年の Handbook には {code} を前提科目・同時履修科目とするユニットはありません。',
@@ -3656,6 +3640,7 @@ const ko: Messages = {
   'nav.guides': '공식 가이드',
   'nav.community': '커뮤니티',
   'nav.mamo': '마모 백과',
+  'nav.exchange': '교환학생 지원',
   // --- 선수과목 지도 ------------------------------------------------------
   'nav.tree': '선수과목 지도',
   'nav.marks': 'WAM/GPA 계산',
@@ -4586,14 +4571,8 @@ const ko: Messages = {
   'error.genericHint': '저희 쪽 문제입니다. 잠시 후 다시 시도해 주세요.',
   'error.goHome': '홈으로',
 
-  'exchange.title': '교환학생',
-  'exchange.metaTitle': '교환학생',
-  'exchange.summary': '교환학생 데이터는 현재 Monash Abroad Tracker에 있습니다. Hub는 데이터를 복사하지 않고 앞으로 API로 연결할 예정입니다.',
-  'exchange.topic.eligibility': '지원 자격과 신청',
-  'exchange.topic.partners': '협정 대학',
-  'exchange.topic.credit': '학점 인정과 과목 대응',
-  'exchange.note':
-    '그때까지는 Monash 공식 교환학생 페이지가 “공식 가이드”에 수록되어 있으며, 교환학생 관련 질문은 “커뮤니티”에 올려 주세요.',
+  'exchange.title': '교환학생 지원 서비스',
+  'exchange.metaTitle': '교환학생 지원 서비스',
   'unlocks.before': '{code} 이전',
   'unlocks.after': '{code} 이후',
   'unlocks.none': '{year}년 Handbook에는 {code}를 선수·동시수강 과목으로 둔 과목이 없습니다.',

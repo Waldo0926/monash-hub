@@ -2,6 +2,15 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-05 — fees verified again, fee pages read first, an exchange service page
+
+- Every Malaysia fee showed as unverified. The 2026-12-02 harvest was turned away by www.monash.edu.my after 85 of 1,466 pages, and the pages it never asked for were stored as failed (before #307 changed that), the two fee pages among them. On the server those 1,380 rows were set back to their last good read and their history to `deferred`, the same rule #307 applies to new runs.
+- A harvest and an official run now read the fee pages and the key date pages first, then the dynamic tier, then the rest (`read_order` in `crawler/official/seeds.py`). A test checks the list against what the fee table and key dates actually read.
+- `/exchange` was a placeholder that said integration was planned. It is now the paid exchange application and course planning service run by 马莫百科 with 星创途教育, labelled as paid and as not Monash's, after links to the official exchange guides. It is on the main site only: the mainland mirror answers it with 404 and leaves it out of the sitemap. The unused `/api/v1/exchange` placeholder is removed.
+- 马来西亚校区的学费全部显示“未核实”。12月2日那次读取，www.monash.edu.my 在 1466 个页面读到第 85 个时拒绝了请求，后面没读的页面在 #307 之前都被记成失败，两个学费页也在里面。服务器上这 1380 条已经恢复到上次成功读取的状态，历史记录改为 `deferred`，和 #307 对新读取的处理一样
+- 读取官网时先读学费页和重要日期页，再读 dynamic 档，最后读其他页面（`crawler/official/seeds.py` 里的 `read_order`），有测试核对这份列表和学费表、重要日期实际读的页面一致
+- `/exchange` 原来只是一个写着“计划中”的占位页，现在改成马莫百科和星创途教育的交换申请与课程规划付费服务介绍，标明是付费服务、和 Monash 无关，前面先放官方交换指南的链接。只在主站显示，国内只读站返回 404，也不进 sitemap。没人用的 `/api/v1/exchange` 占位接口删掉了
+
 ## 2026-12-05 — graduation answer after the December change, safer ops
 
 - The "Do I still need to apply to graduate?" answer is rewritten for the new monash.edu graduations page, which now describes course completion, monthly conferral rounds and documents with no application step. Monash Malaysia's graduation FAQ still says you must apply through the Graduation portal, so the answer gives Malaysia first and cites both campuses' pages. The delay rule confirmed by email in October stays marked as not on the website.

@@ -33,7 +33,7 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import urlparse
 
 from crawler.official.fetch import OfficialFetcher, PageResult, is_host_paused
-from crawler.official.seeds import SEEDS, Seed
+from crawler.official.seeds import SEEDS, Seed, read_order
 from crawler.throttling.limiter import RateLimit, Throttle
 
 log = logging.getLogger("crawler.official.harvest")
@@ -147,8 +147,10 @@ def harvest(host: str, out: str, *, min_interval: float, transport: str = "auto"
     # on a later run if this file is resumed.
     done = {record["url"] for record in _records(out)
             if not is_host_paused(record["status"], record["error"])}
-    seeds = [s for s in seeds_on(host)
-             if s.url not in done and (slugs is None or s.slug in slugs)]
+    # Fees and key dates first: a host that pauses the run part way through
+    # should cost the least important pages, not the fee table.
+    seeds = read_order([s for s in seeds_on(host)
+                        if s.url not in done and (slugs is None or s.slug in slugs)])
     log.info("%s: %d pages to read, %d already read", host, len(seeds), len(done))
     summary = {"ok": 0, "failed": 0, "deferred": 0}
     fetcher = fetcher or OfficialFetcher(Throttle(RateLimit(min_interval=min_interval)),

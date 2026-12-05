@@ -25,7 +25,7 @@ export default defineCachedEventHandler(async event => {
   const cnReadonly = rawMode === true || rawMode === 'true' || rawMode === '1'
 
   const urls: string[] = [
-    '/', '/units', '/courses', '/guides', ...(cnReadonly ? [] : ['/community']), '/exchange',
+    '/', '/units', '/courses', '/guides', ...(cnReadonly ? [] : ['/community', '/exchange']),
     '/plan', '/tree', '/marks', '/mamo', '/dates', '/fees', '/parents', '/electives', '/privacy'
   ]
 
