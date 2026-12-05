@@ -608,6 +608,23 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
         "malaysia-maps-and-transport",
         priority=40,
     ),
+    FaqSeed(
+        "malaysia-maybank-account",
+        "How do I open a Maybank account at the Malaysia campus?",
+        "There is a Maybank lounge on the Malaysia campus. A Personal Saver Account (PSVR) "
+        "can be ready in about 10 minutes. Malaysian students bring their MyKad and RM50. "
+        "International students can open a PSVR too: go to the lounge and the staff will "
+        "help you. The Maybank page does not list what international students should bring, "
+        "so ask at the lounge before you go, or ask at the International Student Pass counter "
+        "during orientation, which gives advice on opening a bank account.",
+        "campus",
+        ("malaysia", "马来西亚", "马莫", "open", "开", "办", "怎么", "how", "need", "bring",
+         "带", "材料", "需要", "流程", "什么"),
+        ("maybank", "bank account", "open a bank account", "bank card", "debit card", "psvr",
+         "银行卡", "银行账户", "银行开户", "开户", "办卡", "办银行卡", "马银行"),
+        "malaysia-vendors-maybank",
+        priority=60,
+    ),
 )
 
 

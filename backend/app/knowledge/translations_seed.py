@@ -784,6 +784,13 @@ FAQ_ZH: dict[str, tuple[str, str]] = {
         "学校有带顶棚的走廊直通 Sunway Pyramid，打 Grab 过去不到 RM10。"
         "校车站点、BRT 各站和停车的地方看官方页面。",
     ),
+    "malaysia-maybank-account": (
+        "在马莫怎么开 Maybank 银行卡？",
+        "马来西亚校区（马莫）里有 Maybank 的营业点（lounge）。Personal Saver Account（PSVR）大约 10 分钟就能办好。"
+        "本地学生带 MyKad 和 RM50。国际生也可以开 PSVR，直接去 lounge，工作人员会帮你办。"
+        "Maybank 的页面没有写国际生要带哪些材料，去之前先到 lounge 问清楚，"
+        "或者在迎新周问 International Student Pass 柜台，那里会给开户的建议。",
+    ),
     "malaysia-campus-map": (
         "教室在哪？马莫有校园地图吗？",
         "下载 Monash Study app，可以查看、搜索教室和楼在校园里的位置。"
