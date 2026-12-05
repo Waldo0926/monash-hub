@@ -490,31 +490,33 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
         priority=50,
         malaysia_pages=("malaysia-outbound-exchange-program",),
     ),
-    # Monash added the notice to the graduations page on 2026-10-16 and says the
-    # full details come out in December 2026. Rewrite this entry then, and check
-    # whether Monash Malaysia has moved over: its FAQ still says you must apply.
+    # Monash switched monash.edu over in December 2026: the graduations page
+    # now describes course completion, monthly conferral rounds and documents,
+    # with no application step. Monash Malaysia's graduation FAQ still says you
+    # must apply through the Graduation portal, so the answer is split by
+    # campus, Malaysia first. Recheck the Malaysia page each time it is
+    # harvested and merge the two halves once it changes.
     # The delay rule (3 months in the system, up to 12 through Monash Connect)
-    # is the one sentence no page backs yet: the graduations office confirmed
-    # it in writing in October 2026, and the answer says so. Replace it with
-    # the published wording in December.
+    # is still on no page: the graduations office confirmed it in writing in
+    # October 2026, and the answer says so.
     FaqSeed(
         "automatic-conferral",
         "Do I still need to apply to graduate?",
-        "From December 2026, Monash confers awards automatically, so you will not need to "
-        "apply to graduate. Once your faculty confirms you have completed your course, you "
-        "are conferred in the next monthly cycle and receive your testamur shortly after. "
-        "You are conferred first and then invited to an upcoming ceremony, so graduating in "
-        "absentia will no longer apply. If you have already applied to graduate this year, "
-        "the current process on the official page still applies to you. Full details of the "
-        "new process will be published in December. "
-        "Not on the website yet, but confirmed by Monash's graduations office in October "
-        "2026: after you complete your course you can delay conferral yourself in the system "
-        "by up to 3 months. For a longer delay, for example for a graduate recruitment "
+        "It depends on your campus. Monash Malaysia: the Malaysia graduation pages still "
+        "say you must apply to graduate through the Graduation portal during your final "
+        "teaching period, even if you will not attend a ceremony, so follow them until they "
+        "change. Australia: you no longer apply. Complete every course requirement, "
+        "including placements, and make sure you owe the University no fees. Your faculty "
+        "then marks you course complete, usually within 10 days of results release, and "
+        "you can check your status with the virtual assistant after signing in. You confirm "
+        "a few details, join the next monthly conferral round, receive your digital "
+        "documents through My eQuals, and your printed testamur is mailed to you. The "
+        "ceremony invite comes by email after conferral. "
+        "Not on the website, but confirmed by Monash's graduations office in October 2026: "
+        "after you complete your course you can delay conferral yourself in the system by "
+        "up to 3 months. For a longer delay, for example for a graduate recruitment "
         "program, ask Monash Connect; it can be up to 12 months after you complete. Your "
-        "testamur shows the date the award was actually conferred. "
-        "Monash Malaysia's own graduation pages "
-        "still describe applying to graduate, so Malaysia campus students should check "
-        "those as well until they are updated.",
+        "testamur shows the date the award was actually conferred.",
         "graduation",
         ("graduation", "graduate", "graduating", "ceremony", "degree", "award", "awards",
          "automatic", "automatically", "december", "2026", "monthly", "faculty",
@@ -533,6 +535,7 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
          "毕业需要申请", "毕业要申请"),
         "graduations",
         priority=45,
+        malaysia_pages=("malaysia-apply-to-graduate", "malaysia-graduations-graduations-faq"),
     ),
     # Malaysia campus only. The unit list changes with the intake and differs for
     # Malaysian and international students, and students ask for their own row,

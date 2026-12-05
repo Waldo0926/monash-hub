@@ -6,7 +6,9 @@
 #   1. Point mumguide.cn (and www.mumguide.cn if desired) A record to <YOUR_CN_VPS_IP>.
 #   2. Issue SSL certificate (e.g. certbot certonly --webroot or Tencent Cloud SSL)
 #      and place fullchain.pem / privkey.pem at the paths below.
-#   3. Copy this file to /etc/nginx/sites-available/mumguide.cn and create symlink:
+#   3. Copy mumguide-limits.conf to /etc/nginx/conf.d/ (the /api/ block below
+#      uses its zone), then copy this file to /etc/nginx/sites-available/mumguide.cn
+#      and create symlink:
 #        sudo ln -s /etc/nginx/sites-available/mumguide.cn /etc/nginx/sites-enabled/mumguide.cn
 #   4. Update /opt/monash-hub-cn/.env.cn (SITE_URL=https://mumguide.cn) if needed.
 #   5. Run `sudo nginx -t && sudo systemctl reload nginx`.
@@ -91,8 +93,11 @@ server {
         add_header Cache-Control "public, max-age=604800" always;
     }
 
-    # Read-only FastAPI backend (loopback only).
+    # Read-only FastAPI backend (loopback only). Limited per address: the
+    # zone is in mumguide-limits.conf.
     location /api/ {
+        limit_req zone=mumguide_api burst=60 nodelay;
+        limit_req_status 429;
         proxy_pass http://127.0.0.1:18100;
         include /etc/nginx/proxy_params;
         proxy_set_header X-Forwarded-Proto $scheme;

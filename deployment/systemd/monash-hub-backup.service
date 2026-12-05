@@ -1,0 +1,9 @@
+# Daily database backup. Installed to /etc/systemd/system/ - see docs/DEPLOYMENT.md.
+[Unit]
+Description=Back up the Monash Hub database
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monash-hub/repo/deployment/backup.sh
+Nice=10

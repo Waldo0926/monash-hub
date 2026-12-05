@@ -107,6 +107,24 @@ FORBIDDEN_REGEX="^(COPY|INSERT INTO) (public\.)?($(IFS='|'; echo "${FORBIDDEN_TA
 TRUNCATE_LIST="$(IFS=,; echo "${PUBLIC_TABLES[*]}")"
 IN_CLAUSE="$(printf "'%s'," "${PUBLIC_TABLES[@]}" | sed 's/,$//')"
 
+# A data-only dump only restores into the same schema. If one side has been
+# deployed with a migration the other has not run, the restore fails halfway
+# or, worse, a new column is silently left empty. Deploy the same commit to
+# both servers first.
+SRC_REV="$(ssh -o BatchMode=yes "$SRC_HOST" \
+  "docker exec ${SRC_CONTAINER} psql -U ${SRC_DB_USER} -d ${SRC_DB_NAME} -tAc 'SELECT version_num FROM alembic_version'" \
+  | tr -d '[:space:]')"
+DST_REV="$(ssh -o BatchMode=yes "$DST_HOST" \
+  "DOCKER=docker; docker ps >/dev/null 2>&1 || DOCKER='sudo docker'; \
+   \$DOCKER exec ${DST_CONTAINER} psql -U ${DST_DB_USER} -d ${DST_DB_NAME} -tAc 'SELECT version_num FROM alembic_version'" \
+  | tr -d '[:space:]')"
+if [[ -z "$SRC_REV" || "$SRC_REV" != "$DST_REV" ]]; then
+  echo "ERROR: schema versions differ (${SRC_HOST}: ${SRC_REV:-unknown}, ${DST_HOST}: ${DST_REV:-unknown})." >&2
+  echo "       Deploy the same commit to both servers and run migrations, then sync again." >&2
+  exit 1
+fi
+echo "[0/4] Both databases are at migration ${SRC_REV}."
+
 echo "[1/4] Read-only pg_dump of ${#PUBLIC_TABLES[@]} public tables from ${SRC_HOST}:${SRC_CONTAINER} (xz compressed)..."
 ssh -o BatchMode=yes "$SRC_HOST" \
   "docker exec ${SRC_CONTAINER} pg_dump -U ${SRC_DB_USER} -d ${SRC_DB_NAME} --data-only --no-owner --no-privileges ${TABLE_FLAGS[*]} | gzip -1" \

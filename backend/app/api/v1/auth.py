@@ -361,6 +361,22 @@ def _unique_nickname(db: Session, preferred: str) -> str:
     return f"student{secrets.token_hex(4)}"
 
 
+def local_path(next_path: str) -> str:
+    """Only a path on this site, never somewhere else a link could aim.
+
+    That is the difference between a redirect and an open redirect. Browsers
+    read a backslash as a slash, so "/\\evil.example" is "//evil.example": the
+    sign-in page already refused it, and this now matches it.
+    """
+    if (
+        next_path.startswith("/")
+        and not next_path.startswith(("//", "/\\"))
+        and not any(ch in next_path for ch in "\r\n\t")
+    ):
+        return next_path
+    return "/"
+
+
 def _google_cookie_path() -> str:
     return f"{get_settings().api_prefix}/auth/google"
 
@@ -386,9 +402,7 @@ def google_start(next: str = "/") -> RedirectResponse:
         return RedirectResponse(
             f"{settings.site_url.rstrip('/')}/login?google=unavailable", status_code=303
         )
-    # Only a path on this site, never an absolute URL somebody supplied - that
-    # is the difference between a redirect and an open redirect.
-    safe_next = next if next.startswith("/") and not next.startswith("//") else "/"
+    safe_next = local_path(next)
     nonce = google_oauth.new_nonce()
     response = RedirectResponse(
         google_oauth.authorize_url(google_oauth.issue_state(nonce, safe_next)),

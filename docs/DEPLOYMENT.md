@@ -221,6 +221,35 @@ cd /opt/monash-hub/repo
 
 and restore the matching database backup from `/opt/monash-hub/backups` if a migration requires it. Keep backups outside Git and protect them as production data.
 
+## Backups
+
+`deployment/backup.sh` dumps the whole database to `/opt/monash-hub/backups`.
+`deploy.sh` runs it before every deploy, and a daily timer runs it too, so
+accounts, posts and ratings written between deploys are covered. Backups older
+than 14 days are removed, but the newest 7 are always kept.
+
+```bash
+sudo install -m 644 deployment/systemd/monash-hub-backup.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monash-hub-backup.timer
+```
+
+Those files sit on the same disk as the database. From another machine, copy
+the newest one off the server (it keeps the last 10 in `~/Backups/monash-hub`):
+
+```bash
+SERVER=mcs21-vps deployment/pull-backup.sh
+```
+
+The dump has the schema and the data, so restore it into an empty database
+(on a new server, or after dropping and recreating `monashhub`), then run
+`deploy.sh` so migrations and the containers match the code:
+
+```bash
+gunzip -c monashhub-<stamp>.sql.gz | docker compose -p monash-hub exec -T postgres \
+  psql -U monashhub -d monashhub
+```
+
 ## Verification
 
 Useful checks include:

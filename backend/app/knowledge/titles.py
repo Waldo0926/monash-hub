@@ -83,6 +83,9 @@ ZH_TITLE_OVERRIDES: dict[str, str] = {
     "Writing portfolio": "写作作品集",
     "Arts honours dissertation 1": "艺术荣誉学位论文 1",
     "Arts honours dissertation 2": "艺术荣誉学位论文 2",
+
+    # Computing — 平行 is parallel lines, not parallel computation (FIT3143).
+    "Parallel computing": "并行计算",
 }
 
 #: English qualifier -> what it becomes, written after the topic.

@@ -49,23 +49,7 @@ fi
 DEPLOY_SHA="$2"
 
 echo "==> Backing up the database before anything else"
-mkdir -p "$BACKUP_DIR"
-if "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -qx postgres; then
-  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  # Read the two values needed rather than sourcing the file. .env is a Compose
-  # env file, not a shell script: Compose is happy with EMAIL_FROM_NAME=Monash
-  # Hub, and `.` is not.
-  db_user="$(sed -n 's/^POSTGRES_USER=//p' .env | tail -1)"
-  db_name="$(sed -n 's/^POSTGRES_DB=//p' .env | tail -1)"
-  "${COMPOSE[@]}" exec -T postgres \
-    pg_dump -U "${db_user:-monashhub}" "${db_name:-monashhub}" \
-    | gzip > "$BACKUP_DIR/monashhub-$stamp.sql.gz"
-  echo "    saved $BACKUP_DIR/monashhub-$stamp.sql.gz"
-  # Keep a fortnight of daily backups; the dataset is small and re-crawlable.
-  find "$BACKUP_DIR" -name 'monashhub-*.sql.gz' -mtime +14 -delete
-else
-  echo "    postgres is not running yet - first deploy, nothing to back up"
-fi
+BACKUP_DIR="$BACKUP_DIR" PROJECT_DIR="$PROJECT_DIR" "$PROJECT_DIR/deployment/backup.sh"
 
 echo "==> Keeping the running images as the fallback"
 # Compose names a built image <project>-<service>. The tag that is running

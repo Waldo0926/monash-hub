@@ -2,6 +2,21 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-05 — graduation answer after the December change, safer ops
+
+- The "Do I still need to apply to graduate?" answer is rewritten for the new monash.edu graduations page, which now describes course completion, monthly conferral rounds and documents with no application step. Monash Malaysia's graduation FAQ still says you must apply through the Graduation portal, so the answer gives Malaysia first and cites both campuses' pages. The delay rule confirmed by email in October stays marked as not on the website.
+- Hand-checked Chinese for the new graduations page. The machine had turned "Graduating from Monash connects you" into a sentence about Monash Connect: the glossary built a plural "Monash Connects" and matched the verb. Names that start with Monash no longer get a plural form, only the possessive.
+- FIT3143 "Parallel computing" is 并行计算, not 平行计算.
+- `deployment/backup.sh` takes the database backup that `deploy.sh` used to take inline, and a daily timer (`monash-hub-backup.timer`) runs it, so accounts, posts and ratings written between deploys are in a backup. The newest 7 are never pruned. `deployment/pull-backup.sh` copies the newest one to another machine.
+- China mainland read-only site: `CURRENT_ACADEMIC_YEAR` defaults to 2027 like the main site, the mumguide.cn nginx template rate limits the API (`mumguide-limits.conf`), and the data sync stops when the two databases are on different migrations. `docs/CN-READONLY.md` describes the setup.
+- Google sign-in refuses a return path starting with `/\`, as the sign-in page already did.
+- 根据 monash.edu 新的毕业页面重写了“毕业还要不要申请”的回答。新页面写的是课程完成、每月一轮的学位授予和毕业文件，没有申请这一步。马莫的毕业 FAQ 还写着要通过 Graduation portal 申请，所以回答先写马来西亚校区，再写澳大利亚，两边的官方页面都列出。10 月邮件确认的延后授予规则仍然标明官网没写
+- 新毕业页面的中文改成人工核对的版本。机器把 “Graduating from Monash connects you” 翻成了 Monash Connect 学生服务中心，原因是术语表给 Monash Connect 生成了复数 “Monash Connects”，正好撞上动词。以 Monash 开头的名称现在只保留所有格，不再生成复数
+- FIT3143 Parallel computing 改为“并行计算”
+- 新增 `deployment/backup.sh`，部署前的备份改由它来做，另外加了每日定时器 `monash-hub-backup.timer`，两次部署之间新增的账号、帖子和评价也有备份。最新的 7 份永远不会被清理。`deployment/pull-backup.sh` 可以把最新一份拷到别的机器
+- 国内只读站：`CURRENT_ACADEMIC_YEAR` 默认改成和主站一样的 2027，mumguide.cn 的 nginx 模板给接口加了限流（`mumguide-limits.conf`），两边数据库迁移版本不一致时同步脚本会停下。说明写在 `docs/CN-READONLY.md`
+- Google 登录的返回路径不再接受以 `/\` 开头的地址，和登录页的规则一致
+
 ## 2026-11-19 — two dead official pages leave the seed list
 
 - The official refresh alert of 2026-11-18 listed pages Monash answers with 403 or has moved. Read on a home machine, two of them are gone: `jcsmhs/study-with-us/current-students` now redirects to `jcsmhs/study-with-us` (already a seed), and the engineering `graduate-research/coursework-units` page returns 404. Both rows are removed from `seeds_coverage.py`, as a coverage build would do. The last good copy of each stays on the site until the next full registration.

@@ -372,6 +372,24 @@ def test_a_term_pinned_in_the_singular_is_pinned_in_the_plural():
         assert any(expected in r for r in replacements), (phrase, replacements)
 
 
+def test_a_monash_name_has_no_plural():
+    """The December 2026 graduations page says "Graduating from Monash connects
+    you to a global alumni network". The plural rule made that "Monash Connects",
+    so the sentence came back about the student services centre.
+    """
+    from app.knowledge.glossary import MASKS, protect
+
+    masked, replacements = protect(
+        "Graduating from Monash connects you to a global alumni network.", "zh", MASKS[0]
+    )
+    assert "connects" in masked
+    assert not any("Monash Connect" in r for r in replacements)
+    # The name itself, and its possessive, are still pinned.
+    for phrase in ("Ask Monash Connect for help.", "Monash Connect's opening hours"):
+        _, replacements = protect(phrase, "zh", MASKS[0])
+        assert any("Monash Connect（学生服务中心）" in r for r in replacements), phrase
+
+
 def test_the_plural_rules_do_not_invent_matches():
     """"unites" is not the plural of "unit", and a loose ``e?s`` said it was.
 

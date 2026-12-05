@@ -1,0 +1,12 @@
+# Daily, at a quiet hour that is not a crawl's (host local time).
+[Unit]
+Description=Back up the Monash Hub database daily
+
+[Timer]
+OnCalendar=*-*-* 04:40:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=monash-hub-backup.service
+
+[Install]
+WantedBy=timers.target
