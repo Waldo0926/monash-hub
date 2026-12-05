@@ -156,6 +156,12 @@ def test_the_more_specific_entry_wins(query, right):
         ("25S1入学MPU有哪些", "malaysia-general-studies"),
         ("MPU课程每年都不一样吗", "malaysia-general-studies"),
         ("which general studies units do I need", "malaysia-general-studies"),
+        # Malaysia campus: opening a bank account at the Maybank lounge.
+        ("maybank开户流程", "malaysia-maybank-account"),
+        ("去maybank办银行卡需要带什么材料？", "malaysia-maybank-account"),
+        ("马莫怎么办银行卡", "malaysia-maybank-account"),
+        ("马莫开户要带什么", "malaysia-maybank-account"),
+        ("how do I open a bank account", "malaysia-maybank-account"),
         ("马莫交通", "malaysia-getting-around"),
         ("马莫校车几点", "malaysia-getting-around"),
         ("怎么去学校", "malaysia-getting-around"),

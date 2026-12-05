@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-05 — dead official pages dropped, a Maybank answer
+
+- 34 pages are taken off the official page list. They now answer 404 or send you to another page: the old study abroad tour pages (Fiji, Japan, Porto, Singapore and Melbourne, Slovenia, Victoria and Tasmania, previous tours), the Cambodia eligibility page, the Caulfield program cost, double degree enrolment and posthumous awards. Four graduation pages (`graduations-apply`, `graduations-after`, `before-glossary`, `after-alumni`) now redirect to the new graduations page but were still served with their old "apply to graduate" text. The next full registration run retires them.
+- New Malaysia FAQ on opening a Maybank account at the campus lounge, from the campus Maybank page and the orientation page. Search had "maybank开户流程" 20 times and "去maybank办银行卡需要带什么材料？" 8 times, and the second one used to open the special consideration documents answer. The answer says plainly that the Maybank page does not list what international students should bring.
+- 官网页面列表删掉 34 个已经 404 或跳转到别的页面的页面：以前的海外游学团页面（斐济、日本、波尔图、新加坡和墨尔本、斯洛文尼亚、维州和塔州、往期游学团）、柬埔寨申请资格、Caulfield 项目费用、双学位注册和追授学位。另外四个毕业页面（`graduations-apply`、`graduations-after`、`before-glossary`、`after-alumni`）现在会跳到新的毕业页，但网站上还在显示旧的“申请毕业”内容。下次完整注册时会把它们下线
+- 新增马来西亚校区的 FAQ：在校内 Maybank 营业点开户，内容来自校区 Maybank 页面和迎新页面。搜索记录里 “maybank开户流程” 有 20 次，“去maybank办银行卡需要带什么材料？” 有 8 次，后者以前会打开特殊考虑所需材料的回答。回答里写明 Maybank 页面没有列出国际生要带的材料
+
 ## 2026-12-05 — Monash Malaysia pages are read in turns
 
 - A harvest asks www.monash.edu.my for at most 300 pages a run. The fee and key date pages and the dynamic and medium tiers (about 220 pages) are asked for every run; the stable pages, policy text re-read every 14 days when nothing stops it, take turns, oldest first. On 2026-12-02 the host refused the run after 85 of 1,466 due pages. `www.monash.edu` has read its full list without trouble and is not capped. `deployment/crawl.sh official-due HOST --limit N` overrides the cap, and `--limit 0` removes it.
