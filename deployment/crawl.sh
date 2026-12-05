@@ -10,7 +10,7 @@
 #   deployment/crawl.sh official-harvest /opt/monash-hub/harvest/my.jsonl.gz
 #                                           # store pages read on another machine
 #                                           # (crawler.official.harvest)
-#   deployment/crawl.sh official-due www.monash.edu.my
+#   deployment/crawl.sh official-due www.monash.edu.my   # capped, see crawler/official/due.py
 #                                           # slugs a harvest should read
 #   deployment/crawl.sh gaps                # linked official pages not indexed
 #                                           # (reads the database only)

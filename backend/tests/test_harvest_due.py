@@ -54,3 +54,36 @@ def test_dynamic_and_medium_pages_wait_a_week():
     for tier in ("dynamic", "medium"):
         assert not is_due(_page(refresh_tier=tier, last_checked=NOW - timedelta(days=6)), now=NOW)
         assert is_due(_page(refresh_tier=tier, last_checked=NOW - timedelta(days=7)), now=NOW)
+
+
+def test_a_capped_host_gets_the_important_pages_and_the_oldest_stable_ones():
+    """2026-12-02: www.monash.edu.my refused the harvest after 85 of 1,466 due
+    pages. Capped, a run asks for the fee pages, then the dynamic and medium
+    tiers, then the stable pages longest since their last read."""
+    seeds = [
+        _seed("stable-recent", tier="stable"),
+        _seed("stable-oldest", tier="stable"),
+        _seed("medium", tier="medium"),
+        _seed("malaysia-ugfees", tier="dynamic"),
+        _seed("dynamic", tier="dynamic"),
+        _seed("stable-never", tier="stable"),
+    ]
+    old = NOW - timedelta(days=30)
+    pages = {
+        "https://www.monash.edu.my/stable-recent": _page(last_checked=NOW - timedelta(days=15)),
+        "https://www.monash.edu.my/stable-oldest": _page(last_checked=old - timedelta(days=60)),
+        "https://www.monash.edu.my/medium": _page(refresh_tier="medium", last_checked=old),
+        "https://www.monash.edu.my/malaysia-ugfees": _page(refresh_tier="dynamic", last_checked=old),
+        "https://www.monash.edu.my/dynamic": _page(refresh_tier="dynamic", last_checked=old),
+    }
+    assert due_slugs(seeds, pages, "www.monash.edu.my", now=NOW, limit=5) == [
+        "malaysia-ugfees", "dynamic", "medium", "stable-never", "stable-oldest"]
+    # Under the cap, or without one, nothing is dropped and the order is the list's.
+    assert len(due_slugs(seeds, pages, "www.monash.edu.my", now=NOW, limit=50)) == 6
+    assert due_slugs(seeds, pages, "www.monash.edu.my", now=NOW)[0] == "stable-recent"
+
+
+def test_only_the_host_that_refused_is_capped():
+    from crawler.official.due import HOST_LIMITS
+
+    assert set(HOST_LIMITS) == {"www.monash.edu.my"}

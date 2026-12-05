@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-05 — Monash Malaysia pages are read in turns
+
+- A harvest asks www.monash.edu.my for at most 300 pages a run. The fee and key date pages and the dynamic and medium tiers (about 220 pages) are asked for every run; the stable pages, policy text re-read every 14 days when nothing stops it, take turns, oldest first. On 2026-12-02 the host refused the run after 85 of 1,466 due pages. `www.monash.edu` has read its full list without trouble and is not capped. `deployment/crawl.sh official-due HOST --limit N` overrides the cap, and `--limit 0` removes it.
+- 马来西亚校区官网每次最多读 300 个页面。学费、重要日期页和 dynamic、medium 两档（约 220 页）每次都读，stable 档的政策说明页轮流读，最久没读的先读。12月2日那次读到 1466 页里的第 85 页就被拒绝了。`www.monash.edu` 一直能读完，不设上限。`deployment/crawl.sh official-due HOST --limit N` 可以改上限，`--limit 0` 不设上限
+
 ## 2026-12-05 — fees verified again, fee pages read first, an exchange service page
 
 - Every Malaysia fee showed as unverified. The 2026-12-02 harvest was turned away by www.monash.edu.my after 85 of 1,466 pages, and the pages it never asked for were stored as failed (before #307 changed that), the two fee pages among them. On the server those 1,380 rows were set back to their last good read and their history to `deferred`, the same rule #307 applies to new runs.
