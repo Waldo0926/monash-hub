@@ -747,17 +747,17 @@ FAQ_ZH: dict[str, tuple[str, str]] = {
     ),
     "automatic-conferral": (
         "毕业还需要自己申请吗？",
-        "从 2026 年 12 月起，Monash 会自动授予学位（conferral），你不需要再申请毕业"
-        "（apply to graduate）。学院确认你已完成课程后，你会在下一次按月进行的授予中拿到学位，"
-        "并在完成学业后不久收到学位证书（testamur）。新流程是先授予学位，再邀请你参加之后的"
-        "毕业典礼，所以缺席毕业（graduating in absentia）将不再适用。如果你今年已经申请了毕业，"
-        "仍然按官方页面上现在的流程办理。新流程的完整细节会在 12 月公布。"
-        "官网还没写、但 Monash 毕业事务部门在 2026 年 10 月确认过的："
-        "完成课程后，你可以在系统里自己申请把学位授予延后最多 3 个月；"
-        "如果因为毕业生招聘计划等原因要延后更久，通过 Monash Connect 申请人工处理，"
+        "要看你在哪个校区。"
+        "澳大利亚：不用再申请。你要修完全部课程要求（包括实习、placement），并且没有欠学校的费用，"
+        "之后学院会把你标记为课程完成（course complete），一般在出成绩后 10 天内，"
+        "登录后可以用学校的在线助手查自己的状态。确认几项信息后，你会进入下一轮每月的学位授予（conferral），"
+        "电子版毕业文件在 My eQuals 领取，纸质学位证书（testamur）会寄给你，授予之后再发邮件邀请你参加典礼。"
+        "官网没写、但 Monash 毕业事务部门在 2026 年 10 月书面确认过的："
+        "完成课程后，你可以在系统里自己把学位授予延后最多 3 个月；"
+        "如果因为毕业生招聘计划等原因要延后更久，找 Monash Connect 申请，"
         "最晚可以延到课程完成后 12 个月。学位证书上写的是实际授予学位的日期。"
-        "Monash Malaysia 自己的毕业页面目前还写着需要申请毕业，"
-        "马来西亚校区的同学在那边更新之前也要一起看。",
+        "马来西亚：马莫的毕业页面目前还写着要在最后一个学期通过 Graduation portal "
+        "申请毕业（apply to graduate），不去典礼也要申请，在页面更新之前照着马莫的页面办。",
     ),
     "malaysia-general-studies": (
         "马莫毕业要修哪些通识课（MPU）？",
@@ -1306,6 +1306,41 @@ GUIDE_BODIES: dict[str, dict[str, str]] = {
         "have already applied to graduate this year. Full details on the new "
         "process will be published in December.":
             "本网站介绍的是现行毕业流程，适用于今年已经申请毕业的学生。新流程的完整细节将在 12 月公布。",
+        # The page Monash put up in December 2026, once conferral became
+        # automatic. Its apostrophes and the en dash are as published.
+        "Once you\u2019ve met your course requirements and you\u2019re eligible to "
+        "graduate, your award will be conferred and you\u2019ll become an official "
+        "alumni of the University.":
+            "修完课程要求、符合毕业条件后，学校会授予你学位（conferral），你就正式成为 Monash 校友。",
+        "Find out everything you need to know about graduating at Monash \u2013 from "
+        "completing your degree to attending a graduation ceremony.":
+            "在 Monash 毕业要知道的事都在这里，从修完学位到参加毕业典礼。",
+        "Before your degree can be awarded (conferred), you\u2019ll need to be marked "
+        "as course complete by your faculty and confirm a few details.":
+            "授予学位之前，学院要先把你标记为课程完成（course complete），你还要确认几项信息。",
+        "Ready for conferral":
+            "准备授予学位",
+        "After verifying your details, you\u2019ll join the next monthly conferral "
+        "group and will be formally admitted into your award. You\u2019ll then be "
+        "eligible to attend an upcoming ceremony.":
+            "信息核对后，你会进入下一轮每月的学位授予，正式获得学位，之后就可以参加接下来的毕业典礼。",
+        "Check the conferral schedule":
+            "查看学位授予时间表",
+        "Following conferral, you\u2019ll receive access to your digital graduation "
+        "documents through My eQuals and your printed testamur will be mailed to you.":
+            "授予学位后，你可以在 My eQuals 领取电子版毕业文件，纸质学位证书（testamur）会寄给你。",
+        "Receive your documents":
+            "领取毕业文件",
+        "Celebrate your achievements at a graduation ceremony\n\n\nYou\u2019ll receive "
+        "an email invite to attend a ceremony after your award has been conferred. "
+        "Ceremonies are held in Australia, China, Indonesia and Malaysia.\n\n Find out "
+        "more about ceremonies":
+            "在毕业典礼上庆祝\n\n\n学位授予后，你会收到参加典礼的邮件邀请。典礼在澳大利亚、中国、印度尼西亚和马来西亚举行。\n\n了解毕业典礼",
+        # The machine read "Monash connects" as the service Monash Connect.
+        "Welcome to the alumni community\n \n\nGraduating from Monash connects you to a "
+        "global alumni network shaping the future across diverse industries and "
+        "disciplines. Tap into a world of alumni benefits.":
+            "欢迎加入校友社群\n \n\n从 Monash 毕业，你就加入了遍布全球、横跨各行各业的校友网络，还能享受各种校友福利。",
     },
     "results": {
         "Academic records (transcripts)":

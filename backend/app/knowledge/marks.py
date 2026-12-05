@@ -74,7 +74,7 @@ GRADE_NAMES: dict[str, str] = {
 }
 
 # Mark bands, for turning a mark into a grade. Monash rounds the final mark
-# first, so 79.5 is a Distinction and 79.4 is not.
+# first, so 79.5 is a High Distinction and 79.4 is not.
 GRADE_BANDS: tuple[tuple[int, str], ...] = (
     (80, "HD"),
     (70, "D"),

@@ -36,7 +36,9 @@ onMounted(async () => {
     applySession(token, account)
     // `next` came back through our own signed state, so it is a path we issued
     // rather than anything a visitor could aim somewhere else.
-    await navigateTo(next.startsWith('/') && !next.startsWith('//') ? next : '/', {
+    // Same rule as the sign-in page: a backslash reads as a slash in a browser.
+    const local = next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
+    await navigateTo(local ? next : '/', {
       replace: true
     })
   } catch {

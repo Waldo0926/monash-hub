@@ -153,7 +153,7 @@ def test_start_redirects_to_google_and_remembers_the_browser(client, configured)
 def test_start_refuses_to_carry_an_absolute_next(client, configured):
     """A `next` from a query string is somebody else's input; an open redirect
     is exactly what it would buy them."""
-    for hostile in ("https://evil.example", "//evil.example"):
+    for hostile in ("https://evil.example", "//evil.example", "/\\evil.example"):
         response = _start(client, hostile)
         # The state is what carries `next`, so read it back rather than the URL.
         state = response.headers["location"].split("state=")[1].split("&")[0]

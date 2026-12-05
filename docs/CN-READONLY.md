@@ -1,0 +1,65 @@
+# China mainland read-only site (mumguide.cn)
+
+The same code as monashhub.secureview.tech, run on the Tencent Cloud server in
+Guangzhou with `CN_READONLY_MODE=true`. It is also the API the 马莫百科 WeChat
+mini program reads (Waldo0926/monashhub-mini).
+
+## What is turned off
+
+Sign-in, Google sign-in, the community, unit ratings, the Ask panel, profile
+pictures, notifications and the "search found nothing" report. The API answers
+those paths with 403 (`backend/app/main.py`) and the web app answers their pages
+with 404 (`frontend/middleware/cn-readonly.global.ts`). Units, degrees, guides,
+key dates, fees, the planner check and the WAM/GPA reference stay.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `docker-compose.cn.yml` | the stack, project `monash-hub-cn`, ports on 127.0.0.1 only |
+| `.env.cn.example` | copy to `.env.cn` on the server and fill in the secrets |
+| `deployment/nginx/monashhub-local-cn.conf` | 127.0.0.1:18080, for previews over an ssh tunnel while ICP is pending |
+| `deployment/nginx/mumguide.cn.https.conf.template` | the public site, after ICP approval |
+| `deployment/nginx/mumguide-limits.conf` | its rate limit zone, goes in `/etc/nginx/conf.d/` |
+| `deployment/sync-cn-public-data.sh` | copies the public tables from the main server |
+
+## Keeping it current
+
+Nothing is crawled on this server. Its data is whatever was last copied from
+the main database, so it only changes when the sync runs:
+
+```bash
+deployment/sync-cn-public-data.sh      # from a machine with ssh to both servers
+```
+
+The sync copies a whitelist of public tables (units, degrees, official pages,
+FAQ, translations, crawl runs) and never accounts, posts, ratings or search
+terms. Run it after each weekly Handbook and official refresh, and after a
+deploy that changes FAQ answers or translations: those live in the database,
+so new code alone does not change them here.
+
+Both servers have to be on the same migration. The script now checks
+`alembic_version` on both sides first and stops if they differ, so deploy the
+same commit to both before syncing.
+
+`CURRENT_ACADEMIC_YEAR` must match the main site (2027 as of December 2026),
+otherwise the mini program shows a different Handbook year from the website.
+
+---
+
+# 国内只读站（mumguide.cn）
+
+和 monashhub.secureview.tech 是同一套代码，跑在腾讯云广州的服务器上，打开了
+`CN_READONLY_MODE=true`。马莫百科小程序（Waldo0926/monashhub-mini）读的也是这个站的接口
+
+## 关掉了什么
+
+登录、Google 登录、社区、课程评价、提问面板、头像、通知和“搜不到”反馈。接口对这些路径返回403，网页返回404。课程、学位、官方指南、重要日期、学费、排课检查和 WAM/GPA 计算都保留
+
+## 怎么保持数据最新
+
+国内服务器不抓取任何页面，数据都是从海外数据库同步过来的，只有跑同步脚本时才会更新。每周 Handbook 和官网刷新之后跑一次；改了 FAQ 或翻译的部署之后也要跑，因为这些内容存在数据库里，只更新代码不会生效
+
+两边必须在同一个数据库迁移版本。脚本现在会先比对两边的 `alembic_version`，不一致就停下，所以先把同一个提交部署到两台服务器，再同步
+
+`CURRENT_ACADEMIC_YEAR` 要和主站一致（2026年12月时是2027），不然小程序显示的 Handbook 年份会和网站不一样

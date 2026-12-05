@@ -3419,6 +3419,12 @@ AMBIGUOUS_PLURALS = frozenset(
 )
 
 
+def _is_monash_name(term: str) -> bool:
+    """Monash Connect, Monash Abroad, Monash College: a name, not a countable noun."""
+    words = term.split()
+    return len(words) > 1 and words[0] == "Monash"
+
+
 def _inflected(term: str) -> tuple[str, ...]:
     """The plural and possessive of a term, by English spelling rules.
 
@@ -3432,6 +3438,11 @@ def _inflected(term: str) -> tuple[str, ...]:
     """
     if not term[-1:].isalpha() or term.lower() in AMBIGUOUS_PLURALS:
         return ()
+    if _is_monash_name(term):
+        # A Monash service or campus is never plural, and the plural form is
+        # often a verb: "Graduating from Monash connects you to..." was masked
+        # as Monash Connect and came back as a student services centre.
+        return (term + "'s", term + "’s")
     if re.search(r"[^aeiou]y$", term, re.IGNORECASE):
         plural = term[:-1] + "ies"
     elif re.search(r"(s|x|z|ch|sh)$", term, re.IGNORECASE):
