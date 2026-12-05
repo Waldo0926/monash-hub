@@ -1,7 +1,7 @@
 /**
  * The paid exchange application and course planning service, offered by
  * 马莫百科 with 星创途教育. Written from the service handbook (second edition,
- * December 2026) its author provided; prices and scope follow it.
+ * revised 2026-12-05) its author provided; prices and scope follow it.
  *
  * This is a paid service and the page says so: it is not Monash information,
  * and nothing on it is presented as official. It is shown on the main site
@@ -79,11 +79,12 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     packagesTitle: '服务与费用',
     packageHead: { name: '服务', price: '费用', visa: '签证办理', forWhom: '适用' },
     packages: [
+      { name: '交换项目咨询', price: '¥500', visa: '不包含', forWhom: '大一大二提前规划：资格评估、流程答疑、简易院校筛选' },
       { name: 'GIP 澳洲交换', price: '¥3,990', visa: '包含', forWhom: '申请 Monash 澳洲校区跨校交换' },
       { name: '国际学期交换', price: '¥3,990', visa: '不包含', forWhom: '签证由本人或家庭自行办理' },
       { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等目的国签证' }
     ],
-    packagesNote: '三档在方案规划、选课与学分、提名申请和全程跟进上完全一样，只差签证。先选不含签证的，之后想代办，递交签证前补 1,000 元即可。付款安排和双方权责以《留学服务协议》为准',
+    packagesNote: '三档全流程服务在方案规划、选课与学分、提名申请和全程跟进上完全一样，只差签证。先选不含签证的，之后想代办，递交签证前补 1,000 元即可。¥500 的交换项目咨询包括资格评估、申请时间轴和节点提醒、材料准备指导和一对一答疑，不包括课程匹配方案、志愿排序和申请进度追踪。付款安排和双方权责以《留学服务协议》为准',
     includedTitle: '包含哪些内容',
     included: [
       '交换方案规划：目标学期、专业方向、三个志愿的梯度和顺序',
@@ -92,8 +93,8 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       '签证办理与合规：签证材料、递交和进度跟进、体检和保险（按所选档位）',
       '行前与后续：住宿、行前准备、Monash 端选课和注册信息更新提醒'
     ],
-    trackingTitle: '签约后的申请进度追踪',
-    tracking: '签约的同学会进入专属服务群，同一位顾问全程跟进。志愿截止、CourseMap、分配结果、提名、海外院校申请通道、签证和保险这些节点，由我们用自己的追踪系统盯着并主动提醒，不用你自己反复看官网和邮件。这个追踪只提供给付费服务的同学',
+    trackingTitle: '全流程服务的申请进度追踪',
+    tracking: '签约全流程服务的同学会进入专属服务群，同一位顾问全程跟进。志愿截止、CourseMap、分配结果、提名、海外院校申请通道、签证和保险这些节点由我们主动提醒，你还可以在我们的交换追踪网站上随时查询自己的申请进度，最新的动态和变化也会同步更新上去。这个追踪只提供给全流程服务的同学',
     prepareTitle: '咨询前可以先准备',
     prepare: '最新成绩单和 WAM、已修与在读课程、入学年份和打算交换的学期、以后的打算（直接工作还是读研、去哪个地区）、想去的国家或学校。之前和学校的邮件往来或课程审核被驳回的记录也一起带上',
     boundaryTitle: '需要提前知道',
@@ -136,11 +137,12 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     packagesTitle: 'Packages and fees',
     packageHead: { name: 'Package', price: 'Fee', visa: 'Visa handled', forWhom: 'For' },
     packages: [
+      { name: 'Exchange consultation', price: 'CNY 500', visa: 'No', forWhom: 'First and second years planning ahead: eligibility, process questions, a first shortlist' },
       { name: 'GIP exchange to Australia', price: 'CNY 3,990', visa: 'Yes', forWhom: 'Monash Australia campus exchange' },
       { name: 'International semester exchange', price: 'CNY 3,990', visa: 'No', forWhom: 'You arrange your own visa' },
       { name: 'International semester exchange with visa', price: 'CNY 4,990', visa: 'Yes', forWhom: 'US, UK, European and other student visas' }
     ],
-    packagesNote: 'All three cover the same planning, units and credit, nomination and follow-up; only the visa differs. You can add visa handling later for CNY 1,000 before the visa is lodged. Payment and responsibilities are set out in the service agreement.',
+    packagesNote: 'The three full-service packages cover the same planning, units and credit, nomination and follow-up; only the visa differs. You can add visa handling later for CNY 1,000 before the visa is lodged. The CNY 500 consultation covers eligibility, your application timeline and deadlines, document guidance and one-to-one questions; it does not include a course map, preference ordering or application tracking. Payment and responsibilities are set out in the service agreement.',
     includedTitle: 'What is included',
     included: [
       'Exchange plan: target semester, field, and the order of your three preferences',
@@ -149,8 +151,8 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       'Visa and compliance: documents, lodgement and follow-up, medical and insurance (by package)',
       'Before you leave: accommodation, departure checklist, reminders to update your Monash enrolment'
     ],
-    trackingTitle: 'Application tracking after you sign up',
-    tracking: 'You get a private service group with one adviser throughout. Preference deadlines, course map, allocation, nomination, host applications, visa and insurance are tracked with our own system and you are reminded in time. Tracking is part of the paid service only.',
+    trackingTitle: 'Application tracking with the full service',
+    tracking: 'Full-service students get a private service group with one adviser throughout, reminders for preference deadlines, course map, allocation, nomination, host applications, visa and insurance, and access to our exchange tracking site to check their application at any time, updated as things change. Tracking is part of the full service only.',
     prepareTitle: 'Before you get in touch',
     prepare: 'Latest transcript and WAM, completed and current units, start year and the semester you want to go, your plans after graduating, and the countries or universities you have in mind. Bring any earlier emails with Monash or rejected course map reviews.',
     boundaryTitle: 'Good to know',
