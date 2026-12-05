@@ -2,6 +2,8 @@
 import { MAMO_ACCOUNT, MAMO_POSTS, MAMO_TOPICS, type MamoPost, type MamoTopic } from '~/data/mamo'
 
 const { $t } = useNuxtApp()
+const { cnReadonly } = useSiteMode()
+const { locale } = useLocale()
 
 // The logo lives in frontend/public/. The extension has to match what the file
 // actually is - it arrived named .png and was a JPEG, which the server would
@@ -138,6 +140,13 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         <span class="visually-hidden" aria-live="polite">{{ copied ? $t('mamo.copied') : '' }}</span>
       </aside>
     </section>
+
+    <!-- The paid exchange service; main site only, see pages/exchange.vue. -->
+    <NuxtLink v-if="!cnReadonly" to="/exchange" class="card exchange-cta">
+      <span class="tiny muted">{{ locale === 'zh' ? '付费服务' : 'Paid service' }}</span>
+      <strong>{{ $t('exchange.title') }}</strong>
+      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配和申请进度追踪 ›' : 'Preference order, course mapping and application tracking ›' }}</span>
+    </NuxtLink>
 
     <section v-if="latest" class="block">
       <h2 class="block-heading">{{ $t('mamo.latest') }}</h2>
@@ -469,4 +478,14 @@ a.post:hover { text-decoration: none; border-color: var(--border-strong); box-sh
   .identity { gap: var(--s3); }
   .avatar { width: 56px; height: 56px; }
 }
+
+.exchange-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s4) var(--s5);
+  margin: var(--s5) 0;
+  color: var(--text);
+}
+.exchange-cta:hover { text-decoration: none; border-color: var(--blue); }
 </style>

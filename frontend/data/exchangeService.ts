@@ -1,0 +1,166 @@
+/**
+ * The paid exchange application and course planning service, offered by
+ * 马莫百科 with 星创途教育. Written from the service handbook (second edition,
+ * December 2026) its author provided; prices and scope follow it.
+ *
+ * This is a paid service and the page says so: it is not Monash information,
+ * and nothing on it is presented as official. It is shown on the main site
+ * only. The China read-only mirror hides /exchange until its ICP filing says a
+ * service promotion is allowed there (frontend/middleware/cn-readonly.global.ts).
+ *
+ * The mini program carries the same text (Waldo0926/monashhub-mini,
+ * miniprogram/data/exchangeService.ts). Change both together.
+ */
+
+export interface ExchangePackage {
+  name: string
+  price: string
+  visa: string
+  forWhom: string
+}
+
+export interface ExchangeServiceCopy {
+  lead: string
+  officialTitle: string
+  officialLead: string
+  officialGuides: string
+  officialPosts: string
+  paidTag: string
+  paidTitle: string
+  problemsTitle: string
+  problems: { title: string; body: string }[]
+  packagesTitle: string
+  packageHead: { name: string; price: string; visa: string; forWhom: string }
+  packages: ExchangePackage[]
+  packagesNote: string
+  includedTitle: string
+  included: string[]
+  trackingTitle: string
+  tracking: string
+  prepareTitle: string
+  prepare: string
+  boundaryTitle: string
+  boundary: string[]
+  contactTitle: string
+  contactLead: string
+  emailLabel: string
+}
+
+export const EXCHANGE_EMAIL = 'XCTadmissions@outlook.com'
+
+export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
+  zh: {
+    lead: '交换最麻烦的往往不是申请本身，而是回来之后学分转不过来、先修接不上、毕业被推迟。这一页先列免费的官方资料，再介绍马莫百科的付费申请服务',
+    officialTitle: '先看官方资料',
+    officialLead: '申请条件、合作院校、截止日期和学分认定，以 Monash Abroad 和接收院校的当期公告为准',
+    officialGuides: '站内收录的官方交换指南',
+    officialPosts: '马莫百科的交换攻略',
+    paidTag: '付费服务 · 由马莫百科与星创途教育提供，与 Monash 无关',
+    paidTitle: '交换申请与课程规划服务',
+    problemsTitle: '主要帮你解决四件事',
+    problems: [
+      {
+        title: '哪些学校真的申得上',
+        body: '不按排名推荐。看你的均分在同专业里的位置、对方开不开你需要的课、开在哪个学期、学分能不能转回来、会不会影响毕业，几件事都对得上才进候选清单'
+      },
+      {
+        title: '三个志愿怎么排',
+        body: '名额按志愿顺序分配，同一所学校报的人超过名额时再按成绩排。所以要根据你的背景、成绩、以后的打算，以及每所学校今年热不热门、多少人申请，把三个志愿拉开梯度，而且每个志愿都要有能匹配的课'
+      },
+      {
+        title: '课怎么排才不影响毕业',
+        body: '按交换之前、交换学期、返校之后直到毕业分段排课，分清哪些课必须留在校内修、哪些适合出去修。剩余学分紧张的同学会单独算一次会不会延毕'
+      },
+      {
+        title: 'CourseMap 怎么交更容易过',
+        body: '逐门比对接收院校课程的大纲、学习目标、考核和学分，给出可以直接提交院系的匹配方案，并备好替换课。被驳回或对方停开，服务期内免费更新'
+      }
+    ],
+    packagesTitle: '服务与费用',
+    packageHead: { name: '服务', price: '费用', visa: '签证办理', forWhom: '适用' },
+    packages: [
+      { name: 'GIP 澳洲交换', price: '¥3,990', visa: '包含', forWhom: '申请 Monash 澳洲校区跨校交换' },
+      { name: '国际学期交换', price: '¥3,990', visa: '不包含', forWhom: '签证由本人或家庭自行办理' },
+      { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等目的国签证' }
+    ],
+    packagesNote: '三档在方案规划、选课与学分、提名申请和全程跟进上完全一样，只差签证。先选不含签证的，之后想代办，递交签证前补 1,000 元即可。付款安排和双方权责以《留学服务协议》为准',
+    includedTitle: '包含哪些内容',
+    included: [
+      '交换方案规划：目标学期、专业方向、三个志愿的梯度和顺序',
+      '课程与学分规划：结合 CourseMap 梳理已修、在读和剩余课程，排查延毕风险',
+      '申请、分配与提名：校内申请材料、分配结果解读、提名和接收院校申请跟进',
+      '签证办理与合规：签证材料、递交和进度跟进、体检和保险（按所选档位）',
+      '行前与后续：住宿、行前准备、Monash 端选课和注册信息更新提醒'
+    ],
+    trackingTitle: '签约后的申请进度追踪',
+    tracking: '签约的同学会进入专属服务群，同一位顾问全程跟进。志愿截止、CourseMap、分配结果、提名、海外院校申请通道、签证和保险这些节点，由我们用自己的追踪系统盯着并主动提醒，不用你自己反复看官网和邮件。这个追踪只提供给付费服务的同学',
+    prepareTitle: '咨询前可以先准备',
+    prepare: '最新成绩单和 WAM、已修与在读课程、入学年份和打算交换的学期、以后的打算（直接工作还是读研、去哪个地区）、想去的国家或学校。之前和学校的邮件往来或课程审核被驳回的记录也一起带上',
+    boundaryTitle: '需要提前知道',
+    boundary: [
+      '交换提名、院校录取、CourseMap 审批、学分认定和签证结果，分别由 Monash、接收院校和目的国决定，我们不承诺结果，只帮你提高通过率、避开能避开的风险',
+      '学校、签证、体检、保险、住宿等第三方费用由学生本人承担，不在服务费里',
+      '项目政策、开课学期和名额会变，一切以申请当期的官方信息为准'
+    ],
+    contactTitle: '联系我们',
+    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和想交换的学期',
+    emailLabel: '邮箱'
+  },
+  en: {
+    lead: 'The hard part of an exchange is usually not the application but what happens after it: credit that does not transfer, prerequisites that no longer line up, a graduation pushed back a semester. This page lists the official information first, then a paid application service run by 马莫百科 (MUM Guide).',
+    officialTitle: 'Start with the official information',
+    officialLead: 'Eligibility, partner universities, deadlines and credit are set by Monash Abroad and each host university. Their current notices are what counts.',
+    officialGuides: 'Official exchange guides indexed on this site',
+    officialPosts: 'MUM Guide exchange articles (Chinese)',
+    paidTag: 'Paid service · run by MUM Guide with Xingchuang Education, not by Monash',
+    paidTitle: 'Exchange application and course planning service',
+    problemsTitle: 'What it sorts out',
+    problems: [
+      {
+        title: 'Which universities you can realistically get',
+        body: 'Not a ranking. Where your WAM sits in your course, whether the host teaches the units you need in your semester, whether the credit comes back, and whether it delays graduation.'
+      },
+      {
+        title: 'How to order your three preferences',
+        body: 'Places go by preference order, then by marks when a university is oversubscribed. The order is built from your background, marks and plans, and how popular each university is this round, and every preference needs units that match.'
+      },
+      {
+        title: 'Which units to take when',
+        body: 'Before, during and after the exchange semester up to graduation, separating the units you must take at Monash from those worth taking abroad, with a check on whether you would graduate late.'
+      },
+      {
+        title: 'A course map that gets approved',
+        body: 'Each host unit compared with yours on syllabus, outcomes, assessment and credit, ready to submit, with replacements. Updated free during the service if it is rejected or a unit is withdrawn.'
+      }
+    ],
+    packagesTitle: 'Packages and fees',
+    packageHead: { name: 'Package', price: 'Fee', visa: 'Visa handled', forWhom: 'For' },
+    packages: [
+      { name: 'GIP exchange to Australia', price: 'CNY 3,990', visa: 'Yes', forWhom: 'Monash Australia campus exchange' },
+      { name: 'International semester exchange', price: 'CNY 3,990', visa: 'No', forWhom: 'You arrange your own visa' },
+      { name: 'International semester exchange with visa', price: 'CNY 4,990', visa: 'Yes', forWhom: 'US, UK, European and other student visas' }
+    ],
+    packagesNote: 'All three cover the same planning, units and credit, nomination and follow-up; only the visa differs. You can add visa handling later for CNY 1,000 before the visa is lodged. Payment and responsibilities are set out in the service agreement.',
+    includedTitle: 'What is included',
+    included: [
+      'Exchange plan: target semester, field, and the order of your three preferences',
+      'Units and credit: your course map, completed and remaining units, the risk of graduating late',
+      'Application, allocation and nomination: the Monash application, allocation results, nomination and the host application',
+      'Visa and compliance: documents, lodgement and follow-up, medical and insurance (by package)',
+      'Before you leave: accommodation, departure checklist, reminders to update your Monash enrolment'
+    ],
+    trackingTitle: 'Application tracking after you sign up',
+    tracking: 'You get a private service group with one adviser throughout. Preference deadlines, course map, allocation, nomination, host applications, visa and insurance are tracked with our own system and you are reminded in time. Tracking is part of the paid service only.',
+    prepareTitle: 'Before you get in touch',
+    prepare: 'Latest transcript and WAM, completed and current units, start year and the semester you want to go, your plans after graduating, and the countries or universities you have in mind. Bring any earlier emails with Monash or rejected course map reviews.',
+    boundaryTitle: 'Good to know',
+    boundary: [
+      'Nomination, admission, course map approval, credit and visas are decided by Monash, the host university and the destination country. Results are not guaranteed.',
+      'University, visa, medical, insurance and accommodation fees are paid by the student and are not part of the service fee.',
+      'Programme rules, unit offerings and places change. The official notices for your round are what count.'
+    ],
+    contactTitle: 'Get in touch',
+    contactLead: 'Add MUM Guide on WeChat or send an email with your course, start year and the semester you want to go.',
+    emailLabel: 'Email'
+  }
+}

@@ -28,7 +28,7 @@ from app.knowledge.repository import (
 )
 
 from crawler.official.fetch import OfficialFetcher, PageResult, _allowed_redirect
-from crawler.official.seeds import SEEDS, Seed
+from crawler.official.seeds import SEEDS, Seed, read_order
 from crawler.sync.pipeline import crawl_job, record
 from crawler.sync.refresh import is_due
 from crawler.throttling.limiter import RateLimit, Throttle
@@ -231,7 +231,9 @@ def main() -> None:
     # --all skips the "checked recently" gate for this run only. It used to
     # clear last_checked instead, so every page the run then failed to read
     # lost the date of its last good read.
-    summary = crawl(seeds, min_interval=max(args.min_interval, 2.0),
+    # Same order as a harvest, so a host that refuses the run part way
+    # through costs the least important pages.
+    summary = crawl(tuple(read_order(seeds)), min_interval=max(args.min_interval, 2.0),
                     transport="relayed" if args.harvest else args.transport, fetcher=fetcher,
                     force=bool(args.all or args.harvest))
     log.info("summary: %s", summary)

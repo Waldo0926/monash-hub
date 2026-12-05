@@ -225,3 +225,25 @@ def test_each_page_is_its_own_gzip_member(tmp_path, monkeypatch):
     again = Scripted()
     harvest.harvest("www.monash.edu.my", str(out), min_interval=0, fetcher=again)
     assert again.asked == [SEEDS[1].url]
+
+
+def test_fee_and_date_pages_are_read_first():
+    """2026-12-02: Monash Malaysia paused the harvest after 85 of 1,466 pages,
+    and the fee pages were near the end of the list, so every fee on the site
+    was marked unverified. They go first now, then the dynamic tier."""
+    from crawler.official.seeds import FIRST_SLUGS, SEEDS_BY_SLUG, read_order
+
+    late = Seed("aaa-stable", f"{MY}/aaa", "A", "support", (), tier="stable")
+    dynamic = Seed("bbb-dynamic", f"{MY}/bbb", "B", "support", (), tier="dynamic")
+    fees = SEEDS_BY_SLUG["malaysia-ugfees"]
+    assert [s.slug for s in read_order([late, dynamic, fees])] == [
+        "malaysia-ugfees", "bbb-dynamic", "aaa-stable"]
+
+    # The list is written out for the harvest machine, which has no database
+    # packages; it has to name the pages the features actually read.
+    from app.knowledge import key_dates, tuition
+
+    used = set(tuition.SOURCES) | {key_dates.CENSUS, key_dates.FINALS, key_dates.ALLOCATE,
+                                   key_dates.WES, key_dates.REENROL_MY, *key_dates.PRINCIPAL.values()}
+    assert set(FIRST_SLUGS) == used
+    assert all(slug in SEEDS_BY_SLUG for slug in FIRST_SLUGS)

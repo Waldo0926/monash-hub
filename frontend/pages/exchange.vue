@@ -1,35 +1,168 @@
 <script setup lang="ts">
+/**
+ * Exchange: the official guides first, then the paid application and course
+ * planning service (frontend/data/exchangeService.ts). The service part is
+ * labelled as paid and as not Monash's, every time it is shown.
+ *
+ * Main site only: the China read-only mirror answers /exchange with a 404 (see
+ * middleware/cn-readonly.global.ts) and leaves it out of the sitemap.
+ */
+import { MAMO_ACCOUNT } from '~/data/mamo'
+import { EXCHANGE_EMAIL, EXCHANGE_SERVICE } from '~/data/exchangeService'
+
 const { $t } = useNuxtApp()
-const { cnReadonly } = useSiteMode()
-const { data } = await useApiFetch<{ topics: { key: string }[] }>('/v1/exchange')
+const { locale } = useLocale()
+const c = computed(() => EXCHANGE_SERVICE[locale.value === 'zh' ? 'zh' : 'en'])
 
 useSeoMeta({
   title: () => $t('exchange.metaTitle'),
-  description:
-    'Monash exchange and study abroad information. Integration with the Monash Abroad Tracker is planned.'
+  description: () => c.value.lead
 })
+
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+async function copyWechat() {
+  try {
+    await navigator.clipboard.writeText(MAMO_ACCOUNT.wechatId)
+    copied.value = true
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => { copied.value = false }, 2000)
+  } catch {
+    copied.value = false
+  }
+}
+onBeforeUnmount(() => clearTimeout(copiedTimer))
 </script>
 
 <template>
-  <div class="container narrow">
+  <div class="container narrow exchange">
     <h1>{{ $t('exchange.title') }}</h1>
-    <div class="card section">
-      <p>{{ $t('exchange.summary') }}</p>
-      <ul>
-        <li v-for="topic in data?.topics || []" :key="topic.key">{{ $t(`exchange.topic.${topic.key}`) }}</li>
+    <p class="lead">{{ c.lead }}</p>
+
+    <section class="card section" aria-labelledby="official-title">
+      <h2 id="official-title">{{ c.officialTitle }}</h2>
+      <p class="small muted">{{ c.officialLead }}</p>
+      <ul class="links">
+        <li><NuxtLink to="/guides?category=exchange">{{ c.officialGuides }}</NuxtLink></li>
+        <li><NuxtLink to="/mamo">{{ c.officialPosts }}</NuxtLink></li>
       </ul>
-      <p class="small">
-        {{ $t('exchange.note') }}
-      </p>
-      <p class="small">
-        <NuxtLink to="/guides?category=exchange">{{ $t('nav.guides') }}</NuxtLink><template v-if="!cnReadonly"> ·
-        <NuxtLink to="/community?category=exchange">{{ $t('nav.community') }}</NuxtLink></template>
-      </p>
-    </div>
+    </section>
+
+    <section class="card section paid" aria-labelledby="paid-title">
+      <p class="tag tiny">{{ c.paidTag }}</p>
+      <h2 id="paid-title">{{ c.paidTitle }}</h2>
+
+      <h3>{{ c.problemsTitle }}</h3>
+      <div class="problems">
+        <div v-for="p in c.problems" :key="p.title" class="problem">
+          <h4>{{ p.title }}</h4>
+          <p class="small">{{ p.body }}</p>
+        </div>
+      </div>
+
+      <h3>{{ c.packagesTitle }}</h3>
+      <div class="scroll-x">
+        <table class="packages">
+          <thead>
+            <tr>
+              <th scope="col">{{ c.packageHead.name }}</th>
+              <th scope="col">{{ c.packageHead.price }}</th>
+              <th scope="col">{{ c.packageHead.visa }}</th>
+              <th scope="col">{{ c.packageHead.forWhom }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in c.packages" :key="row.name">
+              <th scope="row">{{ row.name }}</th>
+              <td class="mono">{{ row.price }}</td>
+              <td>{{ row.visa }}</td>
+              <td>{{ row.forWhom }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tiny muted">{{ c.packagesNote }}</p>
+
+      <h3>{{ c.includedTitle }}</h3>
+      <ul class="small included">
+        <li v-for="item in c.included" :key="item">{{ item }}</li>
+      </ul>
+
+      <h3>{{ c.trackingTitle }}</h3>
+      <p class="small">{{ c.tracking }}</p>
+
+      <h3>{{ c.prepareTitle }}</h3>
+      <p class="small">{{ c.prepare }}</p>
+
+      <h3>{{ c.boundaryTitle }}</h3>
+      <ul class="small muted">
+        <li v-for="item in c.boundary" :key="item">{{ item }}</li>
+      </ul>
+    </section>
+
+    <section id="contact" class="card section contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">{{ c.contactTitle }}</h2>
+      <p class="small">{{ c.contactLead }}</p>
+      <div class="contact-row">
+        <img src="/img/mamo/qr-wechat.png" :alt="$t('mamo.groupQrAlt')" class="qr" width="112" height="112" loading="lazy">
+        <div class="small">
+          <p class="id">
+            <span class="muted">{{ $t('mamo.wechatIdLabel') }}</span>
+            <span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
+            <button type="button" class="copy" @click="copyWechat">{{ copied ? $t('mamo.copied') : $t('mamo.copy') }}</button>
+          </p>
+          <p class="id">
+            <span class="muted">{{ c.emailLabel }}</span>
+            <a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
+          </p>
+        </div>
+      </div>
+      <span class="visually-hidden" aria-live="polite">{{ copied ? $t('mamo.copied') : '' }}</span>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.narrow { max-width: 720px; }
-.section { padding: var(--s5); }
+.narrow { max-width: 820px; }
+.lead { color: var(--muted); margin-bottom: var(--s5); }
+.section { padding: var(--s5); margin-bottom: var(--s5); }
+.section h2 { margin-top: 0; }
+.section h3 { margin: var(--s5) 0 var(--s2); font-size: 1rem; }
+.links { margin: var(--s3) 0 0; padding-left: 1.2em; }
+.tag {
+  display: inline-block;
+  margin: 0 0 var(--s3);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.problems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s3);
+}
+.problem {
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.problem h4 { margin: 0 0 var(--s1); font-size: 0.95rem; }
+.problem p { margin: 0; }
+.packages { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.packages th, .packages td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.packages thead th { color: var(--muted); font-weight: 600; }
+.included { padding-left: 1.2em; }
+.contact-row { display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; margin-top: var(--s3); }
+.qr { border-radius: 8px; border: 1px solid var(--border); }
+.id { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s2); }
+.copy {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+.copy:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 </style>

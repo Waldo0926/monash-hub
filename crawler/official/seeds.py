@@ -592,3 +592,38 @@ SEEDS += tuple(
 )
 
 SEEDS_BY_SLUG = {seed.slug: seed for seed in SEEDS}
+
+#: Pages a structured feature is built from: the Malaysia fee table and the key
+#: dates. A harvest reads them before anything else. On 2026-12-02 Monash
+#: Malaysia turned the harvest away after 85 of its 1,466 due pages, and the two
+#: fee pages sat near the end of an alphabetical list, so every fee on the site
+#: was marked unverified. Must match app.knowledge.tuition.SOURCES and the slugs
+#: in app.knowledge.key_dates (backend/tests/test_official_harvest.py checks).
+#: Written out here because the harvest machine has no database packages, and
+#: importing those modules would need them.
+FIRST_SLUGS: tuple[str, ...] = (
+    "malaysia-ugfees",
+    "malaysia-pgfees",
+    "census-dates",
+    "malaysia-principal-dates-for-monash-university-malay",
+    "malaysia-re-enrol",
+    "principal-dates",
+    "final-assessment-dates",
+    "allocate-dates",
+    "dates-wes-access",
+)
+_TIER_ORDER = {"dynamic": 0, "medium": 1, "stable": 2}
+
+
+def read_order(seeds: list[Seed] | tuple[Seed, ...]) -> list[Seed]:
+    """The order to read pages in when a run may be cut short.
+
+    FIRST_SLUGS, then the dynamic tier (dates, admissions notices), then the
+    rest. Within a group the seed list's own order is kept.
+    """
+    def key(seed: Seed) -> tuple[int, int, int]:
+        if seed.slug in FIRST_SLUGS:
+            return (0, FIRST_SLUGS.index(seed.slug), 0)
+        return (1, 0, _TIER_ORDER.get(seed.tier, 1))
+
+    return sorted(seeds, key=key)
