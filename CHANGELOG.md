@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-07: optional Cloudflare Web Analytics beacon
+
+- Added optional cookie-free Cloudflare Web Analytics support via `NUXT_PUBLIC_CF_ANALYTICS_TOKEN` (`frontend/utils/analytics.ts`, `frontend/app.vue`, `docker-compose.yml`). When unset or in China read-only mode, no analytics script is rendered.
+- 新增可选的无Cookie Cloudflare Web Analytics接入（环境变量`NUXT_PUBLIC_CF_ANALYTICS_TOKEN`），未配置或国内只读模式下自动跳过，不加载外部脚本。
+
 ## 2026-12-06: frontend design overhaul, dark mode, Cmd+K search and mobile fixes
 
 - Typography and tokens: trimmed Google Fonts from five families to two (`Source Serif 4` and `IBM Plex Sans`), using local system CJK fonts and `tabular-nums` instead of a third monospace webfont. Consolidated body sizes onto a four-step token scale (`--text-heading`, `--text-body`, `--text-sm`, `--text-xs`, with a `13px` floor above the fold), removed non-input `ALL CAPS` micro-labels, centralized remaining hardcoded CSS hex colours into `assets/css/tokens.css`, and added global `prefers-reduced-motion` support.
