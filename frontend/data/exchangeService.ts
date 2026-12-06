@@ -125,7 +125,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       },
       {
         name: '学分减免申诉',
-        price: '¥500',
+        price: '按情况评估',
         summary: '适合首次学分减免被驳回，或只批了泛选修学分想争取指定课程豁免的同学',
         deliverables: '核查驳回原因，协助补充原课程大纲、学习目标对照说明与申诉阐述材料'
       },
@@ -134,12 +134,6 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
         price: '按情况评估',
         summary: '梳理马来西亚校区校内转专业或转去澳洲校区的WAM门槛、先修条件与已修学分折算',
         deliverables: '给出转入前后剩余学期排课方案、延毕风险排查与申请时间节点提醒'
-      },
-      {
-        name: '专业课程预习资料',
-        price: '¥299/门',
-        summary: '面向即将修读核心专业课的新生或转专业同学，提前了解课程结构与考核节奏',
-        deliverables: '按单门课程提供结构化学习重点与复习参考资料'
       }
     ],
     otherServicesNote: '学分减免、申诉及转校区审批结果均由学校院系决定，我们不承诺通过率。咨询前请准备最新成绩单、原课程英文大纲及目标专业代码',
@@ -212,7 +206,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       },
       {
         name: 'Credit exemption appeal',
-        price: 'CNY 500',
+        price: 'Custom quote',
         summary: 'For rejected credit applications or cases where only unspecified elective credit was granted.',
         deliverables: 'Reviews refusal reasons and prepares structured syllabus alignment and appeal notes.'
       },
@@ -221,12 +215,6 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
         price: 'Custom quote',
         summary: 'Maps WAM and prerequisite thresholds, credit carry-over and remaining semesters when switching majors or transferring from Malaysia to Australia.',
         deliverables: 'Semester-by-semester progression plan, graduation timing check and key intake deadlines.'
-      },
-      {
-        name: 'Unit prep study pack',
-        price: 'CNY 299 / unit',
-        summary: 'Structured overview of core concepts and assessment rhythm for students preparing ahead of a new core unit.',
-        deliverables: 'Per-unit preparation notes and topic checklists.'
       }
     ],
     otherServicesNote: 'All credit, appeal and transfer decisions are made solely by the university faculty. Bring your transcript, English syllabi and target course code when reaching out.',
