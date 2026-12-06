@@ -99,3 +99,83 @@ jobs:
           # run goes through the public hostname and nginx, and checks that the
           # commit the site reports is the one this workflow deployed.
           deployment/smoke.sh --base https://monashhub.secureview.tech --commit "$DEPLOY_SHA"
+
+  deploy-cn:
+    name: Deploy China mainland read-only site
+    needs: deploy
+    if: >-
+      vars.CN_AUTO_DEPLOY == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production-cn
+    env:
+      DEPLOY_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+      CN_DEPLOY_HOST: ${{ secrets.CN_DEPLOY_HOST }}
+      CN_DEPLOY_USER: ${{ secrets.CN_DEPLOY_USER }}
+      CN_DEPLOY_PORT: ${{ secrets.CN_DEPLOY_PORT }}
+      CN_DEPLOY_SSH_KEY: ${{ secrets.CN_DEPLOY_SSH_KEY }}
+      CN_DEPLOY_KNOWN_HOSTS: ${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}
+      CN_SITE_URL: ${{ vars.CN_SITE_URL }}
+
+    steps:
+      - name: Check out the commit being deployed
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - name: Validate CN deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in CN_DEPLOY_HOST CN_DEPLOY_USER CN_DEPLOY_SSH_KEY CN_DEPLOY_KNOWN_HOSTS; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error::Missing required CN deployment secret(s): %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+      - name: Prepare SSH for CN host
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$CN_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/monash-hub-cn-deploy-key"
+          chmod 600 "$RUNNER_TEMP/monash-hub-cn-deploy-key"
+          printf '%s\n' "$CN_DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy the tested commit on the CN server
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::No commit to deploy (DEPLOY_SHA='$DEPLOY_SHA')"
+            exit 1
+          fi
+          port="${CN_DEPLOY_PORT:-22}"
+          ssh \
+            -i "$RUNNER_TEMP/monash-hub-cn-deploy-key" \
+            -p "$port" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            "$CN_DEPLOY_USER@$CN_DEPLOY_HOST" \
+            "/opt/monash-hub/repo/deployment/deploy-cn.sh $DEPLOY_SHA"
+
+      - name: Verify public CN hostname when configured
+        if: env.CN_SITE_URL != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          health="$(curl -fsS "${CN_SITE_URL%/}/api/health")"
+          echo "$health"
+          grep -q "$DEPLOY_SHA" <<<"$health"
