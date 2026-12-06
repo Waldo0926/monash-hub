@@ -103,13 +103,14 @@ PARENTS_PUBLIC_DATA: dict = {
         {"label": "海外合作校", "value": "140所"},
     ],
     "degreePoints": [
-        "马来西亚校区属于澳洲主校的直属海外校区，与主校采用统一课程大纲与评分标准",
-        "毕业颁发与澳洲主校一致的学位证书，可按中国教育部留学服务中心（中留服）规定办理国（境）外学历学位认证",
+        "马来西亚校区属于澳洲主校的直属海外校区，所有校区采用统一课程大纲与评分标准",
+        "毕业证书写的是Monash University，不写Malaysia，由澳洲TEQSA质量保证并获马来西亚MQA认可",
+        "回国可按中国教育部留学服务中心（中留服）规定办理国（境）外学历学位认证",
         "马来西亚校区具备自行审核课程资格，在马来西亚高教部SETARA评级中获评最高级Competitive",
     ],
     "rankings": [
         {"name": "QS世界大学排名", "year": "2027", "place": "第31位"},
-        {"name": "U.S. News全球最佳大学排名", "year": "2026-2027", "place": "第38位"},
+        {"name": "U.S. News全球最佳大学排名", "year": "2026至2027", "place": "第38位"},
         {"name": "泰晤士高等教育世界大学排名（THE）", "year": "2027", "place": "第61位"},
         {"name": "软科世界大学学术排名（ARWU）", "year": "2026", "place": "第76位"},
     ],
@@ -131,6 +132,117 @@ PARENTS_PUBLIC_DATA: dict = {
             "each": "听力、阅读、写作、口语每项不低于6.5",
         },
     ],
+    "englishTests": [
+        {
+            "who": "大部分本科专业",
+            "ieltsOverall": "6.5",
+            "ieltsEach": "听、读、写、说每项不低于6.0",
+            "pteOverall": "58",
+            "pteEach": "听、读、写、说每项不低于50",
+            "toeflOverall": "4（旧制79）",
+            "toeflEach": "2026年1月21日起：听3、读3.5、写4.5、说3.5",
+        },
+        {
+            "who": "人类营养学士",
+            "ieltsOverall": "6.5",
+            "ieltsEach": "听、读不低于6.5；写、说不低于6.0",
+            "pteOverall": "58",
+            "pteEach": "听、读不低于58；写、说不低于50",
+            "toeflOverall": "4（旧制79）",
+            "toeflEach": "2026年1月21日起：听4.5、读4、写4.5、说3.5",
+        },
+        {
+            "who": "医学学士与医学博士",
+            "ieltsOverall": "7.0",
+            "ieltsEach": "听、读、写、说每项不低于6.5",
+            "pteOverall": "65",
+            "pteEach": "听、读、写、说每项不低于58",
+            "toeflOverall": "4.5（旧制94）",
+            "toeflEach": "2026年1月21日起：听4.5、读4、写5、说4",
+        },
+    ],
+    "englishNotes": [
+        "除雅思外，同样认可PTE Academic、托福iBT与剑桥C1/C2，并非只能考雅思",
+        "重要提醒：不接受PTE Academic Online与托福家庭版（Home Edition），仅认线下考点机考",
+        "学校层面成绩有效期3年；马来西亚政府/签证层面按2年核对，具体以申请时学校通知为准",
+        "也可通过全英文高中/大学学历或读完Monash English语言班满足英语要求",
+    ],
+    "intakeTimeline": [
+        {
+            "intake": "2月入学",
+            "tag": "专业最全",
+            "note": "所有本科专业开放，药学、医学等部分专业仅2月或2/7月招生",
+        },
+        {
+            "intake": "7月入学",
+            "tag": "主入学季",
+            "note": "绝大多数本科专业开放，适合国际课程或预科毕业生衔接",
+        },
+        {
+            "intake": "10月入学",
+            "tag": "高考当年衔接",
+            "note": "商科、计算机、文科与多数工程/理学开放，6月高考出分后可冲当年10月或次年2月",
+        },
+    ],
+    "pathways": [
+        {
+            "name": "大学预科（MUFY）",
+            "duration": "9至11个月",
+            "note": "相当于澳洲12年级，在双威学院吉隆坡/新山及国内成都均有开设，读完按成绩升读本科",
+        },
+        {
+            "name": "高等教育文凭（国际大一 DHES）",
+            "duration": "1年制",
+            "note": (
+                "高考60%起，校内修读大一课程，"
+                "达标衔接文科、商科、IT或理学本科二年级（不含工程）"
+            ),
+        },
+    ],
+    "budgetSummary": [
+        {
+            "label": "商科 / 文科 / 计算机（3年）",
+            "annualTotal": "约13至16万元/年",
+            "fullTotal": "3年约39至48万元",
+            "detail": "含6%服务税学费约9.4至10.1万/年 + 食宿生活费约3.5至5.5万/年",
+        },
+        {
+            "label": "工程学士（4年荣誉学位）",
+            "annualTotal": "约15.5至17.5万元/年",
+            "fullTotal": "4年约62至70万元",
+            "detail": "含6%服务税学费约11.9万/年 + 食宿生活费约3.5至5.5万/年",
+        },
+    ],
+    "scholarships": [
+        {
+            "name": "High Achiever Award",
+            "amount": "每年减免RM10,000",
+            "note": "高中成绩优异新生自动评估（免单独申请），医学与药学不适用",
+        },
+        {
+            "name": "Female in Engineering Scholarship",
+            "amount": "首年减免RM6,000",
+            "note": "面向工程学士女生，自动评估，每季名额有限（2/7月各7名、10月6名）",
+        },
+        {
+            "name": "Pharmacy Excellence Scholarship",
+            "amount": "学费减免25%或50%",
+            "note": "面向药学（荣誉）新生，需单独申请，每年1月31日截止",
+        },
+    ],
+    "campusSafety": {
+        "residences": (
+            "Waterfront Residence、Sun-U Residence、Sun-U Apartment"
+            "（双威集团管理，步行可达）"
+        ),
+        "healthNote": "校内健康中心周一至周五8:30至17:30有注册护士，另配免费保密心理咨询师",
+        "insuranceNote": "全体学生含团体意外险，持学生签的国际生统一配备医疗保险",
+        "securityHotline": "+603 5514 6333",
+        "privacyNote": (
+            "依马来西亚PDPA个人资料保护法，未经学生授权学校不会向第三方（含家长）"
+            "披露成绩与学业进度；如需查询可由学生签署披露授权书"
+        ),
+    },
     "entryHighlights": [
         {
             "school": "商科 / 文学与传媒",

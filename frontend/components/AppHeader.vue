@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { OPEN_ASSISTANT } from '~/utils/assistant'
-
 const OPEN_PALETTE = 'monashhub:open-command-palette'
 
 // A missing avatar file must not leave a broken-image icon in the header. It
@@ -18,7 +16,6 @@ const zh = computed(() => locale.value === 'zh')
 const isHome = computed(() => route.path === '/')
 const scrolled = ref(false)
 const showHeaderSearch = computed(() => !isHome.value || scrolled.value)
-const showAsk = computed(() => !cnReadonly.value && route.path !== '/search')
 
 function onScroll() {
   scrolled.value = window.scrollY > 180
@@ -60,10 +57,6 @@ const initial = computed(() => (Array.from(user.value?.nickname?.trim() || '')[0
 
 function openPalette() {
   if (import.meta.client) window.dispatchEvent(new Event(OPEN_PALETTE))
-}
-
-function openAssistant() {
-  if (import.meta.client) window.dispatchEvent(new Event(OPEN_ASSISTANT))
 }
 </script>
 
@@ -114,17 +107,6 @@ function openAssistant() {
           <PlanIcon name="search" :size="15" />
           <span class="cmd-placeholder">{{ zh ? '搜索…' : 'Search…' }}</span>
           <kbd class="cmd-kbd">⌘K</kbd>
-        </button>
-
-        <button
-          v-if="showAsk"
-          type="button"
-          class="ask-trigger"
-          :aria-label="$t('assistant.open')"
-          @click="openAssistant"
-        >
-          <PlanIcon name="chat" :size="16" />
-          <span class="ask-label">{{ $t('assistant.fab') }}</span>
         </button>
 
         <!-- One compact tray for theme, language and account. -->
@@ -313,29 +295,6 @@ function openAssistant() {
   line-height: 1.3;
 }
 
-.ask-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
-}
-.ask-trigger:hover {
-  border-color: var(--brand);
-  background: var(--blue-50);
-  color: var(--brand-700);
-}
-
 .account {
   display: flex;
   align-items: center;
@@ -427,8 +386,6 @@ function openAssistant() {
   .brand { gap: 6px; font-size: 0.95rem; }
   .brand :deep(svg) { width: 24px; height: 24px; }
   .utility { gap: 6px; }
-  .ask-trigger { width: 34px; height: 34px; padding: 0; justify-content: center; }
-  .ask-label { display: none; }
   .account { padding: 2px; gap: 0; }
   .icon-btn { width: 30px; height: 30px; }
   .chip { height: 30px; padding: 0 10px; }

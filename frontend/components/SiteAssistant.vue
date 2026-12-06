@@ -273,8 +273,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="!hidden && open" class="assistant site-assistant">
+  <div v-if="!hidden" class="assistant site-assistant">
+    <button
+      v-show="!open"
+      ref="fab"
+      type="button"
+      class="fab"
+      :aria-label="$t('assistant.open')"
+      aria-controls="site-assistant"
+      :aria-expanded="open"
+      @click="show"
+    >
+      <PlanIcon name="chat" :size="20" />
+      <span class="fab-label">{{ $t('assistant.fab') }}</span>
+    </button>
+
     <section
+      v-if="open"
       id="site-assistant"
       class="panel"
       role="dialog"
@@ -468,6 +483,30 @@ onBeforeUnmount(() => {
 /* Above the page and the phone tab bar (z-index 30), below dialogs (50). */
 .assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 42; }
 
+.fab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 50px;
+  padding: 0 var(--s5) 0 var(--s4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--text-inverse);
+  font: 600 0.95rem var(--font);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+}
+.fab:hover {
+  background: var(--ink-700);
+  transform: translateY(-1px);
+}
+.fab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -641,11 +680,17 @@ onBeforeUnmount(() => {
 /* The tab bar is at the bottom below 1180px: 56px plus the safe area. */
 @media (max-width: 1180px) {
   .assistant { right: var(--s4); bottom: calc(56px + var(--s3) + env(safe-area-inset-bottom)); }
+  .fab { min-height: 46px; }
   .panel { height: min(640px, calc(100dvh - var(--header-h) - 56px - 2 * var(--s5))); }
 }
 
 /* A phone gets the whole screen, or the answer has no room. */
 @media (max-width: 640px) {
+  .fab {
+    min-height: 44px;
+    padding: 0 var(--s4) 0 var(--s3);
+    font-size: 0.9rem;
+  }
   .assistant:has(.panel) { inset: 0; }
   .panel {
     width: 100%;
@@ -653,6 +698,16 @@ onBeforeUnmount(() => {
     border: 0;
     border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+</style>
+
+<style>
+/* The calculator's summary bar (pages/marks.vue) rides on the tab bar below
+   1100px while it is showing, so the floating button moves up out of its way. */
+@media (max-width: 1100px) {
+  body:has(.dock) .site-assistant:not(:has(.panel)) {
+    bottom: calc(56px + 76px + env(safe-area-inset-bottom));
   }
 }
 </style>

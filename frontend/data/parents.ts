@@ -72,21 +72,102 @@ export const ENGLISH_SOURCE: ParentSource = {
 }
 
 /**
- * IELTS (Academic) scores for undergraduate entry, typed in from the English
- * Proficiency Tests page. Only IELTS is listed: it is the test families in
- * China ask about, and the page links the original for TOEFL, PTE and Cambridge.
- * `each` is the lowest band allowed in the skills named; the page gives one
- * number per skill, and they are grouped here where they are equal.
+ * English proficiency test scores for undergraduate entry, verified from the
+ * official Monash Malaysia English Proficiency Tests page.
+ * Includes IELTS Academic, PTE Academic, and TOEFL iBT (from 21 January 2026).
  */
+export interface EnglishTestRow {
+  who: string
+  ieltsOverall: string
+  ieltsEach: string
+  pteOverall: string
+  pteEach: string
+  toeflOverall: string
+  toeflEach: string
+}
+
 export const ENGLISH_TESTS = {
   url: 'https://www.monash.edu.my/study/entry-requirements/english/tests',
-  checked: '2026-11-17',
+  checked: '2026-11-16',
   ielts: [
-    { who: '大部分本科专业', overall: '6.5', each: '听力、阅读、写作、口语每项不低于 6.0' },
-    { who: '人类营养学士', overall: '6.5', each: '听力、阅读不低于 6.5，写作、口语不低于 6.0' },
-    { who: '医学学士和医学博士', overall: '7.0', each: '听力、阅读、写作、口语每项不低于 6.5' }
-  ]
+    { who: '大部分本科专业', overall: '6.5', each: '听力、阅读、写作、口语每项不低于6.0' },
+    { who: '人类营养学士', overall: '6.5', each: '听力、阅读不低于6.5，写作、口语不低于6.0' },
+    { who: '医学学士和医学博士', overall: '7.0', each: '听力、阅读、写作、口语每项不低于6.5' }
+  ],
+  pte: [
+    { who: '大部分本科专业', overall: '58', each: '听力、阅读、写作、口语每项不低于50' },
+    { who: '人类营养学士', overall: '58', each: '听力、阅读不低于58，写作、口语不低于50' },
+    { who: '医学学士和医学博士', overall: '65', each: '听力、阅读、写作、口语每项不低于58' }
+  ],
+  rows: [
+    {
+      who: '大部分本科专业',
+      ieltsOverall: '6.5',
+      ieltsEach: '听、读、写、说每项不低于6.0',
+      pteOverall: '58',
+      pteEach: '听、读、写、说每项不低于50',
+      toeflOverall: '4（旧制79）',
+      toeflEach: '2026年1月21日起：听3、读3.5、写4.5、说3.5（旧制听12、读13、写21、说18）'
+    },
+    {
+      who: '人类营养学士',
+      ieltsOverall: '6.5',
+      ieltsEach: '听、读不低于6.5；写、说不低于6.0',
+      pteOverall: '58',
+      pteEach: '听、读不低于58；写、说不低于50',
+      toeflOverall: '4（旧制79）',
+      toeflEach: '2026年1月21日起：听4.5、读4、写4.5、说3.5（旧制听20、读19、写21、说18）'
+    },
+    {
+      who: '医学学士和医学博士',
+      ieltsOverall: '7.0',
+      ieltsEach: '听、读、写、说每项不低于6.5',
+      pteOverall: '65',
+      pteEach: '听、读、写、说每项不低于58',
+      toeflOverall: '4.5（旧制94）',
+      toeflEach: '2026年1月21日起：听4.5、读4、写5、说4（旧制听20、读19、写24、说20）'
+    }
+  ] as EnglishTestRow[]
 }
+
+export const INTAKE_TIMELINE = [
+  {
+    intake: '2月入学',
+    tag: '专业最全',
+    note: '全部本科专业均开放，药学、生物医学工程等一年仅此一季或2/7两季的专业需赶2月入学'
+  },
+  {
+    intake: '7月入学',
+    tag: '主入学季',
+    note: '绝大多数本科专业开放，适合国际课程（A-Level/IB/OSSD）或已完成预科的学生'
+  },
+  {
+    intake: '10月入学',
+    tag: '高考当年衔接',
+    note: '商科、计算机、文科与大部分工程/理学开放，国内高三生6月高考出分后可衔接当年10月或次年2月'
+  }
+]
+
+export const BUDGET_OVERVIEW = [
+  {
+    label: '商科 / 文科 / 计算机（3年制）',
+    annualTotal: '约13至16万元/年',
+    fullTotal: '3年总计约39至48万元',
+    detail: '含6%服务税学费约9.4至10.1万元/年，加上吉隆坡双威地区食宿生活费约3.5至5.5万元/年'
+  },
+  {
+    label: '工程学士（4年荣誉学位）',
+    annualTotal: '约15.5至17.5万元/年',
+    fullTotal: '4年总计约62至70万元',
+    detail: '含6%服务税学费约11.9万元/年，加上当地食宿生活费约3.5至5.5万元/年'
+  },
+  {
+    label: '首次学生签证与医保（EMGS）',
+    annualTotal: '约4,150元（首年）',
+    fullTotal: 'RM2,515（含12个月医保）',
+    detail: '签证与保险不收6%服务税，第二年起只需办理续签，费用低于首年'
+  }
+]
 
 /**
  * Entry scores for every undergraduate degree at the Malaysia campus, typed in
