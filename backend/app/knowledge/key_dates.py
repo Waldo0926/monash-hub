@@ -52,6 +52,9 @@ FINALS = "final-assessment-dates"
 ALLOCATE = "allocate-dates"
 WES = "dates-wes-access"
 REENROL_MY = "malaysia-re-enrol"
+SUMMARY = "dates-summary-dates"
+FEES_AU = "fee-payment-dates"
+ME_MY_2027 = "malaysia-me-intake-monash-english-me-2027"
 PRINCIPAL = {
     "malaysia": "malaysia-principal-dates-for-monash-university-malay",
     "australia": "principal-dates",
@@ -149,6 +152,9 @@ def parse_census(rows: list[list[str]], source: str = CENSUS) -> list[KeyDate]:
         census = parse_range(row[2])
         if not code or not census:
             continue
+        period_span = parse_range(row[1])
+        if period_span:
+            out.append(KeyDate(period_span[0], None, "teaching_start", source, code))
         out.append(KeyDate(census[0], None, "census", source, code))
         for kind, cell in (("withdraw", row[4]), ("teaching_end", row[5])):
             parsed = parse_range(cell)
@@ -167,10 +173,311 @@ def parse_finals(rows: list[list[str]], source: str = FINALS) -> list[KeyDate]:
         code = _period_code(row[0])
         if not code:
             continue
-        for kind, cell in (("swot_vac", row[1]), ("exams", row[3]), ("results", row[4])):
+        for kind, cell in (
+            ("swot_vac", row[1]),
+            ("exam_timetable", row[2]),
+            ("exams", row[3]),
+            ("results", row[4]),
+        ):
             parsed = parse_range(cell)
             if parsed:
                 out.append(KeyDate(parsed[0], parsed[1], kind, source, code))
+    return out
+
+
+_DEFERRED_TT_ITEM = re.compile(
+    r"^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+for\s+.*?\(([A-Z0-9]+(?:-[A-Z0-9]+)+)\)",
+    re.I,
+)
+
+
+def parse_finals_blocks(blocks: list[dict], source: str = FINALS) -> list[KeyDate]:
+    """Read final, deferred/supplementary, and rescheduled exam dates from finals page blocks."""
+    out: list[KeyDate] = []
+    section = "finals"
+    for block in blocks:
+        btype = block.get("type")
+        if btype == "heading":
+            text = (block.get("text") or "").strip().lower()
+            if "rescheduled deferred" in text:
+                section = "rescheduled"
+            elif "deferred and supplementary" in text:
+                section = "deferred"
+            elif text == "final assessments":
+                section = "finals"
+            continue
+        if btype == "list" and section == "deferred":
+            for item in block.get("items") or []:
+                line = " ".join("".join(sp.get("text", "") for sp in item).split())
+                m = _DEFERRED_TT_ITEM.search(line)
+                if not m:
+                    continue
+                parsed = parse_range(m[1])
+                if parsed:
+                    out.append(KeyDate(parsed[0], None, "deferred_timetable", source, m[2]))
+            continue
+        if btype != "table":
+            continue
+        rows = block.get("rows") or []
+        if section == "finals":
+            out += parse_finals(rows, source)
+        elif section == "deferred":
+            for row in rows:
+                if len(row) != 3:
+                    continue
+                code = _period_code(row[0])
+                parsed = parse_range(row[1])
+                if code and parsed:
+                    out.append(KeyDate(parsed[0], parsed[1], "deferred_exams", source, code))
+        elif section == "rescheduled":
+            for row in rows:
+                if len(row) != 3:
+                    continue
+                codes = _CODE.findall(row[0] or "")
+                parsed = parse_range(row[2])
+                if codes and parsed:
+                    for code in codes:
+                        out.append(
+                            KeyDate(parsed[0], parsed[1], "rescheduled_exams", source, code)
+                        )
+    return out
+
+
+def parse_summary_dates(blocks: list[dict], source: str = SUMMARY) -> list[KeyDate]:
+    """Orientation and mid-semester break windows from the 3-year Semester dates summary."""
+    out: list[KeyDate] = []
+    years: list[int] = []
+    for block in blocks:
+        if block.get("type") == "heading":
+            found = [int(y) for y in re.findall(r"\b(20\d{2})\b", block.get("text") or "")]
+            if len(found) == 2 and 1 <= found[1] - found[0] <= 4:
+                years = list(range(found[0], found[1] + 1))
+            continue
+        if block.get("type") != "table" or not years:
+            continue
+        mid_break_seen = 0
+        for row in block.get("rows") or []:
+            if len(row) < 1 + len(years):
+                continue
+            label = " ".join((row[0] or "").split()).lower()
+            kind: str | None = None
+            period: str | None = None
+            if label == "orientation":
+                kind, period = "orientation", "S1-01"
+            elif "orientation" in label and "mid-year" in label:
+                kind, period = "orientation", "S2-01"
+            elif label == "mid-semester break":
+                mid_break_seen += 1
+                kind = "mid_break"
+                period = "S1-01" if mid_break_seen == 1 else "S2-01"
+            if not kind:
+                continue
+            for idx, yr in enumerate(years):
+                cell = (row[idx + 1] or "").strip()
+                if not cell:
+                    continue
+                parsed = parse_range(cell if re.search(r"20\d{2}", cell) else f"{cell} {yr}")
+                if parsed:
+                    out.append(KeyDate(parsed[0], parsed[1], kind, source, period))
+    return out
+
+
+_MONTH_DAY_RE = re.compile(r"^(\d{1,2})\s+([A-Za-z]{3,9})$")
+
+
+def parse_fee_payment_au(
+    tables: list[list[list[str]]], source: str = FEES_AU, around: int = 2026
+) -> list[KeyDate]:
+    """Australia semester fee due dates from fee-payment-dates."""
+    out: list[KeyDate] = []
+    for rows in tables:
+        for row in rows:
+            if len(row) != 2:
+                continue
+            left_lines = [line.strip() for line in (row[0] or "").splitlines() if line.strip()]
+            right_lines = [line.strip() for line in (row[1] or "").splitlines() if line.strip()]
+            if len(left_lines) != len(right_lines):
+                continue
+            for label, day_text in zip(left_lines, right_lines, strict=True):
+                code = _period_code(label)
+                if code not in ("S1-01", "S2-01"):
+                    continue
+                m = _MONTH_DAY_RE.fullmatch(day_text)
+                if not m or not _month(m[2]):
+                    continue
+                for yr in (around, around + 1):
+                    try:
+                        d = date(yr, _month(m[2]), int(m[1]))
+                    except ValueError:
+                        continue
+                    out.append(KeyDate(d, None, "fees_due", source, code))
+    return out
+
+
+_ME_COHORTS = (
+    (1, "20-week Feb"),
+    (2, "20-week Aug"),
+    (3, "10-week May"),
+    (4, "10-week Oct"),
+)
+
+
+def parse_me_malaysia(tables: list[list[list[str]]], source: str = ME_MY_2027) -> list[KeyDate]:
+    """Monash English (Malaysia) 2027 intake commencement and international deadlines."""
+    out: list[KeyDate] = []
+    for rows in tables:
+        for row in rows:
+            if len(row) < 5:
+                continue
+            label = " ".join((row[0] or "").split()).lower()
+            kind: str | None = None
+            if "application deadline for international students" in label:
+                kind = "me_apply_close"
+            elif "application deadline for student visa" in label:
+                kind = "me_visa_close"
+            elif "commencement date" in label:
+                kind = "me_start"
+            if not kind:
+                continue
+            for col_idx, cohort in _ME_COHORTS:
+                parsed = parse_range(row[col_idx])
+                if parsed:
+                    out.append(KeyDate(parsed[0], parsed[1], kind, source, "ME", name=cohort))
+    return out
+
+
+def _matches_campus_round(text: str, campus: str) -> bool:
+    low = text.lower()
+    has_my = "malaysia" in low
+    has_au = "australia" in low
+    if not has_my and not has_au:
+        return True
+    return has_my if campus == "malaysia" else has_au
+
+
+def _grad_round_name(text: str, campus: str) -> str | None:
+    low = text.lower()
+    if campus == "malaysia":
+        if "april" in low:
+            return "April"
+        if "november" in low:
+            return "November"
+    else:
+        if "may" in low:
+            return "May"
+        if "september" in low or "october" in low:
+            return "Sep/Oct"
+    return None
+
+
+def parse_principal_milestones(
+    tables: list[list[list[str]]], source: str, around: int, campus: str
+) -> list[KeyDate]:
+    """Academic milestones from principal-dates tables (fees, add-unit, breaks, graduation)."""
+    periods = PERIODS[campus]
+    out: list[KeyDate] = []
+    open_spans: dict[tuple[str, str | None, str | None], date] = {}
+
+    for rows in tables:
+        year = _infer_year(rows, around)
+        if year is None:
+            continue
+        for day, _, raw in _walk(rows, year):
+            text = " ".join((raw or "").split())
+            low = text.lower()
+            code = _period_code(text)
+
+            if low.startswith("fees due:") and code in periods:
+                out.append(KeyDate(day, None, "fees_due", source, code))
+                continue
+            if low.startswith("last day to add on-campus units:") and code in periods:
+                out.append(KeyDate(day, None, "add_unit", source, code))
+                continue
+            if (
+                campus == "malaysia"
+                and low.startswith("course transfers to monash australia:")
+                and code in periods
+            ):
+                if "applications open" in low:
+                    out.append(KeyDate(day, None, "transfer_open", source, code))
+                elif "applications close" in low:
+                    out.append(KeyDate(day, None, "transfer_close", source, code))
+                continue
+            if low.startswith("graduation applications open:") and _matches_campus_round(
+                text, campus
+            ):
+                out.append(
+                    KeyDate(
+                        day,
+                        None,
+                        "graduation_apply_open",
+                        source,
+                        name=_grad_round_name(text, campus),
+                    )
+                )
+                continue
+            if low.startswith("graduation applications close:") and _matches_campus_round(
+                text, campus
+            ):
+                out.append(
+                    KeyDate(
+                        day,
+                        None,
+                        "graduation_apply_close",
+                        source,
+                        name=_grad_round_name(text, campus),
+                    )
+                )
+                continue
+            if low.startswith("graduation ceremonies start:") and _matches_campus_round(
+                text, campus
+            ):
+                rname = _grad_round_name(text, campus)
+                open_spans[("graduation_ceremony", None, rname)] = day
+                continue
+            if low.startswith("graduation ceremonies end:") and _matches_campus_round(text, campus):
+                rname = _grad_round_name(text, campus)
+                start = open_spans.pop(("graduation_ceremony", None, rname), None)
+                out.append(
+                    KeyDate(
+                        start or day,
+                        day if start else None,
+                        "graduation_ceremony",
+                        source,
+                        name=rname,
+                    )
+                )
+                continue
+            if (
+                ("deferred and supplementary" in low)
+                and ("results released" in low or low.startswith("results (deferred"))
+                and "rescheduled" not in low
+                and code in periods
+            ):
+                out.append(KeyDate(day, None, "deferred_results", source, code))
+                continue
+            if (
+                ("orientation starts:" in low or "mid-year orientation week starts:" in low)
+                and code in periods
+            ):
+                open_spans[("orientation", code, None)] = day
+                continue
+            if (
+                ("orientation ends:" in low or "mid-year orientation week ends:" in low)
+                and code in periods
+            ):
+                start = open_spans.pop(("orientation", code, None), None)
+                if start and 0 <= (day - start).days <= 14:
+                    out.append(KeyDate(start, day, "orientation", source, code))
+                continue
+            if "mid-semester break" in low and code in periods:
+                if "starts" in low or "begins" in low:
+                    open_spans[("mid_break", code, None)] = day
+                elif "ends" in low:
+                    start = open_spans.pop(("mid_break", code, None), None)
+                    if start and 0 <= (day - start).days <= 14:
+                        out.append(KeyDate(start, day, "mid_break", source, code))
+                continue
     return out
 
 
@@ -447,30 +754,49 @@ def upcoming(
     items: list[KeyDate] = []
     for rows in _tables(pages.get(CENSUS)):
         items += [k for k in parse_census(rows) if k.period in periods]
-    for rows in _tables(pages.get(FINALS)):
-        items += [k for k in parse_finals(rows) if k.period in periods]
-    items += parse_holidays(_tables(pages.get(PRINCIPAL[campus])), PRINCIPAL[campus], today.year)
+    items += [k for k in parse_finals_blocks(_blocks(pages.get(FINALS))) if k.period in periods]
+    items += [k for k in parse_summary_dates(_blocks(pages.get(SUMMARY))) if k.period in periods]
+    principal_tables = _tables(pages.get(PRINCIPAL[campus]))
+    items += parse_holidays(principal_tables, PRINCIPAL[campus], today.year)
+    items += parse_principal_milestones(principal_tables, PRINCIPAL[campus], today.year, campus)
     allocate = parse_allocate(_blocks(pages.get(ALLOCATE))).get(campus, [])
     items += [k for k in allocate if k.period in periods]
     if campus == "australia":
         items += [k for k in parse_wes(_blocks(pages.get(WES))) if k.period in periods]
+        items += parse_fee_payment_au(_tables(pages.get(FEES_AU)), FEES_AU, today.year)
     else:
         for rows in _tables(pages.get(REENROL_MY)):
             items += parse_reenrol(rows)
+        items += parse_me_malaysia(_tables(pages.get(ME_MY_2027)), ME_MY_2027)
 
     seen: set[tuple] = set()
+    seen_window: set[tuple] = set()
     result: list[KeyDate] = []
     for k in sorted(items, key=lambda k: (k.start, k.kind, k.period or "", k.name or "")):
         key = (k.start, k.kind, k.period, k.name)
+        win_key = (k.start.year, k.start.month, k.kind, k.period)
         if (k.end or k.start) < today or key in seen:
             continue
+        if k.kind in ("orientation", "mid_break", "fees_due") and win_key in seen_window:
+            continue
         seen.add(key)
+        seen_window.add(win_key)
         result.append(k)
     return result[:limit]
 
 
 def collect(db: Session, campus: str, limit: int = 6, now: datetime | None = None) -> dict:
-    slugs = (CENSUS, FINALS, PRINCIPAL[campus], ALLOCATE, WES, REENROL_MY)
+    slugs = (
+        CENSUS,
+        FINALS,
+        SUMMARY,
+        PRINCIPAL[campus],
+        ALLOCATE,
+        WES,
+        REENROL_MY,
+        FEES_AU,
+        ME_MY_2027,
+    )
     query = select(OfficialPage).where(OfficialPage.slug.in_(slugs))
     found = {p.slug: p for p in db.scalars(query)}
     pages = {slug: found.get(slug) for slug in slugs}

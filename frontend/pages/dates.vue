@@ -13,8 +13,8 @@
  * the other.
  */
 import {
-  KEY_DATE_TEXT, checkedOnLabel, dayNumber, keyDateLabel, keyDateRange,
-  type KeyDate, type KeyDateLang, type KeyDates
+  KEY_DATE_TEXT, checkedOnLabel, dayNumber, keyDateCategory, keyDateLabel, keyDateRange,
+  type KeyDate, type KeyDateCategory, type KeyDateLang, type KeyDates
 } from '~/utils/keyDates'
 import { buildKeyDatesIcs } from '~/utils/calendarIcs'
 
@@ -32,11 +32,50 @@ const campus = useCookie<'malaysia' | 'australia'>('mh_home_campus', {
 if (campus.value !== 'malaysia' && campus.value !== 'australia') campus.value = 'malaysia'
 
 const { data, error, status } = await useLocalisedApiFetch<KeyDates>(
-  () => `/v1/key-dates?campus=${campus.value}&limit=60`,
+  () => `/v1/key-dates?campus=${campus.value}&limit=150`,
   { watch: [campus] }
 )
 
 const showHolidays = ref(true)
+const activeCategory = ref<KeyDateCategory>('all')
+const activePeriod = ref<string>('all')
+
+const categoryTabs = computed(() => (
+  lang.value === 'zh'
+    ? [
+        { key: 'all' as KeyDateCategory, label: '全部分类' },
+        { key: 'semester' as KeyDateCategory, label: '开学与迎新' },
+        { key: 'enrol_fees' as KeyDateCategory, label: '选课与缴费' },
+        { key: 'exams' as KeyDateCategory, label: '考试与补考' },
+        { key: 'grad_me' as KeyDateCategory, label: '毕业与语言班' },
+        { key: 'holiday' as KeyDateCategory, label: '公共假期' }
+      ]
+    : [
+        { key: 'all' as KeyDateCategory, label: 'All' },
+        { key: 'semester' as KeyDateCategory, label: 'Orientation & term' },
+        { key: 'enrol_fees' as KeyDateCategory, label: 'Enrolment & fees' },
+        { key: 'exams' as KeyDateCategory, label: 'Exams & results' },
+        { key: 'grad_me' as KeyDateCategory, label: 'Graduation & ME' },
+        { key: 'holiday' as KeyDateCategory, label: 'Holidays' }
+      ]
+))
+
+const periodTabs = computed(() => {
+  const base = [
+    { key: 'all', label: lang.value === 'zh' ? '全部学期' : 'All periods' },
+    { key: 'S1-01', label: t.value.period['S1-01'] },
+    { key: 'S2-01', label: t.value.period['S2-01'] }
+  ]
+  if (campus.value === 'malaysia') {
+    base.push({ key: 'OCT-MY-01', label: t.value.period['OCT-MY-01'] })
+    base.push({ key: 'ME', label: t.value.period.ME })
+  }
+  return base
+})
+
+watch(campus, () => {
+  activePeriod.value = 'all'
+})
 
 function when(item: KeyDate): string {
   const today = dayNumber(data.value!.today)
@@ -50,7 +89,9 @@ const nextAcademic = computed(() => data.value?.items.find(i => i.kind !== 'holi
 const months = computed(() => {
   const groups: { key: string; heading: string; rows: any[] }[] = []
   for (const item of data.value?.items ?? []) {
-    if (!showHolidays.value && item.kind === 'holiday') continue
+    if (!showHolidays.value && item.kind === 'holiday' && activeCategory.value !== 'holiday') continue
+    if (activeCategory.value !== 'all' && keyDateCategory(item.kind) !== activeCategory.value) continue
+    if (activePeriod.value !== 'all' && item.period !== activePeriod.value) continue
     const [y, m] = item.date.split('-').map(Number) as [number, number]
     const key = `${y}-${m}`
     let group = groups.at(-1)
@@ -127,6 +168,30 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
         {{ lang === 'zh' ? '导出日历（.ics）' : 'Download calendar (.ics)' }}
       </button>
     </div>
+    <div class="filter-chips" role="tablist">
+      <button
+        v-for="cat in categoryTabs"
+        :key="cat.key"
+        type="button"
+        class="fchip"
+        :class="{ on: activeCategory === cat.key }"
+        @click="activeCategory = cat.key"
+      >
+        {{ cat.label }}
+      </button>
+    </div>
+    <div class="filter-chips filter-chips--sub">
+      <button
+        v-for="p in periodTabs"
+        :key="p.key"
+        type="button"
+        class="fchip"
+        :class="{ on: activePeriod === p.key }"
+        @click="activePeriod = p.key"
+      >
+        {{ p.label }}
+      </button>
+    </div>
     <p class="periods small muted">
       {{ t.periodsLabel }}{{ t.periods[campus] }}
       <template v-if="data?.items?.length"> · {{ t.count(shown) }}</template>
@@ -193,6 +258,20 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 .calendar-download { padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font: inherit; cursor: pointer; min-height: 44px; }
 .calendar-download:disabled { opacity: .5; cursor: not-allowed; }
 .periods { margin: var(--s2) 0 var(--s5); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s3); }
+.filter-chips--sub { margin-top: var(--s2); }
+.fchip {
+  padding: 5px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.fchip:hover { border-color: var(--brand); color: var(--brand); }
+.fchip.on { border-color: var(--ink); background: var(--ink); color: var(--text-inverse); font-weight: 500; }
 
 .loading { display: grid; gap: var(--s2); }
 
