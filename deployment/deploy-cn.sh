@@ -105,12 +105,20 @@ if ! curl -fsS "http://127.0.0.1:${api_port}/api/v1/public/mamo" >/dev/null 2>&1
   rollback
   exit 1
 fi
-if ! curl -fsS "http://127.0.0.1:${web_port}/" >/dev/null 2>&1; then
-  echo "error: CN web homepage check failed on 127.0.0.1:${web_port}" >&2
-  "${COMPOSE[@]}" logs --tail 50 web >&2
-  rollback
-  exit 1
-fi
+
+echo "==> Waiting for CN web on 127.0.0.1:${web_port}"
+for attempt in $(seq 1 15); do
+  if curl -fsS "http://127.0.0.1:${web_port}/" >/dev/null 2>&1; then
+    break
+  fi
+  if [[ $attempt -eq 15 ]]; then
+    echo "error: CN web homepage check failed on 127.0.0.1:${web_port}" >&2
+    "${COMPOSE[@]}" logs --tail 50 web >&2
+    rollback
+    exit 1
+  fi
+  sleep 2
+done
 
 echo "==> Done: CN read-only stack is live at ${DEPLOY_SHA:0:7}"
 echo "$health_json"
