@@ -119,6 +119,7 @@ jobs:
       CN_DEPLOY_PORT: ${{ secrets.CN_DEPLOY_PORT }}
       CN_DEPLOY_SSH_KEY: ${{ secrets.CN_DEPLOY_SSH_KEY }}
       CN_DEPLOY_KNOWN_HOSTS: ${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}
+      CN_APP_DIR: ${{ vars.CN_APP_DIR }}
       CN_SITE_URL: ${{ vars.CN_SITE_URL }}
 
     steps:
@@ -152,7 +153,7 @@ jobs:
           printf '%s\n' "$CN_DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
 
-      - name: Deploy the tested commit on the CN server
+      - name: Package and deploy tested commit to CN server
         shell: bash
         run: |
           set -euo pipefail
@@ -160,16 +161,64 @@ jobs:
             echo "::error::No commit to deploy (DEPLOY_SHA='$DEPLOY_SHA')"
             exit 1
           fi
+          head_sha="$(git rev-parse HEAD)"
+          if [[ "$head_sha" != "$DEPLOY_SHA" ]]; then
+            echo "::error::Checked out HEAD ($head_sha) does not match DEPLOY_SHA ($DEPLOY_SHA)"
+            exit 1
+          fi
+
           port="${CN_DEPLOY_PORT:-22}"
-          ssh \
-            -i "$RUNNER_TEMP/monash-hub-cn-deploy-key" \
-            -p "$port" \
-            -o BatchMode=yes \
-            -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes \
-            -o ConnectTimeout=20 \
-            "$CN_DEPLOY_USER@$CN_DEPLOY_HOST" \
-            "/opt/monash-hub/repo/deployment/deploy-cn.sh $DEPLOY_SHA"
+          app_dir="${CN_APP_DIR:-/opt/monash-hub-cn}"
+          archive="$RUNNER_TEMP/monash-hub-cn-${DEPLOY_SHA}.tar.gz"
+          remote_archive="/tmp/monash-hub-cn-${DEPLOY_SHA}.tar.gz"
+          ssh_opts=(
+            -i "$RUNNER_TEMP/monash-hub-cn-deploy-key"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o ConnectTimeout=20
+          )
+
+          echo "Packing archive for $DEPLOY_SHA"
+          git archive --format=tar.gz HEAD -o "$archive"
+
+          echo "Uploading archive to CN host"
+          scp -P "$port" "${ssh_opts[@]}" "$archive" "$CN_DEPLOY_USER@$CN_DEPLOY_HOST:$remote_archive"
+
+          echo "Extracting into $app_dir and running deploy-cn.sh"
+          ssh -p "$port" "${ssh_opts[@]}" "$CN_DEPLOY_USER@$CN_DEPLOY_HOST" \
+            "bash -s" -- "$app_dir" "$DEPLOY_SHA" "$remote_archive" <<'REMOTE'
+          set -euo pipefail
+          app_dir="$1"
+          deploy_sha="$2"
+          remote_archive="$3"
+          stage="/tmp/monash-hub-cn-stage-${deploy_sha}"
+
+          if [[ ! -d "$app_dir" ]]; then
+            echo "error: target directory $app_dir does not exist on CN host" >&2
+            exit 1
+          fi
+          if [[ ! -f "$app_dir/.env.cn" ]]; then
+            echo "error: $app_dir/.env.cn is missing" >&2
+            exit 1
+          fi
+
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          tar -xzf "$remote_archive" -C "$stage"
+          rm -f "$remote_archive"
+
+          if command -v rsync >/dev/null 2>&1; then
+            rsync -a --delete --exclude='.env.cn' --exclude='.git' "$stage/" "$app_dir/"
+          else
+            find "$app_dir" -mindepth 1 -maxdepth 1 ! -name '.env.cn' ! -name '.git' -exec rm -rf {} +
+            cp -a "$stage/." "$app_dir/"
+          fi
+          rm -rf "$stage"
+
+          chmod +x "$app_dir/deployment/deploy-cn.sh"
+          PROJECT_DIR="$app_dir" "$app_dir/deployment/deploy-cn.sh" --at "$deploy_sha"
+          REMOTE
 
       - name: Verify public CN hostname when configured
         if: env.CN_SITE_URL != ''
