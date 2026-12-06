@@ -20,6 +20,7 @@ import { OPEN_ASSISTANT } from '~/utils/assistant'
 // one-line description is about applying rather than student life.
 const props = defineProps<{ parents?: boolean }>()
 const { $t } = useNuxtApp()
+const { cnReadonly } = useSiteMode()
 const t = (key: string) => (props.parents ? translate('zh', key) : $t(key))
 
 // Every title starts with the account name; on the home page it is already in
@@ -82,7 +83,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         <NuxtLink to="/mamo" class="btn">{{ t('home.mamo.open') }}</NuxtLink>
         <NuxtLink to="/mamo#follow" class="ask small">{{ t('home.mamo.ask') }} →</NuxtLink>
       </div>
-      <p class="ask-here small">
+      <p v-if="!cnReadonly" class="ask-here small">
         <button type="button" @click="askHere">{{ t('home.mamo.askHere') }}</button>
       </p>
     </div>
