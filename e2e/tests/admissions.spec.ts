@@ -16,7 +16,7 @@ test('fees page focuses on tuition fees without application-status notices', asy
   await expect(page.locator('.admissions-filter')).toHaveCount(0)
   await expect(page.locator('.intake-status-filter')).toHaveCount(0)
 
-  const search = page.locator('input[type="search"]')
+  const search = page.locator('.page input.filter[type="search"]')
   await search.fill('Counselling')
   await expect(page).toHaveURL(/q=Counselling/)
   await expect(page.locator('.tr .name')).toHaveCount(1)
