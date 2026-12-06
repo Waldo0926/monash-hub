@@ -2,16 +2,16 @@
 #
 # Deploy the China mainland read-only Monash Hub stack (Tencent Cloud Guangzhou).
 #
-#   /opt/monash-hub/repo/deployment/deploy-cn.sh            # latest origin/main
-#   /opt/monash-hub/repo/deployment/deploy-cn.sh <sha>      # that commit of main
+#   /opt/monash-hub-cn/deployment/deploy-cn.sh                 # latest origin/main (git checkout)
+#   /opt/monash-hub-cn/deployment/deploy-cn.sh --at <sha>      # already extracted commit (tarball deploy)
 #
 # Mirrors deployment/deploy.sh for docker-compose.cn.yml (project monash-hub-cn):
-# checks out a reviewed commit on origin/main, tags previous images for rollback,
-# builds api/web/migrate, applies Alembic migrations, restarts services, and
-# verifies both API health (matching APP_COMMIT) and web rendering on loopback.
+# builds api/web/migrate for a reviewed commit, tags previous images for rollback,
+# applies Alembic migrations, restarts services, and verifies both API health
+# (matching APP_COMMIT) and web rendering on loopback.
 set -euo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-/opt/monash-hub/repo}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/monash-hub-cn}"
 ENV_FILE="${ENV_FILE:-.env.cn}"
 COMPOSE=(docker compose -f docker-compose.cn.yml --env-file "$ENV_FILE" -p monash-hub-cn)
 
@@ -112,5 +112,5 @@ if ! curl -fsS "http://127.0.0.1:${web_port}/" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> Done: CN read-only stack is live at $(git rev-parse --short HEAD)"
+echo "==> Done: CN read-only stack is live at ${DEPLOY_SHA:0:7}"
 echo "$health_json"

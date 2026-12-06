@@ -26,7 +26,7 @@ key dates, fees, the planner check and the WAM/GPA reference stay.
 
 ## Automated sync with main site
 
-After ICP filing is approved and GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (and optionally `CN_SITE_URL=https://mumguide.cn`). Every merge to `main` then deploys the overseas VPS and automatically runs `deployment/deploy-cn.sh` on the Guangzhou server so both sites stay on the same commit and Alembic migration.
+After GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (optional: `CN_APP_DIR`, default `/opt/monash-hub-cn`; `CN_SITE_URL=https://mumguide.cn` after ICP approval). Every merge to `main` deploys the overseas VPS and then packages the exact tested commit with `git archive`, uploads it over SSH to `/opt/monash-hub-cn` (preserving `.env.cn`, with no outbound GitHub access needed from Guangzhou), and runs `deployment/deploy-cn.sh --at <sha>`.
 
 Read-only public content endpoints `/api/v1/public/mamo` and `/api/v1/public/parents` are enabled in `CN_READONLY_MODE=true` so the WeChat Mini Program refreshes articles, rankings, entry scores and living costs without a binary resubmission.
 
@@ -73,6 +73,6 @@ otherwise the mini program shows a different Handbook year from the website.
 
 ## 与海外主站自动同步部署
 
-备案及服务器SSH密钥配置完成后，在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，工作流会在海外站部署通过后自动调用`deployment/deploy-cn.sh`同步更新国内只读站，确保两边代码与数据库迁移版本始终一致。
+在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_APP_DIR`，默认`/opt/monash-hub-cn`；备案通过后再配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，工作流会在海外站部署通过后自动用`git archive`打包该提交并经SSH推送到`/opt/monash-hub-cn`（完整保留`.env.cn`，国内服务器无需直连GitHub），再执行`deployment/deploy-cn.sh`重建并验活。
 
 后端同时在只读模式下开放`/api/v1/public/mamo`与`/api/v1/public/parents`，供微信小程序实时拉取攻略目录与家长参考数据，更新文案无需重新提审小程序。
