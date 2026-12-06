@@ -298,7 +298,7 @@ def parse_fee_payment_au(
             right_lines = [line.strip() for line in (row[1] or "").splitlines() if line.strip()]
             if len(left_lines) != len(right_lines):
                 continue
-            for label, day_text in zip(left_lines, right_lines):
+            for label, day_text in zip(left_lines, right_lines, strict=True):
                 code = _period_code(label)
                 if code not in ("S1-01", "S2-01"):
                     continue

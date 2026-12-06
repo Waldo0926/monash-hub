@@ -177,6 +177,42 @@ const systems = computed(() =>
   campus.value === 'malaysia' ? MONASH_SYSTEMS : MONASH_SYSTEMS.filter(s => s.appliesTo === 'all')
 )
 
+const freeTools = computed(() => {
+  const isZh = locale.value === 'zh'
+  const base = isZh ? 'https://docs.secureview.tech/zh-cn/' : 'https://docs.secureview.tech/'
+  return {
+    heading: isZh ? '免费学习工具 · 开源' : 'Free open-source tools',
+    allLabel: 'docs.secureview.tech',
+    allUrl: base,
+    items: [
+      {
+        name: 'Study Kit',
+        tag: isZh ? 'AI学习助手' : 'AI Study Kit',
+        hint: isZh ? 'AI读Moodle、Ed与截止日期' : 'Read Moodle, Ed & deadlines',
+        url: `${base}study-kit/`
+      },
+      {
+        name: isZh ? '签到助手' : 'Attendance Helper',
+        tag: isZh ? 'Chrome扩展' : 'Chrome Ext',
+        hint: isZh ? '识别签到码，确认后再提交' : 'Detect codes, confirm to submit',
+        url: `${base}attendance/`
+      },
+      {
+        name: 'Ed Web',
+        tag: isZh ? '论坛阅读器' : 'Ed Reader',
+        hint: isZh ? '清爽浏览和搜索Ed答疑帖' : 'Cleaner Ed forum reader',
+        url: `${base}ed-web/`
+      },
+      {
+        name: isZh ? '公众号问答机器人' : 'WeChat Q&A Bot',
+        tag: isZh ? '微信内直达' : 'In WeChat',
+        hint: isZh ? '马莫百科发消息查政策签证' : 'Ask policy & visa in WeChat',
+        url: `${base}wechat-bot/`
+      }
+    ]
+  }
+})
+
 const exampleTerms = computed(() => [
   { query: 'C2001', text: 'C2001', code: true },
   { query: 'FIT2102', text: 'FIT2102', code: true },
@@ -262,6 +298,26 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
           <a :href="s.url" target="_blank" rel="noopener external">
             <span class="sys-head">{{ s.name }}<PlanIcon name="external" :size="13" /></span>
             <span v-if="s.hint" class="sys-hint tiny muted">{{ locale === 'zh' ? s.hint.zh : s.hint.en }}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="systems-box free-tools-box" aria-labelledby="free-tools-title">
+      <div class="box-head">
+        <h2 id="free-tools-title">{{ freeTools.heading }}</h2>
+        <a :href="freeTools.allUrl" target="_blank" rel="noopener external" class="more small free-tools-all">
+          {{ freeTools.allLabel }}<PlanIcon name="external" :size="13" />
+        </a>
+      </div>
+      <ul class="systems free-tools">
+        <li v-for="t in freeTools.items" :key="t.url">
+          <a :href="t.url" target="_blank" rel="noopener external">
+            <span class="sys-head">
+              <span class="free-tool-title">{{ t.name }}</span>
+              <span class="free-tool-tag">{{ t.tag }}</span>
+            </span>
+            <span class="sys-hint tiny muted">{{ t.hint }}</span>
           </a>
         </li>
       </ul>
@@ -423,6 +479,37 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   background: var(--surface);
 }
 .systems-box h2 { margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-body); font-weight: 600; }
+.box-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s3);
+}
+.box-head h2 { margin: 0; }
+.free-tools-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.free-tool-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.free-tool-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--brand-700);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
 .systems {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
