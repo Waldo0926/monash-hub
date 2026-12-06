@@ -86,6 +86,52 @@ async function copy(text: string) {
     copied.value = null
   }
 }
+const openSourceTools = computed(() => {
+  const isZh = locale.value === 'zh'
+  return {
+    heading: isZh ? 'Monash免费开源工具' : 'Monash Open-Source Tools',
+    sub: isZh
+      ? '由@Waldo0926开源维护，文档站覆盖Windows、macOS、手机端与ChatGPT配置'
+      : 'Built and maintained by @Waldo0926 with bilingual guides for Windows, macOS, mobile and ChatGPT',
+    allLabel: isZh ? '打开完整文档站（docs.secureview.tech）' : 'Open full docs (docs.secureview.tech)',
+    allUrl: isZh ? 'https://docs.secureview.tech/zh-cn/' : 'https://docs.secureview.tech/',
+    items: [
+      {
+        name: 'Study Kit',
+        tag: isZh ? 'AI学习助手' : 'AI Study Kit',
+        desc: isZh
+          ? '让AI读你自己的Moodle、Ed与OnTrack，查截止日期、作业与评语，贴一句话即可让AI自动安装'
+          : 'Let Claude or ChatGPT read your Moodle, Ed and OnTrack deadlines, posts and submissions locally',
+        url: isZh ? 'https://docs.secureview.tech/zh-cn/study-kit/' : 'https://docs.secureview.tech/study-kit/'
+      },
+      {
+        name: isZh ? '签到助手' : 'Attendance Helper',
+        tag: isZh ? 'Chrome扩展' : 'Chrome Extension',
+        desc: isZh
+          ? '自动识别课堂签到码，确认后再提交，已上架Chrome商店并提供离线zip安装包'
+          : 'Finds attendance codes and submits only classes you confirm, on Chrome Web Store and offline zip',
+        url: isZh ? 'https://docs.secureview.tech/zh-cn/attendance/' : 'https://docs.secureview.tech/attendance/'
+      },
+      {
+        name: 'Ed Web',
+        tag: isZh ? '论坛阅读器' : 'Ed Reader',
+        desc: isZh
+          ? '在浏览器中更清爽地阅读和搜索Ed课程论坛，适合复习季快速翻找老师答疑'
+          : 'A cleaner browser interface for reading and searching Ed discussion threads',
+        url: isZh ? 'https://docs.secureview.tech/zh-cn/ed-web/' : 'https://docs.secureview.tech/ed-web/'
+      },
+      {
+        name: isZh ? '公众号问答机器人' : 'WeChat Q&A Bot',
+        tag: isZh ? '微信内直达' : 'In WeChat',
+        desc: isZh
+          ? '在「马莫百科」公众号发消息即可问选课、签证与政策，附官方出处链接'
+          : 'Ask policy, visa and enrolment questions directly inside the 马莫百科 WeChat account',
+        url: isZh ? 'https://docs.secureview.tech/zh-cn/wechat-bot/' : 'https://docs.secureview.tech/wechat-bot/'
+      }
+    ]
+  }
+})
+
 onBeforeUnmount(() => clearTimeout(copiedTimer))
 </script>
 
@@ -141,12 +187,39 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </aside>
     </section>
 
-    <!-- The paid exchange service; main site only, see pages/exchange.vue. -->
+    <!-- Paid consulting services; main site only, see pages/exchange.vue. -->
     <NuxtLink v-if="!cnReadonly" to="/exchange" class="card exchange-cta">
-      <span class="tiny muted">{{ locale === 'zh' ? '付费服务' : 'Paid service' }}</span>
-      <strong>{{ $t('exchange.title') }}</strong>
-      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配和申请进度追踪 ›' : 'Preference order, course mapping and application tracking ›' }}</span>
+      <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
+      <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、校内转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
+      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、校内转专业与转澳规划 ›' : 'Preference order, course mapping, credit assessment & appeals, internal transfer ›' }}</span>
     </NuxtLink>
+
+    <section class="block os-tools" aria-labelledby="os-tools-heading">
+      <div class="list-head">
+        <div>
+          <h2 id="os-tools-heading" class="block-heading">{{ openSourceTools.heading }}</h2>
+          <p class="small muted os-tools-sub">{{ openSourceTools.sub }}</p>
+        </div>
+        <a
+          :href="openSourceTools.allUrl"
+          target="_blank"
+          rel="noopener external"
+          class="os-tools-all small"
+        >{{ openSourceTools.allLabel }}&#8288; ↗</a>
+      </div>
+      <ul class="os-tools-grid">
+        <li v-for="tool in openSourceTools.items" :key="tool.url">
+          <a :href="tool.url" target="_blank" rel="noopener external" class="card os-tool-card">
+            <div class="os-tool-top">
+              <strong>{{ tool.name }}</strong>
+              <span class="topic tiny">{{ tool.tag }}</span>
+            </div>
+            <p class="tiny muted os-tool-desc">{{ tool.desc }}</p>
+            <span class="read tiny">{{ locale === 'zh' ? '查看使用指南' : 'Read guide' }} ↗</span>
+          </a>
+        </li>
+      </ul>
+    </section>
 
     <section v-if="latest" class="block">
       <h2 class="block-heading">{{ $t('mamo.latest') }}</h2>
@@ -488,4 +561,42 @@ a.post:hover { text-decoration: none; border-color: var(--border-strong); box-sh
   color: var(--text);
 }
 .exchange-cta:hover { text-decoration: none; border-color: var(--blue); }
+
+.os-tools { margin-top: var(--s6); }
+.os-tools-sub { margin: var(--s1) 0 0; }
+.os-tools-all { color: var(--brand); font-weight: 600; white-space: nowrap; }
+.os-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  height: 100%;
+  padding: var(--s4) var(--s5);
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.os-tool-card:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.os-tool-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.os-tool-top strong { font-size: 1rem; color: var(--text); }
+.os-tool-desc { margin: 0; line-height: 1.55; }
+@media (max-width: 680px) {
+  .os-tools-grid { grid-template-columns: 1fr; }
+}
 </style>

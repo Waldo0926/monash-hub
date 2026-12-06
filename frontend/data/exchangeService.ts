@@ -19,6 +19,13 @@ export interface ExchangePackage {
   forWhom: string
 }
 
+export interface ConsultingServiceItem {
+  name: string
+  price: string
+  summary: string
+  deliverables: string
+}
+
 export interface ExchangeServiceCopy {
   lead: string
   officialTitle: string
@@ -41,6 +48,10 @@ export interface ExchangeServiceCopy {
   prepare: string
   boundaryTitle: string
   boundary: string[]
+  otherServicesTitle: string
+  otherServicesLead: string
+  otherServices: ConsultingServiceItem[]
+  otherServicesNote: string
   contactTitle: string
   contactLead: string
   emailLabel: string
@@ -82,7 +93,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       { name: '交换项目咨询', price: '¥500', visa: '不包含', forWhom: '大一大二提前规划：资格评估、流程答疑、简易院校筛选' },
       { name: 'GIP 澳洲交换', price: '¥3,990', visa: '包含', forWhom: '申请 Monash 澳洲校区跨校交换' },
       { name: '国际学期交换', price: '¥3,990', visa: '不包含', forWhom: '签证由本人或家庭自行办理' },
-      { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等目的国签证' }
+      { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等交换地签证' }
     ],
     packagesNote: '三档全流程服务在方案规划、选课与学分、提名申请和全程跟进上完全一样，只差签证。先选不含签证的，之后想代办，递交签证前补 1,000 元即可。¥500 的交换项目咨询包括资格评估、申请时间轴和节点提醒、材料准备指导和一对一答疑，不包括课程匹配方案、志愿排序和申请进度追踪。付款安排和双方权责以《留学服务协议》为准',
     includedTitle: '包含哪些内容',
@@ -99,12 +110,35 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     prepare: '最新成绩单和 WAM、已修与在读课程、入学年份和打算交换的学期、以后的打算（直接工作还是读研、去哪个地区）、想去的国家或学校。之前和学校的邮件往来或课程审核被驳回的记录也一起带上',
     boundaryTitle: '需要提前知道',
     boundary: [
-      '交换提名、院校录取、CourseMap 审批、学分认定和签证结果，分别由 Monash、接收院校和目的国决定，我们不承诺结果，只帮你提高通过率、避开能避开的风险',
+      '交换提名、院校录取、CourseMap 审批、学分认定和签证结果，分别由 Monash、接收院校和对应签证/入境审批机构决定，我们不承诺结果，只帮你提高通过率、避开能避开的风险',
       '学校、签证、体检、保险、住宿等第三方费用由学生本人承担，不在服务费里',
       '项目政策、开课学期和名额会变，一切以申请当期的官方信息为准'
     ],
+    otherServicesTitle: '其他一对一付费咨询服务',
+    otherServicesLead: '同样由马莫百科提供，非学校官方服务。除了国际交换之外，以下三类常见学业规划与申请问题也支持一对一评估',
+    otherServices: [
+      {
+        name: '学分减免评估（初评）',
+        price: '¥500',
+        summary: '适合国内高校转学、大专/本科衔接或双学位同学。根据你的成绩单与原课程教学大纲，逐门评估可能申请减免的目标课程',
+        deliverables: '输出建议申报的课程对应清单、减免策略与递交材料清单'
+      },
+      {
+        name: '学分减免申诉',
+        price: '按情况评估',
+        summary: '适合首次学分减免被驳回，或只批了泛选修学分想争取指定课程豁免的同学',
+        deliverables: '核查驳回原因，协助补充原课程大纲、学习目标对照说明与申诉阐述材料'
+      },
+      {
+        name: '校内转专业与转澳洲校区规划',
+        price: '按情况评估',
+        summary: '梳理马来西亚校区校内转专业或转去澳洲校区的WAM门槛、先修条件与已修学分折算',
+        deliverables: '给出转入前后剩余学期排课方案、延毕风险排查与申请时间节点提醒'
+      }
+    ],
+    otherServicesNote: '学分减免、申诉及转校区审批结果均由学校院系决定，我们不承诺通过率。咨询前请准备最新成绩单、原课程英文大纲及目标专业代码',
     contactTitle: '联系我们',
-    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和想交换的学期',
+    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和需要咨询的方向（交换、学分减免、申诉或校内转澳）',
     emailLabel: '邮箱'
   },
   en: {
@@ -157,12 +191,35 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     prepare: 'Latest transcript and WAM, completed and current units, start year and the semester you want to go, your plans after graduating, and the countries or universities you have in mind. Bring any earlier emails with Monash or rejected course map reviews.',
     boundaryTitle: 'Good to know',
     boundary: [
-      'Nomination, admission, course map approval, credit and visas are decided by Monash, the host university and the destination country. Results are not guaranteed.',
+      'Nomination, admission, course map approval, credit and visas are decided by Monash, the host university and the relevant visa and immigration authorities. Results are not guaranteed.',
       'University, visa, medical, insurance and accommodation fees are paid by the student and are not part of the service fee.',
       'Programme rules, unit offerings and places change. The official notices for your round are what count.'
     ],
+    otherServicesTitle: 'Other one-to-one paid consulting',
+    otherServicesLead: 'Also run by MUM Guide and independent of Monash. Beyond exchange applications, one-to-one support is available for credit exemptions, appeals and internal transfers.',
+    otherServices: [
+      {
+        name: 'Credit exemption assessment',
+        price: 'CNY 500',
+        summary: 'For students transferring from prior university or diploma study. Reviews your transcript and prior syllabi against target Monash units.',
+        deliverables: 'Unit-by-unit target list, exemption strategy and submission document checklist.'
+      },
+      {
+        name: 'Credit exemption appeal',
+        price: 'Custom quote',
+        summary: 'For rejected credit applications or cases where only unspecified elective credit was granted.',
+        deliverables: 'Reviews refusal reasons and prepares structured syllabus alignment and appeal notes.'
+      },
+      {
+        name: 'Internal course or Australia campus transfer',
+        price: 'Custom quote',
+        summary: 'Maps WAM and prerequisite thresholds, credit carry-over and remaining semesters when switching majors or transferring from Malaysia to Australia.',
+        deliverables: 'Semester-by-semester progression plan, graduation timing check and key intake deadlines.'
+      }
+    ],
+    otherServicesNote: 'All credit, appeal and transfer decisions are made solely by the university faculty. Bring your transcript, English syllabi and target course code when reaching out.',
     contactTitle: 'Get in touch',
-    contactLead: 'Add MUM Guide on WeChat or send an email with your course, start year and the semester you want to go.',
+    contactLead: 'Add MUM Guide on WeChat or send an email with your course, start year and what you need help with (exchange, credit exemption, appeal or campus transfer).',
     emailLabel: 'Email'
   }
 }

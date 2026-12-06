@@ -3,7 +3,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Response
 
-from app.knowledge.public_content import MAMO_PUBLIC_DATA, PARENTS_PUBLIC_DATA
+from app.knowledge.public_content import (
+    MAMO_PUBLIC_DATA,
+    PARENTS_PUBLIC_DATA,
+    TOOLS_PUBLIC_DATA,
+)
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -20,3 +24,10 @@ def get_public_parents(response: Response) -> dict:
     """Return curated parents overview snapshot (rankings, entry, costs, links)."""
     response.headers["Cache-Control"] = "public, max-age=1800"
     return PARENTS_PUBLIC_DATA
+
+
+@router.get("/tools")
+def get_public_tools(response: Response) -> dict:
+    """Return curated public open-source student tools from docs.secureview.tech."""
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    return TOOLS_PUBLIC_DATA

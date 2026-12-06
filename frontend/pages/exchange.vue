@@ -100,6 +100,22 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </ul>
     </section>
 
+    <section class="card section paid" aria-labelledby="other-services-title">
+      <h2 id="other-services-title">{{ c.otherServicesTitle }}</h2>
+      <p class="small muted paid-note">{{ c.otherServicesLead }}</p>
+      <div class="service-grid">
+        <div v-for="svc in c.otherServices" :key="svc.name" class="service-item">
+          <div class="service-head">
+            <h3>{{ svc.name }}</h3>
+            <span class="service-price mono">{{ svc.price }}</span>
+          </div>
+          <p class="small">{{ svc.summary }}</p>
+          <p class="tiny muted service-deliv">{{ svc.deliverables }}</p>
+        </div>
+      </div>
+      <p class="tiny muted other-note">{{ c.otherServicesNote }}</p>
+    </section>
+
     <section id="contact" class="card section contact" aria-labelledby="contact-title">
       <h2 id="contact-title">{{ c.contactTitle }}</h2>
       <p class="small">{{ c.contactLead }}</p>
@@ -132,19 +148,53 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 .paid-note { margin: calc(-1 * var(--s2)) 0 var(--s4); }
 .problems {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s4);
 }
 .problem {
-  padding-top: var(--s3);
-  border-top: 1px solid var(--border);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
 }
-.problem h4 { margin: 0 0 var(--s1); font-size: var(--text-body); }
-.problem p { margin: 0; }
+.problem h4 { margin: 0 0 var(--s2); font-size: var(--text-body); }
+.problem p { margin: 0; line-height: 1.6; }
 .packages { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .packages th, .packages td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .packages thead th { color: var(--muted); font-weight: 600; }
 .included { padding-left: 1.2em; }
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.service-item {
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.service-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.service-head h3 {
+  margin: 0;
+  font-size: var(--text-body);
+}
+.service-price {
+  font-weight: 700;
+  color: var(--brand-700);
+  white-space: nowrap;
+}
+.service-item p { margin: 0; }
+.service-deliv { margin-top: auto !important; padding-top: var(--s1); border-top: 1px solid var(--border); }
+.other-note { margin: var(--s4) 0 0; }
 .contact-row { display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; margin-top: var(--s3); }
 .qr { border-radius: 8px; padding: 4px; background: var(--qr-bg); }
 .id { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s2); }
@@ -157,4 +207,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
   cursor: pointer;
 }
 .copy:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .service-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .problems { grid-template-columns: 1fr; }
+}
 </style>
