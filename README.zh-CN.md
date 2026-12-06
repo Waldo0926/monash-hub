@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框和下面的 8 个入口、重要日期、当季指南和马莫百科" width="900" /></p>
+<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框和下面的 9 个入口、重要日期、当季指南和马莫百科" width="900" /></p>
 
 ## Monash Hub 是什么？
 
@@ -157,7 +157,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 ## 如何使用
 
-1. 在首页输入 Unit code、关键词或问题，或者点搜索框下面的 8 个入口之一。
+1. 在首页输入 Unit code、关键词或问题，或者点搜索框下面的 9 个入口之一。
 2. 优先查看官方来源的结果；重要事项请打开原始链接确认。
 3. 需要真实学习体验时，再阅读带有 `Community` 标识的讨论。
 4. 需要提问或回答时，用邮箱注册并登录。

@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box with eight entries under it, key dates, guides for this part of the semester and the 马莫百科 block" width="900" /></p>
+<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box with nine entries under it, key dates, guides for this part of the semester and the 马莫百科 block" width="900" /></p>
 
 ## What is Monash Hub?
 
@@ -157,7 +157,7 @@ An index of the articles from the 马莫百科 WeChat account: searchable, group
 
 ## How to use it
 
-1. Search from the home page with a unit code, keyword or question, or pick one of the eight entries under the search box.
+1. Search from the home page with a unit code, keyword or question, or pick one of the nine entries under the search box.
 2. Start with official results and open source links for important decisions.
 3. Read results labelled `Community` when you need student experience.
 4. Register with an email address to ask or answer questions.
