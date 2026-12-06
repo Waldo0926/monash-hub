@@ -42,6 +42,7 @@ CENSUS_ROWS = [
 
 def test_census_takes_census_withdraw_and_teaching_end():
     got = {(k.kind, k.period): k.start for k in kd.parse_census(CENSUS_ROWS)}
+    assert got[("teaching_start", "S2-01")] == date(2026, 7, 27)
     assert got[("census", "S2-01")] == date(2026, 8, 31)
     assert got[("withdraw", "S2-01")] == date(2026, 10, 6)
     assert got[("teaching_end", "S2-01")] == date(2026, 10, 23)
@@ -61,6 +62,7 @@ FINALS_ROWS = [
 def test_finals_reads_swot_exams_results():
     got = {(k.kind, k.period): (k.start, k.end) for k in kd.parse_finals(FINALS_ROWS)}
     assert got[("swot_vac", "S2-01")] == (date(2026, 10, 26), date(2026, 10, 30))
+    assert got[("exam_timetable", "S2-01")] == (date(2026, 9, 14), None)
     assert got[("exams", "S2-01")] == (date(2026, 11, 2), date(2026, 11, 18))
     assert got[("results", "S2-01")] == (date(2026, 12, 3), None)
     assert got[("exams", "OCT-MY-01")] == (date(2027, 2, 1), date(2027, 2, 12))
@@ -287,8 +289,8 @@ def test_key_dates_endpoint_names_its_sources(client, db, on_4_october):
     assert all(body["sources"][s]["url"].startswith("https://") for s in body["sources"])
     assert client.get("/api/v1/key-dates", params={"campus": "mars"}).status_code == 422
     # /dates asks for the whole list; the cap is still there.
-    assert client.get("/api/v1/key-dates", params={"limit": 60}).status_code == 200
-    assert client.get("/api/v1/key-dates", params={"limit": 61}).status_code == 422
+    assert client.get("/api/v1/key-dates", params={"limit": 200}).status_code == 200
+    assert client.get("/api/v1/key-dates", params={"limit": 201}).status_code == 422
 
 
 def test_key_dates_source_titles_follow_the_language(client, db, on_4_october):
@@ -345,3 +347,75 @@ def test_malaysia_re_enrolment_windows():
     on_26_oct = kd.upcoming(pages, "malaysia", date(2026, 10, 26), 20)
     assert [k.kind for k in on_26_oct] == ["reenrol", "reenrol_late"]
     assert kd.upcoming(pages, "australia", date(2026, 10, 26), 20) == []
+
+
+def test_summary_deferred_me_and_principal_milestones():
+    summary_blocks = [
+        {"type": "heading", "level": 2, "text": "Semester dates 2026–2028"},
+        {
+            "type": "table",
+            "rows": [
+                ["Orientation", "19–27 Feb", "18–26 Feb", "17–25 Feb"],
+                ["Mid-semester break", "6–10 Apr", "29 Mar – 2 Apr", "17–21 Apr"],
+                ["Orientation (mid-year)", "20–24 Jul", "19–23 Jul", "17–21 Jul"],
+                ["Mid-semester break", "21–25 Sep", "20–24 Sep", "18–22 Sep"],
+            ],
+        },
+    ]
+    summary_items = kd.parse_summary_dates(summary_blocks)
+    by_key = {(k.kind, k.period, k.start.year): (k.start, k.end) for k in summary_items}
+    assert by_key[("orientation", "S1-01", 2027)] == (date(2027, 2, 18), date(2027, 2, 26))
+    assert by_key[("mid_break", "S1-01", 2027)] == (date(2027, 3, 29), date(2027, 4, 2))
+    assert by_key[("orientation", "S2-01", 2027)] == (date(2027, 7, 19), date(2027, 7, 23))
+    assert by_key[("mid_break", "S2-01", 2027)] == (date(2027, 9, 20), date(2027, 9, 24))
+
+    finals_blocks = [
+        {"type": "heading", "level": 2, "text": "Deferred and supplementary assessments"},
+        {
+            "type": "list",
+            "items": [[
+                {"bold": True, "text": "21 Jul 2027"},
+                {"text": " for semester one (S1-01)"},
+            ]],
+        },
+        {"type": "table", "rows": [["Semester one (S1-01)", "2–6 Aug 2027", "10 Oct 2027"]]},
+        {"type": "heading", "level": 2, "text": "Rescheduled deferred assessments"},
+        {
+            "type": "table",
+            "rows": [["Semester one (S1-01) and associated", "1 Sep 2027", "13–17 Sep 2027"]],
+        },
+    ]
+    f_items = {(k.kind, k.period): (k.start, k.end) for k in kd.parse_finals_blocks(finals_blocks)}
+    assert f_items[("deferred_timetable", "S1-01")] == (date(2027, 7, 21), None)
+    assert f_items[("deferred_exams", "S1-01")] == (date(2027, 8, 2), date(2027, 8, 6))
+    assert f_items[("rescheduled_exams", "S1-01")] == (date(2027, 9, 13), date(2027, 9, 17))
+
+    me_rows = [
+        ["Application deadline for international students", "4 December 2026", "4 June 2027",
+         "19 February 2027", "20 August 2027"],
+        ["Commencement date (Lectures begin)", "15 February 2027", "16 August 2027",
+         "3 May 2027", "1 November 2027"],
+    ]
+    me_items = {(k.kind, k.name): k.start for k in kd.parse_me_malaysia([me_rows])}
+    assert me_items[("me_start", "20-week Feb")] == date(2027, 2, 15)
+    assert me_items[("me_apply_close", "10-week May")] == date(2027, 2, 19)
+
+    principal_rows = [
+        ["March", "", ""],
+        ["Fri", "6", "Fees due: Semester one (S1-01)."],
+        ["Fri", "13", "Last day to add on-campus units: Semester one (S1-01)"],
+        ["Mon", "16", "Course transfers to Monash Australia: Applications open for (S2-01)"],
+        ["April", "", ""],
+        ["Sat", "11", "Graduation ceremonies start: April round (Malaysia)"],
+        ["Sun", "12", "Graduation ceremonies end: April round (Malaysia)"],
+    ]
+    p_items = {
+        (k.kind, k.period or k.name): (k.start, k.end)
+        for k in kd.parse_principal_milestones(
+            [principal_rows], "my", around=2026, campus="malaysia"
+        )
+    }
+    assert p_items[("fees_due", "S1-01")] == (date(2026, 3, 6), None)
+    assert p_items[("add_unit", "S1-01")] == (date(2026, 3, 13), None)
+    assert p_items[("transfer_open", "S2-01")] == (date(2026, 3, 16), None)
+    assert p_items[("graduation_ceremony", "April")] == (date(2026, 4, 11), date(2026, 4, 12))

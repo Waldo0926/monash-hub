@@ -28,12 +28,30 @@ export const KEY_DATE_TEXT = {
     title: 'Key dates',
     campus: { malaysia: 'Malaysia', australia: 'Australia' },
     kind: {
+      orientation: 'Orientation week',
+      teaching_start: 'Teaching starts',
+      mid_break: 'Mid-semester break',
       census: 'Census date',
+      add_unit: 'Last day to add on-campus units',
+      fees_due: 'Fees payment due',
       withdraw: 'Last day to withdraw, or Withdrawn Fail applies',
       teaching_end: 'Teaching ends, last day to withdraw',
+      exam_timetable: 'Final assessment timetable published',
       swot_vac: 'Swot vac',
       exams: 'Final assessments',
       results: 'Results released',
+      deferred_timetable: 'Deferred & supplementary timetable published',
+      deferred_exams: 'Deferred & supplementary assessments',
+      deferred_results: 'Deferred & supplementary results released',
+      rescheduled_exams: 'Rescheduled deferred assessments',
+      transfer_open: 'Internal transfer to Australia opens',
+      transfer_close: 'Internal transfer to Australia closes',
+      graduation_apply_open: 'Graduation applications open',
+      graduation_apply_close: 'Graduation applications close',
+      graduation_ceremony: 'Graduation ceremonies',
+      me_apply_close: 'Monash English international application deadline',
+      me_visa_close: 'Monash English student visa application deadline',
+      me_start: 'Monash English orientation & classes start',
       holiday: 'University closed',
       allocate_pref_open: 'Allocate+ preference entry opens',
       allocate_pref_close: 'Allocate+ preference entry closes',
@@ -43,7 +61,12 @@ export const KEY_DATE_TEXT = {
       reenrol: 'WES re-enrolment for next year',
       reenrol_late: 'Late WES re-enrolment (late fee applies)'
     } as Record<string, string>,
-    period: { 'S1-01': 'Semester 1', 'S2-01': 'Semester 2', 'OCT-MY-01': 'October intake' } as Record<string, string>,
+    period: {
+      'S1-01': 'Semester 1',
+      'S2-01': 'Semester 2',
+      'OCT-MY-01': 'October intake',
+      ME: 'Monash English'
+    } as Record<string, string>,
     today: 'today',
     inDays: (n: number) => (n === 1 ? 'tomorrow' : `in ${n} days`),
     daysAway: (n: number) => (n === 1 ? 'day away' : 'days away'),
@@ -66,12 +89,30 @@ export const KEY_DATE_TEXT = {
     title: '重要日期',
     campus: { malaysia: '马来西亚', australia: '澳大利亚' },
     kind: {
+      orientation: '迎新周 / 新生报到',
+      teaching_start: '新学期开学',
+      mid_break: '期中假期（Mid-semester break）',
       census: 'Census date（学籍统计日）',
+      add_unit: '最后加课截止日',
+      fees_due: '学费缴纳截止日',
       withdraw: '退课最后一天，之后记 Withdrawn Fail',
       teaching_end: '教学结束，最后退课日',
+      exam_timetable: '期末考表发布',
       swot_vac: '复习周 Swot vac',
       exams: '期末考核',
       results: '公布成绩',
+      deferred_timetable: '补考与延期考考表发布',
+      deferred_exams: '补考与延期考试周',
+      deferred_results: '补考与延期考公布成绩',
+      rescheduled_exams: '二次延期考试周',
+      transfer_open: '校内转澳申请开放',
+      transfer_close: '校内转澳申请截止',
+      graduation_apply_open: '毕业申请开放',
+      graduation_apply_close: '毕业申请截止',
+      graduation_ceremony: '毕业典礼',
+      me_apply_close: '语言班（ME）国际生申请截止',
+      me_visa_close: '语言班（ME）学生签证申请截止',
+      me_start: '语言班（ME）迎新与开学',
       holiday: '学校休息',
       allocate_pref_open: 'Allocate+ 开始填上课时间偏好',
       allocate_pref_close: 'Allocate+ 填时间偏好截止',
@@ -81,7 +122,12 @@ export const KEY_DATE_TEXT = {
       reenrol: 'WES 续注册（选下一学年的课）',
       reenrol_late: 'WES 逾期续注册（要交逾期费）'
     } as Record<string, string>,
-    period: { 'S1-01': '第一学期', 'S2-01': '第二学期', 'OCT-MY-01': '十月入学' } as Record<string, string>,
+    period: {
+      'S1-01': '第一学期',
+      'S2-01': '第二学期',
+      'OCT-MY-01': '十月入学',
+      ME: 'Monash English 语言班'
+    } as Record<string, string>,
     today: '今天',
     inDays: (n: number) => (n === 1 ? '明天' : `${n} 天后`),
     daysAway: () => '天后',
@@ -104,12 +150,30 @@ export const KEY_DATE_TEXT = {
     title: '重要な日程',
     campus: { malaysia: 'マレーシア', australia: 'オーストラリア' },
     kind: {
+      orientation: 'オリエンテーション週間',
+      teaching_start: '授業開始',
+      mid_break: '中間休暇',
       census: 'Census date（在籍確定日）',
+      add_unit: '科目追加の最終日',
+      fees_due: '学費納入期限',
       withdraw: '履修取消の最終日、以降は Withdrawn Fail',
       teaching_end: '授業終了、履修取消の最終日',
+      exam_timetable: '期末試験時間割の公開',
       swot_vac: '試験準備期間 Swot vac',
       exams: '期末評価',
       results: '成績発表',
+      deferred_timetable: '追試験・再試験時間割の公開',
+      deferred_exams: '追試験・再試験期間',
+      deferred_results: '追試験・再試験の成績発表',
+      rescheduled_exams: '再振替追試験期間',
+      transfer_open: '豪州キャンパス転籍申請開始',
+      transfer_close: '豪州キャンパス転籍申請締切',
+      graduation_apply_open: '卒業申請開始',
+      graduation_apply_close: '卒業申請締切',
+      graduation_ceremony: '卒業式',
+      me_apply_close: 'Monash English 留学生申請締切',
+      me_visa_close: 'Monash English 学生ビザ申請締切',
+      me_start: 'Monash English オリエンテーション・開講',
       holiday: '大学休業日',
       allocate_pref_open: 'Allocate+ 希望時間の登録開始',
       allocate_pref_close: 'Allocate+ 希望時間の登録締切',
@@ -119,7 +183,12 @@ export const KEY_DATE_TEXT = {
       reenrol: 'WES 継続登録（翌年度の履修登録）',
       reenrol_late: 'WES 継続登録の遅延期間（延滞料あり）'
     } as Record<string, string>,
-    period: { 'S1-01': '第1学期', 'S2-01': '第2学期', 'OCT-MY-01': '10月入学' } as Record<string, string>,
+    period: {
+      'S1-01': '第1学期',
+      'S2-01': '第2学期',
+      'OCT-MY-01': '10月入学',
+      ME: 'Monash English'
+    } as Record<string, string>,
     today: '今日',
     inDays: (n: number) => (n === 1 ? '明日' : `${n} 日後`),
     daysAway: () => '日後',
@@ -142,12 +211,30 @@ export const KEY_DATE_TEXT = {
     title: '주요 일정',
     campus: { malaysia: '말레이시아', australia: '호주' },
     kind: {
+      orientation: '오리엔테이션 주간',
+      teaching_start: '학기 개강',
+      mid_break: '중간 방학',
       census: 'Census date(등록 확정일)',
+      add_unit: '수강 추가 마감일',
+      fees_due: '등록금 납부 마감일',
       withdraw: '수강 철회 마감일, 이후에는 Withdrawn Fail',
       teaching_end: '수업 종료, 수강 철회 마감일',
+      exam_timetable: '기말 시험 시간표 발표',
       swot_vac: '시험 준비 기간 Swot vac',
       exams: '기말 평가',
       results: '성적 발표',
+      deferred_timetable: '연기·보충 시험 시간표 발표',
+      deferred_exams: '연기·보충 시험 기간',
+      deferred_results: '연기·보충 시험 성적 발표',
+      rescheduled_exams: '재조정 연기 시험 기간',
+      transfer_open: '호주 캠퍼스 편입 신청 시작',
+      transfer_close: '호주 캠퍼스 편입 신청 마감',
+      graduation_apply_open: '졸업 신청 시작',
+      graduation_apply_close: '졸업 신청 마감',
+      graduation_ceremony: '졸업식',
+      me_apply_close: 'Monash English 유학생 지원 마감',
+      me_visa_close: 'Monash English 학생 비자 신청 마감',
+      me_start: 'Monash English 오리엔테이션 및 개강',
       holiday: '대학 휴무일',
       allocate_pref_open: 'Allocate+ 선호 시간 입력 시작',
       allocate_pref_close: 'Allocate+ 선호 시간 입력 마감',
@@ -157,7 +244,12 @@ export const KEY_DATE_TEXT = {
       reenrol: 'WES 재등록(다음 학년도 수강 신청)',
       reenrol_late: 'WES 늦은 재등록(연체료 부과)'
     } as Record<string, string>,
-    period: { 'S1-01': '1학기', 'S2-01': '2학기', 'OCT-MY-01': '10월 입학' } as Record<string, string>,
+    period: {
+      'S1-01': '1학기',
+      'S2-01': '2학기',
+      'OCT-MY-01': '10월 입학',
+      ME: 'Monash English'
+    } as Record<string, string>,
     today: '오늘',
     inDays: (n: number) => (n === 1 ? '내일' : `${n}일 후`),
     daysAway: () => '일 후',
@@ -256,6 +348,33 @@ const HOLIDAYS_KO: [RegExp, string][] = [
 ]
 const HOLIDAYS: Partial<Record<KeyDateLang, [RegExp, string][]>> = { zh: HOLIDAYS_ZH, ja: HOLIDAYS_JA, ko: HOLIDAYS_KO }
 
+const ITEM_NAME_ZH: Record<string, string> = {
+  April: '4月毕业季',
+  November: '11月毕业季',
+  May: '5月毕业季',
+  'Sep/Oct': '9至10月毕业季',
+  '20-week Feb': '20周·2月班',
+  '20-week Aug': '20周·8月班',
+  '10-week May': '10周·5月班',
+  '10-week Oct': '10周·10月班'
+}
+
+export type KeyDateCategory = 'all' | 'semester' | 'enrol_fees' | 'exams' | 'grad_me' | 'holiday'
+
+export function keyDateCategory(kind: string): Exclude<KeyDateCategory, 'all'> {
+  if (kind === 'holiday') return 'holiday'
+  if (['orientation', 'teaching_start', 'mid_break', 'teaching_end'].includes(kind)) return 'semester'
+  if ([
+    'exam_timetable', 'swot_vac', 'exams', 'results',
+    'deferred_timetable', 'deferred_exams', 'deferred_results', 'rescheduled_exams'
+  ].includes(kind)) return 'exams'
+  if ([
+    'graduation_apply_open', 'graduation_apply_close', 'graduation_ceremony',
+    'me_apply_close', 'me_visa_close', 'me_start'
+  ].includes(kind)) return 'grad_me'
+  return 'enrol_fees'
+}
+
 export function keyDateLabel(item: KeyDate, lang: KeyDateLang): { main: string; sub: string | null } {
   const t = KEY_DATE_TEXT[lang]
   if (item.kind === 'holiday') {
@@ -268,9 +387,10 @@ export function keyDateLabel(item: KeyDate, lang: KeyDateLang): { main: string; 
     return { main: name, sub: null }
   }
   const period = item.period ? (t.period[item.period] ?? item.period) : ''
+  const extraName = item.name ? (lang === 'zh' ? (ITEM_NAME_ZH[item.name] ?? item.name) : item.name) : ''
   // The time goes beside the period rather than the date, so the date column
   // keeps its width.
-  const sub = [period, item.time].filter(Boolean).join(' · ')
+  const sub = [period, extraName, item.time].filter(Boolean).join(' · ')
   return { main: t.kind[item.kind] ?? item.kind, sub: sub || null }
 }
 
