@@ -29,6 +29,20 @@ def test_public_parents_endpoint_returns_structured_sections():
     assert len(body["officialLinks"]) >= 4
 
 
+def test_public_tools_endpoint_returns_only_public_tools():
+    client = TestClient(app)
+    res = client.get("/api/v1/public/tools")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["docsSite"]["url"].startswith("https://docs.secureview.tech")
+    assert len(body["tools"]) >= 4
+    ids = {t["id"] for t in body["tools"]}
+    assert {"study-kit", "attendance-helper", "ed-web", "wechat-bot"}.issubset(ids)
+    raw = str(body).lower()
+    assert "monash-study-mcp" not in raw
+    assert "ed-digest" not in raw
+
+
 def test_public_content_is_enabled_in_readonly_mode():
     module_names = {mod.__name__ for mod in _READONLY_MODULES}
     assert "app.api.v1.public_content" in module_names

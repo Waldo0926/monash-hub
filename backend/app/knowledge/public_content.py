@@ -226,3 +226,86 @@ PARENTS_PUBLIC_DATA: dict = {
         },
     ],
 }
+
+TOOLS_PUBLIC_DATA: dict = {
+    "updated": "2026-12-06",
+    "docsSite": {
+        "title": "Monash免费开源工具文档",
+        "miniTitle": "免费开源工具使用文档",
+        "subtitle": (
+            "涵盖Windows、macOS、iPhone/iPad、Android与ChatGPT配置，"
+            "全部开源免费，纯本地或个人自部署使用"
+        ),
+        "url": "https://docs.secureview.tech/zh-cn/",
+        "urlEn": "https://docs.secureview.tech/",
+    },
+    "tools": [
+        {
+            "id": "study-kit",
+            "name": "Study Kit",
+            "badge": "AI学习助手",
+            "platforms": "Windows / macOS / 手机ChatGPT",
+            "summary": (
+                "让AI读取你自己的Moodle、Ed与可选OnTrack/Doubtfire，"
+                "查截止日期、Ed新帖、课程更新、已交作业与老师评语，支持全文检索与整课导出"
+            ),
+            "highlights": [
+                "一句话粘贴给Claude、ChatGPT或Codex即可自动安装配置",
+                "数据仅保存在自己设备，不经过第三方服务器",
+            ],
+            "docUrl": "https://docs.secureview.tech/zh-cn/study-kit/",
+            "docUrlEn": "https://docs.secureview.tech/study-kit/",
+            "aiSetupUrl": "https://docs.secureview.tech/zh-cn/ai-setup/",
+            "aiPrompt": (
+                "请打开 https://docs.secureview.tech/zh-cn/ai-setup/ "
+                "并按页面里的步骤帮我安装和配置 Study Kit。"
+            ),
+        },
+        {
+            "id": "attendance-helper",
+            "name": "签到助手（Chrome扩展）",
+            "badge": "浏览器插件",
+            "platforms": "Chrome / Edge 桌面端",
+            "summary": (
+                "自动识别课堂签到码，仅提交你本人确认过的课程，"
+                "已上架Chrome应用商店，也提供免商店离线zip安装包"
+            ),
+            "highlights": [
+                "支持Chrome商店一键安装与国内离线zip包安装",
+                "只在你手动确认后提交签到，避免误签",
+            ],
+            "docUrl": "https://docs.secureview.tech/zh-cn/attendance/",
+            "docUrlEn": "https://docs.secureview.tech/attendance/",
+        },
+        {
+            "id": "ed-web",
+            "name": "Ed Web",
+            "badge": "论坛阅读器",
+            "platforms": "桌面与移动浏览器",
+            "summary": "在浏览器中更清爽地浏览和搜索Ed课程讨论区帖子，方便期末集中查答疑",
+            "highlights": [
+                "界面简洁，适合快速按关键词翻找老师和助教回复",
+                "完全开源免费，开箱即用",
+            ],
+            "docUrl": "https://docs.secureview.tech/zh-cn/ed-web/",
+            "docUrlEn": "https://docs.secureview.tech/ed-web/",
+        },
+        {
+            "id": "wechat-bot",
+            "name": "马莫百科公众号问答",
+            "badge": "微信内直达",
+            "platforms": "微信（手机与电脑）",
+            "summary": (
+                "关注「马莫百科」公众号直接发消息问选课、签证、特殊考虑与校历，"
+                "中文回复并附官方来源链接，复杂问题可转真人"
+            ),
+            "highlights": [
+                "无需安装任何软件，在微信聊天窗口直接提问",
+                "回答标注出处链接，方便二次核对官网原文",
+            ],
+            "docUrl": "https://docs.secureview.tech/zh-cn/wechat-bot/",
+            "docUrlEn": "https://docs.secureview.tech/wechat-bot/",
+            "tabUrl": "/pages/mamo/index",
+        },
+    ],
+}
