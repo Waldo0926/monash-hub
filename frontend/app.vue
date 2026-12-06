@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LOCALES } from '~/i18n'
+import { cloudflareAnalyticsScripts } from '~/utils/analytics'
 
 // <html lang> follows the switcher. Screen readers pick pronunciation from it,
 // and search engines use it to decide who a page is for.
@@ -82,7 +83,8 @@ useHead({
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap'
         }
-      ]
+      ],
+  script: cloudflareAnalyticsScripts(config.public.cfAnalyticsToken, cnReadonly.value)
 })
 </script>
 

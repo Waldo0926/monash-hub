@@ -92,6 +92,7 @@ services:
       NUXT_API_BASE: http://api:8000/api
       NUXT_PUBLIC_API_BASE: /api
       NUXT_PUBLIC_SITE_URL: ${SITE_URL:-https://monashhub.secureview.tech}
+      NUXT_PUBLIC_CF_ANALYTICS_TOKEN: ${NUXT_PUBLIC_CF_ANALYTICS_TOKEN:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-8101}:3000"
     networks: [internal]

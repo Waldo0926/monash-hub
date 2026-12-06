@@ -22,7 +22,9 @@ export default defineNuxtConfig({
       // NUXT_PUBLIC_CN_READONLY_MODE so one build serves both deployments.
       cnReadonlyMode: process.env.NUXT_PUBLIC_CN_READONLY_MODE === 'true',
       // Optional ICP filing number rendered in the footer once approved.
-      icpNumber: process.env.NUXT_PUBLIC_ICP_NUMBER || ''
+      icpNumber: process.env.NUXT_PUBLIC_ICP_NUMBER || '',
+      // Optional cookie-free Cloudflare Web Analytics token for the main site.
+      cfAnalyticsToken: process.env.NUXT_PUBLIC_CF_ANALYTICS_TOKEN || ''
     }
   },
 
