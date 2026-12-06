@@ -551,8 +551,8 @@ textarea.field { min-height: 110px; resize: vertical; }
 /* Reviews ------------------------------------------------------------------- */
 .list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); margin-top: var(--s4); }
 .side-label {
-  margin: 0; font-family: var(--font); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--muted);
+  margin: 0; font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
+  color: var(--muted);
 }
 .sort { display: flex; align-items: center; gap: var(--s2); }
 .list { list-style: none; margin: var(--s2) 0 0; padding: 0; }

@@ -42,10 +42,19 @@ const { data: ratings, refresh: refreshRatings } = await useApiFetch<any>(
 )
 const rating = computed(() => (!cnReadonly.value && ratings.value?.summary?.count ? ratings.value.summary : null))
 
-// The campus the reader planned for, so "not taught at Malaysia" means their
-// campus. A reader with no plan gets the default, Malaysia.
-const { plan } = usePlan()
-const campus = computed(() => plan.value.campus || 'Malaysia')
+// The campus the reader planned for, falling back to the site campus preference.
+const { plan, hasUnit, quickAdd } = usePlan()
+const { campus: prefCampus } = useCampusPreference()
+const campus = computed(() => plan.value.campus || (prefCampus.value === 'australia' ? 'Clayton' : 'Malaysia'))
+const inPlan = computed(() => (unit.value?.unit_code ? hasUnit(unit.value.unit_code) : false))
+function addToMyPlan() {
+  if (!unit.value?.unit_code) return
+  const periods = ((unit.value.offerings || []) as { campus_raw?: string; teaching_period?: string }[])
+    .filter(o => o.campus_raw === campus.value)
+    .map(o => o.teaching_period || '')
+    .filter(Boolean)
+  quickAdd(unit.value.unit_code, periods)
+}
 
 // Shared with the After list below: the same path is the same cache entry,
 // so this is one request, not two.
@@ -361,11 +370,6 @@ useHead(() => ({
     <ErrorState v-if="error" :error="error" />
 
     <article v-else-if="unit" class="unit">
-      <YearNotice v-if="unit.not_in_year" :code="unit.unit_code" :year="unit.academic_year" :missing="unit.not_in_year" />
-      <TeachOutNotice v-if="unit.teach_out" :entries="unit.teach_out.entries" :sources="unit.teach_out.sources" :pages="unit.teach_out.pages" :campus="campus" />
-      <p v-if="unit.is_active === false" class="withdrawn small" role="status">
-        {{ $t('handbook.withdrawn', { code: unit.unit_code, year: unit.academic_year }) }}
-      </p>
       <header class="head card">
         <div class="head-top">
           <div>
@@ -374,7 +378,24 @@ useHead(() => ({
             </p>
             <h1><span class="mono">{{ unit.unit_code }}</span> · {{ unit.title }}</h1>
           </div>
-          <SourceBadge kind="handbook" />
+          <div class="head-actions">
+            <ClientOnly>
+              <button
+                v-if="!inPlan"
+                type="button"
+                class="btn btn--small btn--ghost plan-quick"
+                @click="addToMyPlan"
+              >
+                <PlanIcon name="plus" :size="15" />
+                {{ locale === 'zh' ? '加入选课规划' : 'Add to plan' }}
+              </button>
+              <NuxtLink v-else to="/plan" class="btn btn--small btn--ghost plan-quick plan-quick--in">
+                <PlanIcon name="check" :size="15" />
+                {{ locale === 'zh' ? '已在规划中' : 'In my plan' }}
+              </NuxtLink>
+            </ClientOnly>
+            <SourceBadge kind="handbook" />
+          </div>
         </div>
 
         <dl class="facts">
@@ -437,6 +458,12 @@ useHead(() => ({
           </div>
         </div>
       </header>
+
+      <YearNotice v-if="unit.not_in_year" :code="unit.unit_code" :year="unit.academic_year" :missing="unit.not_in_year" />
+      <TeachOutNotice v-if="unit.teach_out" :entries="unit.teach_out.entries" :sources="unit.teach_out.sources" :pages="unit.teach_out.pages" :campus="campus" />
+      <p v-if="unit.is_active === false" class="withdrawn small" role="status">
+        {{ $t('handbook.withdrawn', { code: unit.unit_code, year: unit.academic_year }) }}
+      </p>
 
       <div class="body">
         <div class="content stack">
@@ -755,18 +782,21 @@ useHead(() => ({
 
 /* Header ---------------------------------------------------------------------- */
 .head { padding: var(--s5); margin-bottom: var(--s5); }
-.head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
-.head h1 { margin-bottom: var(--s4); }
+.head-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s4); margin-bottom: var(--s4); }
+.head-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
+.plan-quick { font-size: var(--text-xs); }
+.plan-quick--in { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
+.head h1 { margin-bottom: 0; }
 .facts {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3);
   margin: 0 0 var(--s4);
 }
 .fact {
-  padding: var(--s3) var(--s4); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
-.fact dt { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
-.fact dd { margin: 0; font-weight: 600; font-size: 1.02rem; }
+.fact dt { font-size: var(--text-xs); color: var(--muted); margin-bottom: 2px; }
+.fact dd { margin: 0; font-weight: 600; font-size: var(--text-body); }
 .fact-warn { color: var(--warning); }
 .fact-muted { color: var(--muted); font-weight: 500 !important; }
 .head-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
@@ -792,8 +822,8 @@ useHead(() => ({
 .section { padding: var(--s5); }
 .pre { white-space: pre-line; }
 .side-label {
-  font-family: var(--font); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: var(--s3);
+  font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
+  color: var(--muted); margin-bottom: var(--s3);
 }
 
 /* Offerings ---------------------------------------------------------------------- */
@@ -902,8 +932,8 @@ useHead(() => ({
 .side { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s4); }
 .toc { display: grid; border-left: 1px solid var(--border); }
 .toc-title {
-  font-family: var(--font); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--muted); margin: 0 0 var(--s2) var(--s4);
+  font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
+  color: var(--muted); margin: 0 0 var(--s2) var(--s4);
 }
 .toc a {
   padding: 5px var(--s4); margin-left: -1px; border-left: 2px solid transparent;

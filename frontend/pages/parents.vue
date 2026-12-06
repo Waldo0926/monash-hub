@@ -116,14 +116,47 @@ const jumpToCol = (key: string) => {
   el.scrollTo({ left: el.scrollLeft + offset - frozen.offsetWidth, behavior: 'smooth' })
 }
 
+const TOC_ITEMS = [
+  { id: 'about', label: '学校概况' },
+  { id: 'rankings', label: '学校排名' },
+  { id: 'degree', label: '毕业证书' },
+  { id: 'entry', label: '录取要求' },
+  { id: 'scholarship', label: '奖学金' },
+  { id: 'transfer', label: '转澳大利亚校区' },
+  { id: 'exchange', label: '海外交换' },
+  { id: 'cost', label: '费用' },
+  { id: 'campus', label: '校园生活' },
+  { id: 'parents-note', label: '家长须知' },
+  { id: 'contact', label: '咨询' }
+]
+const activeSection = ref('about')
+let sectionObserver: IntersectionObserver | null = null
+
 onMounted(() => {
   checkEntryScroll()
   if (entryWrap.value && 'ResizeObserver' in window) {
     entryObserver = new ResizeObserver(checkEntryScroll)
     entryObserver.observe(entryWrap.value)
   }
+  if ('IntersectionObserver' in window) {
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) activeSection.value = entry.target.id
+        }
+      },
+      { rootMargin: '-120px 0px -65% 0px', threshold: 0 }
+    )
+    for (const item of TOC_ITEMS) {
+      const el = document.getElementById(item.id)
+      if (el) sectionObserver.observe(el)
+    }
+  }
 })
-onBeforeUnmount(() => entryObserver?.disconnect())
+onBeforeUnmount(() => {
+  entryObserver?.disconnect()
+  sectionObserver?.disconnect()
+})
 // The live /fees table first, so the page moves with it; the typed 2027
 // figure only when the API cannot be read.
 const courseFee = (match: string, fallback: number | string) => {
@@ -187,20 +220,17 @@ useHead({
       <p class="lead">
         以下内容整理自学校官网，每一项下面都附有英文原文链接
       </p>
-      <nav class="toc" aria-label="本页目录">
-        <a href="#about">学校概况</a>
-        <a href="#rankings">学校排名</a>
-        <a href="#degree">毕业证书</a>
-        <a href="#entry">录取要求</a>
-        <a href="#scholarship">奖学金</a>
-        <a href="#transfer">转澳大利亚校区</a>
-        <a href="#exchange">海外交换</a>
-        <a href="#cost">费用</a>
-        <a href="#campus">校园生活</a>
-        <a href="#parents-note">家长须知</a>
-        <a href="#contact">咨询</a>
-      </nav>
     </header>
+
+    <nav class="toc" aria-label="本页目录">
+      <a
+        v-for="item in TOC_ITEMS"
+        :key="item.id"
+        :href="`#${item.id}`"
+        :class="{ active: activeSection === item.id }"
+        :aria-current="activeSection === item.id ? 'location' : undefined"
+      >{{ item.label }}</a>
+    </nav>
 
     <section id="about" class="block">
       <h2>学校概况</h2>
@@ -678,20 +708,38 @@ useHead({
 /* As wide as the entry table needs, so the table and the text around it
    share one edge instead of the table jutting out of a narrow column. */
 .page { max-width: 1240px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
-.intro h1 { margin: 0 0 var(--s4); font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.3rem); line-height: 1.25; }
-.lead { margin: 0 0 var(--s5); color: var(--muted); font-size: 1rem; line-height: 1.8; }
-.toc { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.toc a {
-  padding: 6px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--text);
-  font-size: 0.875rem;
+.intro h1 { margin: 0 0 var(--s3); font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.3rem); line-height: 1.25; }
+.lead { margin: 0 0 var(--s3); color: var(--muted); font-size: var(--text-body); line-height: 1.75; }
+.toc {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 12;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--s4);
+  margin: var(--s4) calc(-1 * var(--s5)) 0;
+  padding: 0 var(--s5);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
-.toc a:hover { border-color: var(--brand); color: var(--brand); text-decoration: none; }
+.toc::-webkit-scrollbar { display: none; }
+.toc a {
+  flex: none;
+  padding: 11px 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+}
+.toc a:hover { color: var(--text); text-decoration: none; }
+.toc a.active { color: var(--brand-700); font-weight: 600; border-bottom-color: var(--brand); }
 
-.block { padding-block: var(--s6); border-top: 1px solid var(--border); scroll-margin-top: calc(var(--header-h) + 8px); }
-.intro + .block { margin-top: var(--s6); }
+.block { padding-block: var(--s6); border-top: 1px solid var(--border); scroll-margin-top: calc(var(--header-h) + 56px); }
+.toc + .block { border-top: 0; }
 .block h2 { margin: 0 0 var(--s4); font-size: 1.35rem; }
 .block h3 { margin: var(--s5) 0 var(--s3); font-size: 1.05rem; }
 .block h2 + h3 { margin-top: 0; }
@@ -745,7 +793,7 @@ useHead({
   cursor: pointer;
 }
 .entry-jump button:hover { border-color: var(--brand); color: var(--brand); }
-.entry-jump button.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+.entry-jump button.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
 .swipe-hint {
   margin: 0 0 var(--s2) !important;
   padding: 8px 12px;
@@ -769,8 +817,8 @@ useHead({
 /* Fades over the edges that have more behind them, inside the border. */
 .edge { position: absolute; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
 .edge.show { opacity: 1; }
-.edge-right { top: 1px; right: 1px; bottom: 1px; width: 56px; border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / 0.95)); }
-.edge-bottom { right: 1px; bottom: 1px; left: 1px; height: 56px; border-radius: 0 0 10px 10px; background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.95)); }
+.edge-right { top: 1px; right: 1px; bottom: 1px; width: 56px; border-radius: 0 10px 10px 0; background: linear-gradient(to right, transparent, var(--surface) 92%); }
+.edge-bottom { right: 1px; bottom: 1px; left: 1px; height: 56px; border-radius: 0 0 10px 10px; background: linear-gradient(to bottom, transparent, var(--surface) 92%); }
 .nudge {
   position: absolute;
   top: 50%;
@@ -783,7 +831,7 @@ useHead({
   border-radius: 50%;
   background: var(--brand);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 1.1rem;
   cursor: pointer;
   transform: translateY(-50%);
@@ -799,9 +847,9 @@ useHead({
   border-radius: var(--radius-pill);
   background: var(--brand);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
-  color: #fff;
+  color: var(--on-brand);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   cursor: pointer;
   transform: translateX(-50%);
 }
@@ -873,7 +921,7 @@ useHead({
 .more span { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
 .mamo-block { margin-block: var(--s6); }
 .wechat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0 0 var(--s4); }
-.wechat img { border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.wechat img { border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
 .wechat p { margin: 0 0 var(--s2); }
 .id { font-size: 0.9rem; }
 .copy {
@@ -895,6 +943,7 @@ useHead({
 }
 @media (max-width: 520px) {
   .page { padding: var(--s4) var(--s4) var(--s8); }
+  .toc { margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); }
   .ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .table { font-size: 0.875rem; }
   .fee-table .wide-only { display: none; }

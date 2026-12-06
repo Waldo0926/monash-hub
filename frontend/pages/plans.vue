@@ -318,13 +318,13 @@ useSeoMeta({ title: () => $t('plans.title') })
 .problems { display: flex; align-items: center; gap: 5px; margin: var(--s2) 0 0; font-size: 0.8rem; color: var(--danger); }
 .updated { margin: var(--s4) 0 0; font-size: 0.8rem; color: var(--text); }
 .updated span {
-  display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--muted);
+  display: block; font-size: var(--text-xs); font-weight: 600;
+  color: var(--muted);
 }
 
 .mini {
   display: grid; gap: 4px; align-content: start; padding: var(--s5);
-  overflow-x: auto; background: #fafbfc;
+  overflow-x: auto; background: var(--surface-2);
 }
 .mini-row {
   display: grid; grid-template-columns: 120px; grid-auto-flow: column; grid-auto-columns: 92px;

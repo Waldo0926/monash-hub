@@ -15,6 +15,7 @@ const { cnReadonly } = useSiteMode()
     </main>
     <AppFooter />
     <MobileNav />
+    <ClientOnly><CommandPalette /></ClientOnly>
     <ClientOnly v-if="!cnReadonly"><SiteAssistant /></ClientOnly>
   </div>
 </template>

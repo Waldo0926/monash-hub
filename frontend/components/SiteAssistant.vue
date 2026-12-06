@@ -273,23 +273,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="!hidden" class="assistant site-assistant">
-    <button
-      v-show="!open"
-      ref="fab"
-      type="button"
-      class="fab"
-      :aria-label="$t('assistant.open')"
-      aria-controls="site-assistant"
-      :aria-expanded="open"
-      @click="show"
-    >
-      <PlanIcon name="chat" :size="22" />
-      <span class="fab-label">{{ $t('assistant.fab') }}</span>
-    </button>
-
+  <div v-if="!hidden && open" class="assistant site-assistant">
     <section
-      v-if="open"
       id="site-assistant"
       class="panel"
       role="dialog"
@@ -477,27 +462,11 @@ onBeforeUnmount(() => {
 .bot-text a { color: var(--brand); }
 .wechat p { margin: 0 0 var(--s2); }
 .wechat-follow { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s2); }
-.wechat-follow img { flex: none; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.wechat-follow img { flex: none; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
 .wechat-name { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
 
 /* Above the page and the phone tab bar (z-index 30), below dialogs (50). */
-.assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 35; }
-
-.fab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 52px;
-  padding: 0 var(--s5) 0 var(--s4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--text-inverse);
-  font: 600 0.95rem var(--font);
-  box-shadow: 0 12px 30px -12px rgba(12, 27, 42, 0.55);
-  cursor: pointer;
-}
-.fab:hover { background: var(--brand-700); }
+.assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 42; }
 
 .panel {
   display: flex;
@@ -672,14 +641,11 @@ onBeforeUnmount(() => {
 /* The tab bar is at the bottom below 1180px: 56px plus the safe area. */
 @media (max-width: 1180px) {
   .assistant { right: var(--s4); bottom: calc(56px + var(--s3) + env(safe-area-inset-bottom)); }
-  .fab { min-height: 48px; }
   .panel { height: min(640px, calc(100dvh - var(--header-h) - 56px - 2 * var(--s5))); }
 }
 
 /* A phone gets the whole screen, or the answer has no room. */
 @media (max-width: 640px) {
-  .fab { width: 48px; padding: 0; justify-content: center; }
-  .fab-label { display: none; }
   .assistant:has(.panel) { inset: 0; }
   .panel {
     width: 100%;
@@ -688,14 +654,5 @@ onBeforeUnmount(() => {
     border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
-}
-</style>
-
-<style>
-/* The calculator's summary bar (pages/marks.vue) rides on the tab bar below
-   1100px while it is showing, so the button moves up out of its way. Not
-   scoped: it reads the page's markup, not this component's. */
-@media (max-width: 1100px) {
-  body:has(.dock) .site-assistant:not(:has(.panel)) { bottom: calc(56px + 76px + env(safe-area-inset-bottom)); }
 }
 </style>

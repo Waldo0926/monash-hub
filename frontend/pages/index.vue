@@ -15,6 +15,7 @@
  */
 import { MONASH_SYSTEMS } from '~/data/systems'
 import type { KeyDates } from '~/utils/keyDates'
+import { cleanPopularTerms } from '~/utils/popularTerms'
 import { SEASON_GUIDES, SEASON_LIMIT, pickSeason } from '~/utils/season'
 
 const config = useRuntimeConfig()
@@ -22,15 +23,8 @@ const { $t } = useNuxtApp()
 const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const { withYear } = useHandbookYear()
+const { campus } = useCampusPreference()
 const query = ref('')
-
-const campus = useCookie<'malaysia' | 'australia'>('mh_home_campus', {
-  default: () => 'malaysia',
-  maxAge: 60 * 60 * 24 * 365,
-  sameSite: 'lax',
-  path: '/'
-})
-if (campus.value !== 'malaysia' && campus.value !== 'australia') campus.value = 'malaysia'
 
 // One unit per faculty when nobody has searched for one there yet.
 const EXAMPLES: Record<string, { code: string; area: Record<'en' | 'zh', string> }[]> = {
@@ -76,8 +70,9 @@ const seasonSlugs = computed(() => SEASON_GUIDES[campus.value][season.value].joi
 
 const CODE = /^(?:[A-Z]{3}\d{4}|[A-Z]\d{4})$/
 const UNIT_CODE = /^[A-Z]{3}\d{4}$/
-const searchedTerms = computed(() => ((searched.value?.terms ?? []) as { label: string }[]).map(t => t.label))
-const hotCodes = computed(() => searchedTerms.value.filter(t => UNIT_CODE.test(t)))
+const rawSearchedTerms = computed(() => ((searched.value?.terms ?? []) as { label: string }[]).map(t => t.label))
+const searchedTerms = computed(() => cleanPopularTerms(rawSearchedTerms.value, 6))
+const hotCodes = computed(() => rawSearchedTerms.value.filter(t => UNIT_CODE.test(t)))
 // The API takes at most 20 codes; the examples go first so they always load.
 const unitCodes = computed(() =>
   [...new Set([...examples.value.map(e => e.code), ...hotCodes.value])].slice(0, 20).join(',')
@@ -170,12 +165,12 @@ const shortLabel = (key: string) => {
   const text = $t(`nav.short.${key}`)
   return text === `nav.short.${key}` ? null : text
 }
-const hintLines = (key: string) => {
+const hintSummary = (key: string) => {
   if (cnReadonly.value && key === 'marks') {
-    const fallback = locale.value === 'zh' ? '输成绩、粘贴WES算分' : 'Type marks or paste from WES'
-    return fallback.split(/[、，]|, /).map(l => l.trim()).filter(Boolean)
+    return locale.value === 'zh' ? '输成绩、粘贴WES算分' : 'Type marks or paste WES'
   }
-  return $t(`home.toolHint.${key}`).split(/[、，]|, /).map(l => l.trim()).filter(Boolean)
+  const lines = $t(`home.toolHint.${key}`).split(/[、，]|, /).map(l => l.trim()).filter(Boolean)
+  return lines.slice(0, 2).join(locale.value === 'zh' ? ' · ' : ' · ')
 }
 
 const systems = computed(() =>
@@ -243,16 +238,14 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
         </p>
         <nav class="tools" :aria-label="$t('nav.tools')">
           <NuxtLink v-for="item in entries" :key="item.to" :to="item.to" class="tool">
-            <span class="tool-icon"><PlanIcon :name="item.icon" :size="26" /></span>
+            <span class="tool-icon"><PlanIcon :name="item.icon" :size="20" /></span>
             <span class="tool-text">
               <b v-if="shortLabel(item.key)">
                 <span class="label-full">{{ entryLabel(item.key) }}</span>
                 <span class="label-short">{{ shortLabel(item.key) }}</span>
               </b>
               <b v-else>{{ entryLabel(item.key) }}</b>
-              <span class="tool-hint">
-                <span v-for="line in hintLines(item.key)" :key="line">{{ line }}</span>
-              </span>
+              <span class="tool-hint">{{ hintSummary(item.key) }}</span>
             </span>
           </NuxtLink>
         </nav>
@@ -336,21 +329,19 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: stretch;
-  padding-block: clamp(16px, 4vw, 48px) var(--s6);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 52px);
+  align-items: start;
+  padding-block: var(--s4) var(--s5);
 }
-/* Both columns end on the same line: the entry tiles and the systems box take
-   up whatever height the other column leaves. */
 .hero-main { display: flex; flex-direction: column; }
 .hero h1 {
-  margin: 0 0 var(--s5);
-  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.9rem);
-  line-height: 1.16;
-  letter-spacing: -0.02em;
+  margin: 0 0 var(--s4);
+  font-size: clamp(1.85rem, 1.25rem + 2vw, 2.65rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
-.often { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; }
+.often { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; font-size: var(--text-xs); }
 .term {
   padding: 0;
   border: 0;
@@ -358,8 +349,9 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   cursor: pointer;
+  transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
 }
 .term:hover { color: var(--brand); border-color: var(--brand); }
 
@@ -374,42 +366,42 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .more { color: var(--brand); white-space: nowrap; }
 .more-links { display: inline-flex; flex-wrap: wrap; gap: var(--s4); }
 
+/* Compact horizontal 3x3 entry tiles so all 9 tools sit cleanly above the fold
+   at 1440x900 without slicing off row three. */
 .tools {
-  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
   gap: var(--s2);
-  margin-top: var(--s6);
+  margin-top: var(--s5);
 }
 .tool {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  row-gap: var(--s3);
-  padding: var(--s5) var(--s3);
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
   border-radius: 12px;
   background: var(--surface-2);
+  border: 1px solid transparent;
   color: inherit;
-  transition: background-color 0.15s;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
 }
-.tool:hover { background: var(--blue-50); text-decoration: none; }
+.tool:hover { background: var(--blue-50); border-color: var(--border); text-decoration: none; }
 .tool:hover b { color: var(--brand-700); }
 .tool-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--brand);
   box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
 }
-.tool-text { display: grid; gap: 4px; }
-.tool b { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+.tool-text { display: grid; gap: 2px; min-width: 0; }
+.tool b { font-size: var(--text-sm); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .label-short { display: none; }
-.tool-hint { display: grid; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.tool-hint { color: var(--muted); font-size: var(--text-xs); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .guides { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
 .guides li { border-bottom: 1px solid var(--border); }
@@ -419,16 +411,16 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .gt { font-weight: 500; }
 .gm { white-space: nowrap; }
 
-.hero-side { display: grid; grid-template-rows: 1fr auto; gap: var(--s4); }
+.hero-side { display: grid; grid-template-rows: auto auto; gap: var(--s3); }
 .hero-side :deep(.dates) { display: flex; flex-direction: column; }
-.hero-side :deep(.dates .all) { margin-top: auto; padding-top: var(--s3); }
+.hero-side :deep(.dates .all) { margin-top: auto; padding-top: var(--s2); }
 .systems-box {
   padding: var(--s4) var(--s5);
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
 }
-.systems-box h2 { margin: 0 0 var(--s3); font-family: var(--font); font-size: 0.95rem; font-weight: 600; }
+.systems-box h2 { margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-body); font-weight: 600; }
 .systems {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -443,13 +435,13 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   align-items: stretch;
   gap: 2px;
   min-height: 0;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--text);
-  font-size: 0.875rem;
-  transition: background-color 0.15s, border-color 0.15s;
+  font-size: var(--text-sm);
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
 .systems a:hover {
   background: var(--blue-50);
@@ -494,14 +486,15 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 }
 .unit-link:hover { text-decoration: none; background: linear-gradient(90deg, var(--blue-50), transparent 70%); }
 .unit-link:hover .title { color: var(--brand-700); }
-.code { color: var(--brand-700); font-weight: 500; }
+.code { color: var(--brand-700); font-weight: 600; }
 .title { font-weight: 500; }
-.periods { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.tag { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--blue-50); color: var(--brand-700); font-size: 0.75rem; white-space: nowrap; }
+.periods { display: flex; flex-wrap: wrap; gap: var(--s2); color: var(--brand-700); font-size: var(--text-xs); font-weight: 600; }
+.tag { white-space: nowrap; }
 .meta { text-align: right; font-variant-numeric: tabular-nums; }
-.meta b { color: var(--soon); font-weight: 500; }
+.meta b { color: var(--soon); font-weight: 600; }
 
 @media (max-width: 1040px) {
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .unit-link { grid-template-columns: 6.5em minmax(0, 1fr) auto; }
   .meta { display: none; }
 }
@@ -509,18 +502,21 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   .hero { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .tools { gap: var(--s4) var(--s2); margin-top: var(--s5); }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s2); margin-top: var(--s4); }
   .tool {
+    display: grid;
+    justify-items: center;
     align-content: start;
     row-gap: 6px;
     padding: 0;
+    border: 0;
     background: none;
     text-align: center;
   }
-  .tool:hover { background: none; }
-  .tool-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--surface-2); box-shadow: none; }
+  .tool:hover { background: none; border: 0; }
+  .tool-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); box-shadow: none; }
   .tool:hover .tool-icon { background: var(--blue-50); }
-  .tool b { font-size: 0.8rem; font-weight: 500; }
+  .tool b { font-size: var(--text-xs); font-weight: 500; }
   .label-full { display: none; }
   .label-short { display: inline; }
   .tool-hint { display: none; }

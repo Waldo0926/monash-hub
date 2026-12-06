@@ -4,19 +4,19 @@ export function useSectionNavigation() {
 
   return computed(() => {
     const items = [
-      { to: '/guides', label: $t('nav.guides'), icon: '□' },
-      { to: '/units', label: $t('nav.units'), icon: '▤' },
-      { to: '/courses', label: $t('nav.courses'), icon: '◇' },
-      { to: '/plan', label: $t('nav.plan'), icon: '☷' },
-      { to: '/tree', label: $t('nav.tree'), icon: '⑂' },
-      { to: '/electives', label: $t('nav.electives'), icon: '✦' },
-      { to: '/marks', label: $t('nav.marks'), icon: '%' },
-      { to: '/fees', label: $t('nav.fees'), icon: '¤' },
-      { to: '/mamo', label: $t('nav.mamo'), icon: 'M' }
+      { to: '/guides', label: $t('nav.guides'), icon: 'page' },
+      { to: '/units', label: $t('nav.units'), icon: 'book' },
+      { to: '/courses', label: $t('nav.courses'), icon: 'degree' },
+      { to: '/plan', label: $t('nav.plan'), icon: 'columns' },
+      { to: '/tree', label: $t('nav.tree'), icon: 'tree' },
+      { to: '/electives', label: $t('nav.electives'), icon: 'sparkles' },
+      { to: '/marks', label: $t('nav.marks'), icon: 'percent' },
+      { to: '/fees', label: $t('nav.fees'), icon: 'calendar' },
+      { to: '/mamo', label: $t('nav.mamo'), icon: 'pin' }
     ]
     if (!cnReadonly.value) {
-      items.push({ to: '/community', label: $t('nav.community'), icon: '☰' })
-      items.push({ to: '/exchange', label: $t('nav.exchange'), icon: '⇄' })
+      items.push({ to: '/community', label: $t('nav.community'), icon: 'chat' })
+      items.push({ to: '/exchange', label: $t('nav.exchange'), icon: 'repeat' })
     }
     return items
   })
@@ -30,9 +30,10 @@ export interface HeaderNavItem {
 }
 
 /**
- * Desktop header navigation: guides and units come first, the three course-planning
- * tools share one menu, high-frequency tools (WAM/GPA, fees) sit at the top level,
- * and the parents entry is accented so families spot it immediately.
+ * Desktop header navigation: guides, units and courses come first, planning and
+ * fee tools share one compact menu to keep the top bar airy on a single line,
+ * high-frequency WAM/GPA sits at the top level, and the parents entry stands out
+ * cleanly for families.
  */
 export function useHeaderNavigation() {
   const { $t } = useNuxtApp()
@@ -50,11 +51,12 @@ export function useHeaderNavigation() {
         children: [
           { to: '/plan', label: $t('nav.plan') },
           { to: '/tree', label: $t('nav.tree') },
-          { to: '/electives', label: $t('nav.electives') }
+          { to: '/electives', label: $t('nav.electives') },
+          { to: '/fees', label: zh ? $t('nav.fees') : 'Fees' },
+          { to: '/dates', label: zh ? '重要日期' : 'Key dates' }
         ]
       },
       { to: '/marks', label: 'WAM/GPA' },
-      { to: '/fees', label: zh ? $t('nav.fees') : 'Fees' },
       { to: '/mamo', label: $t('nav.mamo') }
     ]
     if (!cnReadonly.value) {

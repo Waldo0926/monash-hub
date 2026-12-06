@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const route = useRoute()
 const { $t } = useNuxtApp()
+const { locale } = useLocale()
+const zh = computed(() => locale.value === 'zh')
 const { user, restore } = useAuth()
 onMounted(restore)
 
@@ -129,20 +131,23 @@ useSeoMeta({
       @submit="v => (query = v)"
     />
 
-    <div class="cats">
-      <button class="cat" :class="{ active: !category }" @click="category = ''">
+    <div class="cats" role="tablist" :aria-label="$t('community.title')">
+      <button type="button" role="tab" :aria-selected="!category" class="cat" :class="{ active: !category }" @click="category = ''">
         {{ $t('guides.all') }}
       </button>
       <button
         v-for="cat in categories?.categories || []"
         :key="cat.key"
+        type="button"
+        role="tab"
+        :aria-selected="category === cat.key"
         class="cat"
         :class="{ active: category === cat.key }"
         @click="category = cat.key"
       >
         {{ $t(`communityCategory.${cat.key}`) }}
       </button>
-      <select v-model="sort" class="field sort">
+      <select v-model="sort" class="field sort" :aria-label="zh ? '排序方式' : 'Sort by'">
         <option value="recent">{{ $t('community.sortRecent') }}</option>
         <option value="top">{{ $t('community.sortTop') }}</option>
         <option value="unanswered">{{ $t('community.sortUnanswered') }}</option>
@@ -152,12 +157,46 @@ useSeoMeta({
     <ErrorState v-if="error" :error="error" :on-retry="refresh" />
     <Skeleton v-else-if="pending" :lines="6" />
     <template v-else>
-      <div v-if="data.results.length" class="grid">
-        <PostCard v-for="post in data.results" :key="post.id" :post="post" />
+      <div class="community-layout" :class="{ 'community-layout--guided': (data?.results?.length || 0) < 5 }">
+        <div class="community-main">
+          <div v-if="data.results.length" class="grid">
+            <PostCard v-for="post in data.results" :key="post.id" :post="post" />
+          </div>
+          <EmptyState v-else :title="$t('community.empty')" :hint="$t('community.emptyHint')">
+            <button class="btn" @click="showCompose = true">{{ $t('community.ask') }}</button>
+          </EmptyState>
+        </div>
+
+        <aside v-if="(data?.results?.length || 0) < 5" class="card guide-aside" :aria-label="zh ? '常见问题与快捷入口' : 'Quick help'">
+          <h2>{{ zh ? '先查官方资料，或直接发帖问同学' : 'Check official info or start a topic' }}</h2>
+          <p class="small muted">
+            {{ zh ? '社区目前处于冷启动阶段。涉及选课政策、无考试选修课或常见办理流程，也可以直接用下面的入口快速查找' : 'Community discussions are growing. For official rules, electives or step-by-step student notes, try these shortcuts first.' }}
+          </p>
+          <ul class="aside-links">
+            <li>
+              <NuxtLink to="/guides">
+                <b>{{ $t('nav.guides') }}</b>
+                <span class="tiny muted">{{ zh ? '选课、特殊考虑、签证与毕业官方规定' : 'Enrolment, special consideration, visas and graduation' }}</span>
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/electives">
+                <b>{{ $t('nav.electives') }}</b>
+                <span class="tiny muted">{{ zh ? '按无考试、无先修快速筛出可选课程' : 'Filter units with no final exam or no prerequisites' }}</span>
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/mamo">
+                <b>{{ $t('nav.mamo') }}</b>
+                <span class="tiny muted">{{ zh ? '在读同学整理的入境、续签与交换攻略' : 'Student articles on arrival, visa renewal and exchange' }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+          <button type="button" class="btn btn--ghost btn--small aside-cta" @click="showCompose = true">
+            {{ zh ? '发第一条选课或生活提问' : 'Ask the first question' }}
+          </button>
+        </aside>
       </div>
-      <EmptyState v-else :title="$t('community.empty')" :hint="$t('community.emptyHint')">
-        <button class="btn" @click="showCompose = true">{{ $t('community.ask') }}</button>
-      </EmptyState>
     </template>
   </div>
 </template>
@@ -177,20 +216,60 @@ useSeoMeta({
 .body { min-height: 120px; padding: var(--s3); font-family: inherit; }
 .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
 .err { color: var(--danger); }
-.cats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s4) 0 var(--s5); }
-.cat {
-  padding: 6px 14px;
-  min-height: 36px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  margin: var(--s4) 0 var(--s5);
+  border-bottom: 1px solid var(--border);
 }
-.cat.active { background: var(--navy); border-color: var(--navy); color: var(--text-inverse); }
-.sort { width: auto; min-height: 36px; margin-left: auto; }
+.cat {
+  min-height: 38px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+}
+.cat:hover { color: var(--text); }
+.cat.active { color: var(--brand-700); font-weight: 600; border-bottom-color: var(--brand); }
+.sort { width: auto; min-height: 34px; margin: 0 0 6px auto; font-size: var(--text-sm); }
+.community-layout--guided {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.community-layout--guided .grid { grid-template-columns: 1fr; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
+.guide-aside { padding: var(--s5); }
+.guide-aside h2 { margin: 0 0 var(--s2); font-size: var(--text-body); font-family: var(--font); }
+.aside-links {
+  margin: var(--s4) 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.aside-links li { border-bottom: 1px solid var(--border); }
+.aside-links a {
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) 0;
+  color: inherit;
+}
+.aside-links a:hover { text-decoration: none; }
+.aside-links a:hover b { color: var(--brand); }
+.aside-links b { font-size: var(--text-sm); font-weight: 600; }
+.aside-cta { width: 100%; }
+@media (max-width: 860px) {
+  .community-layout--guided { grid-template-columns: 1fr; }
+}
 @media (max-width: 700px) {
   .row { grid-template-columns: 1fr; }
   .sort { margin-left: 0; }

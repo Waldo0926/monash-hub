@@ -2,6 +2,19 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-06: frontend design overhaul, dark mode, Cmd+K search and mobile fixes
+
+- Typography and tokens: trimmed Google Fonts from five families to two (`Source Serif 4` and `IBM Plex Sans`), using local system CJK fonts and `tabular-nums` instead of a third monospace webfont. Consolidated body sizes onto a four-step token scale (`--text-heading`, `--text-body`, `--text-sm`, `--text-xs`, with a `13px` floor above the fold), removed non-input `ALL CAPS` micro-labels, centralized remaining hardcoded CSS hex colours into `assets/css/tokens.css`, and added global `prefers-reduced-motion` support.
+- Dark mode: added automatic and manual light/dark switching (`useTheme`, persisted via `mh_theme` cookie with SSR `data-theme` support and a header toggle).
+- Bug fixes: moved the site assistant trigger into the header so it no longer overlaps footer links, `/marks` cards or mobile content; suppressed duplicate native `<select>` carets and fixed language-selector hydration sync; filtered long raw questions and typo fragments out of the home trending terms (`utils/popularTerms.ts`); prevented orphan `↗` wrapping on footer external links; shortened `/marks` projection labels so the three-column row stays aligned; replaced Unicode glyphs in `MobileNav` and section drawers with crisp `PlanIcon` SVGs.
+- Layout and UX improvements: hid the header search trigger while at the top of the home page to avoid dual search bars, compacted the home 3x3 entry tiles so all nine tools fit cleanly above the fold on desktop, removed the decorative eyebrow and nested card border in `MamoIntro`, deduplicated repetitive source pills on pure-official `/units` and `/guides` lists, placed the unit `<h1>` header above teach-out notices on `/units/[code]` so mobile opens on the unit title, aligned Malaysia-first ordering across `/guides` and the footer, upgraded `/parents` to a sticky horizontal scroll-spy TOC, and added a two-column guidance layout for sparse `/community` states.
+- New capabilities: added global `Cmd/Ctrl + K` command search (`CommandPalette.vue`), shared campus preference (`useCampusPreference.ts`) wired into `/units` and `/guides`, one-click "Add to plan" (`quickAdd` in `usePlan.ts`) on unit cards and unit detail pages, and a CI design regression check (`frontend/scripts/check-design.mjs`).
+- 前端字体与设计Token收口：将Google Fonts从5套精简为2套（`Source Serif 4`与`IBM Plex Sans`），中文回退系统字体并用`tabular-nums`替代第3套等宽字体；全站收敛为4档字号Token（首屏不低于`13px`），清理非输入框全大写标签与散落硬编码色值，并加入全局`prefers-reduced-motion`兜底
+- 新增暗色模式：支持跟随系统与顶栏一键切换浅色/深色主题（`mh_theme` Cookie持久化，SSR直出无闪烁）
+- 修复多项界面Bug：将`提问`入口整合进顶栏解决右下角浮球遮挡页脚、`/marks`和移动端正文的问题；修复下拉框双箭头和语言选择器状态同步；过滤首页热搜里的长问句和错拼词；修复页脚外链箭头孤立换行与`/marks`目标分数标签折行；移动端底部导航与抽屉全部替换为`PlanIcon`矢量图标
+- 首页与核心页面改版：首页顶部隐藏顶栏搜索避免双搜索框，压实首页9宫格工具入口让首屏完整露面；去除`MamoIntro`标题前eyebrow与卡片套娃；纯官方目录页去重卡片重复来源胶囊；课程详情页将课程标题置顶到变动通知之前，改善手机首屏阅读；主站`/guides`和页脚统一马来西亚优先；`/parents`目录升级为吸顶横向滚动条并带章节高亮；`/community`帖子较少时启用双栏引导布局
+- 新增实用功能与CI防回归：新增全站`Cmd/Ctrl+K`快捷搜索面板、跨页面校区偏好联动（`useCampusPreference`）、课程卡片与详情页一键加入选课规划（`quickAdd`），并在CI接入`scripts/check-design.mjs`设计规范回归检测
+
 ## 2026-12-05 — dead official pages dropped, a Maybank answer
 
 - 34 pages are taken off the official page list. They now answer 404 or send you to another page: the old study abroad tour pages (Fiji, Japan, Porto, Singapore and Melbourne, Slovenia, Victoria and Tasmania, previous tours), the Cambodia eligibility page, the Caulfield program cost, double degree enrolment and posthumous awards. Four graduation pages (`graduations-apply`, `graduations-after`, `before-glossary`, `after-alumni`) now redirect to the new graduations page but were still served with their old "apply to graduate" text. The next full registration run retires them.

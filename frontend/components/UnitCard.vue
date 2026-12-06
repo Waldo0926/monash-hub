@@ -1,8 +1,12 @@
 <script setup lang="ts">
-const props = defineProps<{ unit: any }>()
-const { $t } = useNuxtApp()
+const props = withDefaults(defineProps<{ unit: any; showSourceBadge?: boolean }>(), {
+  showSourceBadge: true
+})
+const { $t, $term } = useNuxtApp() as any
+const { locale } = useLocale()
 const { cnReadonly } = useSiteMode()
 const { withYear } = useHandbookYear()
+const { hasUnit, quickAdd } = usePlan()
 
 // Older API responses have no exam_status; work it out from has_exam then.
 const status = computed<string>(() => props.unit.exam_status
@@ -13,6 +17,26 @@ const statusTone = computed(() => (status.value === 'final' ? 'exam' : status.va
 const weight = (value: string | null) => (value && /^\d+(\.\d+)?$/.test(value.trim()) ? `${value.trim()}%` : value)
 const items = computed(() => ((props.unit.assessment_items || []) as { name: string; weight: string | null }[]))
 const moreItems = computed(() => Math.max(0, (props.unit.assessment_count || 0) - items.value.length))
+
+const offeringSummary = computed(() => {
+  const list = (props.unit.offerings || []) as { campus: string; teaching_period: string }[]
+  if (!list.length) return ''
+  const shown = list.slice(0, 3).map(o => `${$term('campus', o.campus)} · ${$term('period', o.teaching_period)}`)
+  if (list.length > 3) shown.push($t('units.more', { count: list.length - 3 }))
+  return shown.join(' / ')
+})
+
+const inPlan = computed(() => hasUnit(props.unit.unit_code))
+function onQuickAdd() {
+  if (inPlan.value) {
+    navigateTo('/plan')
+    return
+  }
+  const periods = ((props.unit.offerings || []) as { teaching_period?: string }[])
+    .map(o => o.teaching_period || '')
+    .filter(Boolean)
+  quickAdd(props.unit.unit_code, periods)
+}
 </script>
 
 <template>
@@ -45,32 +69,44 @@ const moreItems = computed(() => Math.max(0, (props.unit.assessment_count || 0) 
       </template>
       <span v-if="moreItems" class="muted"> · {{ $t('units.more', { count: moreItems }) }}</span>
     </p>
-    <div class="chips">
-      <span v-for="(offering, i) in unit.offerings.slice(0, 4)" :key="i" class="chip">
-        {{ $term('campus', offering.campus) }} · {{ $term('period', offering.teaching_period) }}
-      </span>
-      <span v-if="unit.offerings.length > 4" class="chip">
-        {{ $t('units.more', { count: unit.offerings.length - 4 }) }}
-      </span>
-      <span v-if="!unit.offerings.length" class="chip chip--quiet">
-        {{ $t('units.noOfferings') }}
-      </span>
-    </div>
-    <p class="meta tiny muted">
-      <span>{{ unit.credit_points }} {{ $t('units.creditPoints') }}<span v-if="unit.level"> · {{ $term('level', unit.level) }}</span></span>
-      <SourceBadge kind="handbook" />
+    <p class="offerings tiny muted">
+      <template v-if="offeringSummary">{{ offeringSummary }}</template>
+      <template v-else>{{ $t('units.noOfferings') }}</template>
     </p>
+    <div class="meta tiny muted">
+      <span>{{ unit.credit_points }} {{ $t('units.creditPoints') }}<span v-if="unit.level"> · {{ $term('level', unit.level) }}</span></span>
+      <div class="meta-right">
+        <SourceBadge v-if="showSourceBadge" kind="handbook" />
+        <ClientOnly>
+          <button
+            type="button"
+            class="plan-btn"
+            :class="{ 'plan-btn--in': inPlan }"
+            :aria-label="inPlan ? (locale === 'zh' ? '查看选课规划' : 'View in plan') : (locale === 'zh' ? `将${unit.unit_code}加入选课规划` : `Add ${unit.unit_code} to plan`)"
+            @click.prevent.stop="onQuickAdd"
+          >
+            <PlanIcon :name="inPlan ? 'check' : 'plus'" :size="13" />
+            <span>{{ inPlan ? (locale === 'zh' ? '已加入' : 'Planned') : (locale === 'zh' ? '加规划' : 'Plan') }}</span>
+          </button>
+        </ClientOnly>
+      </div>
+    </div>
   </NuxtLink>
 </template>
 
 <style scoped>
-.unit { display: flex; flex-direction: column; padding: var(--s4); color: inherit; }
+.unit {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4);
+  color: inherit;
+  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
 .unit:hover { text-decoration: none; border-color: var(--border-strong); box-shadow: var(--shadow); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.code { font-weight: 700; color: var(--navy); }
-.title { margin: var(--s2) 0 var(--s2); font-size: 1.02rem; line-height: 1.35; }
+.code { font-weight: 700; color: var(--navy); font-size: var(--text-sm); }
+.title { margin: var(--s2) 0 var(--s2); font-size: var(--text-body); line-height: 1.35; }
 
-/* The exam status in four colours, the same four the electives page filters on. */
 .status {
   flex: none;
   display: inline-flex;
@@ -78,7 +114,7 @@ const moreItems = computed(() => Math.max(0, (props.unit.assessment_count || 0) 
   gap: 6px;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -88,25 +124,37 @@ const moreItems = computed(() => Math.max(0, (props.unit.assessment_count || 0) 
 .status--exam { background: var(--danger-bg); color: var(--danger); }
 .status--unknown { background: var(--surface-2); color: var(--muted); }
 
-/* Student ratings are community content, so they say so even on a card. */
 .rating { display: flex; align-items: center; gap: 5px; margin: 0 0 var(--s2); }
 .rating-source { color: var(--badge-community); font-weight: 600; }
-.assessments { margin: 0 0 var(--s3); color: var(--muted); line-height: 1.5; }
-.assessments .weight { margin-left: 0.3em; font-weight: 600; color: var(--text); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
-.chip {
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.76rem;
-}
-.chip--quiet { color: var(--muted); }
+.assessments { margin: 0 0 var(--s2); color: var(--muted); line-height: 1.5; }
+.assessments .weight { margin-left: 0.3em; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.offerings { margin: 0 0 var(--s3); line-height: 1.45; }
 .meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
   margin: auto 0 0;
+  padding-top: var(--s2);
+  border-top: 1px solid var(--border);
 }
+.meta-right { display: inline-flex; align-items: center; gap: var(--s2); }
+.plan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+.plan-btn:hover { border-color: var(--brand); color: var(--brand-700); background: var(--blue-50); }
+.plan-btn--in { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
 </style>

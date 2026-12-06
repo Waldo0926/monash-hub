@@ -9,6 +9,7 @@
     "postinstall": "node scripts/patch-node-pre-gyp.mjs && nuxt prepare",
     "typecheck": "nuxi typecheck",
     "test": "vitest run",
+    "check:design": "node scripts/check-design.mjs",
     "audit": "node scripts/audit.mjs"
   },
   "devDependencies": {

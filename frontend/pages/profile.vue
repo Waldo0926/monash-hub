@@ -342,7 +342,7 @@ textarea.field { resize: vertical; }
 .close-form { display: grid; gap: var(--s2); max-width: 420px; }
 .check { display: flex; gap: var(--s2); align-items: flex-start; font-size: 0.9rem; }
 .close-actions { display: flex; gap: var(--s3); align-items: center; margin-top: var(--s2); }
-.btn--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-brand); }
 .link-btn { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
 .bad-text { color: var(--danger); }
 

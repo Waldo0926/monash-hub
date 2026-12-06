@@ -22,10 +22,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* Stops long unit codes and URLs from pushing the page sideways on a phone. */
   overflow-wrap: break-word;
 }
 
@@ -38,12 +37,12 @@ h1, h2, h3, h4 {
 
 h1, h2 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.4rem); letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); }
-h3 { font-size: 1.05rem; }
+h1 { font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem); letter-spacing: -0.025em; }
+h2 { font-size: var(--text-heading); }
+h3 { font-size: var(--text-body); }
 
 p { margin: 0 0 var(--s4); }
 
@@ -53,8 +52,6 @@ a {
 }
 a:hover { text-decoration: underline; }
 
-/* A visible focus ring is not optional - keyboard users are the reason the
-   whole site is reachable without a mouse. */
 :focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
@@ -80,12 +77,13 @@ img { max-width: 100%; height: auto; }
 .stack > * + * { margin-top: var(--s4); }
 
 .muted { color: var(--muted); }
-.small { font-size: 0.875rem; }
-.tiny { font-size: 0.8125rem; }
+.small { font-size: var(--text-sm); }
+.tiny { font-size: var(--text-xs); }
 
 .mono {
-  font-family: var(--font-mono);
-  letter-spacing: 0.01em;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
 }
 
 .btn {
@@ -93,7 +91,6 @@ img { max-width: 100%; height: auto; }
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  /* 44px minimum touch target, per the mobile spec. */
   min-height: 44px;
   padding: 0 var(--s5);
   border: 1px solid transparent;
@@ -104,9 +101,8 @@ img { max-width: 100%; height: auto; }
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  /* Button labels are one line in every language; without this, translations
-     longer than the English wrap inside the button and break its height. */
   white-space: nowrap;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
 .btn:hover { background: var(--ink-700); text-decoration: none; }
 .btn--ghost {
@@ -115,7 +111,7 @@ img { max-width: 100%; height: auto; }
   color: var(--text);
 }
 .btn--ghost:hover { background: var(--surface-2); }
-.btn--small { min-height: 36px; padding: 0 var(--s4); font-size: 0.9rem; }
+.btn--small { min-height: 36px; padding: 0 var(--s4); font-size: var(--text-sm); }
 
 .field {
   width: 100%;
@@ -141,7 +137,6 @@ img { max-width: 100%; height: auto; }
   border: 0;
 }
 
-/* Wide content scrolls inside its own box rather than stretching the page. */
 .scroll-x {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -150,7 +145,8 @@ img { max-width: 100%; height: auto; }
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.94rem;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 th, td {
   padding: var(--s3);
@@ -161,17 +157,52 @@ th, td {
 th {
   font-weight: 600;
   color: var(--muted);
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 tbody tr:last-child td { border-bottom: 0; }
 
-/* Printing a page prints its content. The site chrome is for getting around
-   on a screen; on paper it is a navigation bar nobody can click. */
+/* Connected segmented control shared across campus filters and calculators. */
+.segmented-bar {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.segmented-bar button {
+  min-height: 32px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+.segmented-bar button:hover { color: var(--text); }
+.segmented-bar button[aria-pressed='true'],
+.segmented-bar button.active {
+  background: var(--ink);
+  color: var(--text-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
-  body { background: #fff; }
+  body { background: #fff; color: #000; }
   .header, .footer, .mobile-nav, .skip { display: none !important; }
   .main { padding: 0 !important; }
 }
