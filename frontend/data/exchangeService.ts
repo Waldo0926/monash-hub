@@ -93,7 +93,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       { name: '交换项目咨询', price: '¥500', visa: '不包含', forWhom: '大一大二提前规划：资格评估、流程答疑、简易院校筛选' },
       { name: 'GIP 澳洲交换', price: '¥3,990', visa: '包含', forWhom: '申请 Monash 澳洲校区跨校交换' },
       { name: '国际学期交换', price: '¥3,990', visa: '不包含', forWhom: '签证由本人或家庭自行办理' },
-      { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等目的国签证' }
+      { name: '国际学期交换（含签证）', price: '¥4,990', visa: '包含', forWhom: '需要办理美国、英国、欧洲等交换地签证' }
     ],
     packagesNote: '三档全流程服务在方案规划、选课与学分、提名申请和全程跟进上完全一样，只差签证。先选不含签证的，之后想代办，递交签证前补 1,000 元即可。¥500 的交换项目咨询包括资格评估、申请时间轴和节点提醒、材料准备指导和一对一答疑，不包括课程匹配方案、志愿排序和申请进度追踪。付款安排和双方权责以《留学服务协议》为准',
     includedTitle: '包含哪些内容',
@@ -110,7 +110,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     prepare: '最新成绩单和 WAM、已修与在读课程、入学年份和打算交换的学期、以后的打算（直接工作还是读研、去哪个地区）、想去的国家或学校。之前和学校的邮件往来或课程审核被驳回的记录也一起带上',
     boundaryTitle: '需要提前知道',
     boundary: [
-      '交换提名、院校录取、CourseMap 审批、学分认定和签证结果，分别由 Monash、接收院校和目的国决定，我们不承诺结果，只帮你提高通过率、避开能避开的风险',
+      '交换提名、院校录取、CourseMap 审批、学分认定和签证结果，分别由 Monash、接收院校和对应签证/入境审批机构决定，我们不承诺结果，只帮你提高通过率、避开能避开的风险',
       '学校、签证、体检、保险、住宿等第三方费用由学生本人承担，不在服务费里',
       '项目政策、开课学期和名额会变，一切以申请当期的官方信息为准'
     ],
@@ -191,7 +191,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     prepare: 'Latest transcript and WAM, completed and current units, start year and the semester you want to go, your plans after graduating, and the countries or universities you have in mind. Bring any earlier emails with Monash or rejected course map reviews.',
     boundaryTitle: 'Good to know',
     boundary: [
-      'Nomination, admission, course map approval, credit and visas are decided by Monash, the host university and the destination country. Results are not guaranteed.',
+      'Nomination, admission, course map approval, credit and visas are decided by Monash, the host university and the relevant visa and immigration authorities. Results are not guaranteed.',
       'University, visa, medical, insurance and accommodation fees are paid by the student and are not part of the service fee.',
       'Programme rules, unit offerings and places change. The official notices for your round are what count.'
     ],
