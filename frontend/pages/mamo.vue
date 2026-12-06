@@ -187,11 +187,11 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </aside>
     </section>
 
-    <!-- The paid exchange service; main site only, see pages/exchange.vue. -->
+    <!-- Paid consulting services; main site only, see pages/exchange.vue. -->
     <NuxtLink v-if="!cnReadonly" to="/exchange" class="card exchange-cta">
-      <span class="tiny muted">{{ locale === 'zh' ? '付费服务' : 'Paid service' }}</span>
-      <strong>{{ $t('exchange.title') }}</strong>
-      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配和申请进度追踪 ›' : 'Preference order, course mapping and application tracking ›' }}</span>
+      <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
+      <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、校内转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
+      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、校内转专业与转澳规划 ›' : 'Preference order, course mapping, credit assessment & appeals, internal transfer ›' }}</span>
     </NuxtLink>
 
     <section class="block os-tools" aria-labelledby="os-tools-heading">

@@ -19,6 +19,13 @@ export interface ExchangePackage {
   forWhom: string
 }
 
+export interface ConsultingServiceItem {
+  name: string
+  price: string
+  summary: string
+  deliverables: string
+}
+
 export interface ExchangeServiceCopy {
   lead: string
   officialTitle: string
@@ -41,6 +48,10 @@ export interface ExchangeServiceCopy {
   prepare: string
   boundaryTitle: string
   boundary: string[]
+  otherServicesTitle: string
+  otherServicesLead: string
+  otherServices: ConsultingServiceItem[]
+  otherServicesNote: string
   contactTitle: string
   contactLead: string
   emailLabel: string
@@ -103,8 +114,37 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       '学校、签证、体检、保险、住宿等第三方费用由学生本人承担，不在服务费里',
       '项目政策、开课学期和名额会变，一切以申请当期的官方信息为准'
     ],
+    otherServicesTitle: '其他一对一付费咨询服务',
+    otherServicesLead: '同样由马莫百科提供，非学校官方服务。除了国际交换之外，以下三类常见学业规划与申请问题也支持一对一评估',
+    otherServices: [
+      {
+        name: '学分减免评估（初评）',
+        price: '¥500',
+        summary: '适合国内高校转学、大专/本科衔接或双学位同学。根据你的成绩单与原课程教学大纲，逐门评估可能申请减免的目标课程',
+        deliverables: '输出建议申报的课程对应清单、减免策略与递交材料清单'
+      },
+      {
+        name: '学分减免申诉',
+        price: '¥500',
+        summary: '适合首次学分减免被驳回，或只批了泛选修学分想争取指定课程豁免的同学',
+        deliverables: '核查驳回原因，协助补充原课程大纲、学习目标对照说明与申诉阐述材料'
+      },
+      {
+        name: '校内转专业与转澳洲校区规划',
+        price: '按情况评估',
+        summary: '梳理马来西亚校区校内转专业或转去澳洲校区的WAM门槛、先修条件与已修学分折算',
+        deliverables: '给出转入前后剩余学期排课方案、延毕风险排查与申请时间节点提醒'
+      },
+      {
+        name: '专业课程预习资料',
+        price: '¥299/门',
+        summary: '面向即将修读核心专业课的新生或转专业同学，提前了解课程结构与考核节奏',
+        deliverables: '按单门课程提供结构化学习重点与复习参考资料'
+      }
+    ],
+    otherServicesNote: '学分减免、申诉及转校区审批结果均由学校院系决定，我们不承诺通过率。咨询前请准备最新成绩单、原课程英文大纲及目标专业代码',
     contactTitle: '联系我们',
-    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和想交换的学期',
+    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和需要咨询的方向（交换、学分减免、申诉或校内转澳）',
     emailLabel: '邮箱'
   },
   en: {
@@ -161,8 +201,37 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
       'University, visa, medical, insurance and accommodation fees are paid by the student and are not part of the service fee.',
       'Programme rules, unit offerings and places change. The official notices for your round are what count.'
     ],
+    otherServicesTitle: 'Other one-to-one paid consulting',
+    otherServicesLead: 'Also run by MUM Guide and independent of Monash. Beyond exchange applications, one-to-one support is available for credit exemptions, appeals and internal transfers.',
+    otherServices: [
+      {
+        name: 'Credit exemption assessment',
+        price: 'CNY 500',
+        summary: 'For students transferring from prior university or diploma study. Reviews your transcript and prior syllabi against target Monash units.',
+        deliverables: 'Unit-by-unit target list, exemption strategy and submission document checklist.'
+      },
+      {
+        name: 'Credit exemption appeal',
+        price: 'CNY 500',
+        summary: 'For rejected credit applications or cases where only unspecified elective credit was granted.',
+        deliverables: 'Reviews refusal reasons and prepares structured syllabus alignment and appeal notes.'
+      },
+      {
+        name: 'Internal course or Australia campus transfer',
+        price: 'Custom quote',
+        summary: 'Maps WAM and prerequisite thresholds, credit carry-over and remaining semesters when switching majors or transferring from Malaysia to Australia.',
+        deliverables: 'Semester-by-semester progression plan, graduation timing check and key intake deadlines.'
+      },
+      {
+        name: 'Unit prep study pack',
+        price: 'CNY 299 / unit',
+        summary: 'Structured overview of core concepts and assessment rhythm for students preparing ahead of a new core unit.',
+        deliverables: 'Per-unit preparation notes and topic checklists.'
+      }
+    ],
+    otherServicesNote: 'All credit, appeal and transfer decisions are made solely by the university faculty. Bring your transcript, English syllabi and target course code when reaching out.',
     contactTitle: 'Get in touch',
-    contactLead: 'Add MUM Guide on WeChat or send an email with your course, start year and the semester you want to go.',
+    contactLead: 'Add MUM Guide on WeChat or send an email with your course, start year and what you need help with (exchange, credit exemption, appeal or campus transfer).',
     emailLabel: 'Email'
   }
 }
