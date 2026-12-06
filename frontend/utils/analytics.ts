@@ -1,4 +1,4 @@
-export interface CloudflareBeaconScript {
+export type CloudflareBeaconScript = {
   src: string
   defer: true
   'data-cf-beacon': string
