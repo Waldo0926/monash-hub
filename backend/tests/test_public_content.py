@@ -1,9 +1,8 @@
 """Tests for /api/v1/public/* read-only content endpoints."""
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
-
 from app.main import _READONLY_MODULES, app
+from fastapi.testclient import TestClient
 
 
 def test_public_mamo_endpoint_returns_posts_and_account():
