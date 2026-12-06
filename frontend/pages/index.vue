@@ -423,19 +423,20 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .more { color: var(--brand); white-space: nowrap; }
 .more-links { display: inline-flex; flex-wrap: wrap; gap: var(--s4); }
 
-/* Compact horizontal 3x3 entry tiles so all 9 tools sit cleanly above the fold
-   at 1440x900 without slicing off row three. */
+/* 3x3 entry tiles stretch cleanly to align flush with the KeyDatesCard beside them. */
 .tools {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s2);
+  grid-auto-rows: 1fr;
+  flex: 1;
+  gap: var(--s3);
   margin-top: var(--s5);
 }
 .tool {
   display: flex;
   align-items: center;
   gap: var(--s3);
-  padding: var(--s3) var(--s4);
+  padding: var(--s4);
   border-radius: 12px;
   background: var(--surface-2);
   border: 1px solid transparent;
@@ -455,10 +456,18 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   color: var(--brand);
   box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
 }
-.tool-text { display: grid; gap: 2px; min-width: 0; }
+.tool-text { display: grid; gap: 3px; min-width: 0; }
 .tool b { font-size: var(--text-sm); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .label-short { display: none; }
-.tool-hint { color: var(--muted); font-size: var(--text-xs); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-hint {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 .guides { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
 .guides li { border-bottom: 1px solid var(--border); }
@@ -589,6 +598,8 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
+  .tools { flex: none; grid-auto-rows: auto; gap: var(--s2); }
+  .tool { padding: var(--s3) var(--s4); }
   .systems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 }
 @media (max-width: 560px) {
