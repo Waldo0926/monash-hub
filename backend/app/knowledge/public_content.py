@@ -193,7 +193,10 @@ PARENTS_PUBLIC_DATA: dict = {
         {
             "name": "高等教育文凭（国际大一 DHES）",
             "duration": "1年制",
-            "note": "高考60%起，校内修读大一课程，达标衔接文科、商科、IT或理学本科二年级（不含工程）",
+            "note": (
+                "高考60%起，校内修读大一课程，"
+                "达标衔接文科、商科、IT或理学本科二年级（不含工程）"
+            ),
         },
     ],
     "budgetSummary": [
@@ -228,7 +231,10 @@ PARENTS_PUBLIC_DATA: dict = {
         },
     ],
     "campusSafety": {
-        "residences": "Waterfront Residence、Sun-U Residence、Sun-U Apartment（双威集团管理，步行可达）",
+        "residences": (
+            "Waterfront Residence、Sun-U Residence、Sun-U Apartment"
+            "（双威集团管理，步行可达）"
+        ),
         "healthNote": "校内健康中心周一至周五8:30至17:30有注册护士，另配免费保密心理咨询师",
         "insuranceNote": "全体学生含团体意外险，持学生签的国际生统一配备医疗保险",
         "securityHotline": "+603 5514 6333",
