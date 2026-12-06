@@ -22,6 +22,13 @@ key dates, fees, the planner check and the WAM/GPA reference stay.
 | `deployment/nginx/mumguide.cn.https.conf.template` | the public site, after ICP approval |
 | `deployment/nginx/mumguide-limits.conf` | its rate limit zone, goes in `/etc/nginx/conf.d/` |
 | `deployment/sync-cn-public-data.sh` | copies the public tables from the main server |
+| `deployment/deploy-cn.sh` | rebuilds, migrates and verifies `monash-hub-cn` with automatic rollback |
+
+## Automated sync with main site
+
+After ICP filing is approved and GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (and optionally `CN_SITE_URL=https://mumguide.cn`). Every merge to `main` then deploys the overseas VPS and automatically runs `deployment/deploy-cn.sh` on the Guangzhou server so both sites stay on the same commit and Alembic migration.
+
+Read-only public content endpoints `/api/v1/public/mamo` and `/api/v1/public/parents` are enabled in `CN_READONLY_MODE=true` so the WeChat Mini Program refreshes articles, rankings, entry scores and living costs without a binary resubmission.
 
 ## Keeping it current
 
@@ -63,3 +70,9 @@ otherwise the mini program shows a different Handbook year from the website.
 两边必须在同一个数据库迁移版本。脚本现在会先比对两边的 `alembic_version`，不一致就停下，所以先把同一个提交部署到两台服务器，再同步
 
 `CURRENT_ACADEMIC_YEAR` 要和主站一致（2026年12月时是2027），不然小程序显示的 Handbook 年份会和网站不一样
+
+## 与海外主站自动同步部署
+
+备案及服务器SSH密钥配置完成后，在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，工作流会在海外站部署通过后自动调用`deployment/deploy-cn.sh`同步更新国内只读站，确保两边代码与数据库迁移版本始终一致。
+
+后端同时在只读模式下开放`/api/v1/public/mamo`与`/api/v1/public/parents`，供微信小程序实时拉取攻略目录与家长参考数据，更新文案无需重新提审小程序。
