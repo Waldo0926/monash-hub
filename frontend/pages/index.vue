@@ -56,7 +56,7 @@ const atCampus = (campusRaw: string | null | undefined) =>
   campus.value === 'malaysia' ? campusRaw === 'Malaysia' : AUSTRALIA.has(campusRaw ?? '')
 
 // The dates use the same path as KeyDatesCard, so both read one fetch.
-const DATES_LISTED = 6
+const DATES_LISTED = 5
 const DATES_FETCH_LIMIT = Math.max(8, DATES_LISTED + 4)
 const datesFetch = useLocalisedApiFetch<KeyDates>(
   () => `/v1/key-dates?campus=${campus.value}&limit=${DATES_FETCH_LIMIT}`,
@@ -252,18 +252,19 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
       </div>
       <div class="hero-side">
         <KeyDatesCard v-model:campus="campus" :show-sources="false" :listed="DATES_LISTED" />
-        <section class="systems-box" aria-labelledby="systems-title">
-          <h2 id="systems-title">{{ $t('home.systems') }}</h2>
-          <ul class="systems">
-            <li v-for="s in systems" :key="s.url">
-              <a :href="s.url" target="_blank" rel="noopener external">
-                <span class="sys-head">{{ s.name }}<PlanIcon name="external" :size="13" /></span>
-                <span v-if="s.hint" class="sys-hint tiny muted">{{ locale === 'zh' ? s.hint.zh : s.hint.en }}</span>
-              </a>
-            </li>
-          </ul>
-        </section>
       </div>
+    </section>
+
+    <section class="systems-box" aria-labelledby="systems-title">
+      <h2 id="systems-title">{{ $t('home.systems') }}</h2>
+      <ul class="systems">
+        <li v-for="s in systems" :key="s.url">
+          <a :href="s.url" target="_blank" rel="noopener external">
+            <span class="sys-head">{{ s.name }}<PlanIcon name="external" :size="13" /></span>
+            <span v-if="s.hint" class="sys-hint tiny muted">{{ locale === 'zh' ? s.hint.zh : s.hint.en }}</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <NotificationPanel v-if="!cnReadonly" class="notifications" />
@@ -331,7 +332,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: clamp(24px, 3.5vw, 52px);
-  align-items: start;
+  align-items: stretch;
   padding-block: var(--s4) var(--s5);
 }
 .hero-main { display: flex; flex-direction: column; }
@@ -411,10 +412,11 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .gt { font-weight: 500; }
 .gm { white-space: nowrap; }
 
-.hero-side { display: grid; grid-template-rows: auto auto; gap: var(--s3); }
-.hero-side :deep(.dates) { display: flex; flex-direction: column; }
+.hero-side { display: flex; flex-direction: column; }
+.hero-side :deep(.dates) { flex: 1; display: flex; flex-direction: column; }
 .hero-side :deep(.dates .all) { margin-top: auto; padding-top: var(--s2); }
 .systems-box {
+  margin: 0 0 var(--s5);
   padding: var(--s4) var(--s5);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -423,8 +425,8 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .systems-box h2 { margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-body); font-weight: 600; }
 .systems {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -435,7 +437,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
   align-items: stretch;
   gap: 2px;
   min-height: 0;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-2);
@@ -500,6 +502,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
+  .systems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 }
 @media (max-width: 560px) {
   .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s2); margin-top: var(--s4); }

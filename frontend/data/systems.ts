@@ -42,6 +42,6 @@ export const MONASH_SYSTEMS: MonashSystem[] = [
     name: 'MUM Helpdesk',
     url: 'https://helpdesk.monash.edu.my/',
     appliesTo: 'malaysia',
-    hint: { zh: 'IT 与校园支持', en: 'IT & campus help' }
+    hint: { zh: 'IT与校园支持', en: 'IT & campus help' }
   }
 ]
