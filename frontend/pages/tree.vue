@@ -495,14 +495,14 @@ function hue(prefix: string): number {
 .seg + .seg { border-left: 1px solid var(--border); }
 .seg--on { background: var(--navy); color: var(--text-inverse); }
 
-.notice { background: var(--warning-bg); border-color: #fcd9a4; }
+.notice { background: var(--warning-bg); border-color: var(--warning-border); }
 .notice strong { display: block; color: var(--warning); margin-bottom: var(--s1); }
 .notice p { margin: 0; font-size: 0.85rem; color: var(--text); }
 
 .legend .key { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: 0.82rem; color: var(--muted); }
 .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-strong); flex: none; }
 .swatch--seed { background: var(--blue-50); border-color: var(--blue); }
-.swatch--away { background: repeating-linear-gradient(45deg, #fff, #fff 3px, #e2e8f0 3px, #e2e8f0 6px); }
+.swatch--away { background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 3px, var(--border) 3px, var(--border) 6px); }
 .swatch--gone { background: var(--surface-2); border-style: dashed; }
 .line { width: 40px; height: 8px; flex: none; }
 .line path { stroke: var(--border-strong); stroke-width: 1.5; fill: none; }

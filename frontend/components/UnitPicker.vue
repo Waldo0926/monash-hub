@@ -567,7 +567,7 @@ onBeforeUnmount(() => {
   grid-row: 1 / span 2; align-self: center; display: grid; place-items: center;
   width: 22px; height: 22px; border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--surface);
 }
-.tick svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; }
+.tick svg { width: 14px; height: 14px; fill: none; stroke: var(--on-brand); stroke-width: 2.2; }
 .row--picked .tick { background: var(--brand); border-color: var(--brand); }
 .row--here .tick { background: var(--surface-2); }
 .row--here .tick svg { stroke: var(--muted); }
@@ -577,7 +577,7 @@ onBeforeUnmount(() => {
 .cp { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
 .tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .tag { padding: 0 6px; border-radius: 4px; font-size: 0.72rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
-.tag--slot { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tag--slot { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .tag--part { font-weight: 700; color: var(--tone); background: var(--tone-bg); border-color: transparent; }
 .tag--via { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag--away { color: var(--warning); background: var(--warning-bg); border-color: transparent; }
@@ -610,7 +610,7 @@ onBeforeUnmount(() => {
 .chip { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--border); font-size: 0.78rem; }
 .label {
   margin: var(--s4) 0 var(--s2); padding-top: var(--s4); border-top: 1px solid var(--border);
-  font-family: var(--font); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  font-family: var(--font); font-size: var(--text-xs); font-weight: 600; color: var(--muted);
 }
 .label--warn { color: var(--danger); }
 .overview { color: var(--muted); font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }

@@ -52,11 +52,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 <template>
   <section class="mamo-intro" aria-labelledby="mamo-intro-title">
     <div class="about">
-      <p class="eyebrow">
-        <img src="/mamo-avatar.jpg" alt="" width="28" height="28" class="avatar">
-        <span>{{ t('home.mamo.eyebrow') }}</span>
-      </p>
-      <h2 id="mamo-intro-title">{{ t('home.mamo.title') }}</h2>
+      <div class="title-row">
+        <img src="/mamo-avatar.jpg" alt="" width="34" height="34" class="avatar">
+        <h2 id="mamo-intro-title">{{ t('home.mamo.title') }}</h2>
+      </div>
       <p class="body">{{ t(parents ? 'home.mamo.bodyParents' : 'home.mamo.body') }}</p>
 
       <h3 class="recent-title">{{ t('home.mamo.recent') }}</h3>
@@ -122,56 +121,52 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
    the account is, a white panel on the right for following it. */
 .mamo-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
   gap: var(--s6);
   align-items: center;
-  padding: clamp(20px, 3vw, 36px);
+  padding: clamp(20px, 3vw, 32px);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  background: linear-gradient(120deg, var(--blue-50), var(--surface) 75%);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
-.eyebrow {
+.title-row {
   display: flex;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s3);
   margin: 0 0 var(--s3);
-  color: var(--muted-2);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
 }
-.avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--surface); }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
 h2 {
-  margin: 0 0 var(--s3);
-  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  margin: 0;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
-.body { max-width: 36em; margin: 0 0 var(--s5); color: var(--muted); }
+.body { max-width: 38em; margin: 0 0 var(--s4); color: var(--muted); font-size: var(--text-body); }
 
 .recent-title {
   margin: 0 0 var(--s2);
-  color: var(--muted-2);
+  color: var(--muted);
   font-family: var(--font);
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
-.recent { margin: 0 0 var(--s5); padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.recent { margin: 0 0 var(--s4); padding: 0; list-style: none; border-top: 1px solid var(--border); }
 .recent li { border-bottom: 1px solid var(--border); }
 .recent a, .recent li > span {
   display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr);
+  grid-template-columns: 3.6em minmax(0, 1fr);
   gap: var(--s3);
   align-items: baseline;
-  padding: 10px 0;
+  padding: 9px 0;
   color: inherit;
 }
 .recent a:hover { text-decoration: none; }
 .recent a:hover .post-title { color: var(--brand); }
-.date { color: var(--muted-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.date { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .post-title {
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -191,28 +186,25 @@ h2 {
 }
 .ask-here button:hover { color: var(--brand); border-color: var(--brand); }
 
+/* Separated by a clean rule instead of a bordered box nested inside a box. */
 .follow {
   display: grid;
   justify-items: center;
   gap: var(--s3);
-  padding: var(--s5);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  padding: var(--s2) 0 var(--s2) var(--s6);
+  border-left: 1px solid var(--border);
   text-align: center;
 }
 .qr-link { display: block; line-height: 0; border-radius: var(--radius-sm); }
 .qr {
-  width: 160px;
-  height: 160px;
+  width: 152px;
+  height: 152px;
   padding: var(--s2);
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--qr-bg);
 }
 .follow-text p { margin: 0; }
-.follow-title { margin: 0 0 var(--s1); font-family: var(--font); font-size: 0.95rem; font-weight: 600; }
+.follow-title { margin: 0 0 var(--s1); font-family: var(--font); font-size: var(--text-sm); font-weight: 600; }
 .name { display: flex; justify-content: center; align-items: baseline; gap: var(--s2); margin-bottom: var(--s2) !important; }
 .value { font-weight: 600; user-select: all; }
 .copy {
@@ -223,7 +215,7 @@ h2 {
   background: var(--surface);
   color: var(--blue-700);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -239,13 +231,13 @@ h2 {
 
 @media (max-width: 860px) {
   .mamo-intro { grid-template-columns: 1fr; gap: var(--s5); }
+  .follow { padding: var(--s4) 0 0; border-left: 0; border-top: 1px solid var(--border); }
 }
 @media (max-width: 560px) {
   .follow {
     grid-template-columns: 112px minmax(0, 1fr);
     justify-items: start;
     align-items: start;
-    padding: var(--s4);
     text-align: left;
   }
   .qr { width: 112px; height: 112px; padding: var(--s1); }

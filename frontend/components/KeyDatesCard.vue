@@ -132,31 +132,33 @@ const options = ['malaysia', 'australia'] as const
 
 <style scoped>
 .dates {
-  padding: var(--s5) var(--s5) var(--s4);
+  padding: var(--s4) var(--s5);
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
 }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
-.head h2 { margin: 0; font-family: var(--font); font-size: 0.95rem; font-weight: 600; }
-.seg { display: inline-flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
+.head h2 { margin: 0; font-family: var(--font); font-size: var(--text-body); font-weight: 600; }
+.seg { display: inline-flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-2); }
 .seg button {
-  min-height: 28px;
+  min-height: 30px;
   padding: 0 var(--s3);
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--text-inverse); }
 
-.count { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s4) 0 var(--s3); }
+.count { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s3) 0 var(--s2); }
 .count b {
   font-family: var(--font-display);
-  font-size: 3.2rem;
+  font-size: 2.8rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -164,28 +166,28 @@ const options = ['malaysia', 'australia'] as const
 }
 /* A date already underway has no number to count down, so the word takes its
    place at a size that still reads as the headline. */
-.count b.now { font-size: 1.9rem; color: var(--soon); letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
-.count-text { display: grid; color: var(--muted); }
-.count-text small { color: var(--text); font-size: 0.9rem; font-weight: 500; }
-.count-date { color: var(--muted-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.count b.now { font-size: 1.75rem; color: var(--soon); letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
+.count-text { display: grid; color: var(--muted); font-size: var(--text-xs); }
+.count-text small { color: var(--text); font-size: var(--text-sm); font-weight: 600; }
+.count-date { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list li {
   display: grid;
-  grid-template-columns: 8.8em minmax(0, 1fr) auto;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto;
   gap: var(--s3);
   align-items: baseline;
-  padding: 10px 0;
+  padding: 7px 0;
   border-top: 1px solid var(--border);
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
 }
-.d { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-.what small { display: block; color: var(--muted-2); font-size: 0.78rem; }
-.when { color: var(--muted-2); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.d { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.what small { display: block; color: var(--muted); font-size: var(--text-xs); }
+.when { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .list li.holiday .what { color: var(--muted); }
 
 .empty { margin: var(--s4) 0 0; }
-.all { display: inline-block; margin-top: var(--s3); color: var(--brand); font-weight: 500; }
+.all { display: inline-block; margin-top: var(--s2); color: var(--brand); font-weight: 500; }
 .src { margin: var(--s3) 0 0; }
 .src a { color: inherit; border-bottom: 1px solid var(--border-strong); }
 .src a:hover { color: var(--text); text-decoration: none; }

@@ -49,8 +49,8 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
     </section>
 
     <section class="card section paid" aria-labelledby="paid-title">
-      <p class="tag tiny">{{ c.paidTag }}</p>
       <h2 id="paid-title">{{ c.paidTitle }}</h2>
+      <p class="small muted paid-note">{{ c.paidTag }}</p>
 
       <h3>{{ c.problemsTitle }}</h3>
       <div class="problems">
@@ -129,32 +129,24 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 .section h2 { margin-top: 0; }
 .section h3 { margin: var(--s5) 0 var(--s2); font-size: 1rem; }
 .links { margin: var(--s3) 0 0; padding-left: 1.2em; }
-.tag {
-  display: inline-block;
-  margin: 0 0 var(--s3);
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-}
+.paid-note { margin: calc(-1 * var(--s2)) 0 var(--s4); }
 .problems {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--s3);
+  gap: var(--s4);
 }
 .problem {
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
 }
-.problem h4 { margin: 0 0 var(--s1); font-size: 0.95rem; }
+.problem h4 { margin: 0 0 var(--s1); font-size: var(--text-body); }
 .problem p { margin: 0; }
-.packages { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.packages { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .packages th, .packages td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .packages thead th { color: var(--muted); font-weight: 600; }
 .included { padding-left: 1.2em; }
 .contact-row { display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; margin-top: var(--s3); }
-.qr { border-radius: 8px; border: 1px solid var(--border); }
+.qr { border-radius: 8px; padding: 4px; background: var(--qr-bg); }
 .id { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s2); }
 .copy {
   min-height: 32px;

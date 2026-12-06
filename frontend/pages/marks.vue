@@ -769,7 +769,7 @@ useSeoMeta({
 .tool--primary { background: var(--ink); border-color: var(--ink); color: var(--text-inverse); }
 .tool--primary:hover:not(:disabled) { background: var(--ink-700); }
 .tool--danger { color: var(--muted); }
-.tool--danger:hover:not(:disabled) { color: var(--danger); border-color: #f1c4c4; background: var(--danger-bg); }
+.tool--danger:hover:not(:disabled) { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s4); align-items: start; }
 
@@ -845,7 +845,7 @@ useSeoMeta({
 }
 .cols {
   align-items: end; padding: var(--s2) var(--s5); border-top: 1px solid var(--border);
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  font-size: var(--text-xs); font-weight: 600; color: var(--muted);
 }
 
 .group-bar {
@@ -860,7 +860,7 @@ useSeoMeta({
 .rows { list-style: none; margin: 0; padding: 0; }
 .row { padding: 10px var(--s5); transition: background 0.12s; }
 .row + .row { border-top: 1px solid var(--border); }
-.row:hover, .row:focus-within { background: #fafbfd; }
+.row:hover, .row:focus-within { background: var(--surface-2); }
 
 .grade { position: relative; display: inline-flex; cursor: pointer; }
 .grade select {
@@ -968,8 +968,8 @@ useSeoMeta({
   padding: var(--s4) var(--s5); box-shadow: var(--shadow-sm);
 }
 .panel-title {
-  margin: 0 0 var(--s3); font-family: var(--font); font-size: 0.72rem; font-weight: 600;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
+  color: var(--muted);
 }
 .panel-title--gap { margin-top: var(--s5); }
 .panel-help { margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: 0.78rem; line-height: 1.45; color: var(--muted); }
@@ -1015,7 +1015,7 @@ useSeoMeta({
 .projection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); align-items: end; }
 .ctl { display: grid; gap: 4px; min-width: 0; }
 .ctl--wide { grid-column: 1 / -1; }
-.ctl-label { font-size: 0.72rem; color: var(--muted); }
+.ctl-label { font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
 .ctl-input {
   width: 100%; min-width: 0; height: 38px; padding: 0 var(--s3);
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm);

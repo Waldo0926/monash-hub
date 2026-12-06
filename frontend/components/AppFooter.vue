@@ -59,76 +59,39 @@ const featuresHeading = computed(() => {
           <nav class="col" :aria-label="$t('footer.official')">
             <h2 class="heading">{{ $t('footer.official') }}</h2>
             <a href="https://handbook.monash.edu" rel="noopener external" target="_blank">
-              {{ $t('footer.handbookLink') }} <span class="ext" aria-hidden="true">↗</span>
+              {{ $t('footer.handbookLink') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
             </a>
-            <template v-if="cnReadonly">
-              <a href="https://www.monash.edu.my/student-services" rel="noopener external" target="_blank">
-                {{ $t('footer.monashMalaysia') }} <span class="ext" aria-hidden="true">↗</span>
-              </a>
-              <a href="https://www.monash.edu/students" rel="noopener external" target="_blank">
-                {{ $t('footer.monashStudents') }} <span class="ext" aria-hidden="true">↗</span>
-              </a>
-            </template>
-            <template v-else>
-              <a href="https://www.monash.edu/students" rel="noopener external" target="_blank">
-                {{ $t('footer.monashStudents') }} <span class="ext" aria-hidden="true">↗</span>
-              </a>
-              <a href="https://www.monash.edu.my/student-services" rel="noopener external" target="_blank">
-                {{ $t('footer.monashMalaysia') }} <span class="ext" aria-hidden="true">↗</span>
-              </a>
-            </template>
+            <a href="https://www.monash.edu.my/student-services" rel="noopener external" target="_blank">
+              {{ $t('footer.monashMalaysia') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.monash.edu/students" rel="noopener external" target="_blank">
+              {{ $t('footer.monashStudents') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
+            </a>
           </nav>
 
-          <!-- The systems a student logs into, apart from the reference sites
-               because these are things you do, not things you read. Which campus
-               a system belongs to is what a reader checks, so each campus has its
-               own column rather than a label on every row. -->
-          <template v-if="cnReadonly">
-            <nav class="col" :aria-label="$t('footer.systemsMalaysia')">
-              <h2 class="heading">{{ $t('footer.systemsMalaysia') }}</h2>
-              <a
-                v-for="system in MALAYSIA_SYSTEMS"
-                :key="system.url"
-                :href="system.url"
-                rel="noopener external"
-                target="_blank"
-              >{{ system.name }} <span class="ext" aria-hidden="true">↗</span></a>
-            </nav>
+          <!-- Malaysia campus systems first so Malaysian campus students find
+               SORS, Attendance and MoVA immediately, followed by all-campus systems. -->
+          <nav class="col" :aria-label="$t('footer.systemsMalaysia')">
+            <h2 class="heading">{{ $t('footer.systemsMalaysia') }}</h2>
+            <a
+              v-for="system in MALAYSIA_SYSTEMS"
+              :key="system.url"
+              :href="system.url"
+              rel="noopener external"
+              target="_blank"
+            >{{ system.name }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
+          </nav>
 
-            <nav class="col" :aria-label="$t('footer.systems')">
-              <h2 class="heading">{{ $t('footer.systems') }}</h2>
-              <a
-                v-for="system in EVERY_CAMPUS_SYSTEMS"
-                :key="system.url"
-                :href="system.url"
-                rel="noopener external"
-                target="_blank"
-              >{{ system.name }} <span class="ext" aria-hidden="true">↗</span></a>
-            </nav>
-          </template>
-          <template v-else>
-            <nav class="col" :aria-label="$t('footer.systems')">
-              <h2 class="heading">{{ $t('footer.systems') }}</h2>
-              <a
-                v-for="system in EVERY_CAMPUS_SYSTEMS"
-                :key="system.url"
-                :href="system.url"
-                rel="noopener external"
-                target="_blank"
-              >{{ system.name }} <span class="ext" aria-hidden="true">↗</span></a>
-            </nav>
-
-            <nav class="col" :aria-label="$t('footer.systemsMalaysia')">
-              <h2 class="heading">{{ $t('footer.systemsMalaysia') }}</h2>
-              <a
-                v-for="system in MALAYSIA_SYSTEMS"
-                :key="system.url"
-                :href="system.url"
-                rel="noopener external"
-                target="_blank"
-              >{{ system.name }} <span class="ext" aria-hidden="true">↗</span></a>
-            </nav>
-          </template>
+          <nav class="col" :aria-label="$t('footer.systems')">
+            <h2 class="heading">{{ $t('footer.systems') }}</h2>
+            <a
+              v-for="system in EVERY_CAMPUS_SYSTEMS"
+              :key="system.url"
+              :href="system.url"
+              rel="noopener external"
+              target="_blank"
+            >{{ system.name }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
+          </nav>
         </div>
       </div>
 
@@ -227,13 +190,12 @@ const featuresHeading = computed(() => {
 .heading {
   margin: 0 0 var(--s1);
   font-family: var(--font);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted-2);
+  color: var(--muted);
 }
-.col a { font-size: 0.9rem; line-height: 1.4; }
-.ext { color: var(--muted-2); font-size: 0.8em; }
+.col a { font-size: var(--text-sm); line-height: 1.45; }
+.ext { display: inline-block; margin-left: 0.25em; color: var(--muted-2); font-size: 0.85em; white-space: nowrap; }
 
 .wechat {
   display: flex;
@@ -249,8 +211,8 @@ const featuresHeading = computed(() => {
 }
 .wechat-text { margin: 0; color: var(--footer-heading); }
 .footer .wechat-name { color: var(--brand); font-weight: 600; }
-.footer .wechat-cta { background: var(--brand); color: #fff; font-weight: 600; }
-.footer .wechat-cta:hover { background: var(--brand-700); color: #fff; }
+.footer .wechat-cta { background: var(--brand); color: var(--on-brand); font-weight: 600; }
+.footer .wechat-cta:hover { background: var(--brand-700); color: var(--on-brand); }
 .qr-icon { flex: none; }
 
 .bottom {

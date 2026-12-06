@@ -58,10 +58,10 @@ withDefaults(
 .logo { display: block; flex: none; }
 
 .logo--onDark .tile { fill: rgba(255, 255, 255, 0.14); }
-.logo--onDark .mark { stroke: #fff; }
-.logo--onDark .nodes { fill: #fff; }
+.logo--onDark .mark { stroke: var(--on-brand); }
+.logo--onDark .nodes { fill: var(--on-brand); }
 
 .logo--onLight .tile { fill: var(--brand); }
-.logo--onLight .mark { stroke: #fff; }
-.logo--onLight .nodes { fill: #fff; }
+.logo--onLight .mark { stroke: var(--on-brand); }
+.logo--onLight .nodes { fill: var(--on-brand); }
 </style>

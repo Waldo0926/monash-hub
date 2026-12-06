@@ -126,7 +126,7 @@ useSeoMeta({ title: () => $t('moderation.title'), robots: 'noindex' })
   padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
   background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer;
 }
-.tab--on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tab--on { background: var(--blue); border-color: var(--blue); color: var(--on-brand); }
 .report { display: grid; gap: var(--s2); }
 .meta, .detail { margin: 0; }
 .reason { font-weight: 600; color: var(--danger); }
@@ -134,6 +134,6 @@ useSeoMeta({ title: () => $t('moderation.title'), robots: 'noindex' })
 .target p { margin: var(--s1) 0 0; }
 .excerpt { white-space: pre-line; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.btn--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-brand); }
 .bad-text { color: var(--danger); }
 </style>

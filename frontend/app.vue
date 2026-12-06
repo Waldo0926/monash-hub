@@ -4,10 +4,17 @@ import { LOCALES } from '~/i18n'
 // <html lang> follows the switcher. Screen readers pick pronunciation from it,
 // and search engines use it to decide who a page is for.
 const { locale } = useLocale()
+const { preference: themePreference, syncSystem } = useTheme()
 const htmlLang = computed(
   () => LOCALES.find(option => option.code === locale.value)?.htmlLang ?? 'en'
 )
-useHead({ htmlAttrs: { lang: htmlLang } })
+const htmlTheme = computed(() =>
+  themePreference.value === 'light' || themePreference.value === 'dark' ? themePreference.value : undefined
+)
+useHead({ htmlAttrs: { lang: htmlLang, 'data-theme': htmlTheme } })
+let stopThemeSync: (() => void) | undefined
+onMounted(() => { stopThemeSync = syncSystem() })
+onBeforeUnmount(() => { stopThemeSync?.() })
 
 // Every tab reads "Page | Monash Hub", the way most sites name their tabs, so a
 // row of open tabs still says which site each one is. Pages set only their own
@@ -61,8 +68,9 @@ useSeoMeta({
   twitterImageAlt: defaultImageAlt
 })
 
-// Load Google Fonts only outside China read-only mode; CN visitors fall back
-// immediately to local system CJK/Latin fonts with zero blocked third-party calls.
+// Load at most two Google Font families (display serif + UI sans) outside China
+// read-only mode; CJK glyphs use crisp local system fonts and digits rely on
+// tabular-nums instead of downloading a third monospace family.
 useHead({
   link: cnReadonly.value
     ? [{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }]
@@ -72,7 +80,7 @@ useHead({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap'
         }
       ]
 })

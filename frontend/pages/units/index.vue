@@ -15,6 +15,27 @@ const router = useRouter()
 const { $t, $term } = useNuxtApp() as any
 const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
+const { campus: prefCampus } = useCampusPreference()
+const AU_CAMPUSES = ['Clayton', 'Caulfield', 'Peninsula', 'Parkville']
+
+const quickCampus = computed<'all' | 'malaysia' | 'australia'>(() => {
+  if (filters.campus.length === 1 && filters.campus[0] === 'Malaysia') return 'malaysia'
+  if (filters.campus.length > 0 && filters.campus.every(c => AU_CAMPUSES.includes(c))) return 'australia'
+  return 'all'
+})
+
+function setQuickCampus(mode: 'all' | 'malaysia' | 'australia') {
+  if (mode === 'all') {
+    filters.campus = []
+  } else if (mode === 'malaysia') {
+    filters.campus = ['Malaysia']
+    prefCampus.value = 'malaysia'
+  } else {
+    const available = ((facets.value?.campuses || []) as string[]).filter(c => AU_CAMPUSES.includes(c))
+    filters.campus = available.length ? available : ['Clayton']
+    prefCampus.value = 'australia'
+  }
+}
 const emptyHint = computed(() => (
   cnReadonly.value
     ? (locale.value === 'zh'
@@ -157,7 +178,15 @@ const FACET_LIST: Record<MultiKey, string> = {
 }
 
 function optionsFor(key: MultiKey) {
-  return ((facets.value?.[FACET_LIST[key]] || []) as string[]).map(value => ({ value, label: LABEL[key](value) }))
+  const list = [...((facets.value?.[FACET_LIST[key]] || []) as string[])]
+  if (key === 'campus') {
+    const idx = list.indexOf('Malaysia')
+    if (idx > 0) {
+      list.splice(idx, 1)
+      list.unshift('Malaysia')
+    }
+  }
+  return list.map(value => ({ value, label: LABEL[key](value) }))
 }
 
 // The four colours of the unit cards, in the same order as the electives page.
@@ -402,6 +431,20 @@ useSeoMeta({
       </aside>
 
       <div ref="top" class="results">
+        <div class="campus-bar">
+          <div class="segmented-bar" role="group" :aria-label="$t('campus.filter')">
+            <button type="button" :aria-pressed="quickCampus === 'all'" @click="setQuickCampus('all')">
+              {{ $t('campus.any') }}
+            </button>
+            <button type="button" :aria-pressed="quickCampus === 'malaysia'" @click="setQuickCampus('malaysia')">
+              {{ $t('campus.malaysia.label') }}
+            </button>
+            <button type="button" :aria-pressed="quickCampus === 'australia'" @click="setQuickCampus('australia')">
+              {{ $t('campus.australia.label') }}
+            </button>
+          </div>
+          <SourceBadge kind="handbook" />
+        </div>
         <div class="bar">
           <p class="small count" aria-live="polite">
             <template v-if="data && total > PAGE">
@@ -476,7 +519,7 @@ useSeoMeta({
         <template v-else-if="data">
           <div :class="{ loading: pending }">
             <div v-if="data.results.length && view === 'cards'" class="grid">
-              <UnitCard v-for="unit in data.results" :key="unit.unit_code" :unit="unit" />
+              <UnitCard v-for="unit in data.results" :key="unit.unit_code" :unit="unit" :show-source-badge="false" />
             </div>
             <ul v-else-if="data.results.length" class="list card">
               <li v-for="unit in data.results" :key="unit.unit_code">
@@ -593,6 +636,7 @@ h1 { margin-bottom: var(--s2); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
 .loading { opacity: 0.55; transition: opacity 0.15s; }
+.campus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
 .list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .list li + li { border-top: 1px solid var(--border); }
 .row {

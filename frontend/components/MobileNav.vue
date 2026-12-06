@@ -14,20 +14,20 @@ const closeButton = ref<HTMLButtonElement | null>(null)
 let previousBodyOverflow = ''
 
 const primaryItems = computed(() => [
-  { to: '/', label: $t('nav.home'), icon: '⌂', badge: 0 },
-  { to: '/search', label: $t('nav.search'), icon: '⌕', badge: 0 },
-  { to: '/mamo', label: $t('nav.mamo'), icon: 'M', badge: 0 },
+  { to: '/', label: $t('nav.home'), icon: 'home', badge: 0 },
+  { to: '/search', label: $t('nav.search'), icon: 'search', badge: 0 },
+  { to: '/mamo', label: $t('nav.mamo'), icon: 'pin', badge: 0 },
   cnReadonly.value
-    ? { to: '/units', label: $t('nav.units'), icon: '▤', badge: 0 }
+    ? { to: '/units', label: $t('nav.units'), icon: 'book', badge: 0 }
     : user.value
-      ? { to: '/notifications', label: $t('nav.notifications'), icon: '🔔', badge: unread.value }
-      : { to: '/login', label: $t('nav.account'), icon: '◍', badge: 0 }
+      ? { to: '/notifications', label: $t('nav.notifications'), icon: 'bell', badge: unread.value }
+      : { to: '/login', label: $t('nav.account'), icon: 'user', badge: 0 }
 ])
 
 const sectionNavigation = useSectionNavigation()
 const sectionItems = computed(() => [
   ...sectionNavigation.value,
-  { to: '/parents', label: $t('nav.parents'), icon: '♡' }
+  { to: '/parents', label: $t('nav.parents'), icon: 'heart' }
 ])
 
 const sectionActive = computed(() => sectionItems.value.some(item =>
@@ -63,7 +63,7 @@ onBeforeUnmount(() => {
   <nav class="mobile-nav" :class="{ 'mobile-nav--readonly': cnReadonly }" :aria-label="$t('nav.mainLabel')">
     <NuxtLink v-for="item in primaryItems" :key="item.to" :to="item.to" class="item">
       <span class="icon" aria-hidden="true">
-        {{ item.icon }}
+        <PlanIcon :name="item.icon" :size="20" />
         <span v-if="item.badge > 0" class="dot">{{ item.badge > 99 ? '99+' : item.badge }}</span>
       </span>
       <span class="label">{{ item.label }}</span>
@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
       aria-controls="mobile-section-menu"
       @click="menuOpen = true"
     >
-      <span class="icon" aria-hidden="true">▦</span>
+      <span class="icon" aria-hidden="true"><PlanIcon name="grid" :size="20" /></span>
       <span class="label">{{ $t('nav.more') }}</span>
     </button>
   </nav>
@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
             :to="item.to"
             class="section-link"
           >
-            <span class="section-icon" aria-hidden="true">{{ item.icon }}</span>
+            <span class="section-icon" aria-hidden="true"><PlanIcon :name="item.icon" :size="18" /></span>
             <span>{{ item.label }}</span>
           </NuxtLink>
         </div>
@@ -146,13 +146,13 @@ onBeforeUnmount(() => {
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
     min-height: 56px;
     padding: var(--s2) 2px;
     color: var(--muted);
     font: inherit;
-    font-size: 0.68rem;
+    font-size: var(--text-xs);
     line-height: 1.15;
     text-align: center;
   }
@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .icon { position: relative; font-size: 1.15rem; line-height: 1; }
+  .icon { position: relative; display: grid; place-items: center; }
   .dot {
     position: absolute;
     top: -6px;
@@ -175,8 +175,8 @@ onBeforeUnmount(() => {
     padding: 0 3px;
     border-radius: var(--radius-pill);
     background: var(--danger);
-    color: #fff;
-    font-size: 0.6rem;
+    color: var(--on-brand);
+    font-size: 0.65rem;
     font-weight: 700;
     line-height: 16px;
   }

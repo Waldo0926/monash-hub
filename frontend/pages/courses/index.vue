@@ -347,7 +347,7 @@ useSeoMeta({ title: () => $t('courses.title') })
   height: 40px;
   border-radius: 10px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 0.8rem;
   font-weight: 700;
 }

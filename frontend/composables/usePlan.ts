@@ -301,6 +301,36 @@ export function usePlan() {
     return plan.value.entries.filter((e) => e.year === year && e.teaching_period === period)
   }
 
+  function hasUnit(unitCode: string): boolean {
+    const code = unitCode.trim().toUpperCase()
+    return !!code && plan.value.entries.some((e) => e.unit_code === code)
+  }
+
+  /** Place a unit into the first open semester slot (< 4 units), preferring a matching period. */
+  function quickAdd(unitCode: string, preferredPeriods: string[] = []): { added: boolean; year: number; period: string } {
+    const code = unitCode.trim().toUpperCase()
+    const periods = plan.value.periods.length ? plan.value.periods : DEFAULT_PERIODS
+    const fallbackYear = yearsList.value[0] ?? plan.value.startYear
+    const fallbackPeriod = periods[0] ?? DEFAULT_PERIODS[0]!
+    if (!code || hasUnit(code)) return { added: false, year: fallbackYear, period: fallbackPeriod }
+
+    const orderedPeriods = preferredPeriods.length
+      ? [...periods.filter(p => preferredPeriods.includes(p)), ...periods.filter(p => !preferredPeriods.includes(p))]
+      : periods
+
+    for (const year of yearsList.value) {
+      for (const period of orderedPeriods) {
+        if (slotEntries(year, period).length < 4) {
+          add(code, year, period)
+          return { added: true, year, period }
+        }
+      }
+    }
+    const lastYear = yearsList.value[yearsList.value.length - 1] ?? fallbackYear
+    add(code, lastYear, orderedPeriods[0] ?? fallbackPeriod)
+    return { added: true, year: lastYear, period: orderedPeriods[0] ?? fallbackPeriod }
+  }
+
   function add(unitCode: string, year: number, period: string) {
     const code = unitCode.trim().toUpperCase()
     if (!code) return
@@ -445,6 +475,8 @@ export function usePlan() {
     plan,
     yearsList,
     slotEntries,
+    hasUnit,
+    quickAdd,
     add,
     remove,
     move,
