@@ -9,9 +9,10 @@
  */
 import { MAMO_ACCOUNT, MAMO_POSTS } from '~/data/mamo'
 import {
-  ABOUT, CAMPUS, CSCSE_URL, DEGREE_FAQ_URL, DEGREE_SOURCE, DIPLOMA, ENGLISH_SOURCE, ENGLISH_TESTS, ENTRY_COLUMNS, ENTRY_SCHOOLS,
-  ENTRY_SOURCE, EXCHANGE, FEE_EXAMPLES, FEE_LABELS, FEE_SCHOOLS, LIVING, MUFY, MYR_TO_CNY, PARENTS_INFO, RANKINGS, RANKINGS_SOURCE,
-  SCHOLARSHIP, SCORE_METHOD_URL, SETARA_SOURCE, SST, SUBJECT_RANKINGS, TRANSFER, VISA
+  ABOUT, BUDGET_OVERVIEW, CAMPUS, CSCSE_URL, DEGREE_FAQ_URL, DEGREE_SOURCE, DIPLOMA, ENGLISH_SOURCE, ENGLISH_TESTS,
+  ENTRY_COLUMNS, ENTRY_SCHOOLS, ENTRY_SOURCE, EXCHANGE, FEE_EXAMPLES, FEE_LABELS, FEE_SCHOOLS, INTAKE_TIMELINE,
+  LIVING, MUFY, MYR_TO_CNY, PARENTS_INFO, RANKINGS, RANKINGS_SOURCE, SCHOLARSHIP, SCORE_METHOD_URL, SETARA_SOURCE,
+  SST, SUBJECT_RANKINGS, TRANSFER, VISA
 } from '~/data/parents'
 import type { FeeRow } from '~/utils/tuition'
 
@@ -103,6 +104,14 @@ const scrollEntry = (dx: number, dy: number) => {
   el?.scrollBy({ left: dx * el.clientWidth * 0.7, top: dy * el.clientHeight * 0.7, behavior: 'smooth' })
 }
 
+const selectedSchool = ref('all')
+const filteredEntrySchools = computed(() => (
+  selectedSchool.value === 'all'
+    ? ENTRY_SCHOOLS
+    : ENTRY_SCHOOLS.filter(g => g.school === selectedSchool.value)
+))
+const englishMode = ref<'both' | 'ielts' | 'pte' | 'toefl'>('both')
+
 // Jump straight to the column for the child's qualification, scrolled to
 // sit just right of the frozen course names.
 const activeCol = ref('gaokao')
@@ -121,6 +130,8 @@ const TOC_ITEMS = [
   { id: 'rankings', label: '学校排名' },
   { id: 'degree', label: '毕业证书' },
   { id: 'entry', label: '录取要求' },
+  { id: 'english', label: '英语要求' },
+  { id: 'timeline', label: '入学时间' },
   { id: 'scholarship', label: '奖学金' },
   { id: 'transfer', label: '转澳大利亚校区' },
   { id: 'exchange', label: '海外交换' },
@@ -313,6 +324,25 @@ useHead({
       </p>
       <div class="entry-frame">
         <div class="entry-jump">
+          <span class="entry-jump-label">按学院筛选</span>
+          <button
+            type="button"
+            :class="{ on: selectedSchool === 'all' }"
+            @click="selectedSchool = 'all'"
+          >
+            全部学院
+          </button>
+          <button
+            v-for="g in ENTRY_SCHOOLS"
+            :key="g.school"
+            type="button"
+            :class="{ on: selectedSchool === g.school }"
+            @click="selectedSchool = g.school"
+          >
+            {{ g.school }}
+          </button>
+        </div>
+        <div class="entry-jump">
           <span class="entry-jump-label">按孩子的学历查看</span>
           <button
             v-for="col in [{ key: 'gaokao', label: '高考' }, ...ENTRY_COLUMNS]"
@@ -349,7 +379,7 @@ useHead({
                   </th>
                 </tr>
               </thead>
-              <tbody v-for="g in ENTRY_SCHOOLS" :key="g.school">
+              <tbody v-for="g in filteredEntrySchools" :key="g.school">
                 <tr class="school">
                   <th scope="rowgroup" class="sticky">{{ g.school }}</th>
                   <td :colspan="4 + ENTRY_COLUMNS.length" />
@@ -408,28 +438,95 @@ useHead({
         <span>核对于 {{ ENTRY_SOURCE.checked }}</span>
       </p>
 
-      <h3 id="english">英语要求</h3>
-      <p>除了上面的成绩，所有申请人还要达到英语要求，用雅思（学术类）成绩申请时的最低分数如下</p>
-      <table class="table compare">
+      <h3 id="english" class="sub-anchor">英语要求（雅思 / PTE / 托福）</h3>
+      <p>
+        除了上面的学术成绩，所有申请人还需达到英语要求。学校同时认可雅思（学术类）、PTE Academic、托福iBT和剑桥C1/C2，并非只能考雅思
+      </p>
+      <div class="entry-jump">
+        <span class="entry-jump-label">选择考试类型</span>
+        <button type="button" :class="{ on: englishMode === 'both' }" @click="englishMode = 'both'">雅思与PTE对照</button>
+        <button type="button" :class="{ on: englishMode === 'ielts' }" @click="englishMode = 'ielts'">雅思 IELTS</button>
+        <button type="button" :class="{ on: englishMode === 'pte' }" @click="englishMode = 'pte'">PTE Academic</button>
+        <button type="button" :class="{ on: englishMode === 'toefl' }" @click="englishMode = 'toefl'">托福 iBT</button>
+      </div>
+      <table v-if="englishMode === 'both'" class="table compare">
+        <thead>
+          <tr>
+            <th scope="col">专业</th>
+            <th scope="col">雅思（IELTS Academic）</th>
+            <th scope="col">PTE Academic（考点机考）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
+            <th scope="row">{{ row.who }}</th>
+            <td>
+              <b>总分 {{ row.ieltsOverall }}</b>
+              <span class="sub-line">{{ row.ieltsEach }}</span>
+            </td>
+            <td>
+              <b>总分 {{ row.pteOverall }}</b>
+              <span class="sub-line">{{ row.pteEach }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table v-else-if="englishMode === 'ielts'" class="table compare">
         <thead>
           <tr><th scope="col">专业</th><th scope="col">雅思总分</th><th scope="col">单项要求</th></tr>
         </thead>
         <tbody>
           <tr v-for="row in ENGLISH_TESTS.ielts" :key="row.who">
-            <th scope="row">{{ row.who }}</th><td>{{ row.overall }}</td><td>{{ row.each }}</td>
+            <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
           </tr>
         </tbody>
       </table>
+      <table v-else-if="englishMode === 'pte'" class="table compare">
+        <thead>
+          <tr><th scope="col">专业</th><th scope="col">PTE总分</th><th scope="col">单项要求（Communicative Skills）</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in ENGLISH_TESTS.pte" :key="row.who">
+            <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <table v-else class="table compare">
+        <thead>
+          <tr><th scope="col">专业</th><th scope="col">托福iBT总分</th><th scope="col">单项要求</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
+            <th scope="row">{{ row.who }}</th><td><b>{{ row.toeflOverall }}</b></td><td>{{ row.toeflEach }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="swipe-hint">
+        重要提醒：学校不接受PTE Academic Online和托福家庭版（TOEFL iBT Special Home Edition），考PTE或托福请报名线下考点机考；雅思认可Academic、单科重考（One Skill Retake）与IELTS Online。
+      </p>
       <ul class="note-list">
-        <li>成绩从考试那天算起，到开课时不能超过3年</li>
-        <li>马来西亚政府对每个学位另有最低英语要求，成绩有效期按2年计算，是否符合由学校在申请时告知</li>
-        <li>学校也接受托福iBT、PTE Academic、剑桥C1 Advanced和C2 Proficiency，各自的分数见英文原文，托福家庭版和PTE Academic Online不接受</li>
-        <li>12年级修过英语科目、在英语授课的院校读过书，或者读完学校的Monash English课程，也可以用来证明英语水平，具体条件见英文原文</li>
+        <li>学校层面成绩从考试日期算起至开课不超过3年；马来西亚政府对学生签另有2年有效期与最低英语要求，申请时由学校核对告知</li>
+        <li>同样认可剑桥C1 Advanced / C2 Proficiency（大部分本科总分176、单项169），具体分数见下方英文原文</li>
+        <li>12年级修过英语科目、在英语授课院校就读过，或读完学校Monash English语言课程，也可满足英语要求</li>
       </ul>
       <p class="src">
         <a :href="ENGLISH_TESTS.url" target="_blank" rel="noopener external">查看英文原文（英语考试分数）</a>
         <a :href="ENGLISH_SOURCE.url" target="_blank" rel="noopener external">查看英文原文（英语要求）</a>
         <span>核对于 {{ ENGLISH_TESTS.checked }}</span>
+      </p>
+
+      <h3 id="timeline" class="sub-anchor">入学批次与准备节奏</h3>
+      <p>
+        马来西亚校区每年有2月、7月、10月三次主要入学，国内高三家庭不用局限于9月入学；但拿到无条件录取（Full Offer）后需办理马来西亚学生签证（EMGS/eVAL），建议至少提前2至3个月预留签证时间
+      </p>
+      <ul class="programs">
+        <li v-for="item in INTAKE_TIMELINE" :key="item.intake">
+          <h4>{{ item.intake }}（{{ item.tag }}）</h4>
+          <p>{{ item.note }}</p>
+        </li>
+      </ul>
+      <p class="note">
+        高三家庭实用建议：高考前可以先准备雅思或PTE成绩与高中成绩单；6月高考出分后递交申请，语言达标即可衔接当年10月或次年2月入学。
       </p>
 
       <h3>没有高考成绩或分数不够时</h3>
@@ -545,7 +642,21 @@ useHead({
 
     <section id="cost" class="block">
       <h2>费用</h2>
-      <h3>学费</h3>
+      <h3>一年总花费大概多少（人民币速览）</h3>
+      <ul class="budget-grid">
+        <li v-for="b in BUDGET_OVERVIEW" :key="b.label">
+          <span class="budget-label">{{ b.label }}</span>
+          <b class="budget-main">{{ b.annualTotal }}</b>
+          <span class="budget-sub">{{ b.fullTotal }}</span>
+          <p class="budget-detail">{{ b.detail }}</p>
+        </li>
+      </ul>
+      <p class="entry-links">
+        <NuxtLink to="/fee-planner">打开学费与生活费计算器，按专业与奖学金精确估算 →</NuxtLink>
+        <NuxtLink to="/fees">查看完整学费表 →</NuxtLink>
+      </p>
+
+      <h3>各专业学费明细</h3>
       <table v-if="feeRows.length" class="table fee-table">
         <thead>
           <tr>
@@ -742,6 +853,29 @@ useHead({
 .toc + .block { border-top: 0; }
 .block h2 { margin: 0 0 var(--s4); font-size: 1.35rem; }
 .block h3 { margin: var(--s5) 0 var(--s3); font-size: 1.05rem; }
+.sub-anchor { scroll-margin-top: calc(var(--header-h) + 60px); }
+.sub-line { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--s3);
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+}
+.budget-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.budget-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+.budget-main { color: var(--brand-700); font-size: 1.2rem; }
+.budget-sub { color: var(--text); font-size: 0.875rem; font-weight: 500; }
+.budget-detail { margin: 4px 0 0 !important; color: var(--muted); font-size: 0.82rem; line-height: 1.6 !important; }
 .block h2 + h3 { margin-top: 0; }
 .block p { margin: 0 0 var(--s3); line-height: 1.85; }
 

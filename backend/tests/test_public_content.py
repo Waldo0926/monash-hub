@@ -24,6 +24,13 @@ def test_public_parents_endpoint_returns_structured_sections():
     assert len(body["aboutFacts"]) >= 4
     assert len(body["rankings"]) >= 4
     assert len(body["entryHighlights"]) >= 4
+    assert len(body["englishTests"]) >= 3
+    assert any(row["pteOverall"] == "58" for row in body["englishTests"])
+    assert any(row["pteOverall"] == "65" for row in body["englishTests"])
+    assert len(body["budgetSummary"]) >= 2
+    assert len(body["intakeTimeline"]) == 3
+    assert len(body["scholarships"]) >= 3
+    assert body["campusSafety"]["securityHotline"] == "+603 5514 6333"
     assert len(body["livingItems"]) >= 4
     assert body["costMeta"]["sstRate"] == 0.06
     assert len(body["officialLinks"]) >= 4
