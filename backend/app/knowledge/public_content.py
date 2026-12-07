@@ -359,8 +359,8 @@ PARENTS_PUBLIC_DATA: dict = {
     ],
     "transferHighlights": [
         (
-            "校内转去澳大利亚校区：在马来西亚校区读满至少1至2个学期且达到目标专业均分要求，"
-            "可提交校内转校区申请，已修学分按对应关系转移，转入后按澳洲校区澳币学费缴纳"
+            "转去澳大利亚校区：在马来西亚校区读满至少1至2个学期且达到目标专业均分要求，"
+            "可提交跨校区转学申请，已修学分按对应关系转移，转入后按澳洲校区澳币学费缴纳"
         ),
         (
             "澳洲一学期交换（Semester in Australia）：学籍留在马来西亚校区，"
@@ -385,7 +385,7 @@ PARENTS_PUBLIC_DATA: dict = {
             "url": "https://www.monash.edu.my/finance/sst-info",
         },
         {
-            "name": "校内转校区申请说明",
+            "name": "跨校区转学申请说明",
             "url": "https://www.monash.edu.my/study/apply/internal-course-transfer",
         },
         {
