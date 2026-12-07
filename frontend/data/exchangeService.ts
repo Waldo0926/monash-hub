@@ -138,7 +138,7 @@ export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
     ],
     otherServicesNote: '学分减免、申诉及转校区审批结果均由学校院系决定，我们不承诺通过率。咨询前请准备最新成绩单、原课程英文大纲及目标专业代码',
     contactTitle: '联系我们',
-    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和需要咨询的方向（交换、学分减免、申诉或校内转澳）',
+    contactLead: '加马莫百科微信，或者发邮件，说明你的专业、入学年份和需要咨询的方向（交换、学分减免、申诉或转专业/转澳洲校区）',
     emailLabel: '邮箱'
   },
   en: {
