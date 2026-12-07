@@ -23,6 +23,7 @@ def test_public_parents_endpoint_returns_structured_sections():
     body = res.json()
     assert len(body["aboutFacts"]) >= 4
     assert len(body["rankings"]) >= 4
+    assert len(body["schoolPrograms"]) == 7
     assert len(body["entryHighlights"]) >= 4
     assert len(body["englishTests"]) >= 3
     assert any(row["pteOverall"] == "58" for row in body["englishTests"])

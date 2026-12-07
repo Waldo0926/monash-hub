@@ -11,8 +11,8 @@ import { MAMO_ACCOUNT, MAMO_POSTS } from '~/data/mamo'
 import {
   ABOUT, BUDGET_OVERVIEW, CAMPUS, CSCSE_URL, DEGREE_FAQ_URL, DEGREE_SOURCE, DIPLOMA, ENGLISH_SOURCE, ENGLISH_TESTS,
   ENTRY_COLUMNS, ENTRY_SCHOOLS, ENTRY_SOURCE, EXCHANGE, FEE_EXAMPLES, FEE_LABELS, FEE_SCHOOLS, INTAKE_TIMELINE,
-  LIVING, MUFY, MYR_TO_CNY, PARENTS_INFO, RANKINGS, RANKINGS_SOURCE, SCHOLARSHIP, SCORE_METHOD_URL, SETARA_SOURCE,
-  SST, SUBJECT_RANKINGS, TRANSFER, VISA
+  LIVING, MUFY, MYR_TO_CNY, PARENTS_INFO, RANKINGS, RANKINGS_SOURCE, SCHOLARSHIP, SCHOOL_PROGRAMS, SCORE_METHOD_URL,
+  SETARA_SOURCE, SST, SUBJECT_RANKINGS, TRANSFER, VISA
 } from '~/data/parents'
 import type { FeeRow } from '~/utils/tuition'
 
@@ -129,6 +129,7 @@ const TOC_ITEMS = [
   { id: 'about', label: '学校概况' },
   { id: 'rankings', label: '学校排名' },
   { id: 'degree', label: '毕业证书' },
+  { id: 'programs', label: '开设专业' },
   { id: 'entry', label: '录取要求' },
   { id: 'english', label: '英语要求' },
   { id: 'timeline', label: '入学时间' },
@@ -311,6 +312,26 @@ useHead({
         <a :href="DEGREE_SOURCE.url" target="_blank" rel="noopener external">查看英文原文（校区介绍）</a>
         <a :href="DEGREE_FAQ_URL" target="_blank" rel="noopener external">查看英文原文（常见问题）</a>
         <span>核对于 {{ DEGREE_SOURCE.checked }}</span>
+      </p>
+    </section>
+
+    <section id="programs" class="block">
+      <h2>开设学院与主要专业</h2>
+      <p>
+        马来西亚校区共设七个学院，提供本科、荣誉学位和授课型硕士课程。可以先按孩子感兴趣的领域看学校开哪些专业，再对照下一节的具体录取分数线
+      </p>
+      <ul class="school-grid">
+        <li v-for="item in SCHOOL_PROGRAMS" :key="item.school" class="school-card">
+          <div class="school-card-head">
+            <h3>{{ item.school }}</h3>
+            <span class="school-years">{{ item.years }}</span>
+          </div>
+          <p>{{ item.majors }}</p>
+        </li>
+      </ul>
+      <p class="entry-links">
+        <NuxtLink to="/courses">查看全部专业与学位介绍（含硕士与课程结构） →</NuxtLink>
+        <a href="#entry">对照孩子成绩看各专业录取线 ↓</a>
       </p>
     </section>
 
@@ -928,6 +949,41 @@ useHead({
 }
 .entry-jump button:hover { border-color: var(--brand); color: var(--brand); }
 .entry-jump button.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.school-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  padding: 0;
+  list-style: none;
+}
+.school-card {
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.school-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+.school-card h3 { margin: 0; font-size: var(--text-body); font-weight: 600; }
+.school-years {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-50);
+  color: var(--brand-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.school-card p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
+@media (max-width: 640px) {
+  .school-grid { grid-template-columns: 1fr; }
+}
 .swipe-hint {
   margin: 0 0 var(--s2) !important;
   padding: 8px 12px;
