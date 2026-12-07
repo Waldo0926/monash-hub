@@ -673,7 +673,7 @@ useHead({
         </li>
       </ul>
       <p class="entry-links">
-        <NuxtLink to="/fee-planner">打开学费与生活费计算器，按专业与奖学金精确估算 →</NuxtLink>
+        <NuxtLink to="/fees/planner">打开学费与生活费计算器，按专业与奖学金精确估算 →</NuxtLink>
         <NuxtLink to="/fees">查看完整学费表 →</NuxtLink>
       </p>
 
@@ -737,14 +737,15 @@ useHead({
         <span>核对于 {{ VISA.checked }}</span>
       </p>
 
-      <h3>生活费</h3>
-      <p>学校官网给出的参考价格：</p>
+      <h3>生活费（双威城2026年实际行情参考）</h3>
+      <p>按双威城学生公寓公开价目（Sunway House）及周边实际餐饮与水电开销整理：</p>
       <ul class="living">
         <li v-for="l in LIVING.items" :key="l.item"><span>{{ l.item }}</span><b>{{ l.amount }}</b></li>
       </ul>
-      <p class="note">官网说明以上均为估算，实际花费与住宿选择和个人习惯有关</p>
+      <p class="note">{{ LIVING.note }}</p>
       <p class="src">
-        <a :href="LIVING.url" target="_blank" rel="noopener external">查看英文原文</a>
+        <a :href="LIVING.sunwayHouseUrl" target="_blank" rel="noopener external">查看学生公寓公开价目（Sunway House）</a>
+        <a :href="LIVING.url" target="_blank" rel="noopener external">查看学校官网原文（Money Matters）</a>
         <span>核对于 {{ LIVING.checked }}</span>
       </p>
     </section>

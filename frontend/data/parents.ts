@@ -172,32 +172,32 @@ export const INTAKE_TIMELINE = [
   {
     intake: '2月入学',
     tag: '专业最全',
-    note: '全部本科专业均开放，药学、生物医学工程等一年仅此一季或2/7两季的专业需赶2月入学'
+    note: '全部本科专业均开放。药学（荣誉）、制药科学、生物医学工程全年仅2月一季招生，错过需等次年2月'
   },
   {
     intake: '7月入学',
     tag: '主入学季',
-    note: '绝大多数本科专业开放，适合国际课程（A-Level/IB/OSSD）或已完成预科的学生'
+    note: '除上述仅2月招生的3个专业外，其余本科专业基本都开放。医学、数字商务、精算分析、人类营养不设10月批次，需申请2月或7月'
   },
   {
     intake: '10月入学',
     tag: '高考当年衔接',
-    note: '商科、计算机、文科与大部分工程/理学开放，国内高三生6月高考出分后可衔接当年10月或次年2月'
+    note: '商科、计算机、文科与多数工程/理学专业开放（不含药学、制药科学、医学、生物医学工程、数字商务、精算分析与人类营养）。高三生6月出分后可衔接当年10月或次年2月'
   }
 ]
 
 export const BUDGET_OVERVIEW = [
   {
     label: '商科 / 文科 / 计算机（3年制）',
-    annualTotal: '约13至16万元/年',
-    fullTotal: '3年总计约39至48万元',
-    detail: '含6%服务税学费约9.4至10.1万元/年，加上吉隆坡双威地区食宿生活费约3.5至5.5万元/年'
+    annualTotal: '约14至17万元/年',
+    fullTotal: '3年总计约42至51万元',
+    detail: '含6%服务税学费约9.4至10.1万元/年，加上双威地区食宿生活费约4.5至7万元/年'
   },
   {
     label: '工程学士（4年荣誉学位）',
-    annualTotal: '约15.5至17.5万元/年',
-    fullTotal: '4年总计约62至70万元',
-    detail: '含6%服务税学费约11.9万元/年，加上当地食宿生活费约3.5至5.5万元/年'
+    annualTotal: '约16.5至19万元/年',
+    fullTotal: '4年总计约66至76万元',
+    detail: '含6%服务税学费约11.9万元/年，加上双威地区食宿生活费约4.5至7万元/年'
   },
   {
     label: '首次学生签证与医保（EMGS）',
@@ -428,13 +428,16 @@ export const VISA = {
 
 export const LIVING = {
   url: 'https://www.monash.edu.my/lets-begin/about-uni-life/money-matters',
-  checked: '2026-10-28',
+  sunwayHouseUrl: 'https://www.sunwayhouse.com.my/',
+  checked: '2026-12-07',
+  note: '说明：学校官网money-matters页面列出的房租RM500起、餐饮RM7至15为较早期最低参考（如无空调多人间与校园简餐）。上表已按2026年双威城学生公寓（Sunway House公开价目）与周边实际行情更新，丰俭由人。',
   items: [
-    { item: '房租', amount: '每月 RM500 起' },
-    { item: '租房押金', amount: 'RM1,500 起' },
-    { item: '外出吃饭', amount: '每餐 RM7 至 RM15' },
-    { item: '超市采购', amount: 'RM30 起' },
-    { item: '手机和网络', amount: '每月 RM99 起' }
+    { item: '学生公寓（空调双人间）', amount: '每月RM850至RM1,200' },
+    { item: '独立单人间（公寓/校外）', amount: '每月RM1,200至RM1,850（独卫可达RM2,200+）' },
+    { item: '租房押金（通常2至2.5个月）', amount: '约RM2,000至RM4,500' },
+    { item: '日常餐饮（校园/食阁/外卖）', amount: '每餐RM12至RM25（月均RM900至RM1,500）' },
+    { item: '水电、手机卡与日杂交通', amount: '每月RM250至RM500' },
+    { item: '现实月生活费合计（含房租）', amount: '约RM2,300至RM3,800/月（约3,800至6,300元/月）' }
   ]
 }
 
