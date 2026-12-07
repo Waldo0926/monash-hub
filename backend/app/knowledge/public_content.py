@@ -271,17 +271,17 @@ PARENTS_PUBLIC_DATA: dict = {
     "scholarships": [
         {
             "name": "High Achiever Award",
-            "amount": "每年减免RM10,000",
+            "amount": "每年减RM10,000",
             "note": "高中成绩优异新生自动评估（免单独申请），医学与药学不适用",
         },
         {
             "name": "Female in Engineering Scholarship",
-            "amount": "首年减免RM6,000",
+            "amount": "首年减RM6,000",
             "note": "面向工程学士女生，自动评估，每季名额有限（2/7月各7名、10月6名）",
         },
         {
             "name": "Pharmacy Excellence Scholarship",
-            "amount": "学费减免25%或50%",
+            "amount": "减免25%或50%",
             "note": "面向药学（荣誉）新生，需单独申请，每年1月31日截止",
         },
     ],
@@ -350,12 +350,12 @@ PARENTS_PUBLIC_DATA: dict = {
         "visaNote": "首次学生签证（EMGS）约RM2,515（含12个月医疗保险）",
     },
     "livingItems": [
-        {"item": "学生公寓（空调双人间）", "amount": "每月RM850至RM1,200"},
-        {"item": "独立单人间（公寓/校外）", "amount": "每月RM1,200至RM1,850"},
-        {"item": "租房押金（2至2.5个月）", "amount": "约RM2,000至RM4,500"},
-        {"item": "日常餐饮（校园/食阁/外卖）", "amount": "每餐RM12至RM25"},
-        {"item": "水电、手机卡与日杂交通", "amount": "每月RM250至RM500"},
-        {"item": "现实月生活费合计（含房租）", "amount": "约RM2,300至RM3,800/月"},
+        {"item": "学生公寓（空调双人间）", "amount": "RM850至1,200/月"},
+        {"item": "独立单人间（公寓/校外）", "amount": "RM1,200至1,850/月"},
+        {"item": "租房押金（2至2.5个月）", "amount": "约RM2,000至4,500"},
+        {"item": "日常餐饮（校园/食阁/外卖）", "amount": "RM12至25/餐"},
+        {"item": "水电、手机卡与日杂交通", "amount": "RM250至500/月"},
+        {"item": "月生活费合计（含房租）", "amount": "约RM2,300至3,800/月"},
     ],
     "transferHighlights": [
         (
