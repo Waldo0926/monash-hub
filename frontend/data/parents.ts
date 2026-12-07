@@ -130,6 +130,44 @@ export const ENGLISH_TESTS = {
   ] as EnglishTestRow[]
 }
 
+export const SCHOOL_PROGRAMS = [
+  {
+    school: '商学院',
+    years: '3至4年',
+    majors: '商务与商业（会计、金融、商业分析等10个方向）、数字商务、精算分析、商科+计算机/传媒双学位'
+  },
+  {
+    school: '信息技术学院',
+    years: '3年',
+    majors: '计算机科学（高级计算机、数据科学、网络安全等方向）'
+  },
+  {
+    school: '工程学院',
+    years: '4年荣誉',
+    majors: '软件、电气与计算机、机器人与机电、机械、土木、化学、材料、生物医学工程'
+  },
+  {
+    school: '科学学院',
+    years: '3年',
+    majors: '应用数据科学、理学（生物/化学/心理等方向）、食品科学与技术、医学生物科学'
+  },
+  {
+    school: '药剂学院',
+    years: '3至4年',
+    majors: '药学（荣誉，QS学科世界第2）、制药科学'
+  },
+  {
+    school: '医学和健康科学学院',
+    years: '3至5年',
+    majors: '心理学、人类营养、医学学士和医学博士（5年本博）'
+  },
+  {
+    school: '艺术与社会科学学院',
+    years: '3年',
+    majors: '文学与社会科学（5个方向）、数字媒体与传播'
+  }
+]
+
 export const INTAKE_TIMELINE = [
   {
     intake: '2月入学',
