@@ -21,6 +21,7 @@ import contextlib
 import logging
 import re
 import urllib.robotparser
+from collections.abc import Mapping
 from dataclasses import dataclass
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
@@ -35,6 +36,11 @@ BROWSER_TRANSPORT = "playwright"
 HTTP_TRANSPORT = "httpx"
 AUTO_TRANSPORT = "auto"
 HOST_PAUSED_PREFIX = "host paused after HTTP "
+#: Consecutive host-level HTTP 403 refusals on one host before pausing it
+#: for the rest of the run. One unpublished or SSO-gated CMS page should not
+#: defer hundreds of healthy pages on the same host.
+HOST_PAUSE_AFTER = 3
+SIGN_IN_403_PREFIX = "sign-in required"
 #: How many times one run may replace a page that crashed before it gives up
 #: and lets the rest of the run fail, which the alert then reports.
 MAX_BROWSER_RESTARTS = 2
@@ -69,6 +75,22 @@ class PageResult:
 
 def is_host_paused(status: int | None, error: str | None) -> bool:
     return status is None and (error or "").startswith(HOST_PAUSED_PREFIX)
+
+
+def _is_sso_403(
+    url: str,
+    final_url: str | None,
+    title: str | None,
+    headers: Mapping[str, str] | None = None,
+) -> bool:
+    """Return True when a 403 came from a per-page SSO/sign-in gate, not a WAF."""
+    if (headers or {}).get("cf-mitigated"):
+        return False
+    haystack = f"{final_url or ''} {title or ''}".casefold()
+    sso_tokens = ("/sso/", "saml-account-manager", "okta.com", "shibboleth")
+    if any(token in haystack for token in sso_tokens):
+        return True
+    return bool(final_url and not _allowed_redirect(url, final_url))
 
 
 def redirected_up(requested: str, final: str | None) -> bool:
@@ -158,6 +180,7 @@ class OfficialFetcher:
         self._restarts = 0
         self._refusals = 0
         self._closed_hosts: dict[str, str] = {}
+        self._host_refusals: dict[str, int] = {}
 
     # -- transports ---------------------------------------------------------
 
@@ -233,13 +256,24 @@ class OfficialFetcher:
             log.info("%s: %s, not fetched", url, reason)
             return PageResult(url, None, None, self._mode, reason)
         result = self._attempts(url)
-        # A final refusal (including the browser fallback) closes this host for
-        # the rest of the run. Keep other hosts independent and retain good data.
-        if result.status in (403, 429):
+        # Only host-level rate limits or consecutive non-SSO refusals pause the
+        # host for the rest of the run. Keep other hosts independent and retain
+        # good data.
+        if result.status == 429:
             self._closed_hosts[host] = (
-                f"{HOST_PAUSED_PREFIX}{result.status}; no further requests this run"
+                f"{HOST_PAUSED_PREFIX}429; no further requests this run"
             )
             log.warning("%s: %s", host, self._closed_hosts[host])
+        elif result.status == 403:
+            if not (result.error or "").startswith(SIGN_IN_403_PREFIX):
+                self._host_refusals[host] = self._host_refusals.get(host, 0) + 1
+                if self._host_refusals[host] >= HOST_PAUSE_AFTER:
+                    self._closed_hosts[host] = (
+                        f"{HOST_PAUSED_PREFIX}403; no further requests this run"
+                    )
+                    log.warning("%s: %s", host, self._closed_hosts[host])
+        elif result.status is not None:
+            self._host_refusals[host] = 0
         return result
 
     def _attempts(self, url: str) -> PageResult:
@@ -321,6 +355,18 @@ class OfficialFetcher:
             return PageResult(url, None, None, BROWSER_TRANSPORT, f"{type(exc).__name__}: {exc}")
         status = response.status if response else None
         if status != 200:
+            if status == 403:
+                title = ""
+                current_url = None
+                with contextlib.suppress(Exception):
+                    title = page.title()
+                with contextlib.suppress(Exception):
+                    current_url = page.url
+                if _is_sso_403(url, current_url, title, response.headers if response else None):
+                    return PageResult(
+                        url, status, None, BROWSER_TRANSPORT,
+                        f"{SIGN_IN_403_PREFIX} (HTTP 403)", final_url=current_url,
+                    )
             header = response.headers.get("retry-after") if response else None
             return PageResult(url, status, None, BROWSER_TRANSPORT, f"HTTP {status}",
                               retry_after=_retry_after(header))

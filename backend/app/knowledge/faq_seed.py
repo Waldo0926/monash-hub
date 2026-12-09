@@ -536,7 +536,7 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
          "毕业需要申请", "毕业要申请"),
         "graduations",
         priority=45,
-        malaysia_pages=("malaysia-apply-to-graduate", "malaysia-graduations-graduations-faq"),
+        malaysia_pages=("malaysia-apply-to-graduate", "malaysia-graduations"),
     ),
     # Malaysia campus only. The unit list changes with the intake and differs for
     # Malaysian and international students, and students ask for their own row,

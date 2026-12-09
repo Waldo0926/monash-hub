@@ -129,7 +129,7 @@ from the server.
 | Handbook index page fails | Retried like a unit page. Only after the last attempt does the run stop, since without the index it does not know what to crawl |
 | HTTP 404 | Recorded immediately, not retried. A missing page is an answer |
 | HTTP 404 on the Handbook, past the withdrawal cap | Recorded `failed`, the row stays active. One run marks at most 25 units, degrees or areas of study inactive (or 2% of its targets if that is more); `--max-withdrawals` raises it after a person has checked |
-| HTTP 403 | In auto mode, try the browser transport. A final refusal pauses that official host for the rest of the run |
+| HTTP 403 | In auto mode, try the browser transport. A per-page sign-in 403 does not pause the host; three consecutive host-level 403 refusals pause that official host for the rest of the run |
 | HTTP 429 | Stay on the same transport, wait as long as `Retry-After` says (up to 10 minutes), retry. A final 429 pauses that official host |
 | Official page redirected to the section above it, or the home page | Not stored, not retried. Recorded `failed` with the address it went to; the last good copy stays up until the seed is updated. A page that moved sideways is still followed |
 | Parse error | Keep the last valid record, log it loudly, record `failed` |

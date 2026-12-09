@@ -97,12 +97,16 @@ def _short_on_monash(cleaned: dict, page) -> bool:
     """A page that is short on monash.edu.my as well: a hub of links (the
     Malaysia enrol and re-enrol page is six of them), a short answer (paying
     fees by credit card). It is taken only when the copy it would replace is
-    no longer: a long page that suddenly reads short means the template
+    also short: a long page that suddenly reads short means the template
     changed, and the last good copy stays."""
     text = cleaned["clean_text"] or ""
+    previous = len(page.clean_text or "")
     # The cleaner excludes h1 from clean_text. Subtracting the separately
     # stored title again rejected real short FAQ answers with long questions.
-    return len(text) >= 60 and len(page.clean_text or "") < 200
+    if len(text) >= 60 and previous < 200:
+        return True
+    blocks = cleaned.get("blocks") or ()
+    return len(text) >= 100 and len(blocks) >= 4 and previous < 400
 
 
 def crawl(seeds: tuple[Seed, ...], *, min_interval: float, transport: str,

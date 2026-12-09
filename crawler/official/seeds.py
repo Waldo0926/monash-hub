@@ -290,9 +290,9 @@ SEEDS: tuple[Seed, ...] = (
          ("malaysia", "apply to graduate", "graduation", "申请毕业", "毕业", "马来西亚"),
          tier="stable", applies_to="malaysia",
          sign_in="Monash Malaysia's step-by-step page on applying to graduate. Monash shows "
-                 "it only after you sign in with your Monash account. Most of the same "
-                 "questions - when to apply, ceremonies, graduating in absentia - are "
-                 "answered on the public FAQs for graduations (Monash Malaysia)."),
+                 "it only after you sign in with your Monash account. Links to the current "
+                 "graduation dates, conferral preparation and ceremony guides are listed on "
+                 "Graduations (Monash Malaysia)."),
     # Monash Malaysia's fee calculator is an app behind sign-in; its page on
     # monash.edu.my only forwards to it. Checked by a signed-in student on
     # 2026-10-25.

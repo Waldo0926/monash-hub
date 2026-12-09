@@ -39,6 +39,24 @@ def test_short_answer_does_not_subtract_the_question_twice():
                                     SimpleNamespace(clean_text=''))
 
 
+def test_short_hub_update_is_accepted_but_long_article_shrink_is_rejected():
+    hub_html = (
+        '<main><h1>Graduations</h1>'
+        '<h2>All graduation dates</h2>'
+        '<h2>Your graduation journey</h2>'
+        '<h2>Prepare for conferral</h2>'
+        '<h2>Attending a ceremony</h2>'
+        '<h2>Receive your graduation documents</h2>'
+        '<h2>Verify qualifications</h2>'
+        '</main>'
+    )
+    cleaned = clean_page(hub_html, url=f'{MY}/student-services/student-admin/graduations')
+    assert len(cleaned["clean_text"]) == 148
+    assert len(cleaned["blocks"]) == 6
+    assert run._short_on_monash(cleaned, SimpleNamespace(clean_text='x' * 259))
+    assert not run._short_on_monash(cleaned, SimpleNamespace(clean_text='x' * 500))
+
+
 class Pages:
     def __init__(self, answers):
         self.answers = answers
