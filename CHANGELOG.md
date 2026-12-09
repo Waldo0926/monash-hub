@@ -2,6 +2,15 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-09: resilient official host pause and dead seed cleanup
+
+- Avoided pausing an entire official host on a single HTTP 403: `OfficialFetcher` now distinguishes per-page SSO/sign-in 403 responses from WAF blocks and pauses a host only after three consecutive host-level 403 refusals (`HOST_PAUSE_AFTER = 3`).
+- Accepted legitimate redesigned short hub pages in `_short_on_monash()` (at least 100 characters and 4 extracted blocks when replacing a page under 400 characters) while still rejecting truncated long articles.
+- Dropped three broken or SSO-gated seeds (`malaysia-graduations-graduations-faq`, `malaysia-department-of-psychology-general-studies`, `winter-closed-to-applications`) and updated `malaysia-apply-to-graduate` and `automatic-conferral` references to point at `malaysia-graduations`.
+- 修复单页403导致整站暂停的问题：`OfficialFetcher`现在会区分单页SSO登录拦截的403与WAF整站拒绝，连续3次主机级403才会暂停该域名本轮抓取，避免单个失效或需登录页面拖垮后续数百个正常页面
+- 调整`_short_on_monash()`对改版精简导航页的判定：当旧页面不足400字符且新提取内容达到100字符与4个结构块时允许更新，同时继续拦截长文章被截断的情况
+- 移除3个已失效或需SSO登录的种子页面（`malaysia-graduations-graduations-faq`、`malaysia-department-of-psychology-general-studies`、`winter-closed-to-applications`），并将相关毕业引导引用更新至`malaysia-graduations`
+
 ## 2026-12-07: optional Cloudflare Web Analytics beacon
 
 - Added optional cookie-free Cloudflare Web Analytics support via `NUXT_PUBLIC_CF_ANALYTICS_TOKEN` (`frontend/utils/analytics.ts`, `frontend/app.vue`, `docker-compose.yml`). When unset or in China read-only mode, no analytics script is rendered.

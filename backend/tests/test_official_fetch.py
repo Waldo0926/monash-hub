@@ -8,9 +8,12 @@ from __future__ import annotations
 from crawler.official.fetch import (
     AUTO_TRANSPORT,
     BROWSER_TRANSPORT,
+    HOST_PAUSE_AFTER,
     HTTP_TRANSPORT,
+    SIGN_IN_403_PREFIX,
     OfficialFetcher,
     PageResult,
+    _is_sso_403,
 )
 from crawler.throttling.limiter import USER_AGENT, RateLimit, Throttle
 
@@ -124,12 +127,70 @@ def test_an_explicit_transport_is_kept_whatever_the_server_says():
 
 
 def test_final_refusal_stops_other_pages_on_same_host_but_not_other_hosts():
-    fetcher = Scripted([(403, None), (403, None), (200, None)])
-    assert fetcher.fetch("https://www.monash.edu/one").status == 403
-    stopped = fetcher.fetch("https://www.monash.edu/two")
+    answers = [(403, None), (403, None)] * HOST_PAUSE_AFTER + [(200, None)]
+    fetcher = Scripted(answers)
+    for n in range(HOST_PAUSE_AFTER):
+        assert fetcher.fetch(f"https://www.monash.edu/fail-{n}").status == 403
+    stopped = fetcher.fetch("https://www.monash.edu/stopped")
     assert not stopped.ok and "host paused" in stopped.error
-    assert len(fetcher.asked) == 2
+    assert len(fetcher.asked) == 2 * HOST_PAUSE_AFTER
     assert fetcher.fetch("https://www.monash.edu.my/one").ok
+
+
+def test_isolated_403_pages_do_not_pause_host_and_success_resets_streak():
+    answers = (
+        [(403, None), (403, None)] * 2
+        + [(200, None)]
+        + [(403, None), (403, None)] * 2
+        + [(200, None)]
+    )
+    fetcher = Scripted(answers)
+    assert fetcher.fetch("https://www.monash.edu/missing-1").status == 403
+    assert fetcher.fetch("https://www.monash.edu/missing-2").status == 403
+    assert fetcher.fetch("https://www.monash.edu/ok-1").ok
+    assert fetcher.fetch("https://www.monash.edu/missing-3").status == 403
+    assert fetcher.fetch("https://www.monash.edu/missing-4").status == 403
+    assert fetcher.fetch("https://www.monash.edu/ok-2").ok
+
+
+def test_sso_403_detection_and_no_host_pause():
+    assert _is_sso_403(
+        "https://www.monash.edu.my/graduations-faq",
+        "https://www.monash.edu.my/graduations-faq",
+        "Loading https://www.monash.edu.my/sso/saml-account-manager",
+        {"server": "cloudflare"},
+    )
+    assert _is_sso_403(
+        "https://www.monash.edu.my/graduations-faq",
+        "https://monashuni.okta.com/app/x/sso/saml",
+        "Sign In",
+        {},
+    )
+    assert not _is_sso_403(
+        "https://www.monash.edu.my/graduations-faq",
+        "https://www.monash.edu.my/sso/saml-account-manager",
+        "Just a moment...",
+        {"cf-mitigated": "challenge"},
+    )
+    assert not _is_sso_403(
+        "https://www.monash.edu.my/graduations-faq",
+        "https://www.monash.edu.my/graduations-faq",
+        "Access denied",
+        {},
+    )
+
+    class SsoFetcher(Scripted):
+        def _fetch_once(self, url):
+            self.asked.append((self._mode, url))
+            return PageResult(url, 403, None, BROWSER_TRANSPORT,
+                              f"{SIGN_IN_403_PREFIX} (HTTP 403)")
+
+    fetcher = SsoFetcher([], transport=BROWSER_TRANSPORT)
+    for n in range(HOST_PAUSE_AFTER + 1):
+        res = fetcher.fetch(f"https://www.monash.edu.my/sso-{n}")
+        assert res.status == 403 and res.error.startswith(SIGN_IN_403_PREFIX)
+    assert len(fetcher.asked) == HOST_PAUSE_AFTER + 1
+    assert "www.monash.edu.my" not in fetcher._closed_hosts
 
 
 def test_exhausted_rate_limit_closes_host_for_remaining_pages():
