@@ -49,3 +49,16 @@ Read-only public API checks on 2026-11-08 confirmed FIT2102 records for 2026 and
 学位要求按精确入学年份读取，不再用邻近版本代替。跨年课程对照可以附带学位代码和入学年份，显示独立的学位来源、原文结构摘要和核对日期；修改输入不会改写已有结果的年份标签。缺失、失败或身份不符继续显示未核实，不推断停办或符合毕业要求。课程教学年份与学位入学年份不是同一个概念。完整学位/AOS 对照及学分认定不在这个课程对照页面的范围内。
 
 新增合成测试覆盖缺失入学版本、错误年份/代码/来源、编辑后的结果标签、手机布局；生产新界面的受影响流程仍待合并部署后验收，暂不关闭 #262。
+
+## 2026-12-13: live acceptance verified
+
+Related: #316 (follow-up to #262). Verified read-only against the live production deployment (`https://monashhub.secureview.tech/units/compare`, commit `9a61ae91946f2be377d62119b09b4bef31a2bd05`):
+
+- **Explicit year comparison + commencement degree (`FIT2102`, `2026` vs `2027`, `C2001` commenced `2025`):**
+  - Shareable URL populated with `?code=FIT2102&from=2026&to=2027&course=C2001&commenced=2025`.
+  - Result heading and diff sections (`考核项目`, `先修、同修和禁修条件`) showed explicit `2026` and `2027` labels with two differences highlighted.
+  - Original Handbook links and last-checked dates rendered accurately for both unit editions (`https://handbook.monash.edu/2026/units/FIT2102`, checked `2026-09-27`; `https://handbook.monash.edu/2027/units/FIT2102`, checked `2026-12-12`).
+  - Commencement degree context rendered `C2001 · 2025` (`Bachelor of Computer Science`) with all five Part A through Part F curriculum groups, link to `https://handbook.monash.edu/2025/courses/C2001`, `/courses/C2001?year=2025`, and last-checked date `2026-11-26`.
+- **Completed-result stability when inputs change:** Editing the unit input from `FIT2102` to `FIT2004` without re-submitting kept the completed result labels fixed at `FIT2102 · 2026 → 2027` and `C2001 · 2025`, and displayed the pending notice (`选择已改变。下方仍为上次比较结果，请点击“比较变化”更新。`).
+- **Missing degree edition handling (`C2001` `2024`):** Returned `HTTP 404` on `/api/v1/courses/C2001?locale=en&year=2024` and displayed `未能核实该入学年份的学位资料。没有使用邻近或最新年份替代；资料缺失不代表学位取消。` without substituting 2025.
+- **Mobile layout (`390x844`):** `html`, `body`, `header`, `main`, and `footer` measured `390px` width with zero horizontally overflowing elements across 186 visible descendants.

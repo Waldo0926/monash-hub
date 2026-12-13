@@ -18,13 +18,13 @@
 
 ## P1 — Next up / 优先推进
 
-- [ ] [#314](https://github.com/Waldo0926/monash-hub/issues/314) Spot-check full 2026 Handbook backfill across faculties and record evidence in [`docs/SOURCE-QUALITY-AUDIT.md`](docs/SOURCE-QUALITY-AUDIT.md) / 跨学院抽检 2026 Handbook 全量回填质量并沉淀审计记录
-- [ ] [#315](https://github.com/Waldo0926/monash-hub/issues/315) Track anonymised zero-result searches to guide the next curated official seed expansion / 记录匿名无结果搜索词，用真实需求驱动官网 seed 扩充
+- [x] [#314](https://github.com/Waldo0926/monash-hub/issues/314) Spot-check full 2026 Handbook backfill across faculties and record evidence in [`docs/SOURCE-QUALITY-AUDIT.md`](docs/SOURCE-QUALITY-AUDIT.md) (30/30 sampled units across all 10 faculties matched live Handbook `__NEXT_DATA__` on 2026-12-13) / 跨学院抽检 2026 Handbook 全量回填质量并沉淀审计记录（2026-12-13 完成 10 个学院 30 门课抽检，全部一致）
+- [ ] [#315](https://github.com/Waldo0926/monash-hub/issues/315) Track anonymised zero-result searches to guide the next curated official seed expansion (anonymised `zero:` counter, `app.search.misses_report` CLI, and privacy notice landed; close after deploy verification and first live miss review) / 记录匿名无结果搜索词，用真实需求驱动官网 seed 扩充（已实现隐私安全的零结果聚合计数、`misses_report`脚本与隐私页说明，待部署验证并观察线上词频后关闭）
 
 ## P2 — Hardening & quality / 质量加固
 
-- [ ] [#316](https://github.com/Waldo0926/monash-hub/issues/316) Complete post-deploy live acceptance for Handbook year comparison (`#262`, [`docs/HANDBOOK-COMPARISON.md`](docs/HANDBOOK-COMPARISON.md)) / 完成 `/units/compare` 跨年对比上线后实机验收
-- [ ] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` (dual Markdown + JSON baseline-delta reports landed; live backfill still open) / 评估并择优回填高访问官网页面的中文译文质量（已补充双输出对比报告与基线对照，待线上抽检回填）
+- [x] [#316](https://github.com/Waldo0926/monash-hub/issues/316) Complete post-deploy live acceptance for Handbook year comparison (`#262`, [`docs/HANDBOOK-COMPARISON.md`](docs/HANDBOOK-COMPARISON.md)) (verified live on 2026-12-13 at `9a61ae9`) / 完成 `/units/compare` 跨年对比上线后实机验收（2026-12-13 已在生产环境完成验收）
+- [ ] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` (dual Markdown + JSON reports landed; 12-paragraph read-only benchmark ran 2026-12-13 with `glm-4.5-flash` and `glm-4-flash` both 12/12 translated and 0 failures; 20 older rows remain: 2 Argos and 18 `glm-4-flash`, awaiting selective backfill) / 评估并择优回填高访问官网页面的中文译文质量（已于 2026-12-13 完成 12 段只读对比测试，两模型均 12/12 成功、零失败；库内仍余 20 条旧引擎译文待择优回填）
 
 ## Explicitly not now / 明确暂不做
 
