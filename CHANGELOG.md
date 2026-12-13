@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-13: refresh frontend Nuxt toolchain lockfile for moderate audit advisories
+
+- Refreshed `frontend/package-lock.json` via `npm audit fix` (updating `nuxt` and its `@nuxt/nitro-server`, `@nuxt/schema`, `@nuxt/vite-builder`, and `@nuxt/vite-server` toolchain to `4.7.1`), eliminating all Nuxt/Nitro/Vite/node-forge/terser advisories while keeping `npm run audit`, `npm run typecheck`, `vitest run` (121/121), `nuxt build`, and `check:design` passing.
+- 通过`npm audit fix`刷新`frontend/package-lock.json`（将`nuxt`及`@nuxt/nitro-server`、`@nuxt/schema`、`@nuxt/vite-builder`、`@nuxt/vite-server`升级至`4.7.1`），消除全部Nuxt/Nitro/Vite/node-forge/terser工具链安全告警，并保持`audit`、`typecheck`、121项Vitest、`nuxt build`与`check:design`全部通过。
+
 ## 2026-12-13: anonymised zero-result search tracking, 2026 Handbook spot-check, and live comparison acceptance (#314, #315, #316, #317)
 
 - Added privacy-safe anonymised zero-result search aggregation (`normalise_zero()`, `record_zero_result()`, `zero_results()`, `missing_feedback()` in `backend/app/search/popular.py`, wired in `backend/app/api/v1/search.py` and excluded from `/api/v1/search/popular` and `CN_READONLY_MODE`), plus read-only `python -m app.search.misses_report` CLI, updated tests in `backend/tests/test_popular_searches.py`, and search-statistics disclosure in `frontend/pages/privacy.vue` (`#315`).
