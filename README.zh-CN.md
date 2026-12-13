@@ -26,10 +26,6 @@ Monash Hub 把课程、学位、选课规划、WAM/GPA、重要日期、马来�
 
 > Monash Hub 不隶属于，也未获 Monash University 官方认可。选课、签证、评估、学术政策等重要事项，请始终以 Monash 官网、Handbook、Moodle 或 WES 为准。
 
-### 对照 Handbook 年份
-
-`/units/compare` 对照两个明确收录的课程单元版本，保留各自原文和核对时间；修改选项后，旧结果仍显示原来的年份，直到再次比较。缺失字段和旧索引中的空集合显示无法比较；只有保留了源结构证据，才认定该集合明确为空。单元年份不能代替你入学年份的学位要求，后者仍在[课程图](https://monashhub.secureview.tech/plan)中读取。详见[比较说明](docs/HANDBOOK-COMPARISON.zh-CN.md)。
-
 
 ## 为什么还要做一个网站？
 
@@ -122,6 +118,10 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 <p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：三门课按年级分组，右侧显示 WAM 和 CGPA" width="900" /></p>
 
+### 对照 Handbook 年份
+
+`/units/compare` 对照两个明确收录的课程单元版本，保留各自原文和核对时间；修改选项后，旧结果仍显示原来的年份，直到再次比较。缺失字段和旧索引中的空集合显示无法比较；只有保留了源结构证据，才认定该集合明确为空。单元年份不能代替你入学年份的学位要求，后者仍在[课程图](https://monashhub.secureview.tech/plan)中读取。详见[比较说明](docs/HANDBOOK-COMPARISON.zh-CN.md)。
+
 ### 查马来西亚校区学费
 
 - `/fees` 列出马来西亚校区本科和研究生学费页上的每一行，按层次和学院分组，可以按课程名筛选
@@ -183,6 +183,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 本 README 面向产品使用者。架构、部署、抓取和本地开发说明请查看：
 
 - [架构说明](docs/ARCHITECTURE.md)
+- [百倍规模容量设计笔记](https://blog.secureview.tech/zh/2026/12/13/monash-hub-100x-scale-design-note/)
 - [架构决策记录](docs/adr/README.md)
 - [部署说明](docs/DEPLOYMENT.md)
 - [抓取说明](docs/CRAWLING.md)
