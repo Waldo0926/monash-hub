@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-13: refresh frontend Nuxt toolchain lockfile for moderate audit advisories
+
+- Refreshed `frontend/package-lock.json` via `npm audit fix` (updating `nuxt` and its `@nuxt/nitro-server`, `@nuxt/schema`, `@nuxt/vite-builder`, and `@nuxt/vite-server` toolchain to `4.7.1`), eliminating all Nuxt/Nitro/Vite/node-forge/terser advisories while keeping `npm run audit`, `npm run typecheck`, `vitest run` (121/121), `nuxt build`, and `check:design` passing.
+- 通过`npm audit fix`刷新`frontend/package-lock.json`（将`nuxt`及`@nuxt/nitro-server`、`@nuxt/schema`、`@nuxt/vite-builder`、`@nuxt/vite-server`升级至`4.7.1`），消除全部Nuxt/Nitro/Vite/node-forge/terser工具链安全告警，并保持`audit`、`typecheck`、121项Vitest、`nuxt build`与`check:design`全部通过。
+
 ## 2026-12-13: official-page Chinese translation backfill and search index refresh (#317)
 
 - Audited `official_pages` on production before backfilling (after backup `monashhub-20261213T134800Z.sql.gz`): confirmed all 20 remaining non-`glm-4.5-flash` rows (`2` `machine:argos+glossary` and `18` `machine:llm:glm-4-flash+glossary`) are `status='retired'` pages, while all `2,932` active `status='ok'` pages already used `machine:llm:glm-4.5-flash+glossary`.
