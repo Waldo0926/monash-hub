@@ -2,6 +2,12 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-13: official-page Chinese translation backfill and search index refresh (#317)
+
+- Audited `official_pages` on production before backfilling (after backup `monashhub-20261213T134800Z.sql.gz`): confirmed all 20 remaining non-`glm-4.5-flash` rows (`2` `machine:argos+glossary` and `18` `machine:llm:glm-4-flash+glossary`) are `status='retired'` pages, while all `2,932` active `status='ok'` pages already used `machine:llm:glm-4.5-flash+glossary`.
+- Ran incremental `crawler.translate.run --locale zh --targets official --engine llm --workers 4` with `glm-4.5-flash` (updated the 1 stale active page `malaysia-apply-to-graduate`, 2 strings) and refreshed Chinese search text via `python -m app.search.reindex_zh --what guides` (`1 of 3367 rewritten`, `3061/3367` total indexed including `2932/2932` active pages; `ok_pages_stale_hash = 0`), closing `#317`.
+- 回填前审计生产库（已备 `monashhub-20261213T134800Z.sql.gz`）确认库内 20 条旧引擎官网记录（2 条 Argos、18 条 `glm-4-flash`）均属 `retired` 页面，全部 2932 个在役页面已使用 `glm-4.5-flash`；随后执行增量 `glm-4.5-flash` 回填（同步唯一过期页面 `malaysia-apply-to-graduate`，2 条字符串）及 `reindex_zh --what guides` 刷新索引（更新 1 条，在役页面 `2932/2932` 覆盖且过期哈希为 0），已关闭 `#317`。
+
 ## 2026-12-13: anonymised zero-result search tracking, 2026 Handbook spot-check, and live comparison acceptance (#314, #315, #316, #317)
 
 - Added privacy-safe anonymised zero-result search aggregation (`normalise_zero()`, `record_zero_result()`, `zero_results()`, `missing_feedback()` in `backend/app/search/popular.py`, wired in `backend/app/api/v1/search.py` and excluded from `/api/v1/search/popular` and `CN_READONLY_MODE`), plus read-only `python -m app.search.misses_report` CLI, updated tests in `backend/tests/test_popular_searches.py`, and search-statistics disclosure in `frontend/pages/privacy.vue` (`#315`).

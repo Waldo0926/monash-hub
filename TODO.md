@@ -24,7 +24,7 @@
 ## P2 — Hardening & quality / 质量加固
 
 - [x] [#316](https://github.com/Waldo0926/monash-hub/issues/316) Complete post-deploy live acceptance for Handbook year comparison (`#262`, [`docs/HANDBOOK-COMPARISON.md`](docs/HANDBOOK-COMPARISON.md)) (verified live on 2026-12-13 at `9a61ae9`) / 完成 `/units/compare` 跨年对比上线后实机验收（2026-12-13 已在生产环境完成验收）
-- [ ] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` (dual Markdown + JSON reports landed; 12-paragraph read-only benchmark ran 2026-12-13 with `glm-4.5-flash` and `glm-4-flash` both 12/12 translated and 0 failures; 20 older rows remain: 2 Argos and 18 `glm-4-flash`, awaiting selective backfill) / 评估并择优回填高访问官网页面的中文译文质量（已于 2026-12-13 完成 12 段只读对比测试，两模型均 12/12 成功、零失败；库内仍余 20 条旧引擎译文待择优回填）
+- [x] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` (dual Markdown + JSON reports landed in PR #337; 12-paragraph read-only benchmark ran 2026-12-13 with `glm-4.5-flash` and `glm-4-flash`; production audit confirmed all 20 legacy Argos/`glm-4-flash` rows belong to `retired` pages and ran incremental `glm-4.5-flash` backfill + `reindex_zh --what guides` on 2026-12-13 leaving `0` stale active hashes and `2,932/2,932` active `status='ok'` pages on `glm-4.5-flash`) / 评估并择优回填高访问官网页面的中文译文质量（已于 2026-12-13 完成基准测试、确认 20 条旧引擎记录均属 `retired` 页面并执行 `glm-4.5-flash` 增量回填与 `reindex_zh --what guides`，全部 2932 个在役官网页面均已同步且无过期哈希）
 
 ## Explicitly not now / 明确暂不做
 
