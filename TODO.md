@@ -24,7 +24,7 @@
 ## P2 — Hardening & quality / 质量加固
 
 - [ ] [#316](https://github.com/Waldo0926/monash-hub/issues/316) Complete post-deploy live acceptance for Handbook year comparison (`#262`, [`docs/HANDBOOK-COMPARISON.md`](docs/HANDBOOK-COMPARISON.md)) / 完成 `/units/compare` 跨年对比上线后实机验收
-- [ ] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` / 评估并择优回填高访问官网页面的中文译文质量
+- [ ] [#317](https://github.com/Waldo0926/monash-hub/issues/317) Benchmark and selectively backfill official-page Chinese translation quality via `crawler/translate/compare.py` (dual Markdown + JSON baseline-delta reports landed; live backfill still open) / 评估并择优回填高访问官网页面的中文译文质量（已补充双输出对比报告与基线对照，待线上抽检回填）
 
 ## Explicitly not now / 明确暂不做
 
