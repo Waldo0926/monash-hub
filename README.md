@@ -54,13 +54,13 @@ The current production stack is:
 
 The production request path is Nginx → Nuxt SSR for the web interface and Nginx → FastAPI for `/api/*`, with PostgreSQL on a private Docker network. See [architecture](docs/ARCHITECTURE.md) for the current system design.
 
-## By the numbers (29 October 2026)
+## By the numbers (14 December 2026)
 
 | | |
 | --- | --- |
-| Official pages in the guides | 2,917 listed from both sites' sitemaps, up from 662 |
-| Backend tests | 891 test functions, run against a real PostgreSQL in CI |
-| Frontend and browser tests | 77 Vitest tests; 22 Playwright tests at desktop and phone sizes |
+| Official pages in the guides | 2,932 active pages listed from both sites' sitemaps, up from 662 |
+| Backend tests | 1,008 test functions, run against a real PostgreSQL in CI |
+| Frontend and browser tests | 121 Vitest tests; 51 Playwright tests at desktop and phone sizes |
 | Translation model | Zhipu's free `glm-4.5-flash`, chosen after reading three free models against the English over 70 paragraphs (`glm-4-flash` turned conditions around) |
 | Deploys | Every merge to `main`; a smoke check of the live site after each, and the previous version goes back if it fails |
 

@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: README test and official-page counts sync
+
+- Synced the `By the numbers` summary tables in `README.md` and `README.zh-CN.md` to current repository counts (`1,008` backend test functions, `121` Vitest tests, `51` Playwright tests, and `2,932` active official-guide pages).
+- 同步`README.md`与`README.zh-CN.md`中的数量概览表至当前仓库真实统计（`1,008`个后端测试函数、`121`条Vitest前端测试、`51`条Playwright浏览器测试与`2,932`个在役官网指南页面）。
+
 ## 2026-12-13: refresh frontend Nuxt toolchain lockfile for moderate audit advisories
 
 - Refreshed `frontend/package-lock.json` via `npm audit fix` (updating `nuxt` and its `@nuxt/nitro-server`, `@nuxt/schema`, `@nuxt/vite-builder`, and `@nuxt/vite-server` toolchain to `4.7.1`), eliminating all Nuxt/Nitro/Vite/node-forge/terser advisories while keeping `npm run audit`, `npm run typecheck`, `vitest run` (121/121), `nuxt build`, and `check:design` passing.
