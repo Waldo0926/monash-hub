@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: README structure parity and scaling note link
+
+- Moved `### 对照 Handbook 年份` in `README.zh-CN.md` under `## 你可以做什么？` (after `### 算 WAM / GPA`) to match `README.md`, and linked the 100x scaling design note in both `README.md` and `README.zh-CN.md`.
+- 将 `README.zh-CN.md` 中的 `### 对照 Handbook 年份` 移回 `## 你可以做什么？` 下对应位置与英文版对齐，并在双语README开发者链接中补充百倍规模容量设计笔记入口。
+
 ## 2026-12-14: README test and official-page counts sync
 
 - Synced the `By the numbers` summary tables in `README.md` and `README.zh-CN.md` to current repository counts (`1,008` backend test functions, `121` Vitest tests, `51` Playwright tests, and `2,932` active official-guide pages).
