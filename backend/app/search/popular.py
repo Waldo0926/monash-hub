@@ -41,6 +41,14 @@ CACHE_SECONDS = 600
 _CODE = re.compile(r"^(?:[a-z]{3}\d{4}|[a-z]\d{4})$")
 _LONG_NUMBER = re.compile(r"\d{6,}")
 
+ZERO_PREFIX = "zero:"
+MAX_ZERO_LENGTH = 40
+MAX_ZERO_WORDS = 3
+_ZERO_DISALLOWED = re.compile(
+    r"[?？!！\[\]()<>\"'`/\\]|(?:\.(?:com|edu|org|net|my|au|cn)\b)|www\.", re.I
+)
+_FIVE_PLUS_DIGITS = re.compile(r"\d{5,}")
+
 _cache: dict[int, tuple[float, list[dict]]] = {}
 
 
@@ -107,6 +115,99 @@ def record_missing(db: Session, category: str, code: str | None = None) -> None:
     db.commit()
 
 
+def normalise_zero(query: str) -> str | None:
+    """Stricter filter for zero-result queries so only short non-personal topics are kept."""
+    term = normalise(query)
+    if term is None or len(term) > MAX_ZERO_LENGTH or len(term.split()) > MAX_ZERO_WORDS:
+        return None
+    if _ZERO_DISALLOWED.search(term) or _FIVE_PLUS_DIGITS.search(term):
+        return None
+    return term
+
+
+def record_zero_result(db: Session, query: str) -> None:
+    """Count an anonymised zero-result topic query once per search, capped at DAILY_CAP."""
+    term = normalise_zero(query)
+    if term is None:
+        return
+    key = f"{ZERO_PREFIX}{term.lower()}"
+    try:
+        stmt = insert(SearchTerm).values(
+            term=key, label=label_for(term), day=date.today(), hits=1
+        )
+        stmt = stmt.on_conflict_do_update(
+            constraint="uq_search_terms_term_day",
+            set_={"hits": func.least(SearchTerm.hits + 1, DAILY_CAP)},
+        )
+        db.execute(stmt)
+        db.commit()
+    except Exception:
+        log.warning("could not count zero-result search term", exc_info=True)
+        db.rollback()
+
+
+def zero_results(
+    db: Session,
+    *,
+    days: int = 30,
+    min_days: int = 2,
+    limit: int = 30,
+    today: date | None = None,
+) -> list[dict]:
+    """Top recurring anonymised zero-result queries to guide official seed expansion."""
+    day = today or date.today()
+    since = day - timedelta(days=days - 1)
+    capped = func.sum(func.least(SearchTerm.hits, DAILY_CAP))
+    day_count = func.count(func.distinct(SearchTerm.day))
+    rows = db.execute(
+        select(
+            SearchTerm.term,
+            func.max(SearchTerm.label),
+            capped.label("hits"),
+            day_count.label("days"),
+        )
+        .where(SearchTerm.day >= since, SearchTerm.term.like(f"{ZERO_PREFIX}%"))
+        .group_by(SearchTerm.term)
+        .having(day_count >= min_days)
+        .order_by(capped.desc(), day_count.desc(), SearchTerm.term)
+        .limit(limit)
+    ).all()
+    return [
+        {
+            "term": term.removeprefix(ZERO_PREFIX),
+            "label": label,
+            "hits": int(hits),
+            "days": int(days_seen),
+        }
+        for term, label, hits, days_seen in rows
+    ]
+
+
+def missing_feedback(
+    db: Session,
+    *,
+    days: int = 30,
+    limit: int = 30,
+    today: date | None = None,
+) -> list[dict]:
+    """Aggregated opt-in missing-topic feedback counts."""
+    day = today or date.today()
+    since = day - timedelta(days=days - 1)
+    capped = func.sum(func.least(SearchTerm.hits, DAILY_CAP))
+    day_count = func.count(func.distinct(SearchTerm.day))
+    rows = db.execute(
+        select(SearchTerm.term, capped.label("hits"), day_count.label("days"))
+        .where(SearchTerm.day >= since, SearchTerm.term.like("missing:%"))
+        .group_by(SearchTerm.term)
+        .order_by(capped.desc(), day_count.desc(), SearchTerm.term)
+        .limit(limit)
+    ).all()
+    return [
+        {"term": term, "hits": int(hits), "days": int(days_seen)}
+        for term, hits, days_seen in rows
+    ]
+
+
 def popular(db: Session, limit: int = 6, *, today: date | None = None) -> list[dict]:
     """The most searched terms of the last DAYS days, most searched first."""
     now = time.monotonic()
@@ -119,7 +220,11 @@ def popular(db: Session, limit: int = 6, *, today: date | None = None) -> list[d
     capped = func.sum(func.least(SearchTerm.hits, DAILY_CAP))
     rows = db.execute(
         select(SearchTerm.term, func.max(SearchTerm.label), capped.label("hits"))
-        .where(SearchTerm.day >= since, ~SearchTerm.term.like("missing:%"))
+        .where(
+            SearchTerm.day >= since,
+            ~SearchTerm.term.like("missing:%"),
+            ~SearchTerm.term.like(f"{ZERO_PREFIX}%"),
+        )
         .group_by(SearchTerm.term)
         .having(func.count(func.distinct(SearchTerm.day)) >= MIN_DAYS)
         .order_by(capped.desc(), SearchTerm.term)

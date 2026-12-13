@@ -45,6 +45,8 @@ def unified_search(
     # app/search/popular.py for what is kept and what the home page shows.
     if unit_total or course_total or page_total or faqs:
         popular.record(db, q)
+    elif not readonly and not post_total and q.strip():
+        popular.record_zero_result(db, q)
 
     # Three lookups for the whole page rather than one per result. Community
     # posts are what a student wrote, so they are never translated.

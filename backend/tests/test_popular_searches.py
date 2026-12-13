@@ -91,9 +91,10 @@ def test_popular_endpoint_shape_and_pruning(client, one_unit):
 
 
 def test_missing_search_feedback_is_opt_in_categorical_and_private(client, one_unit):
-    # An ordinary miss does not add a feedback row.
+    # An ordinary miss does not add a missing:% feedback row, and personal queries add nothing.
     client.get("/api/v1/search", params={"q": "ZZZ9999"})
-    assert one_unit.query(SearchTerm).count() == 0
+    client.get("/api/v1/search", params={"q": "someone@student.monash.edu"})
+    assert one_unit.query(SearchTerm).filter(SearchTerm.term.like("missing:%")).count() == 0
 
     response = client.post("/api/v1/search/missing", json={
         "category": "units", "code": "FIT9999",
@@ -118,7 +119,10 @@ def test_missing_search_feedback_is_opt_in_categorical_and_private(client, one_u
     })
     assert invalid.status_code == 422
 
-    stored = {row.term: row.hits for row in one_unit.query(SearchTerm).all()}
+    stored = {
+        row.term: row.hits
+        for row in one_unit.query(SearchTerm).filter(SearchTerm.term.like("missing:%")).all()
+    }
     assert stored == {"missing:code:fit9999": 1, "missing:category:policies": 1}
     assert all("@" not in term and "not-a-unit" not in term for term in stored)
 
@@ -129,3 +133,50 @@ def test_missing_feedback_is_never_exposed_as_popular_search(one_unit):
     one_unit.add(SearchTerm(term="missing:category:fees", label="missing:category:fees", day=today - timedelta(days=1), hits=10))
     one_unit.commit()
     assert popular.popular(one_unit, 6, today=today) == []
+
+
+def test_normalise_zero_filters_sentences_questions_and_identifiers():
+    assert popular.normalise_zero("ZZZ9999") == "ZZZ9999"
+    assert popular.normalise_zero("maybank开户") == "maybank开户"
+    assert popular.normalise_zero("moodle login") == "moodle login"
+    # Drops questions, chat snippets, domains, 5+ digit numbers, >3 words, >40 chars
+    assert popular.normalise_zero("how do I apply?") is None
+    assert popular.normalise_zero("能问你几个银行开户的问题么[可怜]") is None
+    assert popular.normalise_zero("student.monash.edu") is None
+    assert popular.normalise_zero("35925") is None
+    assert popular.normalise_zero("four words query here") is None
+    assert popular.normalise_zero("x" * 41) is None
+
+
+def test_zero_result_searches_recorded_privately_and_excluded_from_popular(client, one_unit):
+    client.get("/api/v1/search", params={"q": "zzz9999"})
+    client.get("/api/v1/search", params={"q": "ZZZ9999 "})
+    client.get("/api/v1/search", params={"q": "can I ask something?"})
+    rows = one_unit.query(SearchTerm).all()
+    assert [(r.term, r.label, r.hits) for r in rows] == [("zero:zzz9999", "ZZZ9999", 2)]
+
+    # Must never appear in popular searches even after multiple days
+    yesterday = date.today() - timedelta(days=1)
+    one_unit.add(SearchTerm(term="zero:zzz9999", label="ZZZ9999", day=yesterday, hits=5))
+    one_unit.commit()
+    popular.clear_cache()
+    assert popular.popular(one_unit, 6) == []
+
+    # Recurring multi-day misses surface in zero_results(); single-day typos do not
+    one_unit.add(SearchTerm(term="zero:oneoff", label="oneoff", day=date.today(), hits=9))
+    one_unit.commit()
+    report = popular.zero_results(one_unit, days=30, min_days=2)
+    assert report == [{"term": "zzz9999", "label": "ZZZ9999", "hits": 7, "days": 2}]
+
+
+def test_zero_result_search_skipped_in_cn_readonly_mode(client, one_unit, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("CN_READONLY_MODE", "true")
+    get_settings.cache_clear()
+    try:
+        client.get("/api/v1/search", params={"q": "ZZZ8888"})
+        assert one_unit.query(SearchTerm).count() == 0
+    finally:
+        monkeypatch.delenv("CN_READONLY_MODE", raising=False)
+        get_settings.cache_clear()

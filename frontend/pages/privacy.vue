@@ -13,7 +13,7 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-11-25' : '2026-10-31'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-11-25' : '2026-12-13'))
 const CONTACT = 'wensx0926@gmail.com'
 
 useSeoMeta({ title: () => $t('privacy.title') })
@@ -115,6 +115,9 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <h2>防滥用记录</h2>
         <p>为了限制猜密码和刷请求，网站会短时间记录登录失败、索取验证码、举报和评分的次数，按邮箱或网络地址计数，过期后自动清理。服务器访问日志也会记录网络地址</p>
 
+        <h2>搜索统计</h2>
+        <p>对于不含个人信息和长问句的简短搜索关键词（包括无结果的主题关键词），网站仅按天汇总搜索次数，用于改善官方页面覆盖与首页热门搜索，不保存账号、网络地址或个人提问内容</p>
+
         <h2>提问面板</h2>
         <p>你在提问面板输入的问题会同时发给马莫百科的微信机器人，用来补充回答。随问题一起发送的只有浏览器生成的随机标识，不包括你的账号信息</p>
 
@@ -167,6 +170,9 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Abuse protection</h2>
         <p>To limit password guessing and request floods, the site briefly counts failed sign-ins, code requests, reports and ratings by email address or network address, and deletes the counts when they expire. The web server's access log also records network addresses.</p>
+
+        <h2>Search statistics</h2>
+        <p>Short, non-personal search keywords (including zero-result topic terms) are counted only as daily aggregates to guide official guide coverage and home-page trending topics, with no account, network address, or full-sentence history stored.</p>
 
         <h2>The Ask panel</h2>
         <p>A question typed into the Ask panel is also sent to the 马莫百科 WeChat bot to add to the answer, together with a random key your browser makes up. Your account details are not sent.</p>
