@@ -121,6 +121,7 @@ services:
       TRANSLATE_LLM_KEY: ${TRANSLATE_LLM_KEY:-}
       TRANSLATE_LLM_URL: ${TRANSLATE_LLM_URL:-}
       TRANSLATE_LLM_MODEL: ${TRANSLATE_LLM_MODEL:-}
+      TRANSLATE_LLM_EXTRA: ${TRANSLATE_LLM_EXTRA:-}
     networks: [internal]
     # A crawler that can take the box down is worse than a slow crawler.
     cpus: 1.5

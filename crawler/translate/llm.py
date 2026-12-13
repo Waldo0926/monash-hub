@@ -54,6 +54,8 @@ MAX_REJECTED_IN_A_ROW = 3 * MAX_CONSECUTIVE_FAILURES
 _RETRIES = 4
 #: Zhipu's hybrid reasoning models, which take ``thinking: disabled``.
 THINKING_MODELS = re.compile(r"glm-(?:4\.[5-9]|[5-9])", re.IGNORECASE)
+#: Gemma 4 via Ollama OpenAI-compat reasons by default unless given reasoning_effort="none".
+REASONING_NONE_MODELS = re.compile(r"gemma-?4", re.IGNORECASE)
 #: A reasoning model that ignores that and thinks out loud anyway.
 THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
@@ -254,6 +256,8 @@ class LLMModel:
             # GLM 4.5 and later reason before answering unless told not to. A
             # translation gains nothing from it and takes several times longer.
             request_body["thinking"] = {"type": "disabled"}
+        elif REASONING_NONE_MODELS.match(self.model) and "reasoning_effort" not in request_body:
+            request_body["reasoning_effort"] = "none"
         body = json.dumps(request_body).encode()
         delay = 5.0
         for attempt in range(_RETRIES):

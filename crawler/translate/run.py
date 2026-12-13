@@ -313,17 +313,15 @@ def years_marker(hashes: list[str | None]) -> str:
     return hashlib.sha256("|".join(present).encode()).hexdigest()
 
 
-def _up_to_date(
-    db, locale: str, target_type: str, target_key: str, source_hash: str, scope: str = ""
-) -> bool:
-    """Whether this target already has a machine translation of this English.
-
-    ``scope`` is part of the answer: a unit translated with ``--fields short``
-    is up to date for short and not for ``all``, even though the English behind
-    it has not moved.
-    """
-    stored = db.execute(
-        select(ContentTranslation.source_hash, ContentTranslation.note).where(
+def _stored_meta(
+    db, locale: str, target_type: str, target_key: str
+) -> tuple[str | None, str | None, str] | None:
+    return db.execute(
+        select(
+            ContentTranslation.source_hash,
+            ContentTranslation.note,
+            ContentTranslation.translator,
+        ).where(
             ContentTranslation.locale == locale,
             ContentTranslation.target_type == target_type,
             ContentTranslation.target_key == target_key,
@@ -331,7 +329,30 @@ def _up_to_date(
             ContentTranslation.provenance == MACHINE,
         )
     ).one_or_none()
-    return bool(stored) and stored[0] == source_hash and (stored[1] or "") == scope
+
+
+def _up_to_date(
+    db,
+    locale: str,
+    target_type: str,
+    target_key: str,
+    source_hash: str,
+    scope: str = "",
+    *,
+    translator: str | None = None,
+) -> bool:
+    """Whether this target already has a machine translation of this English.
+
+    ``scope`` is part of the answer: a unit translated with ``--fields short``
+    is up to date for short and not for ``all``, even though the English behind
+    it has not moved.
+    """
+    stored = _stored_meta(db, locale, target_type, target_key)
+    if not stored:
+        return False
+    if translator is not None and stored[2] != translator:
+        return False
+    return stored[0] == source_hash and (stored[1] or "") == scope
 
 
 # --- the passes ------------------------------------------------------------
@@ -358,6 +379,7 @@ def _select_codes(all_codes: list[str], units: list[str] | None, limit: int) -> 
 
 def translate_units(
     translator: Translator, *, long_prose: bool, limit: int, refresh: bool,
+    upgrade: bool = False,
     units: list[str] | None = None,
 ) -> dict:
     locale = translator.locale
@@ -390,11 +412,17 @@ def translate_units(
                 continue
             marker = years_marker([row.content_hash for row in rows])
             scope = SCOPES[0] if long_prose else "fields=short"
-            if not refresh and _up_to_date(db, locale, UNIT, code, marker, scope):
+            meta = _stored_meta(db, locale, UNIT, code)
+            same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
+            if not refresh and _up_to_date(
+                db, locale, UNIT, code, marker, scope,
+                translator=TRANSLATOR_NAME if upgrade else None,
+            ):
                 summary["skipped"] += 1
                 continue
 
-            translator.prime(_stored_strings(db, locale, UNIT, code))
+            if not refresh and (not upgrade or same_engine):
+                translator.prime(_stored_strings(db, locale, UNIT, code))
             strings = translator.many(
                 text for row in rows for text in unit_strings(row, long_prose=long_prose)
             )
@@ -410,7 +438,9 @@ def translate_units(
     return summary
 
 
-def translate_official(translator: Translator, *, refresh: bool) -> dict:
+def translate_official(
+    translator: Translator, *, refresh: bool, upgrade: bool = False, limit: int = 0
+) -> dict:
     locale = translator.locale
     summary = {"translated": 0, "skipped": 0, "strings": 0}
     with SessionLocal() as db:
@@ -419,11 +449,16 @@ def translate_official(translator: Translator, *, refresh: bool) -> dict:
         # long pass over a few hundred pages is useful long before it finishes.
         order = {seed.slug: index for index, seed in enumerate(SEEDS)}
         pages.sort(key=lambda page: order.get(page.slug, len(order)))
+        if limit > 0:
+            pages = pages[:limit]
         for page in pages:
             marker = page.content_hash or ""
             wanted = page_strings(page)
+            meta = _stored_meta(db, locale, OFFICIAL_PAGE, page.slug)
+            same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
             if not refresh and marker and _up_to_date(
-                db, locale, OFFICIAL_PAGE, page.slug, marker
+                db, locale, OFFICIAL_PAGE, page.slug, marker,
+                translator=TRANSLATOR_NAME if upgrade else None,
             ):
                 # Up to date except for strings it has never seen - a title the
                 # seed list renamed - which are translated on their own rather
@@ -435,7 +470,7 @@ def translate_official(translator: Translator, *, refresh: bool) -> dict:
                 if not wanted:
                     summary["skipped"] += 1
                     continue
-            if not refresh:
+            if not refresh and (not upgrade or same_engine):
                 # A page whose hash moved because the extractor did, or because
                 # one sentence changed, still has every other sentence stored.
                 translator.prime(_stored_strings(db, locale, OFFICIAL_PAGE, page.slug))
@@ -478,7 +513,9 @@ def _campus_title_ok(title: str, translated: str, locale: str) -> bool:
         and translated.count(suffix) == 1
 
 
-def translate_curriculum(translator: Translator, *, refresh: bool) -> dict:
+def translate_curriculum(
+    translator: Translator, *, refresh: bool, upgrade: bool = False
+) -> dict:
     """Courses and areas of study, in that order.
 
     This is the one target translated in the structure scope: a few words mean
@@ -502,7 +539,12 @@ def translate_curriculum(translator: Translator, *, refresh: bool) -> dict:
             for row in db.scalars(select(model).where(model.is_active)):
                 key = getattr(row, code_attr)
                 marker = row.content_hash or ""
-                if not refresh and marker and _up_to_date(db, locale, target_type, key, marker):
+                meta = _stored_meta(db, locale, target_type, key)
+                same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
+                if not refresh and marker and _up_to_date(
+                    db, locale, target_type, key, marker,
+                    translator=TRANSLATOR_NAME if upgrade else None,
+                ):
                     summary["skipped"] += 1
                     continue
                 containers = list(
@@ -515,7 +557,8 @@ def translate_curriculum(translator: Translator, *, refresh: bool) -> dict:
                 # Each Handbook year is its own row here and they share one stored
                 # map, so the years take turns looking out of date. Priming keeps
                 # that from costing a model call per sentence every run.
-                translator.prime(_stored_strings(db, locale, target_type, key))
+                if not refresh and (not upgrade or same_engine):
+                    translator.prime(_stored_strings(db, locale, target_type, key))
                 strings = translator.many(collect(row, containers))
                 store(db, locale=locale, target_type=target_type, target_key=key,
                       strings=strings, source_hash=marker)
@@ -527,11 +570,16 @@ def translate_curriculum(translator: Translator, *, refresh: bool) -> dict:
     return summary
 
 
-def translate_faq(translator: Translator, *, refresh: bool) -> dict:
+def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = False) -> dict:
     locale = translator.locale
     summary = {"translated": 0, "skipped": 0, "strings": 0}
     with SessionLocal() as db:
         for entry in db.scalars(select(FaqEntry)):
+            if not refresh and upgrade:
+                meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
+                if meta is not None and meta[2] == TRANSLATOR_NAME:
+                    summary["skipped"] += 1
+                    continue
             strings = translator.many([entry.question, *_paragraphs(entry.answer)])
             store(db, locale=locale, target_type=FAQ_ENTRY, target_key=entry.slug,
                   strings=strings, source_hash=None)
@@ -584,6 +632,11 @@ def main() -> None:
     parser.add_argument(
         "--refresh", action="store_true", help="re-translate even when the source is unchanged"
     )
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="resumably re-translate rows whose stored translator differs from the active engine",
+    )
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()
     if args.units and args.targets != "units":
@@ -609,11 +662,22 @@ def main() -> None:
     log.info("translating into %s", args.locale)
 
     if args.targets in ("all", "curriculum"):
-        log.info("courses: %s", translate_curriculum(translator, refresh=args.refresh))
+        log.info(
+            "courses: %s",
+            translate_curriculum(translator, refresh=args.refresh, upgrade=args.upgrade),
+        )
     if args.targets in ("all", "official"):
-        log.info("official pages: %s", translate_official(translator, refresh=args.refresh))
+        log.info(
+            "official pages: %s",
+            translate_official(
+                translator, refresh=args.refresh, upgrade=args.upgrade, limit=args.limit
+            ),
+        )
     if args.targets in ("all", "faq"):
-        log.info("faq: %s", translate_faq(translator, refresh=args.refresh))
+        log.info(
+            "faq: %s",
+            translate_faq(translator, refresh=args.refresh, upgrade=args.upgrade),
+        )
     if args.targets in ("all", "units"):
         log.info(
             "units: %s",
@@ -622,6 +686,7 @@ def main() -> None:
                 long_prose=args.fields == "all",
                 limit=args.limit,
                 refresh=args.refresh,
+                upgrade=args.upgrade,
                 units=args.units,
             ),
         )
