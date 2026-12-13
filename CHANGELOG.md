@@ -2,6 +2,17 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-13: anonymised zero-result search tracking, 2026 Handbook spot-check, and live comparison acceptance (#314, #315, #316, #317)
+
+- Added privacy-safe anonymised zero-result search aggregation (`normalise_zero()`, `record_zero_result()`, `zero_results()`, `missing_feedback()` in `backend/app/search/popular.py`, wired in `backend/app/api/v1/search.py` and excluded from `/api/v1/search/popular` and `CN_READONLY_MODE`), plus read-only `python -m app.search.misses_report` CLI, updated tests in `backend/tests/test_popular_searches.py`, and search-statistics disclosure in `frontend/pages/privacy.vue` (`#315`).
+- Recorded the 30-unit cross-faculty 2026 Handbook backfill spot-check across all 10 faculties (30/30 matching live `__NEXT_DATA__` and production API `9a61ae9`, 0 parser regressions) in `docs/SOURCE-QUALITY-AUDIT.md` (`#314`).
+- Recorded live production acceptance evidence for `/units/compare` (`FIT2102` 2026 vs 2027, `C2001` 2025 vs 2024 404 non-substitution, pending-input preservation, and `390x844` mobile overflow check) in `docs/HANDBOOK-COMPARISON.md` (`#316`).
+- Completed a read-only 12-paragraph Chinese translation benchmark on production official pages via `crawler/translate/compare.py` (`glm-4.5-flash` vs `glm-4-flash`, both 12/12 translated with protected glossary intact; 20 older rows remain on Argos/`glm-4-flash`) and synced `TODO.md` and `docs/ROADMAP-STATUS.md` (`#317`).
+- 新增匿名零结果搜索词聚合统计（`backend/app/search/popular.py`、`backend/app/api/v1/search.py`）与只读分析脚本`backend/app/search/misses_report.py`，严格过滤长问句与个人信息并排除出首页热门搜索与国内只读模式，同时更新`backend/tests/test_popular_searches.py`与`frontend/pages/privacy.vue`隐私说明（`#315`）。
+- 完成2026 Handbook跨10个学院共30门课程的线上与官网实时对照抽检（30/30全部一致，零解析回归），并将记录写入`docs/SOURCE-QUALITY-AUDIT.md`（`#314`）。
+- 完成`/units/compare`线上实机验收并将结果记录至`docs/HANDBOOK-COMPARISON.md`（`#316`）。
+- 在生产库只读前提下运行`crawler/translate/compare.py`完成12段`glm-4.5-flash`与`glm-4-flash`译文对比测试（两模型均12/12成功且保留术语表），同步更新`TODO.md`与`docs/ROADMAP-STATUS.md`（`#317`）。
+
 ## 2026-12-13: dual JSON + Markdown translation model comparison report (#317)
 
 - Added `--json-out` and `--baseline` support plus pure `summarize_model()`, `build_report()`, and `render_markdown()` helpers to `crawler/translate/compare.py`, reporting P50/P95 latency percentiles, failure/English-fallback counts, and optional baseline deltas alongside the human-review Markdown table.

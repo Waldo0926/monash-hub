@@ -125,3 +125,52 @@ After review and deployment through the normal PR/main workflow:
 - REA offline HAR inspection completed with three records, evidence
   `ev_b1afea5eea5441b407066d537e90ef053492fd1d64fd1c17ffac23b463c1624a`.
   This establishes retained response evidence, not a full website inventory.
+
+## 2026 Handbook cross-faculty backfill spot-check (2026-12-13)
+
+Related: [#314](https://github.com/Waldo0926/monash-hub/issues/314). Production revision checked: `9a61ae91946f2be377d62119b09b4bef31a2bd05` (`5,230` active 2026 units indexed on `https://monashhub.secureview.tech`).
+
+### Scope and methodology
+
+Sampled 30 units (3 per faculty across all 10 Monash faculties, including 23 units with Malaysia offerings across 8 faculties) sequentially from live `https://handbook.monash.edu/2026/units/<CODE>`. Each live page was parsed with `backend/app/handbook/parser.py::parse_unit_page` and compared field by field against both the raw `__NEXT_DATA__.props.pageProps.pageContent` payload and the production API (`GET /api/v1/units/<CODE>?year=2026&locale=en`) for `title`, `credit_points`, `offerings`, `assessments`, `has_exam`, and `requisite_groups`.
+
+### Result summary
+
+- **30 / 30 units matched live `__NEXT_DATA__` and production API records** (`api_diffs = []`, `raw_mismatch = False`).
+- **0 parser regressions found**; no parser or schema change was required.
+- Note on `requisite_groups`: units marked `raw_req = 0` with `parsed_req >= 1` (`ENG0002`, `BPS1011`, `BPS1012`, `ANT1800`, `MTH2019`) publish requisites in Handbook rule-text fields rather than structured `requisites[]` arrays, and `_parse_rule_text_requisites()` extracted them cleanly in both live parse and stored production records.
+
+### Sampled units across all 10 faculties
+
+| # | Faculty group | Code | Title | CP | Malaysia | Offerings | Assessments | Requisite groups | Last checked (UTC) | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Art, Design and Architecture | `ADA1011` | Interdisciplinary studies 1 | 6 | No | 0 | 0 | 1 | 2026-09-27 | Match |
+| 2 | Art, Design and Architecture | `ADA2001` | Interdisciplinary studio 1 | 12 | No | 0 | 2 | 1 | 2026-09-27 | Match |
+| 3 | Art, Design and Architecture | `ADA5011` | Interdisciplinary studies 5 | 6 | No | 0 | 1 | 1 | 2026-09-27 | Match |
+| 4 | Arts | `AMG5004` | Communications and media management | 6 | Yes | 1 | 2 | 0 | 2026-09-27 | Match |
+| 5 | Arts | `ARU0035` | Research in arts at Monash Malaysia | 0 | Yes | 8 | 0 | 0 | 2026-09-27 | Match |
+| 6 | Arts | `AMG5009` | Emerging media industries in Asia | 12 | Yes | 1 | 3 | 0 | 2026-09-27 | Match |
+| 7 | Business and Economics | `ACM5260` | Digital accounting | 6 | Yes | 1 | 3 | 0 | 2026-09-27 | Match |
+| 8 | Business and Economics | `BFM2110` | Sustainable finance and investment | 6 | Yes | 1 | 3 | 1 | 2026-09-27 | Match |
+| 9 | Business and Economics | `BEW3001` | Ethics and sustainability in a business environment | 6 | Yes | 1 | 4 | 0 | 2026-09-27 | Match |
+| 10 | Education | `EDF5535` | Counselling internship | 12 | Yes | 3 | 3 | 0 | 2026-09-27 | Match |
+| 11 | Education | `DEH1001` | Education exchange 1 | 6 | No | 2 | 0 | 0 | 2026-09-27 | Match |
+| 12 | Education | `DEH1002` | Education exchange 2 | 6 | No | 2 | 0 | 0 | 2026-09-27 | Match |
+| 13 | Engineering | `CIV5801` | Green building | 6 | Yes | 1 | 7 | 0 | 2026-09-27 | Match |
+| 14 | Engineering | `ENG0002` | Industrial training | 0 | Yes | 2 | 2 | 1 | 2026-09-27 | Match |
+| 15 | Engineering | `ECE2071` | Systems programming | 6 | Yes | 2 | 5 | 1 | 2026-09-27 | Match |
+| 16 | Information Technology | `CRU0001` | Research | 0 | Yes | 32 | 0 | 0 | 2026-09-27 | Match |
+| 17 | Information Technology | `CEH1001` | Information technology exchange unit | 6 | No | 3 | 0 | 0 | 2026-09-27 | Match |
+| 18 | Information Technology | `CEH1002` | Information technology exchange unit | 6 | No | 3 | 0 | 0 | 2026-09-27 | Match |
+| 19 | Law | `LAW4104` | Australian banking law | 6 | Yes | 1 | 3 | 1 | 2026-09-27 | Match |
+| 20 | Law | `BTM5330` | Cyber law | 6 | Yes | 1 | 3 | 0 | 2026-09-27 | Match |
+| 21 | Law | `LAW1111` | Foundations of law | 6 | No | 2 | 7 | 0 | 2026-09-27 | Match |
+| 22 | Medicine, Nursing and Health Sciences | `MSM5001` | Technology transfer and commercialisation | 6 | Yes | 1 | 3 | 0 | 2026-09-27 | Match |
+| 23 | Medicine, Nursing and Health Sciences | `MRU0022` | Postgraduate research in psychology | 0 | Yes | 76 | 0 | 0 | 2026-09-27 | Match |
+| 24 | Medicine, Nursing and Health Sciences | `PSY1011` | Foundations in psychology | 6 | Yes | 3 | 3 | 0 | 2026-09-27 | Match |
+| 25 | Pharmacy and Pharmaceutical Sciences | `BPS1011` | Human physiology 1: Cells to systems | 6 | Yes | 2 | 6 | 1 | 2026-09-27 | Match |
+| 26 | Pharmacy and Pharmaceutical Sciences | `BPS1012` | Human physiology 2: Body systems | 6 | Yes | 2 | 5 | 1 | 2026-09-27 | Match |
+| 27 | Pharmacy and Pharmaceutical Sciences | `BPS2021` | Synthetic chemistry 1: Structure and reactivity | 6 | Yes | 2 | 5 | 1 | 2026-09-27 | Match |
+| 28 | Science | `ANT1800` | Introduction to anatomy | 6 | Yes | 1 | 4 | 1 | 2026-09-27 | Match |
+| 29 | Science | `ADS1001` | Data challenges 1 | 6 | Yes | 2 | 2 | 0 | 2026-09-27 | Match |
+| 30 | Science | `MTH2019` | Multivariate mathematics for data science | 6 | Yes | 2 | 2 | 2 | 2026-09-27 | Match |

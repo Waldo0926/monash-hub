@@ -40,18 +40,22 @@ have working first versions.**
 
 ## Next, in order
 
-1. **Spot-check the full crawl.** 5,228 units landed from one backfill; sample
-   across faculties and confirm the fields against the Handbook pages before
-   trusting the breadth.
-2. **Watch real queries.** Log searches that return nothing and let that decide
-   the next official seed pages.
+1. **Spot-check the full crawl (#314, verified 2026-12-13).** Sampled 30 units
+   across all 10 faculties (including 23 Malaysia-offered units) against live
+   2026 Handbook pages; 30/30 matched with 0 parser regressions. See
+   [source quality audit](SOURCE-QUALITY-AUDIT.md).
+2. **Watch real queries (#315, implementation landed).** Anonymised short
+   zero-result topic terms (`zero:` prefix, max 40 chars and 3 words, personal
+   queries/sentences dropped) and `python -m app.search.misses_report` are
+   ready to guide future curated official seeds once deployed.
 3. **Seed the community.** An empty forum stays empty. A handful of genuinely
    useful threads is what makes the first visitors post.
-4. **Complete change-tracking acceptance (#262).** Unit year comparison exists at
-   `/units/compare`, with explicit year requests, source links and check dates.
-   The follow-up records collection availability and keeps completed-result years
-   fixed while inputs change; see [comparison evidence](HANDBOOK-COMPARISON.md).
-   The comparison now carries optional exact commencement-degree context; the planner no longer substitutes a neighbouring degree edition. Degree/AOS-wide comparison is not implemented by this unit page. Final live acceptance remains pending after reviewed deployment.
+4. **Complete change-tracking acceptance (#262 / #316, verified 2026-12-13).**
+   Live acceptance on `/units/compare` (production commit `9a61ae9`) confirmed
+   explicit year labels, Handbook links and check dates, commencement-degree
+   context (`C2001` `2025` vs `2024` 404 non-substitution), fixed result labels
+   during input edits, and zero horizontal overflow at `390x844`; see
+   [comparison evidence](HANDBOOK-COMPARISON.md).
 
 ## Explicitly not now
 
