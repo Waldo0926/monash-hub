@@ -46,7 +46,10 @@ def test_a_search_that_finds_something_is_counted_once_per_search(client, one_un
     client.get("/api/v1/search", params={"q": "ZZZ9999"})
     client.get("/api/v1/search", params={"q": ""})
     rows = one_unit.query(SearchTerm).all()
-    assert [(r.term, r.label, r.hits, r.day) for r in rows] == [("fit2102", "FIT2102", 2, date.today())]
+    assert sorted((r.term, r.label, r.hits, r.day) for r in rows) == [
+        ("fit2102", "FIT2102", 2, date.today()),
+        ("zero:zzz9999", "ZZZ9999", 1, date.today()),
+    ]
 
 
 def test_popular_needs_two_days_and_caps_one_day(one_unit):
