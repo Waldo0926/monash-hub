@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: allow singular Chinese acronyms for plural English abbreviations
+
+- Updated `acceptable_reply()` in `crawler/translate/llm.py` (`_SOURCE_ABBREVIATION`) so English plural acronyms (`APIs`, `MCQs`, `EMQs`) match singular Chinese acronyms (`API`, `MCQ`, `EMQ`) without false rejections, while still blocking altered abbreviations (`LKM` -> `LLM`), with regression tests in `backend/tests/test_translate_engines.py`.
+- 修复`crawler/translate/llm.py`中`acceptable_reply()`的缩写校验规则（`_SOURCE_ABBREVIATION`），允许英文复数缩写（如`APIs`、`MCQs`、`EMQs`）在中文译文中对应为单数缩写（`API`、`MCQ`、`EMQ`）而不再误拦截，同时仍拦住被模型擅改的缩写（如`LKM`误改为`LLM`），并在`backend/tests/test_translate_engines.py`补充回归单测。
+
 ## 2026-12-14: README structure parity and scaling note link
 
 - Moved `### 对照 Handbook 年份` in `README.zh-CN.md` under `## 你可以做什么？` (after `### 算 WAM / GPA`) to match `README.md`, and linked the 100x scaling design note in both `README.md` and `README.zh-CN.md`.

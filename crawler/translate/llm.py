@@ -136,6 +136,9 @@ _SCAFFOLD = re.compile(r"(?:^|\n)\s*(?:GLOSSARY|TEXT):")
 # An abbreviation: LKM, PTPTN, EPF. glm-4.5-flash "corrected" LKM (the Malaysian
 # qualifications agency's form) to LLM once.
 _ABBREVIATION = re.compile(r"(?<![A-Za-z0-9])[A-Z]{2,}(?![A-Za-z0-9])")
+# English plural acronyms in the source ("APIs", "MCQs", "EMQs") naturally
+# become singular ("API", "MCQ", "EMQ") in Chinese translations.
+_SOURCE_ABBREVIATION = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2,})s?(?![A-Za-z0-9])")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _CODE = re.compile(r"\b[A-Z]{2,4}\d{3,4}\b")
 
@@ -202,7 +205,7 @@ def acceptable_reply(source: str, reply: str) -> bool:
     # An abbreviation the source never had is one the model made up or
     # "corrected". The glossary lines count as source: an agreed wording may
     # carry its own (加权平均分（WAM）).
-    if set(_ABBREVIATION.findall(reply)) - set(_ABBREVIATION.findall(source)):
+    if set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source)):
         return False
     # Chinese is shorter than English; a reply many times longer than the source
     # is the model talking, not translating.

@@ -338,3 +338,14 @@ def test_gemma4_defaults_to_reasoning_effort_none_unless_overridden():
     assert json.loads(opener_override.last)["reasoning_effort"] == "low"
 
 
+def test_plural_source_abbreviations_allow_singular_in_chinese_reply():
+    from crawler.translate.llm import acceptable_reply
+
+    assert acceptable_reply("Incorporate frameworks, APIs and MCQs", "整合框架、API 和 MCQ")
+    assert acceptable_reply(
+        "Written examination (2 x 3 hrs MCQs and EMQs)",
+        "书面考试（2 x 3 小时 MCQ 和 EMQ）",
+    )
+    assert not acceptable_reply("Submit the LKM form", "提交 LLM 表格")
+
+
