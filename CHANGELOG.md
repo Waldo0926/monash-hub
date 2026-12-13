@@ -2,6 +2,12 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-13: dual JSON + Markdown translation model comparison report (#317)
+
+- Added `--json-out` and `--baseline` support plus pure `summarize_model()`, `build_report()`, and `render_markdown()` helpers to `crawler/translate/compare.py`, reporting P50/P95 latency percentiles, failure/English-fallback counts, and optional baseline deltas alongside the human-review Markdown table.
+- Added synthetic unit tests in `backend/tests/test_translate_compare.py` without network or database dependencies.
+- 为`crawler/translate/compare.py`新增机器可读`--json-out`、基线对照`--baseline`以及`summarize_model()`、`build_report()`与`render_markdown()`，在保留双栏人工对比Markdown表的基础上补充P50/P95延迟分位数、失败/未译统计与基线变化量（服务#317），并新增脱敏纯单元测试`backend/tests/test_translate_compare.py`。
+
 ## 2026-12-09: resilient official host pause and dead seed cleanup
 
 - Avoided pausing an entire official host on a single HTTP 403: `OfficialFetcher` now distinguishes per-page SSO/sign-in 403 responses from WAF blocks and pauses a host only after three consecutive host-level 403 refusals (`HOST_PAUSE_AFTER = 3`).
