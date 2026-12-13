@@ -318,3 +318,23 @@ def test_extra_payload_is_forwarded_for_local_ollama_models(monkeypatch):
     assert loaded._extra == {"reasoning_effort": "none"}
 
 
+def test_gemma4_defaults_to_reasoning_effort_none_unless_overridden():
+    from crawler.translate.llm import LLMModel
+
+    opener_default = Opener([chat("你好")])
+    default_model = LLMModel(
+        "zh", url="http://127.0.0.1:11435/v1", key="ollama", model="gemma4:26b",
+        opener=opener_default, sleep=lambda _s: None,
+    )
+    assert default_model("hello") == "你好"
+    assert json.loads(opener_default.last)["reasoning_effort"] == "none"
+
+    opener_override = Opener([chat("你好")])
+    override_model = LLMModel(
+        "zh", url="http://127.0.0.1:11435/v1", key="ollama", model="gemma4:26b",
+        extra={"reasoning_effort": "low"}, opener=opener_override, sleep=lambda _s: None,
+    )
+    assert override_model("hello") == "你好"
+    assert json.loads(opener_override.last)["reasoning_effort"] == "low"
+
+

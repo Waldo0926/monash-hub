@@ -117,3 +117,32 @@ def test_reading_list_advice_is_translated_and_citations_are_not():
     assert resource_prose("This unit requires access to a laptop that meets minimum specifications")
     assert not resource_prose("Cormen, T. (2009). Introduction to Algorithms. MIT Press.")
     assert not resource_prose("The Python Tutorial https://docs.python.org/3/tutorial/")
+
+
+def test_up_to_date_checks_translator_for_resumable_upgrade(db):
+    from app.models.translation import MACHINE, UNIT, ContentTranslation
+
+    from crawler.translate.run import _up_to_date
+
+    db.add(ContentTranslation(
+        locale="zh",
+        target_type=UNIT,
+        target_key="FIT2102",
+        field="content",
+        provenance=MACHINE,
+        translator="machine:llm:glm-4.5-flash+glossary",
+        source_hash="hash-2026",
+        note="fields=all+resources",
+        data={"strings": {"a": "甲"}},
+    ))
+    db.commit()
+
+    assert _up_to_date(db, "zh", UNIT, "FIT2102", "hash-2026", "fields=all+resources")
+    assert not _up_to_date(
+        db, "zh", UNIT, "FIT2102", "hash-2026", "fields=all+resources",
+        translator="machine:llm:gemma4:26b+glossary",
+    )
+    assert _up_to_date(
+        db, "zh", UNIT, "FIT2102", "hash-2026", "fields=all+resources",
+        translator="machine:llm:glm-4.5-flash+glossary",
+    )
