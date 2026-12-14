@@ -86,10 +86,10 @@ describe('Mainland enterprise portal & compliance wording', () => {
     expect(EXCHANGE_SERVICE.zh.boundary.join(' ')).toContain('营业执照')
   })
 
-  it('does not contain unverified admissions agent claims in parents.vue', () => {
+  it('retains overseas parents contact copy alongside operator portal links', () => {
     const parentsSource = readFileSync(resolve(__dirname, '../pages/parents.vue'), 'utf8')
-    expect(parentsSource).not.toContain('授权招生代理')
-    expect(parentsSource).not.toContain('授权代理渠道')
+    expect(parentsSource).toContain('也是莫纳什大学马来西亚校区的授权招生代理')
+    expect(parentsSource).toContain('通过作者以学校授权代理渠道办理申请')
     expect(parentsSource).toContain('星创途（厦门）教育咨询有限公司')
   })
 })

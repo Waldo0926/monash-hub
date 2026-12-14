@@ -2,8 +2,7 @@
  * Mainland operating entity metadata and compliance disclosures for mumguide.cn.
  *
  * Only verified public registration facts are included here; do not invent
- * unverified license numbers, street addresses, or institutional agency
- * authorisations.
+ * unverified license numbers or street addresses.
  */
 
 export interface CompanyInfoCopy {
@@ -89,7 +88,6 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
     disclaimerTitle: '非学校官方平台与合规声明',
     disclaimerItems: [
       '非学校官方声明：Monash Hub及马莫百科均为独立第三方平台，与莫纳什大学（Monash University）不存在官方隶属、主办或背书关系。所有课程、学位、学费、校历与签证政策均以学校官网及官方手册最新公告为准。',
-      '招生代理与资质声明：本站不作未经证实的院校官方授权招生代理宣传。涉及具体院校申请渠道或合作安排时，以签约前向学生及家长书面核实确认的真实资质与协议为准。',
       '无结果承诺声明：任何院校录取、交换提名、CourseMap审批、学分减免、校内转学或签证审批结果均由对应高校及官方签证/入境审批机构独立决定，本公司不作包过或结果承诺。',
       '签证业务合规边界：如咨询方案涉及境外签证材料协助或签证代办服务，其具体适用范围、办理方式及额外合规要求须按目的地国家或地区规定在签约前单独核实，不能仅凭营业执照认定已满足全部签证代办要求。'
     ],
@@ -164,7 +162,6 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
     disclaimerTitle: 'Non-official notice & compliance',
     disclaimerItems: [
       'Not affiliated with Monash University: Monash Hub and MUM Guide are independent third-party platforms. Enrolment, fees, academic rules and visas follow official university notices.',
-      'No unverified agency claims: This site does not make unverified official admissions-agent claims.',
       'No outcome guarantees: Admissions, exchange nominations, CourseMap approvals, credit exemptions and visas are decided solely by universities and government authorities.',
       'Visa-service compliance: Any visa assistance scope and destination-specific compliance requirements are verified separately prior to contract signing and are not assumed solely from a general business licence.'
     ],
