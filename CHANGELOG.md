@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: sync /parents living-cost reference note and Student Pass URL
+
+- Updated `LIVING.note` and `LIVING.checked` in `frontend/data/parents.ts` to match Monash Malaysia's current Money Matters estimates (RM800 to RM1,500 monthly rent, RM1,500 to RM2,500 deposit, RM7 to RM30 per meal, RM100 to RM500 groceries), and updated `VISA.url` and `VISA.checked` to the current `student-pass2/new-international-students` page.
+- 更新`frontend/data/parents.ts`中`/parents`页面生活费说明与学生签证官网链接：同步官网Money Matters最新估算范围（房租每月RM800至RM1,500、押金RM1,500至RM2,500、餐饮每餐约RM7至RM30、超市采购RM100至RM500）及`student-pass2/new-international-students`链接，核对日期更新为`2026-12-14`。
+
 ## 2026-12-14: mainland enterprise portal, consulting showcase sync, and CN readonly isolation guards
 
 - Added `/about` (`frontend/pages/about.vue`, `frontend/data/company.ts`) and footer/homepage operator disclosures for `星创途（厦门）教育咨询有限公司`, clearly presenting business scope, non-official platform notices, and mainland read-only isolation controls.

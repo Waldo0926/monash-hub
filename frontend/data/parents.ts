@@ -422,15 +422,15 @@ export const SST = {
 export const VISA = {
   amount: 2515,
   months: 12,
-  url: 'https://www.monash.edu.my/student-services/media/student-services2/homepage/current-students/publications/student-pass/new-international-students',
-  checked: '2026-10-28'
+  url: 'https://www.monash.edu.my/student-services/international-students/student-pass2/new-international-students',
+  checked: '2026-12-14'
 }
 
 export const LIVING = {
   url: 'https://www.monash.edu.my/lets-begin/about-uni-life/money-matters',
   sunwayHouseUrl: 'https://www.sunwayhouse.com.my/',
-  checked: '2026-12-07',
-  note: '说明：学校官网money-matters页面列出的房租RM500起、餐饮RM7至15为较早期最低参考（如无空调多人间与校园简餐）。上表已按2026年双威城学生公寓（Sunway House公开价目）与周边实际行情更新，丰俭由人。',
+  checked: '2026-12-14',
+  note: '说明：学校官网money-matters页面当前给出的估算范围为房租每月RM800至RM1,500、押金RM1,500至RM2,500、餐饮每餐约RM7至RM30、超市采购RM100至RM500。上表已结合2026年双威城学生公寓（Sunway House公开价目）与周边实际行情细化，丰俭由人。',
   items: [
     { item: '学生公寓（空调双人间）', amount: '每月RM850至RM1,200' },
     { item: '独立单人间（公寓/校外）', amount: '每月RM1,200至RM1,850（独卫可达RM2,200+）' },
