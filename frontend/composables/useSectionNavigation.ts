@@ -1,6 +1,6 @@
 export function useSectionNavigation() {
   const { $t } = useNuxtApp()
-  const { cnReadonly } = useSiteMode()
+  const { cnReadonly, showConsulting } = useSiteMode()
 
   return computed(() => {
     const items = [
@@ -16,8 +16,11 @@ export function useSectionNavigation() {
     ]
     if (!cnReadonly.value) {
       items.push({ to: '/community', label: $t('nav.community'), icon: 'chat' })
+    }
+    if (showConsulting.value) {
       items.push({ to: '/exchange', label: $t('nav.exchange'), icon: 'repeat' })
     }
+    items.push({ to: '/about', label: $t('nav.about'), icon: 'building' })
     return items
   })
 }
@@ -34,10 +37,13 @@ export interface HeaderNavItem {
  * fee tools share one compact menu to keep the top bar airy on a single line,
  * high-frequency WAM/GPA sits at the top level, and the parents entry stands out
  * cleanly for families.
+ *
+ * In China read-only mode (where /community is disabled), the top bar surfaces
+ * consulting services (when enabled) and the enterprise portal (/about).
  */
 export function useHeaderNavigation() {
   const { $t } = useNuxtApp()
-  const { cnReadonly } = useSiteMode()
+  const { cnReadonly, showConsulting } = useSiteMode()
   const { locale } = useLocale()
 
   return computed<HeaderNavItem[]>(() => {
@@ -61,6 +67,11 @@ export function useHeaderNavigation() {
     ]
     if (!cnReadonly.value) {
       items.push({ to: '/community', label: $t('nav.community') })
+    } else {
+      if (showConsulting.value) {
+        items.push({ to: '/exchange', label: zh ? '咨询服务' : 'Consulting' })
+      }
+      items.push({ to: '/about', label: $t('nav.about') })
     }
     items.push({ to: '/parents', label: zh ? $t('nav.parents') : 'Parents', accent: true })
     return items

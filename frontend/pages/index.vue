@@ -20,7 +20,7 @@ import { SEASON_GUIDES, SEASON_LIMIT, pickSeason } from '~/utils/season'
 
 const config = useRuntimeConfig()
 const { $t } = useNuxtApp()
-const { cnReadonly } = useSiteMode()
+const { cnReadonly, showConsulting, siteOperator } = useSiteMode()
 const { locale } = useLocale()
 const { withYear } = useHandbookYear()
 const { campus } = useCampusPreference()
@@ -342,6 +342,56 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 
     <MamoIntro class="mamo-block" />
 
+    <section v-if="cnReadonly" class="systems-box enterprise-box" aria-labelledby="enterprise-title">
+      <div class="box-head">
+        <h2 id="enterprise-title">
+          {{ locale === 'zh' ? `${siteOperator} · 服务与合规展示` : `${siteOperator} · Services & Portal` }}
+        </h2>
+        <NuxtLink to="/about" class="more small">
+          {{ locale === 'zh' ? '公司介绍与经营范围 →' : 'About operator →' }}
+        </NuxtLink>
+      </div>
+      <p class="tiny muted enterprise-note">
+        {{
+          locale === 'zh'
+            ? '本国内站由星创途（厦门）教育咨询有限公司运营（非莫纳什大学官方网站），保持纯只读展示：无注册登录、无社区发帖、无在线支付或个人进度收集，实际咨询与签约通过独立业务渠道办理。'
+            : 'Operated by Xingchuang (Xiamen) Education Consulting Co., Ltd. (independent of Monash University) in strict read-only mode with no accounts, uploads, online payments or tracking.'
+        }}
+      </p>
+      <div class="enterprise-grid">
+        <NuxtLink v-if="showConsulting" to="/exchange" class="enterprise-card">
+          <strong>{{ locale === 'zh' ? '国际交换与留学咨询服务' : 'Exchange & Consulting Services' }}</strong>
+          <span class="tiny muted">
+            {{
+              locale === 'zh'
+                ? '交换咨询（¥500）、GIP澳洲交换（¥3,990）、国际学期交换（¥3,990/¥4,990）、学分减免评估与申诉、校内转专业与转澳规划'
+                : 'Exchange packages, credit exemption assessments & appeals, internal and Australia campus transfers'
+            }}
+          </span>
+        </NuxtLink>
+        <NuxtLink to="/parents" class="enterprise-card">
+          <strong>{{ locale === 'zh' ? '家长参考与入学咨询' : 'Parents Reference & Admissions' }}</strong>
+          <span class="tiny muted">
+            {{
+              locale === 'zh'
+                ? '学校概况、世界排名、中留服学位认证、高考/A-Level/IB录取线、语言要求、预算奖学金与安全说明'
+                : 'Rankings, degree recognition, entry thresholds, English tests, budgets and campus safety'
+            }}
+          </span>
+        </NuxtLink>
+        <NuxtLink to="/about" class="enterprise-card">
+          <strong>{{ locale === 'zh' ? '企业门户与合规声明' : 'Company Profile & Compliance' }}</strong>
+          <span class="tiny muted">
+            {{
+              locale === 'zh'
+                ? '星创途（厦门）教育咨询有限公司工商经营范围、安全隔离措施、非官方声明与联系方式'
+                : 'Business scope, read-only isolation controls, platform disclaimer and contact channels'
+            }}
+          </span>
+        </NuxtLink>
+      </div>
+    </section>
+
     <section class="sec" aria-labelledby="units-title">
       <div class="sec-head">
         <h2 id="units-title">{{ c.unitsTitle }}</h2>
@@ -563,6 +613,34 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .systems a .icon { color: var(--muted-2); flex: none; }
 
 .mamo-block { margin-bottom: var(--s7); }
+
+.enterprise-box { margin-bottom: var(--s6); }
+.enterprise-note { margin: var(--s2) 0 var(--s3); line-height: 1.6; }
+.enterprise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.enterprise-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: inherit;
+  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+}
+.enterprise-card:hover {
+  border-color: var(--brand);
+  background: var(--blue-50);
+  text-decoration: none;
+}
+.enterprise-card strong { font-size: var(--text-sm); color: var(--text); }
+@media (max-width: 860px) {
+  .enterprise-grid { grid-template-columns: 1fr; }
+}
 
 .units { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
 .unit {

@@ -21,6 +21,12 @@ export default defineNuxtConfig({
       // Read-only China mirror switch. Overridden at runtime by
       // NUXT_PUBLIC_CN_READONLY_MODE so one build serves both deployments.
       cnReadonlyMode: process.env.NUXT_PUBLIC_CN_READONLY_MODE === 'true',
+      // Independent switch for the consulting showcase (/exchange); defaults
+      // on so mainland enterprise portals can display consulting scope without
+      // relaxing CN_READONLY_MODE.
+      showConsultingServices: process.env.NUXT_PUBLIC_SHOW_CONSULTING_SERVICES !== 'false',
+      // Mainland operating company name shown in the enterprise portal/footer.
+      siteOperator: process.env.NUXT_PUBLIC_SITE_OPERATOR || '',
       // Optional ICP filing number rendered in the footer once approved.
       icpNumber: process.env.NUXT_PUBLIC_ICP_NUMBER || '',
       // Optional cookie-free Cloudflare Web Analytics token for the main site.

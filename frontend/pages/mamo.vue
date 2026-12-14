@@ -2,7 +2,7 @@
 import { MAMO_ACCOUNT, MAMO_POSTS, MAMO_TOPICS, type MamoPost, type MamoTopic } from '~/data/mamo'
 
 const { $t } = useNuxtApp()
-const { cnReadonly } = useSiteMode()
+const { showConsulting } = useSiteMode()
 const { locale } = useLocale()
 
 // The logo lives in frontend/public/. The extension has to match what the file
@@ -187,8 +187,8 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </aside>
     </section>
 
-    <!-- Paid consulting services; main site only, see pages/exchange.vue. -->
-    <NuxtLink v-if="!cnReadonly" to="/exchange" class="card exchange-cta">
+    <!-- Paid consulting services; controlled independently via showConsulting. -->
+    <NuxtLink v-if="showConsulting" to="/exchange" class="card exchange-cta">
       <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
       <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、转专业与转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
       <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、转专业与转澳洲校区规划 ›' : 'Preference order, course mapping, credit assessment & appeals, internal transfer ›' }}</span>

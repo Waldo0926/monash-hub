@@ -4,13 +4,10 @@ import { MONASH_SYSTEMS } from '~/data/systems'
 const EVERY_CAMPUS_SYSTEMS = MONASH_SYSTEMS.filter(s => s.appliesTo !== 'malaysia')
 const MALAYSIA_SYSTEMS = MONASH_SYSTEMS.filter(s => s.appliesTo === 'malaysia')
 const sectionLinks = useSectionNavigation()
-const { cnReadonly, icpNumber } = useSiteMode()
+const { cnReadonly, siteOperator, icpNumber } = useSiteMode()
 const { locale } = useLocale()
 const { $t } = useNuxtApp()
-const route = useRoute()
-// The parents page has its own contact section and does not carry the
-// student disclaimer.
-const showDisclaimer = computed(() => route.path !== '/parents')
+const showDisclaimer = true
 
 // The account name is a link to /mamo, so the sentence is split around it.
 // The name stays in Chinese in every language because that is what people
@@ -38,6 +35,16 @@ const featuresHeading = computed(() => {
           </NuxtLink>
           <p class="tagline small">{{ $t('footer.about') }}</p>
           <p v-if="showDisclaimer" class="disclaimer small">{{ $t('footer.disclaimer') }}</p>
+          <p v-if="siteOperator" class="operator small">
+            <template v-if="locale === 'zh'">
+              运营主体：<NuxtLink to="/about">{{ siteOperator }}</NuxtLink>
+              · 业务咨询：<a href="mailto:XCTadmissions@outlook.com" class="mono">XCTadmissions@outlook.com</a>
+            </template>
+            <template v-else>
+              Operator: <NuxtLink to="/about">{{ siteOperator }}</NuxtLink>
+              · Enquiries: <a href="mailto:XCTadmissions@outlook.com" class="mono">XCTadmissions@outlook.com</a>
+            </template>
+          </p>
           <!-- Always here, for anyone who closed the hint at the top of the page.
                Not shown inside the installed app, where it has nothing to do. -->
           <ClientOnly>
@@ -135,6 +142,7 @@ const featuresHeading = computed(() => {
             rel="noopener external"
             target="_blank"
           >{{ locale === 'zh' ? 'Monash免费开源工具' : 'Monash Open-Source Tools' }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
+          <NuxtLink to="/about">{{ $t('nav.about') }}</NuxtLink>
           <NuxtLink to="/privacy">{{ $t('footer.privacy') }}</NuxtLink>
         </p>
       </div>
@@ -171,6 +179,7 @@ const featuresHeading = computed(() => {
 .footer .brand:hover { text-decoration: none; }
 .tagline { margin: var(--s2) 0 var(--s3); color: var(--footer-heading); }
 .disclaimer { margin: 0; max-width: 32em; line-height: 1.6; }
+.operator { margin: var(--s2) 0 0; max-width: 34em; line-height: 1.6; }
 .install { margin-top: var(--s3); color: var(--footer-heading); }
 .install summary {
   display: inline-flex;

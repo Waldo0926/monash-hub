@@ -4,8 +4,10 @@
  * planning service (frontend/data/exchangeService.ts). The service part is
  * labelled as paid and as not Monash's, every time it is shown.
  *
- * Main site only: the China read-only mirror answers /exchange with a 404 (see
- * middleware/cn-readonly.global.ts) and leaves it out of the sitemap.
+ * Controlled independently by `showConsultingServices` (via
+ * NUXT_PUBLIC_SHOW_CONSULTING_SERVICES) rather than CN_READONLY_MODE so the
+ * mainland enterprise portal can display consulting scope and pricing while
+ * keeping interactive/UGC safeguards active.
  */
 import { MAMO_ACCOUNT } from '~/data/mamo'
 import { EXCHANGE_EMAIL, EXCHANGE_SERVICE } from '~/data/exchangeService'
@@ -88,6 +90,17 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         <li v-for="item in c.included" :key="item">{{ item }}</li>
       </ul>
 
+      <h3>{{ c.processTitle }}</h3>
+      <ol class="process">
+        <li v-for="step in c.process" :key="step.step" class="process-step">
+          <span class="process-num mono">{{ step.step }}</span>
+          <div>
+            <h4>{{ step.title }}</h4>
+            <p class="small muted">{{ step.body }}</p>
+          </div>
+        </li>
+      </ol>
+
       <h3>{{ c.trackingTitle }}</h3>
       <p class="small">{{ c.tracking }}</p>
 
@@ -131,6 +144,9 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
             <span class="muted">{{ c.emailLabel }}</span>
             <a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
           </p>
+          <p class="about-link">
+            <NuxtLink to="/about">{{ c.aboutLink }}</NuxtLink>
+          </p>
         </div>
       </div>
       <span class="visually-hidden" aria-live="polite">{{ copied ? $t('mamo.copied') : '' }}</span>
@@ -163,6 +179,37 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 .packages th, .packages td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .packages thead th { color: var(--muted); font-weight: 600; }
 .included { padding-left: 1.2em; }
+.process {
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s3);
+}
+.process-step {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.process-num {
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--brand-700);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.process-step h4 { margin: 0 0 4px; font-size: var(--text-body); }
+.process-step p { margin: 0; line-height: 1.6; }
+.about-link { margin: var(--s2) 0 0; }
 .service-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

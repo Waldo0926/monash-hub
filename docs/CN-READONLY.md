@@ -4,13 +4,24 @@ The same code as monashhub.secureview.tech, run on the Tencent Cloud server in
 Guangzhou with `CN_READONLY_MODE=true`. It is also the API the 马莫百科 WeChat
 mini program reads (Waldo0926/monashhub-mini).
 
-## What is turned off
+## What is turned off and what stays on
 
 Sign-in, Google sign-in, the community, unit ratings, the Ask panel, profile
-pictures, notifications and the "search found nothing" report. The API answers
-those paths with 403 (`backend/app/main.py`) and the web app answers their pages
-with 404 (`frontend/middleware/cn-readonly.global.ts`). Units, degrees, guides,
-key dates, fees, the planner check and the WAM/GPA reference stay.
+pictures, notifications and the "search found nothing" report remain disabled:
+the API answers those paths with 403 (`backend/app/main.py`) and the web app
+answers their pages with 404 (`frontend/middleware/cn-readonly.global.ts`).
+Units, degrees, guides, key dates, fees, the planner check and the WAM/GPA
+reference stay.
+
+The consulting showcase (`/exchange`), mainland operating-entity portal
+(`/about`, `星创途（厦门）教育咨询有限公司`) and `/api/v1/public/consulting` are
+controlled independently from `CN_READONLY_MODE` via
+`NUXT_PUBLIC_SHOW_CONSULTING_SERVICES` (default `true`) and
+`NUXT_PUBLIC_SITE_OPERATOR`, so business scope, packages, pricing and process
+are displayed without relaxing any read-only isolation safeguards. Paid
+consulting enquiries, agreements and payments happen strictly through external
+channels; no online ordering, payment, contract signing or client application
+tracking is hosted on `mumguide.cn`.
 
 ## Files
 
@@ -28,7 +39,7 @@ key dates, fees, the planner check and the WAM/GPA reference stay.
 
 After GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (optional: `CN_APP_DIR`, default `/opt/monash-hub-cn`; `CN_SITE_URL=https://mumguide.cn` after ICP approval). Every merge to `main` deploys the overseas VPS and then packages the exact tested commit with `git archive`, uploads it over SSH to `/opt/monash-hub-cn` (preserving `.env.cn`, with no outbound GitHub access needed from Guangzhou), and runs `deployment/deploy-cn.sh --at <sha>`.
 
-Read-only public content endpoints `/api/v1/public/mamo` and `/api/v1/public/parents` are enabled in `CN_READONLY_MODE=true` so the WeChat Mini Program refreshes articles, rankings, entry scores and living costs without a binary resubmission.
+Read-only public content endpoints `/api/v1/public/mamo`, `/api/v1/public/parents`, `/api/v1/public/tools` and `/api/v1/public/consulting` are enabled in `CN_READONLY_MODE=true` so the WeChat Mini Program and mainland site share consistent articles, rankings, entry scores, living costs, operator info and consulting packages.
 
 ## Keeping it current
 
@@ -37,6 +48,7 @@ the main database, so it only changes when the sync runs:
 
 ```bash
 deployment/sync-cn-public-data.sh      # from a machine with ssh to both servers
+DST_PROXY_JUMP=j1900-main deployment/sync-cn-public-data.sh  # when reaching CN via jump host
 ```
 
 The sync copies a whitelist of public tables (units, degrees, official pages,
@@ -59,13 +71,15 @@ otherwise the mini program shows a different Handbook year from the website.
 和 monashhub.secureview.tech 是同一套代码，跑在腾讯云广州的服务器上，打开了
 `CN_READONLY_MODE=true`。马莫百科小程序（Waldo0926/monashhub-mini）读的也是这个站的接口
 
-## 关掉了什么
+## 关掉了什么与开放什么
 
-登录、Google 登录、社区、课程评价、提问面板、头像、通知和“搜不到”反馈。接口对这些路径返回403，网页返回404。课程、学位、官方指南、重要日期、学费、排课检查和 WAM/GPA 计算都保留
+登录、Google 登录、社区、课程评价、提问面板、头像、通知和“搜不到”反馈继续保持关闭。接口对这些路径返回 403，网页返回 404。课程、学位、官方指南、重要日期、学费、排课检查和 WAM/GPA 计算继续保留。
+
+企业门户信息页（`/about`，运营主体为星创途（厦门）教育咨询有限公司）与留学咨询业务展示（`/exchange`）通过独立开关 `NUXT_PUBLIC_SHOW_CONSULTING_SERVICES`（默认 `true`）及 `NUXT_PUBLIC_SITE_OPERATOR` 控制，无需关闭 `CN_READONLY_MODE`。收费咨询仅作内容展示，不开放站内下单、支付、签约或个人进度追踪，实际沟通与签约通过独立业务渠道办理。
 
 ## 怎么保持数据最新
 
-国内服务器不抓取任何页面，数据都是从海外数据库同步过来的，只有跑同步脚本时才会更新。每周 Handbook 和官网刷新之后跑一次；改了 FAQ 或翻译的部署之后也要跑，因为这些内容存在数据库里，只更新代码不会生效
+国内服务器不抓取任何页面，数据都是从海外数据库同步过来的，只有跑同步脚本时才会更新。每周 Handbook 和官网刷新之后跑一次；改了 FAQ 或翻译的部署之后也要跑，因为这些内容存在数据库里，只更新代码不会生效。若需经跳板机连广州主机，可设置 `DST_PROXY_JUMP=j1900-main`
 
 两边必须在同一个数据库迁移版本。脚本现在会先比对两边的 `alembic_version`，不一致就停下，所以先把同一个提交部署到两台服务器，再同步
 
@@ -75,4 +89,4 @@ otherwise the mini program shows a different Handbook year from the website.
 
 在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_APP_DIR`，默认`/opt/monash-hub-cn`；备案通过后再配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，工作流会在海外站部署通过后自动用`git archive`打包该提交并经SSH推送到`/opt/monash-hub-cn`（完整保留`.env.cn`，国内服务器无需直连GitHub），再执行`deployment/deploy-cn.sh`重建并验活。
 
-后端同时在只读模式下开放`/api/v1/public/mamo`与`/api/v1/public/parents`，供微信小程序实时拉取攻略目录与家长参考数据，更新文案无需重新提审小程序。
+后端同时在只读模式下开放`/api/v1/public/mamo`、`/api/v1/public/parents`、`/api/v1/public/tools`与`/api/v1/public/consulting`，供微信小程序与国内站同步攻略目录、家长参考、开源工具及运营主体/咨询展示文案，更新文案无需重新提审小程序。
