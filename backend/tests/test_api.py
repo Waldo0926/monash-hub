@@ -78,6 +78,15 @@ def test_unit_detail_carries_source_and_structure(client, loaded):
     assert body["source_url"].endswith("/2026/units/FIT2102")
     assert body["last_checked"] is not None
     assert {o["campus"] for o in body["offerings"]} == {"Clayton", "Malaysia"}
+    assert {g["role_key"] for g in body["contacts"]} == {"chief_examiner", "unit_coordinator"}
+    assert body["enrolment_rules"][0]["group"] == "Enrolment Rule"
+    assert body["special_notes"] == "Workshops begin in Week 1."
+    assert "https://example.org/supp" in body["handbook_statement"]
+    assert body["other_unit_costs"] == "Indicative textbook cost: $50."
+    assert body["study_level"] == "Undergraduate"
+    assert body["eftsl"] == "0.125"
+    assert body["assessments"][0]["hurdle_detail"] == "Must achieve 45% across projects."
+    assert body["assessments"][0]["offering_scope"] == "All offerings"
 
 
 def test_unknown_unit_is_a_404_not_an_empty_page(client, loaded):
@@ -242,6 +251,15 @@ def test_ask_offering_question_answers_the_campus_asked_about(client, loaded):
     body = client.post("/api/v1/ask", json={"query": "FIT2102 马来西亚开吗"}).json()
     assert body["answer_type"] == "handbook_offering"
     assert "Malaysia" in body["blocks"][0]["text"]
+
+
+def test_ask_contacts_question_answers_ce_and_uc(client, loaded):
+    body = client.post("/api/v1/ask", json={"query": "FIT2102 的 CE 和 UC 是谁"}).json()
+    assert body["answer_type"] == "handbook_contacts"
+    table = next(b for b in body["blocks"] if b["type"] == "table")
+    names = [row["name"] for row in table["rows"]]
+    assert any("Prof Synthetic Examiner" in n for n in names)
+    assert any("Dr Synthetic Coordinator" in n for n in names)
 
 
 def test_ask_subjective_question_does_not_invent_a_verdict(client, loaded):

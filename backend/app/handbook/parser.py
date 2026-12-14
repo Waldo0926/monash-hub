@@ -150,6 +150,7 @@ def _parse_offerings(raw: list[dict] | None) -> list[dict[str, Any]]:
 def _parse_assessments(raw: list[dict] | None) -> list[dict[str, Any]]:
     assessments = []
     for item in raw or []:
+        los = item.get("learning_outcomes")
         assessments.append(
             {
                 "number": _as_int(item.get("number")),
@@ -157,8 +158,9 @@ def _parse_assessments(raw: list[dict] | None) -> list[dict[str, Any]]:
                 "assessment_type": _plain(item.get("assessment_type"), "label", "value"),
                 "weight": (str(item.get("weight")).strip() or None) if item.get("weight") else None,
                 "hurdle": _plain(item.get("hurdle_type"), "label", "value"),
-                "description": html_to_text(item.get("description")),
-                "learning_outcomes": (item.get("learning_outcomes") or None),
+                "hurdle_detail": _keep_links(item.get("hurdle_supplementary_assessment")),
+                "description": _keep_links(item.get("description")),
+                "learning_outcomes": (str(los).strip() or None) if los else None,
                 "offering_scope": html_to_text(item.get("offerings_formatted")),
             }
         )
@@ -520,6 +522,121 @@ def _parse_learning_resources(raw: list[dict] | None) -> list[dict[str, Any]]:
     return groups
 
 
+def _parse_contacts(raw: list[dict] | None) -> list[dict[str, Any]]:
+    """``academic_contact_roles``: Chief Examiner, Unit Coordinator and related contacts."""
+    groups: list[dict[str, Any]] = []
+    for group in raw or []:
+        role_title = (group.get("role") or "").strip()
+        sortable: list[tuple[tuple[bool, int, str], dict[str, Any]]] = []
+        group_role_key: str | None = None
+        for item in group.get("contacts") or []:
+            if str(item.get("active", "true")).lower() == "false":
+                continue
+            name = (item.get("display_name") or "").strip()
+            if not name:
+                title = (item.get("contact_title") or "").strip()
+                raw_name = (item.get("contact_name") or "").strip()
+                name = " ".join(part for part in (title, raw_name) if part)
+            if not name:
+                name = _plain(item.get("user"), "value", "label") or ""
+            email = (item.get("contact_email") or "").strip() or None
+            phone = (item.get("contact_phone") or "").strip() or None
+            if not (name or email or phone):
+                continue
+
+            raw_url = (item.get("contact_url") or "").strip()
+            url = raw_url if raw_url.lower().startswith(("http://", "https://")) else None
+            role_key = _plain(item.get("contact_role"), "value")
+            if role_key and not group_role_key:
+                group_role_key = role_key
+            role_label = _plain(item.get("contact_role"), "label", "value")
+            all_offerings = str(item.get("applies_to_all_offerings", "false")).lower() == "true"
+
+            offering_codes: list[str] = []
+            for off in item.get("offerings") or []:
+                code = _plain(off, "value", "label")
+                if code and code not in offering_codes:
+                    offering_codes.append(code)
+
+            formatted = html_to_text(item.get("offerings_formatted_contact")) or ""
+            offering_labels: list[str] = []
+            for line in formatted.splitlines():
+                cleaned = line.lstrip("•").strip()
+                if not cleaned:
+                    continue
+                if all_offerings and cleaned.lower() == "applies to all offerings":
+                    continue
+                if cleaned not in offering_labels:
+                    offering_labels.append(cleaned)
+
+            order = _as_int(item.get("order"))
+            entry = {
+                "name": name or None,
+                "role_label": role_label,
+                "role_detail": (item.get("role_detail") or "").strip() or None,
+                "email": email,
+                "phone": phone,
+                "url": url,
+                "department": (item.get("contact_department") or "").strip() or None,
+                "organisation": (item.get("contact_organisation") or "").strip() or None,
+                "applies_to_all_offerings": all_offerings,
+                "offerings": offering_codes,
+                "offering_labels": offering_labels,
+            }
+            sortable.append(((order is None, order or 0, name or ""), entry))
+
+        if sortable:
+            sortable.sort(key=lambda pair: pair[0])
+            fallback_role = sortable[0][1]["role_label"] or "Contact"
+            resolved_role = role_title or fallback_role
+            if not group_role_key:
+                slug = re.sub(r"[^a-z0-9]+", "_", resolved_role.lower()).strip("_")
+                group_role_key = slug or None
+            groups.append({
+                "role": resolved_role,
+                "role_key": group_role_key,
+                "contacts": [entry for _, entry in sortable],
+            })
+    return groups
+
+
+def _parse_enrolment_rules(content: dict[str, Any]) -> list[dict[str, Any]]:
+    """Enrolment-rule prose groups (e.g. assumed knowledge, CP thresholds)."""
+    groups: list[dict[str, Any]] = []
+    for block in content.get("enrolment_rules_group") or []:
+        title = (block.get("rule_group") or "").strip() or "Enrolment Rule"
+        items: list[str] = []
+        for rule in block.get("rules") or []:
+            text = _keep_links(rule.get("description"))
+            if text and text not in items:
+                items.append(text)
+        if items:
+            groups.append({"group": title, "items": items})
+    if groups:
+        return groups
+
+    grouped: dict[str, list[str]] = {}
+    for rule in content.get("enrolment_rules") or []:
+        if not isinstance(rule, dict):
+            continue
+        title = _plain(rule.get("type"), "label", "value") or "Enrolment Rule"
+        text = _keep_links(rule.get("description"))
+        if text:
+            bucket = grouped.setdefault(title, [])
+            if text not in bucket:
+                bucket.append(text)
+    return [{"group": title, "items": items} for title, items in grouped.items() if items]
+
+
+def _parse_quota_info(content: dict[str, Any]) -> str | None:
+    parts: list[str] = []
+    for key in ("quota_rationale", "quota_enrolment_requirements"):
+        text = _keep_links(content.get(key))
+        if text and text not in parts:
+            parts.append(text)
+    return "\n\n".join(parts) or None
+
+
 def _yes_no(node: Any) -> bool | None:
     """A Handbook yes/no field. Anything else stays unknown rather than becoming "no"."""
     value = (_plain(node, "value", "label") or "").lower()
@@ -605,6 +722,21 @@ def parse_unit_page(html: str, source_url: str) -> dict[str, Any]:
         # student pays for the unit. It is published as "Band 2" or just "2".
         "sca_band": _band(content.get("highest_sca_band")),
         "study_abroad": _yes_no(content.get("study_abroad_unit")),
+        "contacts": _parse_contacts(content.get("academic_contact_roles")),
+        "contact_information": _keep_links(content.get("contact_information")),
+        "enrolment_rules": _parse_enrolment_rules(content),
+        "special_notes": _keep_links(content.get("special_note_to_students")),
+        "handbook_statement": _keep_links(content.get("handbook_statement")),
+        "attendance_requirements": _keep_links(content.get("attendance_requirements")),
+        "fieldwork": _keep_links(content.get("fieldwork")),
+        "other_unit_costs": _keep_links(content.get("other_unit_costs")),
+        "study_level": _plain(content.get("undergrad_postgrad_both"), "value", "label"),
+        "eftsl": (
+            (str(content.get("eftsl")).strip() or None)
+            if content.get("eftsl") is not None
+            else None
+        ),
+        "quota_info": _parse_quota_info(content),
     }
     # Keep source collection availability independently from the normalized
     # empty lists. A missing/null collection is not an explicit empty array.

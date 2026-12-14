@@ -72,6 +72,20 @@ class Unit(Base):
     # None when the Handbook does not say, which is not the same as "no".
     study_abroad: Mapped[bool | None] = mapped_column(Boolean)
 
+    # Academic contacts (Chief Examiner, Unit Coordinator, etc.), enrolment rules
+    # prose, notes, statements, workload/attendance notes, costs, and RHS attrs.
+    contacts: Mapped[list | None] = mapped_column(JSONB)
+    contact_information: Mapped[str | None] = mapped_column(Text)
+    enrolment_rules: Mapped[list | None] = mapped_column(JSONB)
+    special_notes: Mapped[str | None] = mapped_column(Text)
+    handbook_statement: Mapped[str | None] = mapped_column(Text)
+    attendance_requirements: Mapped[str | None] = mapped_column(Text)
+    fieldwork: Mapped[str | None] = mapped_column(Text)
+    other_unit_costs: Mapped[str | None] = mapped_column(Text)
+    study_level: Mapped[str | None] = mapped_column(String(64))
+    eftsl: Mapped[str | None] = mapped_column(String(32))
+    quota_info: Mapped[str | None] = mapped_column(Text)
+
     # Derived flags the Unit Search filters use. ``has_exam`` stays nullable on
     # purpose: "the Handbook does not list one" is not the same claim as "there
     # is no exam", and the UI must be able to tell them apart.
@@ -180,6 +194,7 @@ class UnitAssessment(Base):
     assessment_type: Mapped[str | None] = mapped_column(String(120), index=True)
     weight: Mapped[str | None] = mapped_column(String(64))
     hurdle: Mapped[str | None] = mapped_column(String(200))
+    hurdle_detail: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     learning_outcomes: Mapped[str | None] = mapped_column(String(120))
     offering_scope: Mapped[str | None] = mapped_column(Text)

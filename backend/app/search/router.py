@@ -335,12 +335,141 @@ def _outcomes_answer(unit: Unit) -> dict[str, Any]:
     }
 
 
+def _contacts_answer(unit: Unit, query: str) -> dict[str, Any]:
+    groups = unit.contacts or []
+    year = unit.academic_year
+    code = unit.unit_code
+    lowered = (query or "").lower()
+    focus = next(
+        (
+            campus
+            for campus, aliases in CAMPUS_ALIASES.items()
+            if any(alias in lowered for alias in aliases)
+        ),
+        None,
+    )
+
+    rows: list[dict[str, Any]] = []
+    for group in groups:
+        role = group.get("role") or "Contact"
+        for contact in group.get("contacts") or []:
+            details_parts = [
+                part
+                for part in (
+                    contact.get("email"),
+                    contact.get("phone"),
+                    contact.get("url"),
+                )
+                if part
+            ]
+            if contact.get("applies_to_all_offerings"):
+                offering_text = "All offerings"
+            else:
+                offering_text = ", ".join(
+                    contact.get("offering_labels")
+                    or contact.get("offerings")
+                    or ([contact["role_detail"]] if contact.get("role_detail") else [])
+                ) or None
+            haystack = " ".join(
+                filter(
+                    None,
+                    (
+                        contact.get("role_detail"),
+                        *(contact.get("offerings") or []),
+                        *(contact.get("offering_labels") or []),
+                    ),
+                )
+            ).lower()
+            matches_focus = bool(focus and focus.lower() in haystack)
+            name_val = contact.get("name") or contact.get("role_detail")
+            if contact.get("name") and contact.get("role_detail"):
+                name_val = f"{contact['name']} {contact['role_detail']}"
+            rows.append(
+                {
+                    "_match": matches_focus,
+                    "role": role,
+                    "name": name_val,
+                    "contact": " · ".join(details_parts) if details_parts else None,
+                    "offerings": offering_text,
+                }
+            )
+
+    if focus and any(r["_match"] for r in rows):
+        rows.sort(key=lambda r: not r["_match"])
+    clean_rows = [{k: v for k, v in r.items() if k != "_match"} for r in rows]
+
+    blocks: list[dict[str, Any]] = []
+    if clean_rows:
+        blocks.append(
+            _verdict(
+                "contacts.foundOne" if len(clean_rows) == 1 else "contacts.found",
+                (
+                    f"The {year} Handbook lists 1 contact for {code}."
+                    if len(clean_rows) == 1
+                    else f"The {year} Handbook lists {len(clean_rows)} contacts for {code}."
+                ),
+                code=code,
+                count=len(clean_rows),
+                year=year,
+            )
+        )
+        blocks.append(
+            {
+                "type": "table",
+                "columns": ["Role", "Name", "Contact", "Offerings"],
+                "column_keys": [
+                    "answer.col.role",
+                    "answer.col.name",
+                    "answer.col.contact",
+                    "answer.col.offerings",
+                ],
+                "keys": ["role", "name", "contact", "offerings"],
+                "terms": {"role": "contactRole"},
+                "rows": clean_rows,
+                "caption": None,
+            }
+        )
+    else:
+        blocks.append(
+            _verdict(
+                "contacts.none",
+                f"The {year} Handbook lists no Chief Examiner or Unit Coordinator for {code}.",
+                code=code,
+                year=year,
+            )
+        )
+
+    if unit.contact_information:
+        blocks.append(
+            {
+                "type": "text",
+                "title": "Contact notes",
+                "title_key": "answer.contacts.notes",
+                "text": unit.contact_information,
+            }
+        )
+
+    return {
+        "answer_type": "handbook_contacts",
+        **_title(
+            "contacts.title",
+            f"{code} · Contacts ({year} Handbook)",
+            code=code,
+            year=year,
+        ),
+        "blocks": blocks,
+        "caveat": MOODLE_CAVEAT,
+        "caveat_key": "answer.caveat.moodle",
+    }
+
+
 HANDBOOK_ANSWERS = {
     "assessment": lambda unit, query: _assessment_answer(unit),
     "requisite": lambda unit, query: _requisite_answer(unit),
     "offering": _offering_answer,
     "workload": lambda unit, query: _workload_answer(unit),
     "outcomes": lambda unit, query: _outcomes_answer(unit),
+    "contacts": _contacts_answer,
 }
 
 

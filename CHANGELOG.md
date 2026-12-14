@@ -2,6 +2,12 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: parse and display Chief Examiner, Unit Coordinator, and full Handbook unit fields
+
+- Extended `backend/app/handbook/parser.py`, `backend/app/models/handbook.py`, `backend/app/handbook/repository.py`, `backend/app/api/serializers.py`, and Alembic migration `f4c2a8b1d903` to ingest and expose previously uncaptured Handbook `subject` fields: `academic_contact_roles` (Chief Examiner / Unit Coordinator), `contact_information`, `enrolment_rules_group` / `enrolment_rules`, `special_note_to_students`, `handbook_statement`, `attendance_requirements`, `fieldwork`, `other_unit_costs`, `undergrad_postgrad_both`, `eftsl`, `quota_rationale` / `quota_enrolment_requirements`, and assessment `hurdle_supplementary_assessment` / `offering_scope`.
+- Added `"contacts"` ask-router intent and `_contacts_answer()` (`backend/app/search/keywords.py`, `backend/app/search/router.py`), expanded translation string extraction (`crawler/translate/run.py`) and glossary terms (`backend/app/knowledge/glossary.py`, `frontend/i18n/handbook-terms.ts`), and updated `frontend/pages/units/[code].vue` to display CE/UC contacts (with campus highlighting), enrolment rules prose, notes, handbook statements, assessment details, activity scopes, attendance/fieldwork, other unit costs, study level, EFTSL, quota info, and `areas_of_study` fallback.
+- 新增并展示Monash Handbook课程详情页此前缺失的字段：扩展解析器、数据库模型、迁移脚本与接口序列化，收录并显示主考官（CE）与课程协调人（UC）联系信息、其他联系说明、文字选课规则（`enrolment_rules`）、特别提示（`special_notes`）、补充考核政策声明（`handbook_statement`）、考核详情与门槛补充说明、教学活动适用范围、出勤与实地考察要求、其他课程费用、授课层次、EFTSL、名额限制说明与所属方向文本兜底，并在零AI问答路由中新增CE/UC查询支持。
+
 ## 2026-12-14: allow singular Chinese acronyms for plural English abbreviations
 
 - Updated `acceptable_reply()` in `crawler/translate/llm.py` (`_SOURCE_ABBREVIATION`) so English plural acronyms (`APIs`, `MCQs`, `EMQs`) match singular Chinese acronyms (`API`, `MCQ`, `EMQ`) without false rejections, while still blocking altered abbreviations (`LKM` -> `LLM`), with regression tests in `backend/tests/test_translate_engines.py`.

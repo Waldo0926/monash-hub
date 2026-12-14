@@ -58,7 +58,13 @@ PROGRESS_EVERY = 100
 
 def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
     """Every string on a unit page worth translating, longest job last."""
-    strings: list[str | None] = [unit.title, unit.level, unit.faculty, unit.school]
+    strings: list[str | None] = [
+        unit.title,
+        unit.level,
+        unit.faculty,
+        unit.school,
+        unit.study_level,
+    ]
 
     for offering in unit.offerings:
         strings += [offering.campus, offering.teaching_period, offering.attendance_mode]
@@ -79,12 +85,25 @@ def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
             unit.assessment_summary,
             unit.teaching_approach,
             unit.areas_of_study,
+            unit.contact_information,
+            unit.special_notes,
+            unit.handbook_statement,
+            unit.attendance_requirements,
+            unit.fieldwork,
+            unit.other_unit_costs,
+            unit.quota_info,
         ):
             strings += _paragraphs(field)
+        for group in unit.enrolment_rules or []:
+            strings.append(group.get("group"))
+            for item in group.get("items") or []:
+                strings += _paragraphs(item)
         for outcome in unit.learning_outcomes:
             strings += _paragraphs(outcome.description)
         for assessment in unit.assessments:
             strings += _paragraphs(assessment.description)
+            strings += _paragraphs(assessment.hurdle_detail)
+            strings.append(assessment.offering_scope)
         for group in unit.learning_resources or []:
             strings += [item for item in group.get("items") or [] if resource_prose(item)]
 
@@ -233,7 +252,7 @@ def translate_strings(translator: Translator, wanted: list[str],
 # Widest first. "fields=all+resources" is "fields=all" with the learning
 # resources added; it is a new name so units done before then are picked up
 # again (with their stored strings primed, so only the new ones go out).
-SCOPES = ("fields=all+resources", "fields=all", "fields=short")
+SCOPES = ("fields=all+full-handbook", "fields=all+resources", "fields=all", "fields=short")
 
 
 def store(db, *, locale: str, target_type: str, target_key: str,
