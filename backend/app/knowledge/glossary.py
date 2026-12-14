@@ -460,10 +460,25 @@ TERMS: dict[str, dict[str, str]] = {
         "ja": "学習成果",
         "ko": "학습 성과",
     },
+    "chief examiners": {
+        "zh": "课程负责人",
+        "ja": "科目責任者",
+        "ko": "과목 책임자",
+    },
     "chief examiner": {
         "zh": "课程负责人",
         "ja": "科目責任者",
         "ko": "과목 책임자",
+    },
+    "unit coordinators": {
+        "zh": "课程协调人",
+        "ja": "科目コーディネーター",
+        "ko": "과목 코디네이터",
+    },
+    "unit coordinator": {
+        "zh": "课程协调人",
+        "ja": "科目コーディネーター",
+        "ko": "과목 코디네이터",
     },
     "handbook": {
         "zh": "Handbook",
@@ -3276,6 +3291,11 @@ ENUMS: dict[str, dict[str, str]] = {
     },
     "Undergraduate": {"zh": "本科", "ja": "学部", "ko": "학부"},
     "Postgraduate": {"zh": "研究生", "ja": "大学院", "ko": "대학원"},
+    "Undergraduate and Postgraduate": {
+        "zh": "本科与研究生", "ja": "学部・大学院", "ko": "학부 및 대학원",
+    },
+    "Both": {"zh": "本科与研究生", "ja": "学部・大学院", "ko": "학부 및 대학원"},
+    "Enrolment Rule": {"zh": "选课规则", "ja": "履修規則", "ko": "수강 규정"},
 
     # --- AQF level of a degree --------------------------------------------------
     #

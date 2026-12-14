@@ -46,6 +46,8 @@ def test_extract_unit_codes(query, expected):
         ("is FIT2102 offered in Malaysia", "offering"),
         ("FIT2102 马来西亚开吗", "offering"),
         ("FIT2102 contact hours", "workload"),
+        ("who is the chief examiner for FIT2102", "contacts"),
+        ("FIT2102 CE 和 UC 是谁", "contacts"),
         ("how do I apply for special consideration", "official"),
         ("怎么申请 SC", "official"),
         ("what is my WAM", "official"),

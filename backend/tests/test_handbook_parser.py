@@ -254,3 +254,62 @@ def test_a_unit_that_says_nothing_stays_unknown(handbook_html):
     assert unit["sca_band"] is None
     # Not stated is not "no".
     assert unit["study_abroad"] is None
+    assert unit["contacts"] == []
+    assert unit["enrolment_rules"] == []
+    assert unit["special_notes"] is None
+    assert unit["handbook_statement"] is None
+    assert unit["attendance_requirements"] is None
+    assert unit["fieldwork"] is None
+    assert unit["other_unit_costs"] is None
+    assert unit["study_level"] is None
+    assert unit["eftsl"] is None
+    assert unit["quota_info"] is None
+
+
+def test_contacts_enrolment_rules_notes_costs_and_metadata(handbook_html):
+    unit = _parse(handbook_html, "FIT2102")
+
+    roles = {g["role_key"]: g for g in unit["contacts"]}
+    assert set(roles) == {"chief_examiner", "unit_coordinator"}
+    ce = roles["chief_examiner"]["contacts"][0]
+    assert ce["name"] == "Prof Synthetic Examiner"
+    assert ce["email"] == "ce@example.invalid"
+    assert ce["applies_to_all_offerings"] is True
+    assert ce["offering_labels"] == []
+
+    # Inactive coordinators are dropped.
+    uc_list = roles["unit_coordinator"]["contacts"]
+    assert len(uc_list) == 1
+    assert uc_list[0]["name"] == "Dr Synthetic Coordinator"
+    assert uc_list[0]["phone"] == "+60 3 5514 0000"
+    assert uc_list[0]["url"] == "https://example.org/staff/coord"
+    assert uc_list[0]["offerings"] == ["MY-S2"]
+    assert uc_list[0]["offering_labels"] == ["Semester 2, Malaysia, On-campus"]
+
+    assert "https://example.org/help" in (unit["contact_information"] or "")
+    assert unit["enrolment_rules"] == [
+        {
+            "group": "Enrolment Rule",
+            "items": [
+                "Assumed knowledge: discrete mathematics. Check course advice https://example.org/advice."
+            ],
+        }
+    ]
+    assert unit["special_notes"] == "Workshops begin in Week 1."
+    assert "https://example.org/supp" in (unit["handbook_statement"] or "")
+    assert unit["attendance_requirements"] == "In-person attendance required for workshops."
+    assert unit["fieldwork"] == "No external fieldwork required."
+    assert unit["other_unit_costs"] == "Indicative textbook cost: $50."
+    assert unit["study_level"] == "Undergraduate"
+    assert unit["eftsl"] == "0.125"
+    assert "https://example.org/quota" in (unit["quota_info"] or "")
+
+    first_assessment = unit["assessments"][0]
+    assert first_assessment["hurdle"] == "Threshold"
+    assert first_assessment["hurdle_detail"] == "Must achieve 45% across projects."
+    assert "https://example.org/rubric" in (first_assessment["description"] or "")
+    assert first_assessment["learning_outcomes"] == "1, 2"
+    assert first_assessment["offering_scope"] == "All offerings"
+
+    # Empty <p></p> hurdle detail is normalised to None.
+    assert unit["assessments"][1]["hurdle_detail"] is None

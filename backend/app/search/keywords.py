@@ -48,6 +48,13 @@ INTENT_KEYWORDS: dict[str, tuple[str, ...]] = {
         "learning outcome", "outcomes", "ulo", "学习成果", "学完能",
         "学習成果", "학습 성과", "학습성과",
     ),
+    "contacts": (
+        "chief examiner", "unit coordinator", "examiner", "coordinator",
+        "lecturer", "contacts", "contact", "email", "ce", "uc",
+        "课程负责人", "主考官", "协调人", "任课老师", "老师", "联系", "邮箱",
+        "科目責任者", "コーディネーター", "担当者", "連絡先",
+        "과목 책임자", "코디네이터", "담당 교수", "연락처",
+    ),
     "official": (
         "special consideration", "sc", "deferred", "wam", "gpa", "visa", "student visa",
         "i-kad", "ikad", "exchange", "abroad", "census", "fees", "enrolment", "enrollment",

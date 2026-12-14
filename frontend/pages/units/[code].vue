@@ -166,6 +166,73 @@ const offeringGroups = computed(() => {
   }))
 })
 
+// --- contacts ----------------------------------------------------------------
+
+const CONTACT_ROLE_RANK: Record<string, number> = {
+  chief_examiner: 0,
+  unit_coordinator: 1
+}
+
+function contactMatchesCampus(contact: any): boolean {
+  const target = campus.value.toLowerCase()
+  if (!target) return false
+  const haystack = [
+    contact.role_detail,
+    ...(contact.offerings || []),
+    ...(contact.offering_labels || [])
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+  return haystack.includes(target)
+}
+
+const contactGroups = computed(() => {
+  const raw = [...(unit.value?.contacts || [])]
+  raw.sort((a, b) => {
+    const rankA = CONTACT_ROLE_RANK[a.role_key || ''] ?? 99
+    const rankB = CONTACT_ROLE_RANK[b.role_key || ''] ?? 99
+    return rankA - rankB
+  })
+  return raw.map(group => ({
+    ...group,
+    contacts: [...(group.contacts || [])].sort(
+      (a, b) => Number(contactMatchesCampus(b)) - Number(contactMatchesCampus(a))
+    )
+  }))
+})
+
+function cleanScopeText(text: string | null | undefined): string {
+  const trimmed = (text || '').trim()
+  if (!trimmed || /^applies to all offerings$/i.test(trimmed)) return ''
+  return trimmed
+}
+
+function isDistinctDescription(row: any): boolean {
+  const desc = (row.description || '').trim()
+  if (!desc) return false
+  return desc.toLowerCase() !== String(row.name || '').trim().toLowerCase()
+}
+
+const hasWorkloadContent = computed(() => {
+  const u = unit.value
+  if (!u) return false
+  return Boolean(
+    u.workload_requirements ||
+    u.teaching_approach ||
+    u.activities?.length ||
+    u.attendance_requirements ||
+    u.fieldwork
+  )
+})
+
+const areaLines = computed(() =>
+  (unit.value?.areas_of_study || '')
+    .split(/\n+/)
+    .map((line: string) => line.trim())
+    .filter(Boolean)
+)
+
 // --- requisites ---------------------------------------------------------------
 
 const requisitesByType = computed(() => {
@@ -297,12 +364,15 @@ const sections = computed(() => {
   return [
     u.overview && { id: 'overview', label: $t('unit.overview') },
     { id: 'offerings', label: $t('unit.offerings') },
+    { id: 'contacts', label: $t('unit.contacts') },
     { id: 'assessment', label: $t('unit.assessment') },
     { id: 'requisites', label: $t('unit.requisites') },
+    u.special_notes && { id: 'notes', label: $t('unit.notes') },
     u.learning_outcomes?.length && { id: 'outcomes', label: $t('unit.outcomes') },
     { id: 'workload', label: $t('unit.workload') },
     u.learning_resources?.length && { id: 'resources', label: $t('unit.resources') },
-    u.areas?.length && { id: 'fits', label: $t('unit.whereItFits') },
+    u.other_unit_costs && { id: 'costs', label: $t('unit.otherCosts') },
+    (u.areas?.length || areaLines.value.length) && { id: 'fits', label: $t('unit.whereItFits') },
     !cnReadonly.value && { id: 'reviews', label: $t('reviews.title') },
     { id: 'faq', label: $t('unit.commonQuestions') },
     { id: 'details', label: $t('unit.moreDetails') },
@@ -503,6 +573,61 @@ useHead(() => ({
             <p v-else class="muted small">{{ $t('unit.noOfferingsPublished') }}</p>
           </section>
 
+          <section id="contacts" class="card section">
+            <SectionHead icon="contacts" :title="$t('unit.contacts')" />
+            <div v-if="contactGroups.length" class="contact-groups">
+              <div v-for="group in contactGroups" :key="group.role" class="contact-group">
+                <h3 class="side-label">{{ $term('contactRole', group.role) || group.role }}</h3>
+                <ul class="contact-list">
+                  <li
+                    v-for="(c, ci) in group.contacts"
+                    :key="`${group.role}-${ci}`"
+                    class="contact-card"
+                    :class="{ here: contactMatchesCampus(c) }"
+                  >
+                    <div class="contact-top">
+                      <span class="contact-name">{{ c.name || c.email || c.phone }}</span>
+                      <span v-if="c.role_detail" class="contact-detail muted">{{ c.role_detail }}</span>
+                    </div>
+                    <p v-if="c.department || c.organisation" class="tiny muted contact-org">
+                      {{ [c.department, c.organisation].filter(Boolean).join(' · ') }}
+                    </p>
+                    <div class="contact-links">
+                      <a v-if="c.email" :href="`mailto:${c.email}`" class="contact-link">{{ c.email }}</a>
+                      <a v-if="c.phone" :href="`tel:${c.phone}`" class="contact-link">{{ c.phone }}</a>
+                      <a
+                        v-if="c.url"
+                        :href="c.url"
+                        rel="noopener nofollow external"
+                        target="_blank"
+                        class="contact-link"
+                      >{{ c.url }} ↗</a>
+                    </div>
+                    <p v-if="c.applies_to_all_offerings" class="tiny muted contact-scope">
+                      {{ $t('unit.allOfferings') }}
+                    </p>
+                    <ul v-else-if="c.offering_labels?.length" class="contact-scopes tiny muted">
+                      <li v-for="(label, li) in c.offering_labels" :key="li">{{ label }}</li>
+                    </ul>
+                    <p v-else-if="c.offerings?.length" class="tiny muted contact-scope mono">
+                      {{ c.offerings.join(', ') }}
+                    </p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <p v-else-if="!unit.contact_information" class="muted small">{{ $t('unit.noContactsPublished') }}</p>
+            <div v-if="unit.contact_information" class="extra-note">
+              <h3 v-if="contactGroups.length" class="side-label">{{ $t('unit.contactNotes') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.contact_information)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
+          </section>
+
           <section id="assessment" class="card section">
             <SectionHead icon="assessment" :title="$t('unit.assessment')" />
             <p class="verdict small">
@@ -528,6 +653,21 @@ useHead(() => ({
                     <p class="assess-meta">
                       <span v-if="row.type">{{ $term('assessmentType', row.type) }}</span>
                       <span v-if="row.hurdle" class="hurdle">{{ $term('hurdle', row.hurdle) }}</span>
+                      <span v-if="row.learning_outcomes">{{ $t('unit.learningOutcomesShort') }}: {{ row.learning_outcomes }}</span>
+                      <span v-if="cleanScopeText(row.offering_scope)">{{ cleanScopeText(row.offering_scope) }}</span>
+                    </p>
+                    <p v-if="isDistinctDescription(row)" class="assess-desc small pre link-prose">
+                      <template v-for="(part, pi) in linkify(row.description)" :key="pi">
+                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                        <template v-else>{{ part.text }}</template>
+                      </template>
+                    </p>
+                    <p v-if="row.hurdle_detail" class="assess-hurdle-detail tiny pre link-prose">
+                      <strong>{{ $t('unit.hurdleDetail') }}: </strong>
+                      <template v-for="(part, pi) in linkify(row.hurdle_detail)" :key="pi">
+                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                        <template v-else>{{ part.text }}</template>
+                      </template>
                     </p>
                   </div>
                   <span class="assess-weight">{{ row.weightNumber ? `${row.weightNumber}%` : '' }}</span>
@@ -536,6 +676,15 @@ useHead(() => ({
             </template>
             <p v-if="unit.assessment_summary" class="small pre muted">{{ unit.assessment_summary }}</p>
             <p v-if="unit.assessment_static_text" class="tiny muted pre">{{ unit.assessment_static_text }}</p>
+            <div v-if="unit.handbook_statement" class="statement">
+              <h3 class="side-label">{{ $t('unit.handbookStatement') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.handbook_statement)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
           </section>
 
           <section id="requisites" class="card section">
@@ -564,6 +713,30 @@ useHead(() => ({
                 <UnitUnlocks :code="unit.unit_code" :year="unit.academic_year" :campus="campus" />
               </div>
             </div>
+            <div v-if="unit.enrolment_rules?.length" class="enrol-rules">
+              <h3 class="side-label">{{ $t('unit.enrolmentRules') }}</h3>
+              <div v-for="(ruleGroup, rgi) in unit.enrolment_rules" :key="rgi" class="enrol-rule-group">
+                <p v-if="ruleGroup.group && unit.enrolment_rules.length > 1" class="tiny muted enrol-rule-title">{{ ruleGroup.group }}</p>
+                <ul class="res-list measure">
+                  <li v-for="(item, ri) in ruleGroup.items" :key="ri" class="pre link-prose">
+                    <template v-for="(part, pi) in linkify(item)" :key="pi">
+                      <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                      <template v-else>{{ part.text }}</template>
+                    </template>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section v-if="unit.special_notes" id="notes" class="card section">
+            <SectionHead icon="notes" :title="$t('unit.notes')" />
+            <p class="small pre measure link-prose">
+              <template v-for="(part, pi) in linkify(unit.special_notes)" :key="pi">
+                <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </p>
           </section>
 
           <section v-if="unit.learning_outcomes.length" id="outcomes" class="card section">
@@ -585,11 +758,30 @@ useHead(() => ({
               <div v-for="(activity, i) in unit.activities" :key="i" class="tile">
                 <span class="tile-label">{{ $term('activityType', activity.activity_type) }}</span>
                 <span class="tile-value">{{ $term('duration', activity.name) || $t('unit.notStated') }}</span>
+                <span v-if="cleanScopeText(activity.description)" class="tile-note pre">{{ cleanScopeText(activity.description) }}</span>
               </div>
             </div>
             <p v-if="unit.teaching_approach" class="pre small measure">{{ unit.teaching_approach }}</p>
             <p v-if="unit.workload_requirements" class="pre muted small measure">{{ unit.workload_requirements }}</p>
-            <p v-if="!unit.workload_requirements && !unit.activities.length" class="muted small">
+            <div v-if="unit.attendance_requirements" class="extra-note">
+              <h3 class="side-label">{{ $t('unit.attendanceRequirements') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.attendance_requirements)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
+            <div v-if="unit.fieldwork" class="extra-note">
+              <h3 class="side-label">{{ $t('unit.fieldwork') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.fieldwork)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
+            <p v-if="!hasWorkloadContent" class="muted small">
               {{ $t('unit.noWorkload') }}
             </p>
           </section>
@@ -610,24 +802,42 @@ useHead(() => ({
             <p class="tiny muted">{{ $t('unit.resourcesNote') }}</p>
           </section>
 
-          <section v-if="unit.areas?.length" id="fits" class="card section">
+          <section v-if="unit.other_unit_costs" id="costs" class="card section">
+            <SectionHead icon="costs" :title="$t('unit.otherCosts')" />
+            <p class="small pre measure link-prose">
+              <template v-for="(part, pi) in linkify(unit.other_unit_costs)" :key="pi">
+                <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </p>
+          </section>
+
+          <section v-if="unit.areas?.length || areaLines.length" id="fits" class="card section">
             <SectionHead icon="fits" :title="$t('unit.whereItFits')" />
-            <p class="small">{{ $t(unit.areas.length === 1 ? 'unit.fitsIntroOne' : 'unit.fitsIntro', { code: unit.unit_code, count: unit.areas.length, year: unit.academic_year }) }}</p>
-            <div class="fits">
-              <NuxtLink
-                v-for="area in unit.areas"
-                :key="area.aos_code"
-                class="fit"
-                :to="`/courses/aos/${area.aos_code}?year=${unit.academic_year}`"
-              >
-                <span class="fit-top">
-                  <span class="mono fit-code">{{ area.aos_code }}</span>
-                  <span v-if="area.aos_type" class="fit-type">{{ area.aos_type }}</span>
-                </span>
-                <span class="fit-title">{{ area.title }}</span>
-                <span v-if="area.parts.length" class="fit-parts">{{ joinList(area.parts, locale) }}</span>
-              </NuxtLink>
-            </div>
+            <template v-if="unit.areas?.length">
+              <p class="small">{{ $t(unit.areas.length === 1 ? 'unit.fitsIntroOne' : 'unit.fitsIntro', { code: unit.unit_code, count: unit.areas.length, year: unit.academic_year }) }}</p>
+              <div class="fits">
+                <NuxtLink
+                  v-for="area in unit.areas"
+                  :key="area.aos_code"
+                  class="fit"
+                  :to="`/courses/aos/${area.aos_code}?year=${unit.academic_year}`"
+                >
+                  <span class="fit-top">
+                    <span class="mono fit-code">{{ area.aos_code }}</span>
+                    <span v-if="area.aos_type" class="fit-type">{{ area.aos_type }}</span>
+                  </span>
+                  <span class="fit-title">{{ area.title }}</span>
+                  <span v-if="area.parts.length" class="fit-parts">{{ joinList(area.parts, locale) }}</span>
+                </NuxtLink>
+              </div>
+            </template>
+            <template v-else>
+              <p class="tiny muted">{{ $t('unit.areasListed') }}</p>
+              <ul class="res-list measure">
+                <li v-for="(line, li) in areaLines" :key="li">{{ line }}</li>
+              </ul>
+            </template>
           </section>
 
           <UnitReviews v-if="!cnReadonly" :code="unit.unit_code" :campus="campus" @changed="refreshRatings" />
@@ -647,6 +857,8 @@ useHead(() => ({
             <dl class="details">
               <div v-if="unit.credit_points"><dt>{{ $t('unit.factCredit') }}</dt><dd>{{ unit.credit_points }}</dd></div>
               <div v-if="unit.level"><dt>{{ $t('unit.factLevel') }}</dt><dd>{{ $term('level', unit.level) }}</dd></div>
+              <div v-if="unit.study_level"><dt>{{ $t('unit.studyLevel') }}</dt><dd>{{ unit.study_level }}</dd></div>
+              <div v-if="unit.eftsl"><dt>{{ $t('unit.eftsl') }}</dt><dd>{{ unit.eftsl }}</dd></div>
               <div v-if="unit.faculty"><dt>{{ $t('unit.faculty') }}</dt><dd>{{ $term('faculty', unit.faculty) }}</dd></div>
               <div v-if="unit.school"><dt>{{ $t('unit.school') }}</dt><dd>{{ unit.school }}</dd></div>
               <div v-if="unit.sca_band"><dt>{{ $t('unit.scaBand') }}</dt><dd>{{ $t('unit.band', { band: unit.sca_band }) }}</dd></div>
@@ -654,6 +866,15 @@ useHead(() => ({
                 <dt>{{ $t('unit.studyAbroad') }}</dt>
                 <dd>
                   {{ unit.study_abroad === true ? $t('unit.available') : unit.study_abroad === false ? $t('unit.notAvailable') : $t('unit.notStated') }}
+                </dd>
+              </div>
+              <div v-if="unit.quota_info" class="details-full">
+                <dt>{{ $t('unit.quotaInfo') }}</dt>
+                <dd class="pre link-prose">
+                  <template v-for="(part, pi) in linkify(unit.quota_info)" :key="pi">
+                    <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                    <template v-else>{{ part.text }}</template>
+                  </template>
                 </dd>
               </div>
               <div v-if="unit.handbook_version"><dt>{{ $t('unit.version') }}</dt><dd>{{ unit.handbook_version }}</dd></div>
@@ -841,6 +1062,24 @@ useHead(() => ({
 .offer-table { border-bottom: 1px solid var(--border); }
 .offer-table tr.here td { background: var(--blue-50); }
 
+/* Contacts ------------------------------------------------------------------------ */
+.contact-groups { display: grid; gap: var(--s4); }
+.contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.contact-card {
+  padding: var(--s3) var(--s4); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  display: grid; gap: var(--s1);
+}
+.contact-card.here { background: var(--blue-50); border-color: var(--blue-100); }
+.contact-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
+.contact-name { font-weight: 600; }
+.contact-detail { font-size: 0.88rem; }
+.contact-org, .contact-scope { margin: 0; }
+.contact-links { display: flex; flex-wrap: wrap; gap: var(--s3); font-size: 0.9rem; }
+.contact-link { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
+.contact-scopes { margin: var(--s1) 0 0; padding-left: var(--s4); }
+.extra-note { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--border); }
+.link-prose a { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
+
 /* Assessment ---------------------------------------------------------------------- */
 .verdict {
   padding: var(--s3) var(--s4);
@@ -862,11 +1101,23 @@ useHead(() => ({
 .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; border: 1.5px solid var(--border-strong); }
 .assess-name { margin: 0; font-weight: 500; }
 .assess-meta { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; font-size: 0.82rem; color: var(--muted); }
+.assess-desc { margin: var(--s2) 0 0; color: var(--muted); }
+.assess-hurdle-detail {
+  margin: var(--s2) 0 0; padding: var(--s2) var(--s3); border-radius: var(--radius-sm);
+  background: var(--warning-bg); color: var(--warning);
+}
 .hurdle { padding: 0 8px; border-radius: 4px; background: var(--warning-bg); color: var(--warning); font-weight: 600; }
 .assess-weight { font-weight: 600; font-variant-numeric: tabular-nums; }
+.statement {
+  margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
 
 /* Requisites ---------------------------------------------------------------------- */
 .before-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+.enrol-rules { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.enrol-rule-group + .enrol-rule-group { margin-top: var(--s3); }
+.enrol-rule-title { margin: 0 0 var(--s2); font-weight: 600; }
 .req + .req { margin-top: var(--s5); }
 .req-type { text-transform: capitalize; }
 .req-hint { margin: 0 0 var(--s2); }
@@ -883,6 +1134,7 @@ useHead(() => ({
 .tile--strong { background: var(--blue-50); border-color: transparent; }
 .tile-label { font-size: 0.78rem; color: var(--muted); }
 .tile-value { font-weight: 600; }
+.tile-note { font-size: 0.78rem; color: var(--muted); max-width: 28ch; }
 
 /* Resources, fits, FAQ, details ---------------------------------------------------- */
 .res-group + .res-group { margin-top: var(--s4); }
@@ -909,6 +1161,8 @@ useHead(() => ({
 }
 .details dt { color: var(--muted); }
 .details dd { margin: 0; text-align: right; font-weight: 500; }
+.details .details-full { grid-column: 1 / -1; flex-direction: column; gap: var(--s1); }
+.details .details-full dd { text-align: left; font-weight: 400; }
 .years { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
 
 /* Ask, community ------------------------------------------------------------------- */

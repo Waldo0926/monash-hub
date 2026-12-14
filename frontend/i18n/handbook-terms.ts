@@ -47,6 +47,7 @@ export type TermKind =
   | 'connector'
   | 'activityType'
   | 'duration'
+  | 'contactRole'
 
 type Dictionary = Record<string, string>
 
@@ -211,6 +212,13 @@ const zhActivityType: Dictionary = {
   'Studio activities': '工作室课',
   'Practical activities': '实操活动',
   'Assessments': '考核'
+}
+
+const zhContactRole: Dictionary = {
+  'Chief Examiner(s)': '主考官（CE）',
+  'Chief Examiner': '主考官（CE）',
+  'Unit Coordinator(s)': '课程协调人（UC）',
+  'Unit Coordinator': '课程协调人（UC）'
 }
 
 // --- Japanese and Korean ----------------------------------------------------
@@ -505,7 +513,8 @@ const ZH: Record<TermKind, Dictionary> = {
   requisiteType: zhRequisiteType,
   connector: zhConnector,
   activityType: zhActivityType,
-  duration: {}
+  duration: {},
+  contactRole: zhContactRole
 }
 
 const JA: Record<TermKind, Dictionary> = {
@@ -519,7 +528,13 @@ const JA: Record<TermKind, Dictionary> = {
   requisiteType: jaRequisiteType,
   connector: { AND: 'かつ', OR: 'または' },
   activityType: jaActivityType,
-  duration: {}
+  duration: {},
+  contactRole: {
+    'Chief Examiner(s)': '科目責任者（CE）',
+    'Chief Examiner': '科目責任者（CE）',
+    'Unit Coordinator(s)': '科目コーディネーター（UC）',
+    'Unit Coordinator': '科目コーディネーター（UC）'
+  }
 }
 
 const KO: Record<TermKind, Dictionary> = {
@@ -533,7 +548,13 @@ const KO: Record<TermKind, Dictionary> = {
   requisiteType: koRequisiteType,
   connector: { AND: '그리고', OR: '또는' },
   activityType: koActivityType,
-  duration: {}
+  duration: {},
+  contactRole: {
+    'Chief Examiner(s)': '과목 책임자(CE)',
+    'Chief Examiner': '과목 책임자(CE)',
+    'Unit Coordinator(s)': '과목 코디네이터(UC)',
+    'Unit Coordinator': '과목 코디네이터(UC)'
+  }
 }
 
 type Translated = Exclude<LocaleCode, 'en'>

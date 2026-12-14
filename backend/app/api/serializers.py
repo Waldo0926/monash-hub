@@ -169,6 +169,20 @@ def _resource(item: str, tr: Translation) -> str:
     return translated
 
 
+def _translated_links(
+    text: str | None, tr: Translation, *, field: str | None = None
+) -> str | None:
+    """Translate prose containing http(s) links, keeping source if links dropped."""
+    if not text:
+        return text
+    translated = tr.field(field, text) if field else tr.string(text)
+    if not translated or translated == text:
+        return text
+    if _links(text) - _links(translated):
+        return text
+    return translated
+
+
 def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
     return {
         **unit_brief(unit, tr),
@@ -192,6 +206,31 @@ def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
         ],
         "sca_band": unit.sca_band,
         "study_abroad": unit.study_abroad,
+        "contacts": unit.contacts or [],
+        "contact_information": _translated_links(
+            unit.contact_information, tr, field="contact_information"
+        ),
+        "enrolment_rules": [
+            {
+                "group": tr.value(group.get("group")) if group.get("group") else None,
+                "items": [_translated_links(item, tr) for item in group.get("items") or []],
+            }
+            for group in unit.enrolment_rules or []
+        ],
+        "special_notes": _translated_links(unit.special_notes, tr, field="special_notes"),
+        "handbook_statement": _translated_links(
+            unit.handbook_statement, tr, field="handbook_statement"
+        ),
+        "attendance_requirements": _translated_links(
+            unit.attendance_requirements, tr, field="attendance_requirements"
+        ),
+        "fieldwork": _translated_links(unit.fieldwork, tr, field="fieldwork"),
+        "other_unit_costs": _translated_links(
+            unit.other_unit_costs, tr, field="other_unit_costs"
+        ),
+        "study_level": tr.value(unit.study_level),
+        "eftsl": unit.eftsl,
+        "quota_info": _translated_links(unit.quota_info, tr, field="quota_info"),
         "translation": tr.meta(),
         "handbook_version": unit.handbook_version,
         "assessments": [
@@ -201,8 +240,10 @@ def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
                 "type": a.assessment_type,
                 "weight": a.weight,
                 "hurdle": a.hurdle,
+                "hurdle_detail": _translated_links(a.hurdle_detail, tr),
                 "description": tr.field("assessment_description", a.description),
                 "learning_outcomes": a.learning_outcomes,
+                "offering_scope": tr.string(a.offering_scope),
             }
             for a in unit.assessments
         ],
