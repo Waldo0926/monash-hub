@@ -507,6 +507,7 @@ useHead(() => ({
             <LastChecked :value="unit.last_checked" />
             <YearPicker
               v-if="(unit.available_years || []).length > 1"
+              inline
               :model-value="unit.academic_year"
               :years="unit.available_years"
               @update:model-value="pickYear"
@@ -999,7 +1000,7 @@ useHead(() => ({
   background: var(--warning-bg); color: var(--warning);
 }
 .mb { margin-bottom: var(--s5); }
-.measure { max-width: var(--measure); }
+.measure { max-width: none; }
 
 /* Header ---------------------------------------------------------------------- */
 .head { padding: var(--s5); margin-bottom: var(--s5); }
@@ -1021,7 +1022,7 @@ useHead(() => ({
 .fact-warn { color: var(--warning); }
 .fact-muted { color: var(--muted); font-weight: 500 !important; }
 .head-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
-.head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
+.head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; }
 .chip { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-2); font-size: 0.78rem; }
 /* The student rating sits with the chips but is told apart from the Handbook
@@ -1041,6 +1042,7 @@ useHead(() => ({
    the table where it belongs. */
 .body > * { min-width: 0; }
 .section { padding: var(--s5); }
+section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
 .pre { white-space: pre-line; }
 .side-label {
   font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
@@ -1126,22 +1128,22 @@ useHead(() => ({
 .outcomes li + li { margin-top: var(--s2); }
 
 /* Workload ---------------------------------------------------------------------- */
-.tiles { display: flex; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s4); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); margin-bottom: var(--s4); }
 .tile {
-  display: grid; gap: 2px; padding: var(--s3) var(--s4); min-width: 140px;
+  display: grid; gap: 2px; padding: var(--s3) var(--s4); align-content: start;
   border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
 .tile--strong { background: var(--blue-50); border-color: transparent; }
 .tile-label { font-size: 0.78rem; color: var(--muted); }
 .tile-value { font-weight: 600; }
-.tile-note { font-size: 0.78rem; color: var(--muted); max-width: 28ch; }
+.tile-note { font-size: 0.78rem; color: var(--muted); }
 
 /* Resources, fits, FAQ, details ---------------------------------------------------- */
 .res-group + .res-group { margin-top: var(--s4); }
 .res-list { margin: 0 0 var(--s3); padding-left: var(--s5); }
 .res-list li + li { margin-top: var(--s2); }
 .res-list a { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
-.fits { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s3); }
+.fits { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s3); }
 .fit {
   display: grid; gap: var(--s1); padding: var(--s3) var(--s4); color: var(--text);
   border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -1166,7 +1168,7 @@ useHead(() => ({
 .years { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
 
 /* Ask, community ------------------------------------------------------------------- */
-.next-tools p { margin: 0 0 var(--s4); max-width: var(--measure); }
+.next-tools p { margin: 0 0 var(--s4); }
 .tool-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .suggestions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
 .chip-btn {
@@ -1183,7 +1185,11 @@ useHead(() => ({
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); }
 
 /* Contents ------------------------------------------------------------------------- */
-.side { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s4); }
+.side {
+  position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s4);
+  max-height: calc(100vh - var(--header-h) - var(--s6) - 64px);
+  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+}
 .toc { display: grid; border-left: 1px solid var(--border); }
 .toc-title {
   font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
@@ -1201,7 +1207,7 @@ useHead(() => ({
 }
 @media (max-width: 900px) {
   .body { grid-template-columns: 1fr; }
-  .side { position: static; }
+  .side { position: static; max-height: none; overflow: visible; padding-right: 0; }
   .toc { display: none; }
   .before-after, .faq, .details { grid-template-columns: 1fr; gap: var(--s5); }
   .details { gap: 0; }

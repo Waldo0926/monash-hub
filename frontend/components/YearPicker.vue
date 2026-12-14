@@ -6,14 +6,14 @@
  * only the years that list this code on a detail page, so the picker never
  * offers a year that would answer "not found".
  */
-const props = defineProps<{ years: number[]; modelValue: number | null | undefined }>()
+const props = defineProps<{ years: number[]; modelValue: number | null | undefined; inline?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 
 const options = computed(() => [...new Set(props.years)].sort((a, b) => b - a))
 </script>
 
 <template>
-  <label v-if="options.length" class="year-picker">
+  <label v-if="options.length" class="year-picker" :class="{ 'year-picker--inline': inline }">
     <span class="tiny muted">{{ $t('handbook.year') }}</span>
     <select
       class="field"
@@ -27,4 +27,7 @@ const options = computed(() => [...new Set(props.years)].sort((a, b) => b - a))
 
 <style scoped>
 .year-picker { display: inline-flex; flex-direction: column; gap: var(--s1); min-width: 7rem; }
+.year-picker--inline { flex-direction: row; align-items: center; gap: var(--s2); min-width: 0; }
+.year-picker--inline span { white-space: nowrap; }
+.year-picker--inline .field { width: auto; min-height: 34px; padding: 4px var(--s3); font-size: var(--text-sm); }
 </style>

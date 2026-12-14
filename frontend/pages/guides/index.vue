@@ -105,14 +105,16 @@ useSeoMeta({
     <ErrorState v-if="error" :error="error" :on-retry="refresh" />
     <Skeleton v-else-if="pending && !shown" :lines="8" />
     <template v-else-if="shown">
-      <div v-if="shown.results.length" class="grid">
-        <GuideCard v-for="page in shown.results" :key="page.slug" :page="page" :show-source-badge="false" />
-      </div>
-      <div v-if="shown.results.length < shown.total" class="more">
-        <button class="btn" :disabled="pending" @click="limit = Math.min(limit + PAGE, 500)">
-          {{ $t('guides.more', { shown: shown.results.length, total: shown.total }) }}
-        </button>
-      </div>
+      <template v-if="shown.results.length">
+        <div class="grid">
+          <GuideCard v-for="page in shown.results" :key="page.slug" :page="page" :show-source-badge="false" />
+        </div>
+        <div v-if="shown.results.length < shown.total" class="more">
+          <button class="btn" :disabled="pending" @click="limit = Math.min(limit + PAGE, 500)">
+            {{ $t('guides.more', { shown: shown.results.length, total: shown.total }) }}
+          </button>
+        </div>
+      </template>
       <EmptyState v-else :title="$t('guides.empty')" :hint="$t('guides.emptyHint')">
         <template v-if="cnReadonly">
           <button

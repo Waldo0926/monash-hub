@@ -1604,7 +1604,11 @@ select.ctl-input::picker-icon { display: none; }
 
 /* --- side panel ----------------------------------------------------------------- */
 
-.side { display: grid; gap: var(--s3); position: sticky; top: calc(var(--header-h) + var(--s3)); }
+.side {
+  display: grid; gap: var(--s3); position: sticky; top: calc(var(--header-h) + var(--s3));
+  max-height: calc(100vh - var(--header-h) - var(--s5) - 64px);
+  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+}
 .panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
   padding: var(--s4) var(--s5); box-shadow: var(--shadow-sm);
@@ -1660,7 +1664,7 @@ button.part-line:hover, button.part-line:focus-visible { background: var(--tone-
 
 @media (max-width: 1180px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .side { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .panel--quiet { grid-column: 1 / -1; }
 }
 
@@ -1716,6 +1720,6 @@ button.part-line:hover, button.part-line:focus-visible { background: var(--tone-
   .year-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .ucard, .ucard::before, .ucard-part, .part-fill, .part-tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .ucard { min-height: 0; break-inside: avoid; }
-  .side { position: static; grid-template-columns: 1fr 2fr; break-inside: avoid; }
+  .side { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: 1fr 2fr; break-inside: avoid; }
 }
 </style>
