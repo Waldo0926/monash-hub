@@ -189,9 +189,12 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 
     <!-- Paid consulting services; controlled independently via showConsulting. -->
     <NuxtLink v-if="showConsulting" to="/exchange" class="card exchange-cta">
-      <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
-      <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、转专业与转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
-      <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、转专业与转澳洲校区规划 ›' : 'Preference order, course mapping, credit assessment & appeals, internal transfer ›' }}</span>
+      <div class="exchange-cta-copy">
+        <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
+        <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、转专业与转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
+        <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、转专业与转澳洲校区规划' : 'Preference order, course mapping, credit assessment & appeals, internal transfer' }}</span>
+      </div>
+      <span class="exchange-cta-action small">{{ locale === 'zh' ? '查看套餐与流程 →' : 'View packages & process →' }}</span>
     </NuxtLink>
 
     <section class="block os-tools" aria-labelledby="os-tools-heading">
@@ -323,7 +326,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 </template>
 
 <style scoped>
-.mamo { max-width: 1040px; padding-bottom: var(--s7); }
+.mamo { padding-bottom: var(--s7); }
 
 /* --- hero ---------------------------------------------------------------- */
 .hero {
@@ -479,7 +482,7 @@ a.featured:hover { text-decoration: none; border-color: var(--border-strong); bo
 /* --- post grid ----------------------------------------------------------- */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--s4);
   margin: 0;
   padding: 0;
@@ -554,20 +557,26 @@ a.post:hover { text-decoration: none; border-color: var(--border-strong); box-sh
 
 .exchange-cta {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
   padding: var(--s4) var(--s5);
   margin: var(--s5) 0;
+  background: linear-gradient(135deg, var(--surface), var(--blue-50));
+  border-color: var(--blue-100);
   color: var(--text);
+  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
 }
-.exchange-cta:hover { text-decoration: none; border-color: var(--blue); }
+.exchange-cta-copy { display: flex; flex-direction: column; gap: 3px; }
+.exchange-cta-action { flex: none; color: var(--brand-700); font-weight: 600; white-space: nowrap; }
+.exchange-cta:hover { text-decoration: none; border-color: var(--brand); box-shadow: var(--shadow-sm); }
 
 .os-tools { margin-top: var(--s6); }
 .os-tools-sub { margin: var(--s1) 0 0; }
 .os-tools-all { color: var(--brand); font-weight: 600; white-space: nowrap; }
 .os-tools-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--s4);
   margin: 0;
   padding: 0;
@@ -596,7 +605,11 @@ a.post:hover { text-decoration: none; border-color: var(--border-strong); box-sh
 }
 .os-tool-top strong { font-size: 1rem; color: var(--text); }
 .os-tool-desc { margin: 0; line-height: 1.55; }
+@media (max-width: 1040px) {
+  .os-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 680px) {
+  .exchange-cta { flex-direction: column; align-items: flex-start; }
   .os-tools-grid { grid-template-columns: 1fr; }
 }
 </style>

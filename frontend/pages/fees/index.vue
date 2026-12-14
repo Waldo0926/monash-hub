@@ -174,7 +174,7 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+.page { max-width: var(--container); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
 .crumb { margin: 0 0 var(--s2); font-size: 0.85rem; }
 .intro h1 { margin: 0 0 var(--s2); }
 .lede { margin: 0 0 var(--s4); color: var(--muted); }

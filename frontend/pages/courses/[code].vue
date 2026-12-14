@@ -177,7 +177,7 @@ useSeoMeta({
   margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
   background: var(--warning-bg); color: var(--warning);
 }
-.page { max-width: 900px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+.page { max-width: var(--container); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
 .crumb { margin: 0 0 var(--s2); font-size: 0.85rem; }
 .head h1 { margin: 0 0 var(--s2); }
 .plan-this { margin: var(--s4) 0 var(--s3); }
@@ -199,7 +199,7 @@ useSeoMeta({
   margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius-sm);
   background: var(--warning-bg); color: var(--warning); font-size: 0.85rem;
 }
-.overview { color: var(--text); white-space: pre-line; margin: 0 0 var(--s6); }
+.overview { color: var(--text); white-space: pre-line; max-width: 78ch; margin: 0 0 var(--s6); }
 
 .structure h2, .aos h2 { font-size: 1.05rem; margin: 0 0 var(--s3); }
 .structure { margin-bottom: var(--s6); }

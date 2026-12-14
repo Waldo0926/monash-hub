@@ -822,26 +822,36 @@ useHead({
 
     <section id="contact" class="block">
       <h2>咨询</h2>
-      <div class="wechat">
-        <img src="/img/mamo/qr-wechat.png" alt="作者微信二维码" width="132" height="132" loading="lazy">
-        <div>
-          <p>作者是马来西亚校区在读学生，也是莫纳什大学马来西亚校区的授权招生代理，申请和入学的各类问题都可以添加微信咨询</p>
-          <p class="id">
-            微信号：<span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
-            <button type="button" class="copy" @click="copyId">{{ copied ? '已复制' : '复制' }}</button>
-          </p>
-          <p class="id">
-            咨询邮箱：<a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
+      <div class="card contact-panel">
+        <div class="contact-primary">
+          <div class="wechat">
+            <img src="/img/mamo/qr-wechat.png" alt="作者微信二维码" width="132" height="132" loading="lazy">
+            <div>
+              <p>作者是马来西亚校区在读学生，也是莫纳什大学马来西亚校区的授权招生代理，申请和入学的各类问题都可以添加微信咨询</p>
+              <p class="id">
+                微信号：<span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
+                <button type="button" class="copy" @click="copyId">{{ copied ? '已复制' : '复制' }}</button>
+              </p>
+              <p class="id">
+                咨询邮箱：<a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
+              </p>
+            </div>
+          </div>
+          <p class="agent">
+            通过作者以学校授权代理渠道办理申请，从选专业、整理材料、递交申请、办理学生签证，到入学报到和在校指引，全程协助，不收取中介费、手续费和押金
           </p>
         </div>
+        <div class="contact-side">
+          <NuxtLink v-if="showConsulting" to="/exchange" class="contact-nav-card">
+            <strong>国际交换、学分减免与规划咨询</strong>
+            <span class="small muted">查看服务套餐、价格、办理流程与合规说明 →</span>
+          </NuxtLink>
+          <NuxtLink to="/about" class="contact-nav-card">
+            <strong>运营主体与合规声明</strong>
+            <span class="small muted">星创途（厦门）教育咨询有限公司主体介绍与只读隔离说明 →</span>
+          </NuxtLink>
+        </div>
       </div>
-      <p class="agent">
-        通过作者以学校授权代理渠道办理申请，从选专业、整理材料、递交申请、办理学生签证，到入学报到和在校指引，全程协助，不收取中介费、手续费和押金
-      </p>
-      <p class="entry-links">
-        <NuxtLink v-if="showConsulting" to="/exchange">查看国际交换、学分减免与咨询套餐及费用 →</NuxtLink>
-        <NuxtLink to="/about">查看运营主体（星创途（厦门）教育咨询有限公司）与合规声明 →</NuxtLink>
-      </p>
     </section>
   </div>
 </template>
@@ -1135,7 +1145,38 @@ useHead({
   font-size: 0.8rem;
   cursor: pointer;
 }
-.agent { padding: var(--s3) var(--s4); border-radius: 10px; background: var(--surface-2); }
+.agent { margin: 0; padding: var(--s3) var(--s4); border-radius: 10px; background: var(--surface-2); line-height: 1.65; }
+.contact-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: var(--s5);
+  align-items: center;
+  padding: var(--s5);
+  background: linear-gradient(135deg, var(--surface), var(--blue-50));
+}
+.contact-side {
+  display: grid;
+  gap: var(--s3);
+  padding-left: var(--s5);
+  border-left: 1px solid var(--border);
+}
+.contact-nav-card {
+  display: grid;
+  gap: 4px;
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+.contact-nav-card:hover { border-color: var(--brand); box-shadow: var(--shadow-sm); text-decoration: none; }
+.contact-nav-card strong { color: var(--brand-700); font-size: var(--text-sm); }
+
+@media (max-width: 880px) {
+  .contact-panel { grid-template-columns: 1fr; }
+  .contact-side { padding-left: 0; padding-top: var(--s4); border-left: 0; border-top: 1px solid var(--border); }
+}
 
 @media (max-width: 520px) {
   .entry { font-size: 0.8rem; }
