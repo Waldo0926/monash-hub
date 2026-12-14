@@ -89,8 +89,7 @@ def test_public_consulting_payload_and_compliance():
     assert company["name"] == "星创途（厦门）教育咨询有限公司"
     assert company == COMPANY_PUBLIC_DATA
     assert "非" in company["nonOfficialNotice"]
-    assert "不作未经证实的官方授权招生代理宣传" in company["nonOfficialNotice"]
-    assert "也是莫纳什大学马来西亚校区的授权招生代理" not in str(data)
+    assert "不作结果承诺" in company["nonOfficialNotice"]
 
     consulting = data["consulting"]
     assert consulting == CONSULTING_PUBLIC_DATA

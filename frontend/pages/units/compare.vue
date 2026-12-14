@@ -209,7 +209,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/units/compa
 </template>
 
 <style scoped>
-.compare-page { max-width: 980px; margin-inline: auto; }
+.compare-page { max-width: var(--container); margin-inline: auto; }
 .intro { margin-bottom: var(--s5); }
 .lede { color: var(--muted); max-width: 65ch; }
 .compare-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); padding: var(--s5); }

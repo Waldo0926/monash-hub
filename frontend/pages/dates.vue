@@ -235,9 +235,9 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 </template>
 
 <style scoped>
-.dates-page { max-width: 820px; padding-block: var(--s6) var(--s8); }
+.dates-page { max-width: var(--container); padding-block: var(--s6) var(--s8); }
 .head h1 { margin: 0 0 var(--s3); }
-.lead { max-width: 40em; margin: 0 0 var(--s5); color: var(--muted); }
+.lead { max-width: 56ch; margin: 0 0 var(--s5); color: var(--muted); }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
 .seg { display: inline-flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
@@ -275,11 +275,23 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 
 .loading { display: grid; gap: var(--s2); }
 
-.month + .month { margin-top: var(--s6); }
+.months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
+  align-items: start;
+}
+.month {
+  padding: var(--s5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
 .month h2 {
-  margin: 0 0 var(--s2);
+  margin: 0 0 var(--s3);
   font-family: var(--font);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
@@ -305,7 +317,11 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 .foot a { color: inherit; border-bottom: 1px solid var(--border-strong); }
 .foot a:hover { color: var(--text); text-decoration: none; }
 
+@media (max-width: 960px) {
+  .months { grid-template-columns: 1fr; }
+}
 @media (max-width: 560px) {
+  .month { padding: var(--s4); }
   .list li { grid-template-columns: 1fr auto; row-gap: 2px; padding-inline: var(--s1); }
   .d { grid-column: 1; }
   .when { grid-column: 2; grid-row: 1; }
