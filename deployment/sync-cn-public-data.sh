@@ -27,6 +27,7 @@ SRC_DB_USER="${SRC_DB_USER:-monashhub}"
 SRC_DB_NAME="${SRC_DB_NAME:-monashhub}"
 
 DST_HOST="${DST_HOST:-vps}"
+DST_PROXY_JUMP="${DST_PROXY_JUMP:-}"
 DST_CONTAINER="${DST_CONTAINER:-monash-hub-cn-postgres-1}"
 DST_DB_USER="${DST_DB_USER:-monashhub_cn}"
 DST_DB_NAME="${DST_DB_NAME:-monashhub_cn}"
@@ -94,9 +95,16 @@ REMOTE_SQL="/tmp/monash-hub-cn-restore-${STAMP}.sql"
 
 cleanup() {
   rm -rf "$LOCAL_DUMP" "$LOCAL_CHUNKS"
-  ssh -o BatchMode=yes "$DST_HOST" "rm -rf '$REMOTE_CHUNKS' '$REMOTE_DUMP' '$REMOTE_SQL'" >/dev/null 2>&1 || true
+  ssh "${DST_SSH_OPTS[@]}" "$DST_HOST" "rm -rf '$REMOTE_CHUNKS' '$REMOTE_DUMP' '$REMOTE_SQL'" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+
+DST_SSH_OPTS=(-o BatchMode=yes)
+DST_SCP_OPTS=(-q -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3)
+if [[ -n "$DST_PROXY_JUMP" ]]; then
+  DST_SSH_OPTS+=(-J "$DST_PROXY_JUMP")
+  DST_SCP_OPTS+=(-o "ProxyJump=${DST_PROXY_JUMP}")
+fi
 
 TABLE_FLAGS=()
 for tbl in "${PUBLIC_TABLES[@]}"; do
@@ -114,7 +122,7 @@ IN_CLAUSE="$(printf "'%s'," "${PUBLIC_TABLES[@]}" | sed 's/,$//')"
 SRC_REV="$(ssh -o BatchMode=yes "$SRC_HOST" \
   "docker exec ${SRC_CONTAINER} psql -U ${SRC_DB_USER} -d ${SRC_DB_NAME} -tAc 'SELECT version_num FROM alembic_version'" \
   | tr -d '[:space:]')"
-DST_REV="$(ssh -o BatchMode=yes "$DST_HOST" \
+DST_REV="$(ssh "${DST_SSH_OPTS[@]}" "$DST_HOST" \
   "DOCKER=docker; docker ps >/dev/null 2>&1 || DOCKER='sudo docker'; \
    \$DOCKER exec ${DST_CONTAINER} psql -U ${DST_DB_USER} -d ${DST_DB_NAME} -tAc 'SELECT version_num FROM alembic_version'" \
   | tr -d '[:space:]')"
@@ -145,28 +153,33 @@ echo "[3/4] Uploading ${DUMP_SIZE} to ${DST_HOST} in ${CHUNK_SIZE} parallel chun
 mkdir -p "$LOCAL_CHUNKS"
 split -b "$CHUNK_SIZE" -a 3 "$LOCAL_DUMP" "${LOCAL_CHUNKS}/part-"
 TOTAL_CHUNKS="$(find "$LOCAL_CHUNKS" -maxdepth 1 -name 'part-*' | wc -l | tr -d ' ')"
-ssh -o BatchMode=yes "$DST_HOST" "rm -rf '${REMOTE_CHUNKS}' && mkdir -p '${REMOTE_CHUNKS}'"
+ssh "${DST_SSH_OPTS[@]}" "$DST_HOST" "rm -rf '${REMOTE_CHUNKS}' && mkdir -p '${REMOTE_CHUNKS}'"
 
 START_TS="$(date +%s)"
 find "$LOCAL_CHUNKS" -maxdepth 1 -name 'part-*' | sort | xargs -n 1 -P "$PARALLEL_CHUNKS" bash -c '
   dst_host="$1"
   remote_dir="$2"
-  f="$3"
+  proxy_jump="$3"
+  f="$4"
   base="$(basename "$f")"
+  scp_opts=(-q -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3)
+  if [[ -n "$proxy_jump" ]]; then
+    scp_opts+=(-o "ProxyJump=${proxy_jump}")
+  fi
   for attempt in 1 2 3 4; do
-    if scp -q -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$f" "${dst_host}:${remote_dir}/${base}"; then
+    if scp "${scp_opts[@]}" "$f" "${dst_host}:${remote_dir}/${base}"; then
       exit 0
     fi
     sleep 2
   done
   echo "FAILED chunk: ${base}" >&2
   exit 1
-' _ "$DST_HOST" "$REMOTE_CHUNKS"
+' _ "$DST_HOST" "$REMOTE_CHUNKS" "$DST_PROXY_JUMP"
 END_TS="$(date +%s)"
 echo "      Uploaded ${TOTAL_CHUNKS} chunks in $((END_TS - START_TS))s."
 
 echo "[4/4] Verifying SHA256 and restoring into ${DST_HOST}:${DST_CONTAINER} atomically..."
-ssh -o BatchMode=yes "$DST_HOST" "set -euo pipefail
+ssh "${DST_SSH_OPTS[@]}" "$DST_HOST" "set -euo pipefail
 DOCKER='docker'
 docker ps >/dev/null 2>&1 || DOCKER='sudo docker'
 cat '${REMOTE_CHUNKS}'/part-* > '${REMOTE_DUMP}'

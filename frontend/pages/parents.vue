@@ -7,6 +7,7 @@
  * Tuition comes from the same /v1/fees table as /fees; the rest is in
  * data/parents.ts.
  */
+import { EXCHANGE_EMAIL } from '~/data/exchangeService'
 import { MAMO_ACCOUNT, MAMO_POSTS } from '~/data/mamo'
 import {
   ABOUT, BUDGET_OVERVIEW, CAMPUS, CSCSE_URL, DEGREE_FAQ_URL, DEGREE_SOURCE, DIPLOMA, ENGLISH_SOURCE, ENGLISH_TESTS,
@@ -17,6 +18,7 @@ import {
 import type { FeeRow } from '~/utils/tuition'
 
 const config = useRuntimeConfig()
+const { showConsulting } = useSiteMode()
 const site = config.public.siteUrl.replace(/\/$/, '')
 
 type Table = { year: number | null; sections: { source: string; schools: { school: string; rows: FeeRow[] }[] }[] }
@@ -821,17 +823,24 @@ useHead({
     <section id="contact" class="block">
       <h2>咨询</h2>
       <div class="wechat">
-        <img src="/img/mamo/qr-wechat.png" alt="作者微信二维码" width="132" height="132" loading="lazy">
+        <img src="/img/mamo/qr-wechat.png" alt="马莫百科微信二维码" width="132" height="132" loading="lazy">
         <div>
-          <p>作者是马来西亚校区在读学生，也是莫纳什大学马来西亚校区的授权招生代理，申请和入学的各类问题都可以添加微信咨询</p>
+          <p>本页面由「马莫百科」整理，并由星创途（厦门）教育咨询有限公司提供教育与自费出国留学咨询服务展示，非莫纳什大学官方网站</p>
           <p class="id">
             微信号：<span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
             <button type="button" class="copy" @click="copyId">{{ copied ? '已复制' : '复制' }}</button>
           </p>
+          <p class="id">
+            咨询邮箱：<a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
+          </p>
         </div>
       </div>
       <p class="agent">
-        通过作者以学校授权代理渠道办理申请，从选专业、整理材料、递交申请、办理学生签证，到入学报到和在校指引，全程协助，不收取中介费、手续费和押金
+        如家庭有专业选择、入学条件核对、材料准备、学分减免、校内转专业、转澳洲校区或国际交换等咨询需求，可通过上方微信或邮箱联系沟通。涉及具体院校招生渠道、服务范围、费用安排或签证协助的适用要求，均以签约前双方书面核实与《留学服务协议》为准；录取与签证审批均由高校及官方机构独立决定，不作结果承诺。
+      </p>
+      <p class="entry-links">
+        <NuxtLink v-if="showConsulting" to="/exchange">查看国际交换、学分减免与咨询套餐及费用 →</NuxtLink>
+        <NuxtLink to="/about">查看运营主体（星创途（厦门）教育咨询有限公司）与合规声明 →</NuxtLink>
       </p>
     </section>
   </div>

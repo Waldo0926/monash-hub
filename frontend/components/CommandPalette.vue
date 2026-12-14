@@ -7,7 +7,7 @@ const OPEN_EVENT = 'monashhub:open-command-palette'
 
 const { $t } = useNuxtApp()
 const { locale } = useLocale()
-const { cnReadonly } = useSiteMode()
+const { cnReadonly, showConsulting } = useSiteMode()
 const { withYear } = useHandbookYear()
 const route = useRoute()
 
@@ -41,11 +41,14 @@ const quickPages = computed<PaletteItem[]>(() => {
     { id: 'p-fees', to: '/fees', title: $t('nav.fees'), meta: zh.value ? '马来西亚校区各专业学费表' : 'Malaysia campus tuition table', icon: 'calendar' },
     { id: 'p-dates', to: '/dates', title: zh.value ? '重要日期' : 'Key dates', meta: zh.value ? '停课、退课、考试与放榜日期' : 'Census, exams and results dates', icon: 'calendar' },
     { id: 'p-mamo', to: '/mamo', title: $t('nav.mamo'), meta: zh.value ? '公众号往期经验与答疑' : 'Student guides and articles', icon: 'pin' },
-    { id: 'p-parents', to: '/parents', title: $t('nav.parents'), meta: zh.value ? '给中国家长的马莫校区介绍' : 'Overview for parents (Chinese)', icon: 'heart' }
+    { id: 'p-parents', to: '/parents', title: $t('nav.parents'), meta: zh.value ? '给中国家长的马莫校区介绍' : 'Overview for parents (Chinese)', icon: 'heart' },
+    { id: 'p-about', to: '/about', title: $t('nav.about'), meta: zh.value ? '星创途（厦门）教育咨询有限公司介绍、经营范围与合规声明' : 'Operator info, scope and platform notice', icon: 'building' }
   ]
   if (!cnReadonly.value) {
     list.push({ id: 'p-community', to: '/community', title: $t('nav.community'), meta: zh.value ? '同学提问与真实选课经验' : 'Student discussions', icon: 'chat' })
-    list.push({ id: 'p-exchange', to: '/exchange', title: $t('nav.exchange'), meta: zh.value ? '官方交换指南与选校规划' : 'Exchange guides and planning', icon: 'repeat' })
+  }
+  if (showConsulting.value) {
+    list.push({ id: 'p-exchange', to: '/exchange', title: $t('nav.exchange'), meta: zh.value ? '官方交换指南、学分减免与咨询服务' : 'Exchange guides and consulting services', icon: 'repeat' })
   }
   return list
 })

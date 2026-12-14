@@ -13,8 +13,9 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-11-25' : '2026-12-13'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-12-14' : '2026-12-13'))
 const CONTACT = 'wensx0926@gmail.com'
+const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
 useSeoMeta({ title: () => $t('privacy.title') })
 </script>
@@ -26,12 +27,12 @@ useSeoMeta({ title: () => $t('privacy.title') })
       <p class="tiny muted">{{ $t('privacy.updated', { date: UPDATED }) }}</p>
 
       <template v-if="cnReadonly && zh">
-        <p>Monash Hub 是学生自建的非官方学习资料与选课查询工具，不隶属于 Monash University。国内只读版仅提供公开课程、学位、官方指南与本地计算功能，以下说明网站的数据处理方式。</p>
+        <p>Monash Hub国内站（mumguide.cn）由星创途（厦门）教育咨询有限公司运营，是非官方的留学资讯、课程查询与学业规划展示平台，与Monash University无官方隶属关系。以下说明本站点的数据处理与只读安全隔离方式。</p>
 
-        <h2>不收集账号与个人发布内容</h2>
+        <h2>不收集账号、客户资料与个人发布内容</h2>
         <ul>
-          <li>本站点为纯只读信息查询站，不开放注册登录、社区发帖、课程评价、头像或文件上传，也不提供在线 AI 对话</li>
-          <li>不收集你的邮箱、密码、昵称、真实姓名、学号或手机号</li>
+          <li>本站点严格保持只读展示模式，已禁用用户注册、账号登录、Google第三方登录、社区发帖评论、课程评分评价、AI互动问答、站内对话机器人及文件/头像上传</li>
+          <li>本站点不提供在线下单、在线支付及在线签约，不收集访客邮箱、密码、昵称、真实姓名、学号、手机号，也不提供客户个人申请进度查询</li>
         </ul>
 
         <h2>仅保存在你浏览器本地的数据</h2>
@@ -49,18 +50,17 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>联系我们</h2>
         <p>
-          如对资料准确性、版权或隐私说明有任何疑问，请发邮件至
-          <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。
+          业务与留学咨询请联系 <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>，资料准确性、版权或隐私说明请联系 <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。更多主体信息见 <NuxtLink to="/about">关于我们</NuxtLink>。
         </p>
       </template>
 
       <template v-else-if="cnReadonly">
-        <p>Monash Hub is an independent, unofficial student information and planning tool, not affiliated with Monash University. This read-only edition provides public Handbook, degree, official guide lookup and local calculators.</p>
+        <p>The China mainland edition of Monash Hub (mumguide.cn) is operated by Xingchuang (Xiamen) Education Consulting Co., Ltd. as an independent, unofficial study information and consulting showcase portal, not affiliated with Monash University.</p>
 
-        <h2>No accounts or user uploads</h2>
+        <h2>No accounts, uploads, transactions or client tracking</h2>
         <ul>
-          <li>This edition is strictly read-only: account registration, sign-in, community posting, unit reviews, file/avatar uploads and interactive chat are disabled.</li>
-          <li>We do not collect your email address, password, nickname, real name, student ID or phone number.</li>
+          <li>This edition is strictly read-only: account registration, sign-in, third-party login, community posting, unit reviews, AI Q&amp;A, chatbots and file/avatar uploads are disabled.</li>
+          <li>Online ordering, payment, contract signing, client personal data collection and individual application progress tracking are not hosted on this site.</li>
         </ul>
 
         <h2>Data stored only in your browser</h2>
@@ -78,8 +78,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Contact</h2>
         <p>
-          For questions about data accuracy, copyright or this notice, email
-          <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>.
+          For consulting enquiries email <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>; for data accuracy, copyright or privacy questions email <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. See <NuxtLink to="/about">About us</NuxtLink> for operator details.
         </p>
       </template>
 

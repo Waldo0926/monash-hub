@@ -11,6 +11,8 @@
  * otherwise put that load on the API each time.
  */
 /** A slug or code is API data; `&` in one would make the whole file invalid. */
+import { getStaticSitemapPaths, isBooleanFlag } from '~/utils/siteModePolicy'
+
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' } as Record<string, string>
@@ -21,13 +23,10 @@ export default defineCachedEventHandler(async event => {
   const config = useRuntimeConfig()
   const site = config.public.siteUrl.replace(/\/$/, '')
   const api = config.apiBase.replace(/\/$/, '')
-  const rawMode: unknown = config.public.cnReadonlyMode
-  const cnReadonly = rawMode === true || rawMode === 'true' || rawMode === '1'
+  const cnReadonly = isBooleanFlag(config.public.cnReadonlyMode, false)
+  const showConsulting = isBooleanFlag(config.public.showConsultingServices, true)
 
-  const urls: string[] = [
-    '/', '/units', '/courses', '/guides', ...(cnReadonly ? [] : ['/community', '/exchange']),
-    '/plan', '/tree', '/marks', '/mamo', '/dates', '/fees', '/parents', '/electives', '/privacy'
-  ]
+  const urls: string[] = getStaticSitemapPaths({ cnReadonly, showConsulting })
 
   // The API caps a page at 100 results, so walk it rather than asking for
   // everything at once - which silently 422s and leaves the sitemap empty.

@@ -59,8 +59,8 @@ The production request path is Nginx → Nuxt SSR for the web interface and Ngin
 | | |
 | --- | --- |
 | Official pages in the guides | 2,932 active pages listed from both sites' sitemaps, up from 662 |
-| Backend tests | 1,008 test functions, run against a real PostgreSQL in CI |
-| Frontend and browser tests | 121 Vitest tests; 51 Playwright tests at desktop and phone sizes |
+| Backend tests | 1,035 test functions, run against a real PostgreSQL in CI |
+| Frontend and browser tests | 127 Vitest tests; 51 Playwright tests at desktop and phone sizes |
 | Translation model | Zhipu's free `glm-4.5-flash`, chosen after reading three free models against the English over 70 paragraphs (`glm-4-flash` turned conditions around) |
 | Deploys | Every merge to `main`; a smoke check of the live site after each, and the previous version goes back if it fails |
 

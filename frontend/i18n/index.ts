@@ -101,6 +101,7 @@ const en: Messages = {
   'nav.community': 'Community',
   'nav.mamo': 'MUM Guide',
   'nav.exchange': 'Exchange service',
+  'nav.about': 'About us',
   // --- unit tree ----------------------------------------------------------
   'nav.tree': 'Unit tree',
   'nav.electives': 'Electives',
@@ -1335,6 +1336,7 @@ const zh: Messages = {
   'nav.community': '社区',
   'nav.mamo': '马莫百科',
   'nav.exchange': '交换申请服务',
+  'nav.about': '关于我们',
   // --- 先修图 -------------------------------------------------------------
   'nav.tree': '先修图',
   'nav.electives': '找选修课',
@@ -2532,6 +2534,7 @@ const ja: Messages = {
   'nav.community': 'コミュニティ',
   'nav.mamo': '馬莫百科',
   'nav.exchange': '交換留学サポート',
+  'nav.about': '運営者情報',
   // --- 履修条件マップ -----------------------------------------------------
   'nav.tree': '履修条件マップ',
   'nav.marks': 'WAM/GPA 計算',
@@ -3716,6 +3719,7 @@ const ko: Messages = {
   'nav.community': '커뮤니티',
   'nav.mamo': '마모 백과',
   'nav.exchange': '교환학생 지원',
+  'nav.about': '소개',
   // --- 선수과목 지도 ------------------------------------------------------
   'nav.tree': '선수과목 지도',
   'nav.marks': 'WAM/GPA 계산',
