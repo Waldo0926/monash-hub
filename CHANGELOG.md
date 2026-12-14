@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-14: fix unit/guide card width alignment, sticky sidebars, and guides/courses UI bugs
+
+- Fixed unit detail layout in `frontend/pages/units/[code].vue` and `frontend/components/YearPicker.vue`: removed narrow `65ch` caps inside cards so text sections align flush with tables and grids, turned `.tiles` into an `auto-fit` grid, widened `.fits` grid tracks, added `scroll-margin-top` on section anchors, added a compact `inline` mode for `YearPicker`, and constrained sticky `.side` height with independent scroll so it clears the floating Ask button.
+- Removed the same narrow `65ch` prose cap inside `frontend/components/PageBlocks.vue` and `frontend/components/UnitReviews.vue`, and added sticky `.side` height/scroll bounds across `frontend/pages/guides/[slug].vue`, `frontend/pages/plan.vue`, and `frontend/pages/marks.vue`.
+- Fixed three frontend bugs found during the site-wide audit: `frontend/pages/guides/index.vue` rendering `<EmptyState>` below valid results whenever all results fit on one page; `frontend/pages/courses/[code].vue` and `frontend/pages/courses/aos/[code].vue` passing invalid `:at`/`:url` props to `<LastChecked>`; and `frontend/pages/courses/index.vue` passing `:body` instead of `:hint` to `<EmptyState>`.
+- 修复课程详情页、指南详情页及全站多处排版与交互缺陷：移除卡片正文区的窄行宽限制使文字与表格/网格对齐、将工作量与专业方向卡片改为自适应网格、增加目录锚点顶部留白、为年份选择器新增横向紧凑模式，并为课程/指南/规划/均分页面的右侧粘性边栏补充高度上限与独立滚动以避让右下角提问按钮；同时修复`/guides`在结果未分页时误显示空状态、`/courses/[code]`与`/courses/aos/[code]`的`<LastChecked>`传参错误导致核对日期与官方链接丢失、以及`/courses`空状态提示传参错误三个页面Bug。
+
 ## 2026-12-14: parse and display Chief Examiner, Unit Coordinator, and full Handbook unit fields
 
 - Extended `backend/app/handbook/parser.py`, `backend/app/models/handbook.py`, `backend/app/handbook/repository.py`, `backend/app/api/serializers.py`, and Alembic migration `f4c2a8b1d903` to ingest and expose previously uncaptured Handbook `subject` fields: `academic_contact_roles` (Chief Examiner / Unit Coordinator), `contact_information`, `enrolment_rules_group` / `enrolment_rules`, `special_note_to_students`, `handbook_statement`, `attendance_requirements`, `fieldwork`, `other_unit_costs`, `undergrad_postgrad_both`, `eftsl`, `quota_rationale` / `quota_enrolment_requirements`, and assessment `hurdle_supplementary_assessment` / `offering_scope`.

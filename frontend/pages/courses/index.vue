@@ -268,7 +268,7 @@ useSeoMeta({ title: () => $t('courses.title') })
     </p>
 
     <Skeleton v-if="pending" :lines="8" />
-    <EmptyState v-else-if="!data?.total" :title="$t('courses.noneTitle')" :body="$t('courses.noneBody')" />
+    <EmptyState v-else-if="!data?.total" :title="$t('courses.noneTitle')" :hint="$t('courses.noneBody')" />
 
     <template v-else>
       <nav class="jump" :aria-label="$t('courses.jump')">

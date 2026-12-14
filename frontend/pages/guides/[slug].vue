@@ -152,8 +152,11 @@ useHead(() => ({
 .outline .lvl-3 { margin-left: var(--s4); color: var(--muted); }
 .outline--toc { list-style: none; padding-left: 0; display: grid; gap: 6px; font-size: 0.88rem; }
 .outline--toc .lvl-3 { margin-left: var(--s3); font-size: 0.82rem; }
-.toc-card { max-height: calc(100vh - var(--header-h) - var(--s7)); overflow-y: auto; }
-.side { position: sticky; top: calc(var(--header-h) + var(--s4)); }
+.side {
+  position: sticky; top: calc(var(--header-h) + var(--s4));
+  max-height: calc(100vh - var(--header-h) - var(--s6) - 64px);
+  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+}
 .faq + .faq { margin-top: var(--s4); }
 .faq h3 { font-size: 0.95rem; }
 .links { margin: 0 0 var(--s4); padding-left: var(--s5); }
@@ -161,6 +164,6 @@ useHead(() => ({
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
-  .side { position: static; }
+  .side { position: static; max-height: none; overflow: visible; padding-right: 0; }
 }
 </style>

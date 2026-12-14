@@ -99,7 +99,13 @@ useHead(() => ({ title: aos.value ? `${code.value} ${aos.value.title}` : code.va
 
       <CurriculumReferences :links="aos.reference_links" />
 
-      <LastChecked v-if="aos.last_checked" :at="aos.last_checked" :url="aos.source_url" />
+      <p v-if="aos.source_url || aos.last_checked" class="source-meta tiny muted">
+        <a v-if="aos.source_url" :href="aos.source_url" target="_blank" rel="noopener external">
+          Monash Handbook {{ aos.academic_year }} ↗
+        </a>
+        <template v-if="aos.source_url && aos.last_checked"> · </template>
+        <LastChecked v-if="aos.last_checked" :value="aos.last_checked" />
+      </p>
     </template>
   </div>
 </template>
@@ -113,7 +119,7 @@ useHead(() => ({ title: aos.value ? `${code.value} ${aos.value.title}` : code.va
 .bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; margin-bottom: var(--s4); }
 .campus { display: grid; gap: var(--s1); font-size: 0.85rem; color: var(--muted); }
 .input {
-  padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
+  min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
 }
 .warn {
@@ -122,4 +128,5 @@ useHead(() => ({ title: aos.value ? `${code.value} ${aos.value.title}` : code.va
 }
 .overview { white-space: pre-line; margin: 0 0 var(--s6); }
 .structure h2 { font-size: 1.05rem; margin: 0 0 var(--s3); }
+.source-meta { margin: var(--s5) 0 0; }
 </style>

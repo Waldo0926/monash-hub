@@ -566,7 +566,6 @@ textarea.field { min-height: 110px; resize: vertical; }
 .review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .you { padding: 0 8px; border-radius: var(--radius-pill); background: var(--blue-50); color: var(--brand); font-weight: 600; }
 .when, .body { margin: 0; }
-.body { max-width: var(--measure); }
 .scores { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s1) 0 0; }
 .score-chip { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--surface-2); }
 .more { margin-top: var(--s3); }

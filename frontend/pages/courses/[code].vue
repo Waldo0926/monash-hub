@@ -161,7 +161,13 @@ useSeoMeta({
 
       <CurriculumReferences :links="course.reference_links" />
 
-      <LastChecked v-if="course.last_checked" :at="course.last_checked" :url="course.source_url" />
+      <p v-if="course.source_url || course.last_checked" class="source-meta tiny muted">
+        <a v-if="course.source_url" :href="course.source_url" target="_blank" rel="noopener external">
+          Monash Handbook {{ course.academic_year }} ↗
+        </a>
+        <template v-if="course.source_url && course.last_checked"> · </template>
+        <LastChecked v-if="course.last_checked" :value="course.last_checked" />
+      </p>
     </template>
   </div>
 </template>
@@ -186,7 +192,7 @@ useSeoMeta({
 .bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; margin-bottom: var(--s4); }
 .campus { display: grid; gap: var(--s1); font-size: 0.85rem; color: var(--muted); }
 .input {
-  padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
+  min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
 }
 .warn {
@@ -206,4 +212,6 @@ useSeoMeta({
 }
 .aos a:hover { border-color: var(--blue); }
 .muted { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+.source-meta { margin: var(--s5) 0 0; }
+.source-meta .muted { margin-left: 0; }
 </style>

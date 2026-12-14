@@ -248,12 +248,10 @@ watch(blocks, () => nextTick(measure))
 </template>
 
 <style scoped>
-/* Prose is held to a readable measure; a table is not prose and gets the whole
-   card, because squeezing six columns into 68ch only moves the reading problem
-   into a scrollbar. */
+/* Keep headings, lists and paragraphs aligned with tables and notices inside cards. */
 .block-heading,
 .block-p,
-.block-list { max-width: var(--measure); }
+.block-list { max-width: none; }
 
 .block-heading {
   margin: var(--s6) 0 var(--s3);
