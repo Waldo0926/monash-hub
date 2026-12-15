@@ -588,8 +588,9 @@ def _label_tab_panels(soup: BeautifulSoup) -> None:
         if target:
             panel = soup.find(id=target)
         if panel is None and button.get("id"):
-            # name=None passed by position: bs4 4.15's type overloads reject
-            # find(attrs=...) on its own, though it works.
+            # name=None passed by position: bs4 4.15.0's type overloads reject
+            # find(attrs=...) on its own, though it works. Fixed upstream but not
+            # released yet (Launchpad bug 2161519); go back to attrs= after the next bs4.
             panel = soup.find(None, {"aria-labelledby": _attr(button, "id")})
         if panel is not None and text:
             panel["data-tab-label"] = text
