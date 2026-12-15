@@ -1,0 +1,4941 @@
+{
+  "reference": {
+    "grade_points": {
+      "australia": {
+        "HD": 4.0,
+        "D": 3.0,
+        "C": 2.0,
+        "P": 1.0,
+        "NP": 0.7,
+        "N": 0.3,
+        "NH": 0.3,
+        "WN": 0.0
+      },
+      "malaysia": {
+        "HD": 4.0,
+        "D": 3.67,
+        "C": 2.85,
+        "P": 2.15,
+        "NP": 1.7,
+        "N": 1.15,
+        "NH": 1.15,
+        "WN": 0.0
+      }
+    },
+    "grade_names": {
+      "HD": "High distinction",
+      "D": "Distinction",
+      "C": "Credit",
+      "P": "Pass",
+      "NP": "Near pass",
+      "N": "Fail",
+      "NH": "Hurdle fail",
+      "WN": "Withdrawn fail"
+    },
+    "grade_bands": [
+      {
+        "floor": 80,
+        "grade": "HD"
+      },
+      {
+        "floor": 70,
+        "grade": "D"
+      },
+      {
+        "floor": 60,
+        "grade": "C"
+      },
+      {
+        "floor": 50,
+        "grade": "P"
+      },
+      {
+        "floor": 45,
+        "grade": "NP"
+      },
+      {
+        "floor": 0,
+        "grade": "N"
+      }
+    ],
+    "excluded_grades": [
+      "SFR",
+      "NE",
+      "NAS",
+      "WI",
+      "PGO",
+      "NPGO",
+      "WNGO"
+    ],
+    "level_weights": {
+      "first_year": 0.5,
+      "other": 1.0
+    },
+    "sources": {},
+    "guides": {}
+  },
+  "round_samples": [
+    {
+      "mark": 0,
+      "rounded": 0,
+      "grade": "N"
+    },
+    {
+      "mark": 44.49,
+      "rounded": 44,
+      "grade": "N"
+    },
+    {
+      "mark": 44.5,
+      "rounded": 45,
+      "grade": "NP"
+    },
+    {
+      "mark": 49.5,
+      "rounded": 50,
+      "grade": "P"
+    },
+    {
+      "mark": 59.5,
+      "rounded": 60,
+      "grade": "C"
+    },
+    {
+      "mark": 69.5,
+      "rounded": 70,
+      "grade": "D"
+    },
+    {
+      "mark": 78.5,
+      "rounded": 79,
+      "grade": "D"
+    },
+    {
+      "mark": 79.49,
+      "rounded": 79,
+      "grade": "D"
+    },
+    {
+      "mark": 79.5,
+      "rounded": 80,
+      "grade": "HD"
+    },
+    {
+      "mark": 99.5,
+      "rounded": 100,
+      "grade": "HD"
+    },
+    {
+      "mark": 100,
+      "rounded": 100,
+      "grade": "HD"
+    }
+  ],
+  "cases": [
+    {
+      "name": "boundary_marks",
+      "entries": [
+        {
+          "unit_code": "FIT1045",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 79.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1008",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 79.49,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 78.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2014",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 69.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3155",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 49.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3171",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 44.5,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 64.299,
+      "gpa_au": 2.45,
+      "gpa_my": 3.1433333333333326,
+      "mark_needed": 101.7525
+    },
+    {
+      "name": "withdrawn_and_excluded",
+      "entries": [
+        {
+          "unit_code": "MON1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 85.0,
+          "grade": null
+        },
+        {
+          "unit_code": "MON2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "MON2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "MON3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "PGO"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": 28.333333333333332,
+      "gpa_au": 2.0,
+      "gpa_my": 2.0,
+      "mark_needed": 132.5
+    },
+    {
+      "name": "excluded_only",
+      "entries": [
+        {
+          "unit_code": "MON1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "MON1002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": null,
+      "gpa_au": null,
+      "gpa_my": null,
+      "mark_needed": 70.0
+    },
+    {
+      "name": "retake_preserves_both",
+      "entries": [
+        {
+          "unit_code": "FIT1008",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 40.0,
+          "grade": "N"
+        },
+        {
+          "unit_code": "FIT1008",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 80.0,
+          "grade": "HD"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 60.0,
+      "gpa_au": 2.15,
+      "gpa_my": 2.5749999999999997,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_000",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 25.05,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 60.0,
+      "wam": 20.040000000000003,
+      "gpa_au": 0.23999999999999996,
+      "gpa_my": 0.9199999999999999,
+      "mark_needed": 109.95
+    },
+    {
+      "name": "seeded_001",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 82.46,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 48.48,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 46.66,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 82.18,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 70.0,
+      "wam": 33.34037735849057,
+      "gpa_au": 1.411111111111111,
+      "gpa_my": 1.5222222222222221,
+      "mark_needed": 312.86999999999995
+    },
+    {
+      "name": "seeded_002",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 42.91,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 80.0,
+      "wam": 42.91,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": 117.08999999999999
+    },
+    {
+      "name": "seeded_003",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 93.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 68.1,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 36.19,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 51.6,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 20.19,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 41.24315789473684,
+      "gpa_au": 1.2625,
+      "gpa_my": 1.6453125,
+      "mark_needed": 264.095
+    },
+    {
+      "name": "seeded_004",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 87.1,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 84.58,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 20.74,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 41.57,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 91.66,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 6.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 17.26,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 80.0,
+      "wam": 43.95698113207548,
+      "gpa_au": 1.7535714285714283,
+      "gpa_my": 2.2696428571428577,
+      "mark_needed": 318.78499999999997
+    },
+    {
+      "name": "seeded_005",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 89.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 30.67,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 16.9544,
+      "gpa_au": 0.6814814814814815,
+      "gpa_my": 0.9333333333333332,
+      "mark_needed": 291.0233333333333
+    },
+    {
+      "name": "seeded_006",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 6.46,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 94.04,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": 23.976,
+      "gpa_au": 0.7111111111111111,
+      "gpa_my": 1.4666666666666666,
+      "mark_needed": 185.06000000000003
+    },
+    {
+      "name": "seeded_007",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 27.81,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 45.39,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 63.99,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 99.44,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 60.0,
+      "wam": 51.202999999999996,
+      "gpa_au": 1.3900000000000001,
+      "gpa_my": 2.17,
+      "mark_needed": 147.97000000000003
+    },
+    {
+      "name": "seeded_008",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 86.57,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 47.68,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 17.87,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 51.715555555555554,
+      "gpa_au": 2.064705882352941,
+      "gpa_my": 2.523529411764706,
+      "mark_needed": 127.39
+    },
+    {
+      "name": "seeded_009",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 87.75,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 33.82,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "NAS"
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 20.19,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 3,
+          "level": 3,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 29.83,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 35.373000000000005,
+      "gpa_au": 0.7437499999999999,
+      "gpa_my": 1.434375,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_010",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 48.42,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 70.97,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 46.33,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 77.08,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 56.51,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 51.69107142857143,
+      "gpa_au": 1.3764705882352941,
+      "gpa_my": 2.001176470588235,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_011",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 5.51,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 57.68,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 36.74,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 46.29090909090909,
+      "gpa_au": 0.7666666666666667,
+      "gpa_my": 1.8166666666666664,
+      "mark_needed": 114.47500000000001
+    },
+    {
+      "name": "seeded_012",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WI"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 21.52,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 68.64,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 80.0,
+      "wam": 30.944000000000003,
+      "gpa_au": 0.64,
+      "gpa_my": 1.49,
+      "mark_needed": 141.32
+    },
+    {
+      "name": "seeded_013",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 71.07,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 73.01,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 60.518333333333345,
+      "gpa_au": 2.727272727272727,
+      "gpa_my": 3.336363636363636,
+      "mark_needed": 59.481666666666655
+    },
+    {
+      "name": "seeded_014",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 61.64,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 76.9,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 75.0,
+      "wam": 22.242222222222225,
+      "gpa_au": 0.7777777777777778,
+      "gpa_my": 1.041111111111111,
+      "mark_needed": 549.82
+    },
+    {
+      "name": "seeded_015",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 68.07,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 42.79,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 55.43,
+      "gpa_au": 1.1500000000000001,
+      "gpa_my": 2.0,
+      "mark_needed": 129.14000000000001
+    },
+    {
+      "name": "seeded_016",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 51.3,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 75.72,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 67.14,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 60.0,
+      "wam": 31.938461538461535,
+      "gpa_au": 0.7777777777777778,
+      "gpa_my": 1.202222222222222,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_017",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 30.57,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 75.54,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 58.01,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 49.03,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 74.88,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 22.72,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 38.86409090909091,
+      "gpa_au": 1.0839999999999999,
+      "gpa_my": 1.8268,
+      "mark_needed": 193.12374999999997
+    },
+    {
+      "name": "seeded_018",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 69.74,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "NAS"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 16.84,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 54.91,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 42.648,
+      "gpa_au": 0.9111111111111112,
+      "gpa_my": 1.8744444444444444,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_019",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 18.46,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WNGO"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 18.46,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_020",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 79.02,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 46.3,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 51.75,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": 63.26444444444444,
+      "gpa_au": 1.5285714285714287,
+      "gpa_my": 2.5199999999999996,
+      "mark_needed": 81.60125000000001
+    },
+    {
+      "name": "seeded_021",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 24.81,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 40.51,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 84.67,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 11.06,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 67.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 73.14,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 36.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3009",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 1.18,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 44.117547169811324,
+      "gpa_au": 1.3758620689655172,
+      "gpa_my": 2.083793103448276,
+      "mark_needed": 130.14749999999998
+    },
+    {
+      "name": "seeded_022",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 78.15,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 94.78,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 72.72,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3007",
+          "credit_points": 3,
+          "level": 3,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 28.75,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": 23.9784,
+      "gpa_au": 0.7823529411764706,
+      "gpa_my": 0.9505882352941177,
+      "mark_needed": 154.72125
+    },
+    {
+      "name": "seeded_023",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": 0.0,
+      "gpa_au": 0.0,
+      "gpa_my": 0.0,
+      "mark_needed": 112.5
+    },
+    {
+      "name": "seeded_024",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 51.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 51.85999999999999,
+      "gpa_au": 1.0,
+      "gpa_my": 2.15,
+      "mark_needed": 83.5175
+    },
+    {
+      "name": "seeded_025",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 6.98,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 27.69,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 80.3,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 91.34,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 80.0,
+      "wam": 46.8,
+      "gpa_au": 1.6875,
+      "gpa_my": 2.21875,
+      "mark_needed": 246.0
+    },
+    {
+      "name": "seeded_026",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 11.64,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 4.656000000000001,
+      "gpa_au": 0.11999999999999998,
+      "gpa_my": 0.45999999999999996,
+      "mark_needed": 287.81333333333333
+    },
+    {
+      "name": "seeded_027",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 4.98,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 15.17,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 41.48,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 68.16,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 50.67,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 52.64,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 57.95,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 92.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4008",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT1009",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 49.01,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 56.72554054054053,
+      "gpa_au": 1.4214285714285717,
+      "gpa_my": 2.2666666666666666,
+      "mark_needed": 244.03875000000008
+    },
+    {
+      "name": "seeded_028",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 67.77,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 33.58,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 44.97666666666666,
+      "gpa_au": 0.64,
+      "gpa_my": 1.49,
+      "mark_needed": 67.51166666666667
+    },
+    {
+      "name": "seeded_029",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 37.53,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 28.77,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 85.85,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 90.9,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 70.0,
+      "wam": 68.06500000000001,
+      "gpa_au": 2.6125000000000003,
+      "gpa_my": 2.93125,
+      "mark_needed": 77.73999999999997
+    },
+    {
+      "name": "seeded_030",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 26.55,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 65.92,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 12.03,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 79.13,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 87.28,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4008",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 36.91,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2009",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 80.0,
+      "wam": 44.14541666666666,
+      "gpa_au": 1.25,
+      "gpa_my": 1.6836666666666664,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_031",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": null,
+      "gpa_au": null,
+      "gpa_my": null,
+      "mark_needed": 80.0
+    },
+    {
+      "name": "seeded_032",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 56.94,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 60.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 3.19,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 20.78,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 49.45,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 24.3,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 91.01,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3008",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 97.93,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3009",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WI"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": 48.64407407407408,
+      "gpa_au": 1.3071428571428572,
+      "gpa_my": 2.0089285714285716,
+      "mark_needed": 142.07625
+    },
+    {
+      "name": "seeded_033",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 38.52,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 66.9,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 40.18941176470588,
+      "gpa_au": 0.4888888888888889,
+      "gpa_my": 1.3388888888888888,
+      "mark_needed": 122.29875
+    },
+    {
+      "name": "seeded_034",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 28.84,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 17.3,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 74.67,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 60.36,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 45.79,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 78.34,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 75.0,
+      "wam": 32.03066666666667,
+      "gpa_au": 0.8541666666666666,
+      "gpa_my": 1.4408333333333332,
+      "mark_needed": 558.405
+    },
+    {
+      "name": "seeded_035",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 2.07,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 17.7,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 81.76,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 91.53,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 51.71,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 80.0,
+      "wam": 43.02090909090909,
+      "gpa_au": 1.3333333333333333,
+      "gpa_my": 1.9766666666666668,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_036",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 29.07,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 13.88,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 80.0,
+      "wam": 26.032,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_037",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 33.31,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 59.7,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 29.35,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 18.502000000000002,
+      "gpa_au": 0.22857142857142856,
+      "gpa_my": 0.5321428571428571,
+      "mark_needed": 182.49666666666667
+    },
+    {
+      "name": "seeded_038",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 79.67,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 0.02,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 8.87,
+      "gpa_au": 0.7111111111111111,
+      "gpa_my": 1.4666666666666666,
+      "mark_needed": 115.84750000000001
+    },
+    {
+      "name": "seeded_039",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 45.97,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 27.05,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 10.817272727272728,
+      "gpa_au": 0.23846153846153845,
+      "gpa_my": 0.6115384615384615,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_040",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 69.21,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 36.87,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 45.8,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 53.31,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 53.36666666666666,
+      "gpa_au": 1.011111111111111,
+      "gpa_my": 1.9944444444444445,
+      "mark_needed": 86.63333333333334
+    },
+    {
+      "name": "seeded_041",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WI"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 5.93,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 57.23,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 16.14,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 89.57,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 83.11,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT3008",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 63.35,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4009",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "NPGO"
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 70.0,
+      "wam": 37.734848484848484,
+      "gpa_au": 1.08,
+      "gpa_my": 1.8559999999999999,
+      "mark_needed": 203.09375
+    },
+    {
+      "name": "seeded_042",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 75.6,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 83.69,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 96.62,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 80.0,
+      "wam": 58.75500000000001,
+      "gpa_au": 2.111111111111111,
+      "gpa_my": 2.1855555555555557,
+      "mark_needed": 111.86749999999999
+    },
+    {
+      "name": "seeded_043",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 2.52,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 46.27,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 22.45,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 75.0,
+      "wam": 33.214285714285715,
+      "gpa_au": 0.47777777777777775,
+      "gpa_my": 1.3944444444444444,
+      "mark_needed": 172.5
+    },
+    {
+      "name": "seeded_044",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 7.95,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 26.54,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 94.93,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 21.895714285714288,
+      "gpa_au": 0.8916666666666667,
+      "gpa_my": 1.5291666666666666,
+      "mark_needed": 130.84125
+    },
+    {
+      "name": "seeded_045",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 56.22,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 36.53,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 74.28,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 31.89,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 62.55,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 15.55,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 51.63,
+      "gpa_au": 1.4727272727272727,
+      "gpa_my": 2.317272727272728,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_046",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 74.03,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 80.0,
+      "wam": 14.806000000000001,
+      "gpa_au": 1.0,
+      "gpa_my": 1.2233333333333334,
+      "mark_needed": 242.985
+    },
+    {
+      "name": "seeded_047",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 0.0,
+      "gpa_au": 0.0,
+      "gpa_my": 0.0,
+      "mark_needed": 93.33333333333333
+    },
+    {
+      "name": "seeded_048",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 64.28,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 8.49,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 54.57,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 11.07,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 60.0,
+      "wam": 44.098888888888894,
+      "gpa_au": 1.211111111111111,
+      "gpa_my": 2.1277777777777778,
+      "mark_needed": 131.55499999999998
+    },
+    {
+      "name": "seeded_049",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 0.0,
+      "gpa_au": 0.0,
+      "gpa_my": 0.0,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_050",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 31.81,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 35.38,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 34.666000000000004,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_051",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 45.85,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 64.56,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 76.2,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 4.13,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 74.93,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 86.94,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 77.63,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 63.67672727272727,
+      "gpa_au": 2.1103448275862067,
+      "gpa_my": 2.8624137931034483,
+      "mark_needed": 152.8475
+    },
+    {
+      "name": "seeded_052",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 2.84,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 1.8933333333333333,
+      "gpa_au": 0.19999999999999998,
+      "gpa_my": 0.7666666666666666,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_053",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 28.41,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 92.7,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 89.8,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 74.4,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": 52.93428571428571,
+      "gpa_au": 1.7428571428571429,
+      "gpa_my": 2.324285714285714,
+      "mark_needed": 129.73000000000002
+    },
+    {
+      "name": "seeded_054",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 93.53,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 94.23,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 54.85,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 98.61,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 5.5,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 80.0,
+      "wam": 76.43777777777777,
+      "gpa_au": 2.8833333333333333,
+      "gpa_my": 3.216666666666667,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_055",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 61.37,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 88.06,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NPGO"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 80.0,
+      "wam": 70.26666666666667,
+      "gpa_au": 2.6666666666666665,
+      "gpa_my": 3.2333333333333334,
+      "mark_needed": 109.2
+    },
+    {
+      "name": "seeded_056",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 18.16,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 1.47,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 46.3,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 20.923999999999996,
+      "gpa_au": 0.36666666666666664,
+      "gpa_my": 1.1433333333333333,
+      "mark_needed": 151.79333333333335
+    },
+    {
+      "name": "seeded_057",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 91.26,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 54.84,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 26.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 56.45,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": 58.36190476190477,
+      "gpa_au": 1.8761904761904762,
+      "gpa_my": 2.4738095238095243,
+      "mark_needed": 192.19999999999996
+    },
+    {
+      "name": "seeded_058",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 92.29,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 64.63,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 85.53,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 57.61,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 72.57190476190476,
+      "gpa_au": 2.4615384615384617,
+      "gpa_my": 3.076923076923077,
+      "mark_needed": 37.999166666666675
+    },
+    {
+      "name": "seeded_059",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 6.9,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 60.0,
+      "wam": 6.900000000000001,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": 86.55
+    },
+    {
+      "name": "seeded_060",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "NAS"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 0.67,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 56.17,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 57.13,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3007",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 59.21,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3008",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 57.21,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4009",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 79.64,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": 53.721666666666664,
+      "gpa_au": 0.9851851851851852,
+      "gpa_my": 1.985185185185185,
+      "mark_needed": 118.835
+    },
+    {
+      "name": "seeded_061",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 45.58,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 82.44,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "NAS"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 75.0,
+      "wam": 57.86666666666666,
+      "gpa_au": 2.35,
+      "gpa_my": 2.85,
+      "mark_needed": 177.80000000000004
+    },
+    {
+      "name": "seeded_062",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 34.04,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 70.33,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 89.05,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 29.78,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT3008",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 52.46,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3009",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 55.08,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 70.0,
+      "wam": 33.94708333333333,
+      "gpa_au": 0.82,
+      "gpa_my": 1.3848,
+      "mark_needed": 502.635
+    },
+    {
+      "name": "seeded_063",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 12.87,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 75.2,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 5.89,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 8.13,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 23.69,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 74.32,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 75.0,
+      "wam": 22.681333333333335,
+      "gpa_au": 0.9352941176470588,
+      "gpa_my": 1.742941176470588,
+      "mark_needed": 467.39000000000004
+    },
+    {
+      "name": "seeded_064",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 81.44,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 81.44,
+      "gpa_au": 4.0,
+      "gpa_my": 4.0,
+      "mark_needed": 79.52000000000001
+    },
+    {
+      "name": "seeded_065",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 49.71,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 18.076363636363634,
+      "gpa_au": 0.2857142857142857,
+      "gpa_my": 0.6142857142857142,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_066",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 76.6,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 24.89,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 25.01,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 79.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 25.75,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1008",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 67.26,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 60.0,
+      "wam": 49.24760563380281,
+      "gpa_au": 1.8675,
+      "gpa_my": 2.3627499999999997,
+      "mark_needed": 155.4275
+    },
+    {
+      "name": "seeded_067",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 43.05,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 90.64,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 75.0,
+      "wam": 33.464615384615385,
+      "gpa_au": 0.4923076923076923,
+      "gpa_my": 1.0153846153846153,
+      "mark_needed": 164.99333333333334
+    },
+    {
+      "name": "seeded_068",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 40.54,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 60.0,
+      "wam": 40.54,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_069",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 8.24,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 79.0,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 58.59,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 0.16,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3007",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4008",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 60.0,
+      "wam": 21.19181818181818,
+      "gpa_au": 0.6458333333333334,
+      "gpa_my": 1.0304166666666665,
+      "mark_needed": 486.89000000000004
+    },
+    {
+      "name": "seeded_070",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 50.91,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 59.99,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 77.13,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": 66.5988888888889,
+      "gpa_au": 2.3333333333333335,
+      "gpa_my": 3.1366666666666667,
+      "mark_needed": 84.45125
+    },
+    {
+      "name": "seeded_071",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 3,
+          "level": 4,
+          "mark": null,
+          "grade": "NAS"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": null,
+      "gpa_au": null,
+      "gpa_my": null,
+      "mark_needed": 70.0
+    },
+    {
+      "name": "seeded_072",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 83.1,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 71.19,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 7.42,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 18.2,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 60.0,
+      "wam": 20.50094339622641,
+      "gpa_au": 0.837037037037037,
+      "gpa_my": 1.2396296296296296,
+      "mark_needed": 190.84062500000002
+    },
+    {
+      "name": "seeded_073",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 46.45,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 68.88,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 80.72,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 88.24,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": 76.75461538461538,
+      "gpa_au": 3.1307692307692307,
+      "gpa_my": 3.4692307692307693,
+      "mark_needed": 72.14875
+    },
+    {
+      "name": "seeded_074",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 61.8,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 8.44,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 14.59,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 97.99,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 68.91,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 49.62,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 70.0,
+      "wam": 54.19384615384615,
+      "gpa_au": 1.7,
+      "gpa_my": 2.520588235294118,
+      "mark_needed": 172.74
+    },
+    {
+      "name": "seeded_075",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 85.63,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 91.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 54.58,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 65.02266666666667,
+      "gpa_au": 2.1333333333333333,
+      "gpa_my": 2.7466666666666666,
+      "mark_needed": 117.44333333333333
+    },
+    {
+      "name": "seeded_076",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 70.74,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 7.35,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 45.04,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 69.71,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 57.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 12.76,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 54.89,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 24.38,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 60.0,
+      "wam": 26.168852459016396,
+      "gpa_au": 0.8548387096774195,
+      "gpa_my": 1.5893548387096772,
+      "mark_needed": 575.925
+    },
+    {
+      "name": "seeded_077",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 87.46,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "NAS"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "SFR"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": null,
+          "grade": "WI"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 75.0,
+      "wam": 87.46,
+      "gpa_au": 4.0,
+      "gpa_my": 4.0,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_078",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 96.35,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 65.06,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 75.0,
+      "wam": 56.07545454545455,
+      "gpa_au": 1.8181818181818181,
+      "gpa_my": 2.4363636363636365,
+      "mark_needed": 127.0425
+    },
+    {
+      "name": "seeded_079",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 55.33,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "NE"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": null,
+          "grade": "WNGO"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 20.2,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WI"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 12.39,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 23.69,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 31.87181818181818,
+      "gpa_au": 0.5333333333333333,
+      "gpa_my": 1.4833333333333332,
+      "mark_needed": 163.13666666666666
+    },
+    {
+      "name": "seeded_080",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 49.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 55.16,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3003",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 26.7,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 58.65,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 47.50736842105263,
+      "gpa_au": 0.7913043478260868,
+      "gpa_my": 1.8130434782608695,
+      "mark_needed": 157.17
+    },
+    {
+      "name": "seeded_081",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 66.71,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 21.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 33.02,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 94.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 81.38,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 44.51,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 2.29,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 92.87,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 99.45,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4009",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 26.56,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 75.0,
+      "wam": 51.654339622641515,
+      "gpa_au": 1.5928571428571427,
+      "gpa_my": 2.2660714285714283,
+      "mark_needed": 384.3299999999999
+    },
+    {
+      "name": "seeded_082",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 10.94,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 90.06,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 8.42,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4004",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 54.65,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 61.11,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 80.0,
+      "wam": 21.194117647058825,
+      "gpa_au": 0.7900000000000001,
+      "gpa_my": 1.2449999999999999,
+      "mark_needed": 204.9625
+    },
+    {
+      "name": "seeded_083",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 48.74,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 59.05,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 41.6,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 6.21,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 30.02,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 44.14,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 91.93,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3007",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 96.51,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 76.74,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1009",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 14.22,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 56.42190476190476,
+      "gpa_au": 1.3333333333333333,
+      "gpa_my": 2.06125,
+      "mark_needed": 203.785
+    },
+    {
+      "name": "seeded_084",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NAS"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 66.64,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "NPGO"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": 66.64,
+      "gpa_au": 2.0,
+      "gpa_my": 2.85,
+      "mark_needed": 70.42
+    },
+    {
+      "name": "seeded_085",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 6.37,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 7.03,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 32.1,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 64.09,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 66.2,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 60.0,
+      "wam": 30.63245614035088,
+      "gpa_au": 0.8609756097560977,
+      "gpa_my": 1.420731707317073,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_086",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 93.48,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 33.32,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 70.0,
+      "wam": 53.373333333333335,
+      "gpa_au": 1.5333333333333334,
+      "gpa_my": 2.0999999999999996,
+      "mark_needed": 86.62666666666667
+    },
+    {
+      "name": "seeded_087",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 8.6,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 3,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 40.05,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 62.97,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 6,
+          "level": 1,
+          "mark": null,
+          "grade": "PGO"
+        },
+        {
+          "unit_code": "FIT2005",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 29.24,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4006",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2008",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 86.5,
+          "grade": null
+        }
+      ],
+      "planned_weight": 6.0,
+      "target": 80.0,
+      "wam": 20.28578947368421,
+      "gpa_au": 0.8190476190476189,
+      "gpa_my": 1.1428571428571428,
+      "mark_needed": 647.285
+    },
+    {
+      "name": "seeded_088",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 15.21,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 35.62,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 36.72,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 19.78,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3006",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 65.55,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1007",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 35.79,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3008",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 80.0,
+      "wam": 28.125128205128203,
+      "gpa_au": 0.5191489361702127,
+      "gpa_my": 1.1702127659574468,
+      "mark_needed": 332.89000000000004
+    },
+    {
+      "name": "seeded_089",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 2.64,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 72.43,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4002",
+          "credit_points": 24,
+          "level": 4,
+          "mark": 12.88,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 6,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 20.09,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 60.0,
+      "wam": 21.985454545454544,
+      "gpa_au": 0.7636363636363637,
+      "gpa_my": 1.5036363636363637,
+      "mark_needed": 164.54
+    },
+    {
+      "name": "seeded_090",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 19.73,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 43.0,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 72.07,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 35.57,
+          "grade": null
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 80.0,
+      "wam": 29.182727272727274,
+      "gpa_au": 0.9857142857142857,
+      "gpa_my": 1.5414285714285714,
+      "mark_needed": 126.58250000000001
+    },
+    {
+      "name": "seeded_091",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2001",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 65.48,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1004",
+          "credit_points": 24,
+          "level": 1,
+          "mark": 23.92,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 43.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 12,
+          "level": 2,
+          "mark": 24.86,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1008",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 76.5,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 60.0,
+      "wam": 23.93511111111111,
+      "gpa_au": 0.5518518518518519,
+      "gpa_my": 1.1118518518518519,
+      "mark_needed": 262.865
+    },
+    {
+      "name": "seeded_092",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 3,
+          "level": 4,
+          "mark": 39.08,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 91.17,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4003",
+          "credit_points": 12,
+          "level": 4,
+          "mark": 98.5,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": 87.02999999999999,
+      "gpa_au": 3.3833333333333333,
+      "gpa_my": 3.5250000000000004,
+      "mark_needed": 58.291875000000005
+    },
+    {
+      "name": "seeded_093",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": 61.43,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 96.02,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 55.89,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2003",
+          "credit_points": 3,
+          "level": 2,
+          "mark": null,
+          "grade": "WNGO"
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 70.0,
+      "wam": 71.64692307692307,
+      "gpa_au": 2.5384615384615383,
+      "gpa_my": 3.1500000000000004,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_094",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 12,
+          "level": 3,
+          "mark": 73.49,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 24,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 65.3,
+          "grade": null
+        }
+      ],
+      "planned_weight": 12.0,
+      "target": 70.0,
+      "wam": 39.917777777777765,
+      "gpa_au": 1.0769230769230769,
+      "gpa_my": 1.3484615384615386,
+      "mark_needed": 137.68500000000003
+    },
+    {
+      "name": "seeded_095",
+      "entries": [
+        {
+          "unit_code": "FIT4000",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "WI"
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 75.0,
+      "wam": null,
+      "gpa_au": null,
+      "gpa_my": null,
+      "mark_needed": 75.0
+    },
+    {
+      "name": "seeded_096",
+      "entries": [
+        {
+          "unit_code": "FIT1000",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 74.98,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4001",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 30.84,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3002",
+          "credit_points": 24,
+          "level": 3,
+          "mark": 32.81,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 24.05,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2004",
+          "credit_points": 6,
+          "level": 2,
+          "mark": 18.25,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT4005",
+          "credit_points": 24,
+          "level": 4,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 57.27,
+          "grade": null
+        }
+      ],
+      "planned_weight": 0.0,
+      "target": 60.0,
+      "wam": 20.409767441860467,
+      "gpa_au": 0.34347826086956523,
+      "gpa_my": 0.9030434782608696,
+      "mark_needed": null
+    },
+    {
+      "name": "seeded_097",
+      "entries": [
+        {
+          "unit_code": "FIT3000",
+          "credit_points": 3,
+          "level": 3,
+          "mark": 25.93,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 76.98,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2002",
+          "credit_points": 12,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 85.34,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 24,
+          "level": 3,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1005",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 72.58,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2006",
+          "credit_points": 6,
+          "level": 2,
+          "mark": null,
+          "grade": "NPGO"
+        },
+        {
+          "unit_code": "FIT4007",
+          "credit_points": 6,
+          "level": 4,
+          "mark": 15.48,
+          "grade": null
+        }
+      ],
+      "planned_weight": 24.0,
+      "target": 70.0,
+      "wam": 22.705499999999997,
+      "gpa_au": 1.2565217391304349,
+      "gpa_my": 1.4839130434782608,
+      "mark_needed": 188.23625
+    },
+    {
+      "name": "seeded_098",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 3,
+          "level": 2,
+          "mark": 35.51,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3001",
+          "credit_points": 6,
+          "level": 3,
+          "mark": null,
+          "grade": "SFR"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 35.51,
+      "gpa_au": 0.3,
+      "gpa_my": 1.15,
+      "mark_needed": 64.08166666666666
+    },
+    {
+      "name": "seeded_099",
+      "entries": [
+        {
+          "unit_code": "FIT2000",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1001",
+          "credit_points": 3,
+          "level": 1,
+          "mark": null,
+          "grade": "WN"
+        },
+        {
+          "unit_code": "FIT1002",
+          "credit_points": 3,
+          "level": 1,
+          "mark": 62.69,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT1003",
+          "credit_points": 12,
+          "level": 1,
+          "mark": 40.32,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3004",
+          "credit_points": 6,
+          "level": 3,
+          "mark": 14.5,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT3005",
+          "credit_points": 12,
+          "level": 3,
+          "mark": null,
+          "grade": "WI"
+        },
+        {
+          "unit_code": "FIT1006",
+          "credit_points": 6,
+          "level": 1,
+          "mark": 46.78,
+          "grade": null
+        },
+        {
+          "unit_code": "FIT2007",
+          "credit_points": 24,
+          "level": 2,
+          "mark": null,
+          "grade": "SFR"
+        }
+      ],
+      "planned_weight": 18.0,
+      "target": 60.0,
+      "wam": 13.411785714285717,
+      "gpa_au": 0.28888888888888886,
+      "gpa_my": 0.7305555555555556,
+      "mark_needed": 168.70583333333332
+    }
+  ]
+}

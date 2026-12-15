@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-16: property-based testing, Python-TypeScript parity, fault injection, and AST mutation checks
+
+- Added `hypothesis==6.131.9` to `backend/requirements-dev.txt` and added property-based test suites covering WAM/GPA algebraic invariants (`backend/tests/test_marks_properties.py`), recursive Handbook requisite trees and strict partial-order `Slot` scheduling (`backend/tests/test_plan_properties.py`), and bilingual search normalization plus protected-glossary invariants (`backend/tests/test_search_and_glossary_properties.py`).
+- Added a 104-vector Python and TypeScript differential parity suite (`backend/tests/fixtures/marks_parity_vectors.json` verified by both `backend/tests/test_marks_properties.py` and `frontend/tests/marks-properties.test.ts` with zero new npm dependencies).
+- Added crawler, pure parser, and LLM translation fault-injection tests (`backend/tests/test_fault_injection.py`) plus zero-dependency AST mutation checking on `marks.py` and `plan.py` (`backend/scripts/mutation_check.py`).
+- 新增基于 Hypothesis 的性质测试、Python 与 TypeScript 104 组边界向量差分一致性校验、爬虫/解析/翻译故障注入测试以及零依赖 AST 变异测试（覆盖 WAM/GPA 计算、嵌套选课先修树、双语检索归一化与术语保护）。
+
 ## 2026-12-16: mypy type checking in CI
 
 - CI now runs mypy 2.4.1 (`backend/mypy.ini`) through `backend/mypy_ratchet.py`. `backend/app` is clean; the crawler's 51 existing errors are counted per file and error code in `backend/mypy-baseline.json`, and any new one fails the build. Run `python mypy_ratchet.py --update` after fixing some to lower the baseline.
