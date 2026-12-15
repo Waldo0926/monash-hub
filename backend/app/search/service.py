@@ -28,6 +28,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.sql.elements import ColumnClause, ColumnElement
 
 from app.models.community import CommunityPost, PostTag
 from app.models.curriculum import Course
@@ -676,12 +677,13 @@ def unit_facets(
     if match.where is not None:
         base.append(match.where)
 
-    out: dict[str, dict[str, int]] = {}
+    out: dict[str, dict[Any, int]] = {}
     for facet in UNIT_FACETS:
         others = {k: v for k, v in filter_values.items() if k != facet}
         if facet in ("campus", "teaching_period"):
             # The other half of the offering pair has to hold on the same
             # offering row that is being counted, not on any offering.
+            column: Any
             if facet == "campus":
                 column = UnitOffering.campus
                 same_row = _offering_filter([], _many(others.pop("teaching_period", None)))
@@ -818,10 +820,10 @@ def search_courses(
         stmt = stmt.where(match)
         count_stmt = count_stmt.where(match)
 
-    filters = []
+    filters: list[ColumnElement[bool]] = []
     if campus:
         # SQLAlchemy 2.1 retired ARRAY.any(); any_() is the same `= ANY(campuses)`.
-        filters.append(campus == any_(Course.campuses))
+        filters.append(literal(campus) == any_(Course.campuses))
     if course_type:
         filters.append(Course.course_type == course_type)
     if faculty:
@@ -1015,7 +1017,7 @@ CAMPUSES = ("australia", "malaysia")
 # Title and summary carry weights A and B in the search vector (see the model);
 # body text is D. Ranking with D and C zeroed asks "is the query in the part of
 # the page that says what the page is about".
-HEADLINE_WEIGHTS = literal_column("ARRAY[0, 0, 1, 1]::float4[]")
+HEADLINE_WEIGHTS: ColumnClause[Any] = literal_column("ARRAY[0, 0, 1, 1]::float4[]")
 
 # Trigram similarity against a title. 0.2 let "accounting" resemble "Academic
 # records"; typo tolerance ("intermision") scores well above this.
@@ -1081,7 +1083,7 @@ def _search_official(
     if category:
         stmt = stmt.where(OfficialPage.category == category)
         count_stmt = count_stmt.where(OfficialPage.category == category)
-    own_campus = literal(0)
+    own_campus: ColumnElement[int] = literal(0)
     if campus in CAMPUSES:
         # A page for every campus belongs to both lists; a page for the other
         # campus belongs to neither reader's.
@@ -1107,6 +1109,7 @@ def _search_official(
         # A Chinese query is matched against the Chinese title: 学生签证 is in
         # 学生签证（Student Pass）, and not in "Peer Assisted Study Session (PASS)",
         # which an English expansion to "student pass" also reaches.
+        title_phrase: ColumnElement[int]
         if translated_title is not None:
             title_phrase = case((_contains(translated_title, term), 1), else_=0)
         elif len(term) >= 3:
@@ -1119,6 +1122,7 @@ def _search_official(
         # comes before one that only shares more English words with the
         # question's expansions.
         runs = [run for run, _ in concept_runs(term)] if has_cjk(term) else []
+        title_concept: ColumnElement[int]
         if translated_title is not None and runs:
             title_concept = case((or_(*(_contains(translated_title, run) for run in runs)), 1),
                                  else_=0)
@@ -1194,7 +1198,8 @@ def _faq_questions(db: Session) -> dict[str, list[str]]:
     ).all()
     found: dict[str, list[str]] = {}
     for slug, question in rows:
-        found.setdefault(slug, []).append(question)
+        if question is not None:                    # filtered in SQL; this tells mypy
+            found.setdefault(slug, []).append(question)
     return found
 
 

@@ -107,7 +107,7 @@ def _assessment_answer(unit: Unit) -> dict[str, Any]:
         for item in unit.assessments
     ]
     total = sum(
-        int(item.weight) for item in unit.assessments if (item.weight or "").isdigit()
+        int(item.weight) for item in unit.assessments if item.weight and item.weight.isdigit()
     )
 
     year = unit.academic_year
@@ -362,6 +362,7 @@ def _contacts_answer(unit: Unit, query: str) -> dict[str, Any]:
                 )
                 if part
             ]
+            offering_text: str | None
             if contact.get("applies_to_all_offerings"):
                 offering_text = "All offerings"
             else:

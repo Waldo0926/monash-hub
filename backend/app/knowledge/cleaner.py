@@ -254,7 +254,7 @@ def _rich(node: Tag | list[Any]) -> list[dict[str, Any]]:
                 elif child.name in ("strong", "b"):
                     walk(child, True, url)
                 elif child.name == "a":
-                    href = (child.get("href") or "").strip()
+                    href = _attr(child, "href").strip()
                     walk(child, bold, href if _is_linkable(href) else url)
                 else:
                     walk(child, bold, url)
@@ -292,9 +292,18 @@ def _slug(text: str, taken: set[str]) -> str:
     return candidate
 
 
+def _attr(tag: Tag, name: str) -> str:
+    """An attribute as one string. bs4 types every attribute as possibly a list
+    (that is how it stores class); href, id and the rest are always one value."""
+    value = tag.get(name)
+    if value is None:
+        return ""
+    return value if isinstance(value, str) else " ".join(value)
+
+
 def _span(cell: Tag, attribute: str) -> int:
     try:
-        return max(1, min(int(str(cell.get(attribute, 1)).strip()), 50))
+        return max(1, min(int(_attr(cell, attribute).strip() or "1"), 50))
     except (TypeError, ValueError):
         return 1
 
@@ -355,7 +364,7 @@ def _table_rows(
                     below[column] = rowspan - 1
             if links is not None:
                 for anchor in cell.find_all("a", href=True):
-                    href = anchor["href"].strip()
+                    href = _attr(anchor, "href").strip()
                     label = _flat(anchor)
                     if label and _is_linkable(href):
                         item = {"row": len(out), "column": len(cells), "text": label, "url": href}
@@ -456,7 +465,7 @@ def _table_block(table: Tag) -> dict[str, Any] | None:
     for row in table.find_all("tr"):
         label = _flat(row)
         for anchor in row.find_all("a", href=True):
-            href = anchor["href"].strip()
+            href = _attr(anchor, "href").strip()
             if _is_linkable(href):
                 spans = [{"text": label, "url": href}]
                 if spans not in links:
@@ -579,7 +588,9 @@ def _label_tab_panels(soup: BeautifulSoup) -> None:
         if target:
             panel = soup.find(id=target)
         if panel is None and button.get("id"):
-            panel = soup.find(attrs={"aria-labelledby": button["id"]})
+            # name=None passed by position: bs4 4.15's type overloads reject
+            # find(attrs=...) on its own, though it works.
+            panel = soup.find(None, {"aria-labelledby": _attr(button, "id")})
         if panel is not None and text:
             panel["data-tab-label"] = text
         button.decompose()
@@ -600,13 +611,13 @@ def _tab_panels(node: Tag) -> list[tuple[str, Tag]]:
     """Pair each tab label with the panel it controls, in document order."""
     labels: dict[str, str] = {}
     for link in node.select(".tabs__link"):
-        target = link.get("aria-controls") or (link.get("href") or "").lstrip("#")
+        target = _attr(link, "aria-controls") or _attr(link, "href").lstrip("#")
         text = _flat(link)
         if target and text:
             labels[target] = text
 
     panels = [
-        (labels.get(panel.get("id") or "", "") or panel.get("data-tab-label", ""), panel)
+        (labels.get(_attr(panel, "id"), "") or _attr(panel, "data-tab-label"), panel)
         for panel in node.select(".tabs__target, [data-tab-label]")
     ]
     return [(label, panel) for label, panel in panels if label]
@@ -968,7 +979,7 @@ def _slide_panel(soup: BeautifulSoup) -> Tag | None:
 
 def _meta(soup: BeautifulSoup, name: str) -> str:
     tag = soup.find("meta", attrs={"name": name}) or soup.find("meta", attrs={"property": name})
-    return (tag.get("content") or "").strip() if tag else ""
+    return _attr(tag, "content").strip() if isinstance(tag, Tag) else ""
 
 
 def _first_meaningful_paragraph(blocks: list[dict[str, Any]]) -> str | None:

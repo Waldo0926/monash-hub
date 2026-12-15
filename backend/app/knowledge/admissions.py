@@ -8,6 +8,7 @@ particular future intake or an individual student's application.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select, tuple_
@@ -124,13 +125,15 @@ def evidence(
         and bool(source_title)
         and title_key(source_title) == title_key(title)
     )
-    observed = notice(page.clean_text or "", title) if valid_identity else "not_verified"
+    # The same check, as a variable the type checker can follow.
+    verified = page if valid_identity else None
+    observed = notice(verified.clean_text or "", title) if verified else "not_verified"
     reason = "not_indexed" if expected_url else "no_reviewed_source"
     if expected_url and page is not None and not valid_identity:
         reason = "source_identity_mismatch"
     fresh = False
-    if valid_identity:
-        if page.status != "ok" or page.fetch_error or page.requires_sign_in:
+    if verified is not None:
+        if verified.status != "ok" or verified.fetch_error or verified.requires_sign_in:
             reason = "source_unavailable"
         elif checked is None or checked > now or now - checked > MAX_AGE:
             reason = "stale_source"
@@ -141,8 +144,8 @@ def evidence(
     if course_code is None and source_url is None:
         course_code = PROGRAMME_CODES.get(normalise(title))
     selected = (
-        intake_notice(page.clean_text or "", title, intake_year, intake_period)
-        if fresh and intake_year is not None and intake_period in INTAKES
+        intake_notice(verified.clean_text or "", title, intake_year, intake_period)
+        if fresh and verified is not None and intake_year is not None and intake_period in INTAKES
         else "not_verified"
     )
     return {
@@ -155,7 +158,7 @@ def evidence(
         "source_url": expected_url,
         "last_checked": checked.isoformat() if checked else None,
         "valid_until": (checked + MAX_AGE).isoformat() if checked else None,
-        "source_hash": page.content_hash if valid_identity else None,
+        "source_hash": verified.content_hash if verified else None,
         "scope": "current_programme_notice",
         "campus": "Malaysia",
         # A current notice cannot establish a future intake's application state.
@@ -170,7 +173,7 @@ def evidence(
     }
 
 
-def _source_titles(db: Session, pages: list[OfficialPage]) -> dict[int, str | None]:
+def _source_titles(db: Session, pages: Sequence[OfficialPage]) -> dict[int, str | None]:
     """Read fetched titles for current hashes in one query, never seed labels."""
     pairs = [(p.id, p.content_hash) for p in pages if p.content_hash]
     if not pairs:
@@ -230,7 +233,7 @@ def for_rows(db: Session, rows: list[dict], *, intake_year: int | None = None,
     titles = _source_titles(db, pages)
     for row in rows:
         url, link_conflict = _row_source(row)
-        page = by_url.get(url)
+        page = by_url.get(url) if url else None
         row["admissions"] = evidence(
             row["title"], page, source_url=url,
             source_title=titles.get(page.id) if page else None,
@@ -296,5 +299,6 @@ def for_titles(db: Session, titles: list[str]) -> dict[str, dict]:
             source_title=titles_by_id.get(page.id) if page else None,
         )
         for title in titles
-        for page in [by_url.get(PROGRAMMES.get(normalise(title), (None, None))[1])]
+        for url in [PROGRAMMES.get(normalise(title), (None, None))[1]]
+        for page in [by_url.get(url) if url else None]
     }

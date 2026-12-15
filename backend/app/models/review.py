@@ -19,6 +19,7 @@ one Handbook year and is replaced every year; a rating is about the unit, and
 must survive the next crawl.
 """
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -36,6 +37,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 # Every score is 1 to 5. For teaching, content and assessment 5 is best; for
 # difficulty and workload 5 is "hardest" and "heaviest", which is neither good
@@ -89,4 +93,4 @@ class UnitReview(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
-    author: Mapped["object"] = relationship("User", lazy="joined")
+    author: Mapped["User | None"] = relationship("User", lazy="joined")

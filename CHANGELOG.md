@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-16: mypy type checking in CI
+
+- CI now runs mypy 2.4.1 (`backend/mypy.ini`) through `backend/mypy_ratchet.py`. `backend/app` is clean; the crawler's 51 existing errors are counted per file and error code in `backend/mypy-baseline.json`, and any new one fails the build. Run `python mypy_ratchet.py --update` after fixing some to lower the baseline.
+- Fixed the 77 errors mypy found in `backend/app` without changing behaviour: narrowed `None` before use (key dates, admissions evidence, degree names, glossary values, translated reading-list lines), typed `Session.execute` DML results as `CursorResult` for `rowcount`, read bs4 attributes through one `_attr()` helper, typed the community and review `author` relationships as `User`, used `Image.Resampling.LANCZOS`, and split `db.get` on post/answer/review so each call has a concrete model.
+- CI 加入 mypy 2.4.1 类型检查（配置 `backend/mypy.ini`，由 `backend/mypy_ratchet.py` 执行）。`backend/app` 已经没有类型错误；爬虫现有的 51 个错误按文件和错误类型记在 `backend/mypy-baseline.json`，新增任何一个都会让 CI 失败，修掉一些后运行 `python mypy_ratchet.py --update` 降低基线。
+- 修复 `backend/app` 里 mypy 报出的 77 个错误，行为不变：使用前先排除 `None`（关键日期、招生证据、学位名称、术语表、阅读清单翻译）、把 DML 的执行结果标成 `CursorResult` 以读取 `rowcount`、bs4 属性统一经 `_attr()` 读取、社区和评价的 `author` 关系标成 `User`、改用 `Image.Resampling.LANCZOS`，以及帖子、回答、评价分开调用 `db.get`。
+
 ## 2026-12-14: sync /parents living-cost reference note and Student Pass URL
 
 - Updated `LIVING.note` and `LIVING.checked` in `frontend/data/parents.ts` to match Monash Malaysia's current Money Matters estimates (RM800 to RM1,500 monthly rent, RM1,500 to RM2,500 deposit, RM7 to RM30 per meal, RM100 to RM500 groceries), and updated `VISA.url` and `VISA.checked` to the current `student-pass2/new-international-students` page.

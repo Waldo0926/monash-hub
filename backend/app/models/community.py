@@ -1,5 +1,6 @@
 """Community tables: posts, answers, tags, votes, bookmarks, reports."""
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -17,6 +18,9 @@ from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class CommunityTag(Base):
@@ -89,7 +93,7 @@ class CommunityPost(Base):
         ),
     )
 
-    author: Mapped["object"] = relationship("User", lazy="joined")
+    author: Mapped["User | None"] = relationship("User", lazy="joined")
     answers: Mapped[list["CommunityAnswer"]] = relationship(
         primaryjoin=(
             "and_(CommunityPost.id == CommunityAnswer.post_id, "
@@ -120,7 +124,7 @@ class CommunityAnswer(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     post: Mapped[CommunityPost] = relationship(back_populates="answers")
-    author: Mapped["object"] = relationship("User", lazy="joined")
+    author: Mapped["User | None"] = relationship("User", lazy="joined")
     children: Mapped[list["CommunityAnswer"]] = relationship(
         back_populates="parent",
         cascade="all, delete-orphan",

@@ -90,7 +90,7 @@ def store(data: bytes, user_id: int) -> str:
         raise AvatarError("That file is not an image we can read.") from exc
 
     image = _square(image)
-    image.thumbnail((SIZE, SIZE), Image.LANCZOS)
+    image.thumbnail((SIZE, SIZE), Image.Resampling.LANCZOS)
 
     buffer = io.BytesIO()
     image.save(buffer, format="WEBP", quality=QUALITY, method=4)

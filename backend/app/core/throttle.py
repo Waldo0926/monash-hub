@@ -19,9 +19,10 @@ from __future__ import annotations
 import ipaddress
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from fastapi import Request
-from sqlalchemy import delete, func, select
+from sqlalchemy import CursorResult, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -153,4 +154,5 @@ def prune(db: Session, older_than_days: int = 2) -> int:
     cutoff = _now() - timedelta(days=older_than_days)
     result = db.execute(delete(AuthThrottle).where(AuthThrottle.created_at < cutoff))
     db.commit()
-    return result.rowcount or 0
+    # DML through Session.execute returns a CursorResult, which has rowcount.
+    return cast(CursorResult, result).rowcount or 0

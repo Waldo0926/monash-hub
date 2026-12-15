@@ -144,10 +144,10 @@ def unit_filters(
     campuses = by_count(UnitOffering.campus, offering=True)
     if get_settings().cn_readonly_mode and "Malaysia" in campuses:
         campuses = ["Malaysia", *[c for c in campuses if c != "Malaysia"]]
-    values = {
+    values: dict[str, list[str]] = {
         "campuses": campuses,
         "teaching_periods": by_count(UnitOffering.teaching_period, offering=True),
-        "levels": list(levels),
+        "levels": [level for level in levels if level is not None],  # filtered in SQL too
         "prefixes": by_count(Unit.subject_prefix),
         "faculties": by_count(Unit.faculty),
         "schools": by_count(Unit.school),

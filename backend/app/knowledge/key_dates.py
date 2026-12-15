@@ -123,13 +123,13 @@ def parse_range(text: str) -> tuple[date, date | None] | None:
     s = re.sub(r"\s+", " ", s).replace(",", "")
     try:
         m = re.fullmatch(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", s)
-        if m and _month(m[2]):
-            return date(int(m[3]), _month(m[2]), int(m[1])), None
+        if m and (month := _month(m[2])):
+            return date(int(m[3]), month, int(m[1])), None
         m = re.fullmatch(
             r"(\d{1,2})(?: ([A-Za-z]+))?(?: (\d{4}))?–(\d{1,2}) ([A-Za-z]+) (\d{4})", s)
-        if m and _month(m[5]) and (m[2] is None or _month(m[2])):
-            end = date(int(m[6]), _month(m[5]), int(m[4]))
-            start_month = _month(m[2]) if m[2] else end.month
+        if m and (end_month := _month(m[5])) and (m[2] is None or _month(m[2])):
+            end = date(int(m[6]), end_month, int(m[4]))
+            start_month = _month(m[2]) or end.month
             start_year = int(m[3]) if m[3] else (
                 end.year - 1 if start_month > end.month else end.year)
             return date(start_year, start_month, int(m[1])), end
@@ -303,11 +303,12 @@ def parse_fee_payment_au(
                 if code not in ("S1-01", "S2-01"):
                     continue
                 m = _MONTH_DAY_RE.fullmatch(day_text)
-                if not m or not _month(m[2]):
+                month = _month(m[2]) if m else None
+                if not m or not month:
                     continue
                 for yr in (around, around + 1):
                     try:
-                        d = date(yr, _month(m[2]), int(m[1]))
+                        d = date(yr, month, int(m[1]))
                     except ValueError:
                         continue
                     out.append(KeyDate(d, None, "fees_due", source, code))
@@ -515,12 +516,13 @@ def parse_allocate_line(text: str, years: list[int]) -> tuple[date, str | None] 
     that fits none of them, or more than one, is left out.
     """
     m = _ALLOCATE_DATE.fullmatch(" ".join((text or "").split()))
-    if not m or not _month(m[3]):
+    month = _month(m[3]) if m else None
+    if not m or not month:
         return None
     weekday = WEEKDAYS.get((m[1] or "")[:3].lower()) if m[1] else None
     if m[1] and weekday is None:
         return None
-    month, day = _month(m[3]), int(m[2])
+    day = int(m[2])
     if m[4]:
         candidates = [int(m[4])]
     elif weekday is not None and years:

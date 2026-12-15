@@ -544,9 +544,10 @@ def compose(title: str, locale: str, translate) -> str | None:
     # student cannot enrol in.
     halves = _as_double(title)
     if halves:
-        rendered = [compose(half, locale, translate) for half in halves]
-        if all(rendered):
-            return JOINERS[locale].join(rendered)
+        each = [compose(half, locale, translate) for half in halves]
+        done = [part for part in each if part]
+        if len(done) == len(each):
+            return JOINERS[locale].join(done)
         return None
 
     shape = _SHAPE.match(title)
@@ -584,13 +585,13 @@ def compose(title: str, locale: str, translate) -> str | None:
             (v for k, v in ZH_DISCIPLINES.items() if k.lower() == rest.lower()), None
         )
     if discipline is None:
-        rendered = translate(rest)
+        subject = translate(rest)
         # No translation, or the model handed back the English: composing would
         # produce "Applied Data Science硕士". The whole name goes to the
         # ordinary path instead.
-        if not rendered or rendered.strip() == rest:
+        if not subject or subject.strip() == rest:
             return None
-        discipline = _tidy(rendered)
+        discipline = _tidy(subject)
         if not discipline:
             return None
 

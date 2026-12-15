@@ -24,8 +24,9 @@ import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from typing import cast
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import CursorResult, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -234,7 +235,8 @@ def prune(db: Session, older_than_days: int = 30) -> int:
         delete(EmailVerificationCode).where(EmailVerificationCode.created_at < cutoff)
     )
     db.commit()
-    return result.rowcount or 0
+    # DML through Session.execute returns a CursorResult, which has rowcount.
+    return cast(CursorResult, result).rowcount or 0
 
 
 def _dead_end_subject(purpose: str) -> str:

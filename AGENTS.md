@@ -42,7 +42,7 @@ Repository rules for human and automated contributors. The project handles offic
 
 - `main` is the production branch.
 - Feature work uses `feat/*`, `fix/*` or `chore/*` branches and is merged by Pull Request.
-- CI must pass linting, migration drift checks, backend tests and the frontend build.
+- CI must pass linting, mypy (no new errors, see `backend/mypy_ratchet.py`), migration drift checks, backend tests and the frontend build.
 - Schema changes include an Alembic migration in the same change.
 - Parser behaviour changes include or update a synthetic fixture test.
 - Production credentials are injected through environment variables or GitHub environment secrets; they never belong in the repository.

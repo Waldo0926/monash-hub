@@ -70,7 +70,8 @@ def reference_links(value: Any) -> list[dict[str, str]]:
         elif isinstance(node, str) and "<a" in node.lower():
             for anchor in BeautifulSoup(node, "lxml").find_all("a", href=True):
                 try:
-                    url = urljoin("https://handbook.monash.edu/", anchor["href"].strip())
+                    # bs4 types attributes as str or list; href is always one string.
+                    url = urljoin("https://handbook.monash.edu/", str(anchor["href"]).strip())
                     parts = urlsplit(url)
                 except ValueError:
                     # One malformed upstream link must not discard the course.

@@ -61,6 +61,12 @@ jobs:
       - name: Lint
         run: ruff check --config ruff.toml backend crawler e2e
 
+      - name: Type check (no new mypy errors)
+        # backend/app has none. The crawler's existing ones are counted in
+        # backend/mypy-baseline.json; a new one, or one more of a kind, fails.
+        working-directory: backend
+        run: python mypy_ratchet.py
+
       - name: Check the migrations build the schema the models describe
         working-directory: backend
         run: |

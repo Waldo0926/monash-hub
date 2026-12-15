@@ -107,6 +107,7 @@ class Emailer:
 
         timeout = self.settings.email_timeout_seconds
         try:
+            client: smtplib.SMTP
             if self.settings.smtp_use_ssl:
                 client = smtplib.SMTP_SSL(
                     self.settings.smtp_host, self.settings.smtp_port,
