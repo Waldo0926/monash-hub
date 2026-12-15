@@ -30,7 +30,8 @@ instead of leaving it to speak for text that has changed underneath it.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import dataclasses
+from dataclasses import dataclass
 
 from app.knowledge.official_zh_gaps import OFFICIAL_ZH_GAPS
 from app.knowledge.structure_zh import STRUCTURE_ZH
@@ -46,7 +47,7 @@ class TranslationSeed:
     target_key: str
     field: str
     text: str | None = None
-    strings: dict[str, str] = field(default_factory=dict)
+    strings: dict[str, str] = dataclasses.field(default_factory=dict)
     translator: str = "monash-hub"
     note: str | None = None
     # "human" means a person who reads the language wrote or checked it. Wording

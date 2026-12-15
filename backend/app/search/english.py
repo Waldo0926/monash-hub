@@ -255,8 +255,14 @@ def variants(term: str) -> list[str]:
             yield rewrite({i: EN_TERMS[p][0] for i, (p, _) in enumerate(runs)})
 
     seen = {text}
-    unique = (v for v in generate() if not (v in seen or seen.add(v)))
-    return list(islice(unique, MAX_VARIANTS))
+
+    def unique():
+        for variant in generate():
+            if variant not in seen:
+                seen.add(variant)
+                yield variant
+
+    return list(islice(unique(), MAX_VARIANTS))
 
 
 def is_admin(phrase: str) -> bool:

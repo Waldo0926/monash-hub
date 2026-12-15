@@ -160,6 +160,7 @@ def seed_translations() -> int:
         # the model. A name that cannot be built is left to the pass, as before.
         course_rows: dict[tuple[str, str], ContentTranslation] = {}
         for course in db.scalars(select(Course)).all():
+            chinese: str | None
             if course.title in degrees.ZH_TITLE_OVERRIDES:
                 chinese, provenance = degrees.ZH_TITLE_OVERRIDES[course.title], HUMAN
                 note = "学位名称人工校对：2026 Handbook 全目录审计"

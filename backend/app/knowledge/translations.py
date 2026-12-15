@@ -11,6 +11,7 @@ gets English, and that is the intended outcome rather than a degraded one.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
@@ -160,7 +161,7 @@ def load_many(
     target_type: str,
     target_keys: list[str],
     *,
-    source_hashes: dict[str, str | None] | None = None,
+    source_hashes: Mapping[str, str | None] | None = None,
     global_key: str | None = HANDBOOK_GLOBAL,
 ) -> dict[str, Translation]:
     """Translations for several targets in one query.
@@ -366,7 +367,7 @@ _EDGE = " :：.。,，;；、-–—"
 # printing page lost all ten of its guides that way in Chinese. These are the
 # ways each language writes the same words, longest first so "请点击此处" is not
 # split at "此处".
-_GENERIC_ANCHORS = {
+_GENERIC_ANCHORS: dict[str, dict[str, tuple[str, ...]]] = {
     "click here": {
         "zh": ("点击此处", "点击这里", "单击此处", "此处", "这里"),
         "ja": ("ここをクリック", "こちらをクリック", "こちら", "ここ"),

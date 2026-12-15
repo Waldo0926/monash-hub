@@ -586,10 +586,10 @@ def baseline(db: Session, year: int | None) -> Baseline | None:
     return _from_versions(db, year - 1) or _printed(year - 1)
 
 
-def _diff(now: list[Amount], before: tuple[int | None, ...]) -> list[dict] | None:
+def _diff(now: list[Amount], before: tuple[int | None, ...]) -> list[dict | None] | None:
     if len(now) != len(before) or not now:
         return None
-    out = []
+    out: list[dict | None] = []
     for a, b in zip(now, before, strict=True):
         if a.value is None or b is None:
             out.append(None)

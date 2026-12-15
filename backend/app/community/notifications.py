@@ -7,7 +7,9 @@ and it still reads correctly after the post is edited, renamed or hidden.
 """
 from __future__ import annotations
 
-from sqlalchemy import func, select, update
+from typing import cast
+
+from sqlalchemy import CursorResult, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.community import CommunityAnswer, CommunityPost
@@ -102,4 +104,5 @@ def mark_read(db: Session, user_id: int, notification_ids: list[int] | None) -> 
         statement = statement.where(Notification.id.in_(notification_ids))
     result = db.execute(statement)
     db.commit()
-    return result.rowcount or 0
+    # DML through Session.execute returns a CursorResult, which has rowcount.
+    return cast(CursorResult, result).rowcount or 0

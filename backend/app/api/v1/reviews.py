@@ -233,6 +233,7 @@ def save_review(
             setattr(review, name, value)
         db.commit()
         created = False
+    assert review is not None                       # set on both paths above
     db.refresh(review)
     return {**_serialise(review, True), "hidden": review.is_hidden, "created": created}
 

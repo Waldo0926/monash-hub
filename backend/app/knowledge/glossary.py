@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Callable
 
 LOCALES = ("zh", "ja", "ko")
 
@@ -3625,8 +3626,9 @@ def whole_value(text: str, locale: str) -> str | None:
     parts = [part.strip() for part in text.split(" / ")]
     if len(parts) < 2 or not all(part in ENUMS for part in parts):
         return None
-    done = [ENUMS[part].get(locale) for part in parts]
-    if not all(done):
+    looked_up = [ENUMS[part].get(locale) for part in parts]
+    done = [part for part in looked_up if part]
+    if len(done) != len(looked_up):
         return None
     return done[0] if len(set(done)) == 1 else " / ".join(done)
 
@@ -3872,9 +3874,14 @@ def addresses_kept(source: str, translated: str) -> str:
         written = found.group(0)
         translated = re.sub(
             r"(?<![A-Za-z0-9])" + re.escape(written) + r"(?![A-Za-z0-9])",
-            lambda _match, written=written: written, translated, flags=re.IGNORECASE,
+            _literal(written), translated, flags=re.IGNORECASE,
         )
     return translated
+
+
+def _literal(text: str) -> Callable[[re.Match[str]], str]:
+    """A re.sub replacement that puts back `text` as written, backslashes and all."""
+    return lambda _match: text
 
 
 def addresses_lost(source: str, translated: str) -> bool:

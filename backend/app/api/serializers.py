@@ -164,7 +164,7 @@ def _resource(item: str, tr: Translation) -> str:
     """A reading-list line. Its links are what the page makes clickable, so a
     translation that lost or changed one is not used."""
     translated = tr.string(item)
-    if translated == item or _links(item) - _links(translated):
+    if not translated or translated == item or _links(item) - _links(translated):
         return item
     return translated
 

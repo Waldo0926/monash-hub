@@ -137,7 +137,7 @@ def _entries(raw: Iterable[dict]) -> list[Entry]:
         code = (item.get("unit_code") or "").strip().upper()
         period = (item.get("teaching_period") or "").strip()
         try:
-            year = int(item.get("year"))
+            year = int(item.get("year"))  # type: ignore[arg-type]  # None raises TypeError, caught below
         except (TypeError, ValueError):
             continue
         if code and period:

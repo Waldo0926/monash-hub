@@ -50,7 +50,19 @@ VALID_CATEGORIES = {c["key"] for c in CATEGORIES}
 REPORT_REASONS = ("spam", "abuse", "privacy", "advertising", "misinformation", "other")
 # What a report can be about. A unit rating is community content too, and is
 # reported and hidden the same way; see app/api/v1/reviews.py.
-REPORTABLE = {"post": CommunityPost, "answer": CommunityAnswer, "review": UnitReview}
+REPORTABLE: dict[str, type[CommunityPost] | type[CommunityAnswer] | type[UnitReview]] = {
+    "post": CommunityPost, "answer": CommunityAnswer, "review": UnitReview}
+Reportable = CommunityPost | CommunityAnswer | UnitReview
+
+
+def _get_reportable(db: Session, kind: str, target_id: int) -> Reportable | None:
+    # db.get on a union of classes is typed as their base, so go through one per kind.
+    model = REPORTABLE[kind]
+    if model is CommunityPost:
+        return db.get(CommunityPost, target_id)
+    if model is CommunityAnswer:
+        return db.get(CommunityAnswer, target_id)
+    return db.get(UnitReview, target_id)
 UNIT_CODE = re.compile(r"^[A-Z]{3,4}\d{4}$")
 
 
@@ -151,11 +163,11 @@ def list_posts(
     else:
         stmt = stmt.order_by(CommunityPost.is_pinned.desc(), CommunityPost.updated_at.desc())
 
-    posts = db.scalars(
+    posts = list(db.scalars(
         stmt.options(selectinload(CommunityPost.post_tags).selectinload(PostTag.tag))
         .limit(limit)
         .offset(offset)
-    ).all()
+    ).all())
     voted = _voted(db, user, "post", [p.id for p in posts])
     return {
         "total": int(db.scalar(count_stmt) or 0),
@@ -343,8 +355,8 @@ def _parent_within_depth(parent: CommunityAnswer) -> CommunityAnswer:
     is how a flattened conversation reads anyway.
     """
     chain = [parent]
-    while chain[-1].parent_id is not None:
-        chain.append(chain[-1].parent)
+    while (above := chain[-1].parent) is not None:
+        chain.append(above)
     if len(chain) < MAX_REPLY_DEPTH:
         return parent
     return chain[len(chain) - (MAX_REPLY_DEPTH - 1)]
@@ -395,8 +407,11 @@ def vote(
             CommunityVote.target_id == target_id,
         )
     )
-    model = CommunityPost if target_type == "post" else CommunityAnswer
-    target = db.get(model, target_id)
+    model: type[CommunityPost] | type[CommunityAnswer] = (
+        CommunityPost if target_type == "post" else CommunityAnswer)
+    target: CommunityPost | CommunityAnswer | None = (
+        db.get(CommunityPost, target_id) if target_type == "post"
+        else db.get(CommunityAnswer, target_id))
     if target is None or target.is_hidden or getattr(target, "deleted_at", None) is not None:
         raise HTTPException(404, "Nothing to vote on")
 
@@ -577,7 +592,7 @@ def resolve_report(
     if report is None:
         raise HTTPException(404, "Report not found")
     if action == "hide":
-        target = db.get(REPORTABLE[report.target_type], report.target_id)
+        target = _get_reportable(db, report.target_type, report.target_id)
         if target is not None and not target.is_hidden:
             # A reply its author deleted already left the count.
             if isinstance(target, CommunityAnswer) and target.deleted_at is None:
@@ -609,10 +624,9 @@ def moderate(
     db: Session = Depends(get_db),
     admin: User = Depends(current_admin),
 ) -> dict:
-    model = REPORTABLE.get(target_type)
-    if model is None:
+    if target_type not in REPORTABLE:
         raise HTTPException(400, "target_type must be post, answer or review")
-    target = db.get(model, target_id)
+    target = _get_reportable(db, target_type, target_id)
     if target is None:
         raise HTTPException(404, "Nothing to moderate")
     if action in ("hide", "unhide"):
