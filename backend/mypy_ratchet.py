@@ -46,10 +46,13 @@ def main(argv: list[str]) -> int:
     extra = argv[argv.index("--") + 1:] if "--" in argv else []
     now, output = current(extra)
     if update:
-        BASELINE.write_text(json.dumps(dict(sorted(now.items())), indent=2) + "\n", encoding="utf-8")
+        text = json.dumps(dict(sorted(now.items())), indent=2) + "\n"
+        BASELINE.write_text(text, encoding="utf-8")
         print(f"baseline written: {sum(now.values())} known errors in {len(now)} groups")
         return 0
-    before = Counter(json.loads(BASELINE.read_text(encoding="utf-8"))) if BASELINE.exists() else Counter()
+    before: Counter[str] = Counter()
+    if BASELINE.exists():
+        before = Counter(json.loads(BASELINE.read_text(encoding="utf-8")))
     worse = {key: (before[key], n) for key, n in now.items() if n > before[key]}
     better = sum(max(0, before[key] - now[key]) for key in before)
     if worse:
@@ -60,7 +63,8 @@ def main(argv: list[str]) -> int:
         return 1
     print(f"OK: {sum(now.values())} known type errors, none new.")
     if better:
-        print(f"{better} fewer than the baseline. Run `python mypy_ratchet.py --update` to lock that in.")
+        print(f"{better} fewer than the baseline. "
+              "Run `python mypy_ratchet.py --update` to lock that in.")
     return 0
 
 
