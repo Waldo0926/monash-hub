@@ -251,6 +251,31 @@ def test_the_cms_placeholder_is_not_a_description():
     assert "non-assessed" in text
 
 
+def test_a_widget_loading_state_is_not_content():
+    """A script widget on monash.edu.my event pages leaves its loading and
+    error states behind as paragraphs, and which ones come through changes
+    from one crawl to the next, so the page looked updated when it was not."""
+    html = """
+    <html><body><main>
+      <h1>Monash Coffee and Chat in Johor</h1>
+      <p>Venue Starbucks Batu Pahat DT, Batu Pahat</p>
+      <p>Loading...</p>
+      <p>Something went wrong, please try and reload the page.</p>
+      <p>Loading...</p>
+      <p>Too slow? Looks like it's taking a little more time than we'd thought.</p>
+      <p><a href="#">Reload page</a><a href="#">Continue to wait...</a></p>
+      <p>Have a chat over coffee with our counsellors about a future at Monash!</p>
+      <p>Loading times differ between campuses.</p>
+    </main></body></html>
+    """
+    text = clean_page(html, url="https://www.monash.edu.my/coffee-chat/batu-pahat")["clean_text"]
+    for widget in ("Loading...", "Something went wrong", "Too slow", "Reload page", "Continue to wait"):
+        assert widget not in text
+    assert "Have a chat over coffee" in text
+    # Only a paragraph that is nothing but the widget's text is dropped.
+    assert "Loading times differ between campuses." in text
+
+
 def test_nested_accordion_controls_do_not_become_body_text_or_heading_suffixes():
     """Monash puts View/Close controls inside and beside the real heading."""
     html = """

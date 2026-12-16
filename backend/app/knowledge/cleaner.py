@@ -46,7 +46,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 # Bumped when the extraction itself changes. It goes into the content hash, so
 # the next crawl re-writes every page instead of reporting "unchanged" and
 # leaving the old shape in the database forever.
-EXTRACTOR_VERSION = 8
+EXTRACTOR_VERSION = 9
 
 DROP_TAGS = (
     "script", "style", "noscript", "svg", "iframe", "form", "button",
@@ -71,7 +71,14 @@ JUNK_TEXT = re.compile(
     r"content cannot be accessed\.?|"
     # The CMS's own note to whoever writes the page. It reached the results
     # legend as the description of five grades, and was then translated.
-    r"need description)\s*$",
+    r"need description|"
+    # The loading and error states of a script widget on monash.edu.my event
+    # pages (the Coffee and Chat series and 60 more). Each state is its own
+    # paragraph, and which of them come through differs from one crawl to the
+    # next, so they made pages look changed when nothing on them had.
+    r"loading(?:\.{3}|…)|something went wrong, please try and reload the page\.?|"
+    r"too slow\?\s*looks like it[’']s taking a little more time than we[’']d thought\.?|"
+    r"reload page\s*(?:continue to wait(?:\.{3}|…))?|continue to wait(?:\.{3}|…))\s*$",
     re.IGNORECASE,
 )
 # A consent banner that no selector caught: short, and about cookies.
