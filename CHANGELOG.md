@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-16: drop a script widget's loading text from official pages
+
+- `JUNK_TEXT` in `backend/app/knowledge/cleaner.py` now drops the loading and error states of a script widget on monash.edu.my event pages ("Loading...", "Something went wrong, please try and reload the page.", "Too slow? ...", "Reload page", "Continue to wait..."). They were in 64 stored pages, including the Coffee and Chat series, where they were indexed and translated as content. Which states came through differed from one crawl to the next, so these pages kept showing up as changed when nothing on them had. Only a paragraph made up of nothing but this text is dropped. `EXTRACTOR_VERSION` is now 9, with a test in `backend/tests/test_cleaner.py`.
+- 官方页面清洗（`backend/app/knowledge/cleaner.py` 的 `JUNK_TEXT`）现在会去掉 monash.edu.my 活动页面上脚本组件的加载和出错提示（Loading...、Something went wrong, please try and reload the page.、Too slow? ...、Reload page、Continue to wait...）。库里有 64 个页面带着这些文字，包括 Coffee and Chat 系列，它们被当成正文建了索引、做了翻译。每次抓取出现的提示都不一样，所以这些页面明明没改也一直显示有更新。只有整段都是这类提示的段落才会被去掉。`EXTRACTOR_VERSION` 改为 9，测试在 `backend/tests/test_cleaner.py`。
+
 ## 2026-12-16: property-based testing, Python-TypeScript parity, fault injection, and AST mutation checks
 
 - Added `hypothesis==6.131.9` to `backend/requirements-dev.txt` and added property-based test suites covering WAM/GPA algebraic invariants (`backend/tests/test_marks_properties.py`), recursive Handbook requisite trees and strict partial-order `Slot` scheduling (`backend/tests/test_plan_properties.py`), and bilingual search normalization plus protected-glossary invariants (`backend/tests/test_search_and_glossary_properties.py`).
