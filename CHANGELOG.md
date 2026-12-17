@@ -2,6 +2,11 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-17: 马莫百科 post on when the degree arrives
+
+- The 17 December 2026 post (the graduation steps, when the testamur arrives after conferral, the 2027 rounds and the ceremonies at all three campuses) is added to `/mamo` with its cover, and to the `/api/v1/public/mamo` snapshot that the mainland site and the mini program read.
+- 马莫百科 12 月 17 日的推文（毕业几步、授予后多久拿到学位证、2027 各轮时间、三个校区的典礼）加到 `/mamo`，带封面，同时加进国内站和小程序读的 `/api/v1/public/mamo`
+
 ## 2026-12-17: official page change feed, cited pages read every day
 
 - New `GET /api/v1/official-changes?since=…` (`app/knowledge/changes.py`): official pages whose text changed after a time, each with up to 8 sentences added and 8 removed and the FAQ entries that cite it. The wechat-bot reads it every 6 hours and tells the owner when a page an answer is built on changed. Official text only; pages first read inside the window are left out.
