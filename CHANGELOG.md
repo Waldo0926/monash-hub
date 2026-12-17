@@ -2,6 +2,19 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-17: graduation answers for the new process and free ceremonies from 2027
+
+- "Do I still need to apply to graduate?" is rewritten from the live monash.edu pages. Monash Malaysia's graduations page now links to the University's conferral, documents and ceremony pages, so the answer no longer splits by campus: no application anywhere, the four steps (course completion, the Conferral Confirmation form, monthly conferral, My eQuals and the posted testamur), the 2027 deadlines, what a missed form deadline does, and the 3 and 12 month delay rules, which the conferral page now states. It links the conferral schedule.
+- New FAQ "How do I attend a graduation ceremony, and does it cost anything?". Monash announced on 17 December 2026 that ceremonies have no attendance fee from 2027; academic dress and optional services still cost money. The answer covers the invitation and GFP Portal RSVP after conferral, deferring once, tickets, the 2027 Malaysia rounds (Sunway Resort Hotel, April and November, with the conferral month and RSVP deadline for each), gown hire and fees, dress code, and the Australian rounds.
+- New official pages: eligibility, course completion and confirming conferral details under `graduations/prepare`, the conferral schedule, graduation documents, ceremony invitations, international ceremonies, ceremony dates, academic dress, the Malaysia ceremony guide and the announcement. `graduation-eligibility` and `course-completion` keep their slugs at the new addresses.
+- 27 pages under `graduations/apply`, `after`, `before` and `guides` leave the coverage list, and `coverage.LEAVE_OUT` keeps the link walk from adding them back. They redirect or still show the old "apply to graduate" steps and the attendance fee. The next full registration retires them.
+- The graduation checklist's last item asks you to confirm your conferral details by the deadline instead of checking a graduation application.
+- 根据 monash.edu 实时页面重写“毕业还需要自己申请吗”。马莫的毕业页现在直接链接到大学的授予、毕业文件和典礼页面，所以回答不再分校区：两边都不用申请，写清四步（课程完成、Conferral Confirmation 表格、每月授予、My eQuals 和邮寄证书）、2027 年截止日期、错过表格截止会怎样，以及推迟 3 个月和 12 个月的规则（授予页面现在写了）。来源链接改为授予时间表
+- 新增 FAQ“怎么参加毕业典礼，要交钱吗？”。Monash 2026 年 12 月 17 日公布 2027 年起参加典礼不用交费，学位服和自选服务照常收费。回答写了授予后收到邀请、在 GFP Portal 报名、只能改期一次、门票、马莫 2027 年两轮典礼（Sunway Resort Hotel，4 月和 11 月，各自对应的授予月份和报名截止）、学位服租借和罚款、着装要求，以及澳大利亚的几轮典礼
+- 新增官方页面：`graduations/prepare` 下的资格、课程完成和确认授予信息，授予时间表，毕业文件，典礼邀请，海外校区典礼，典礼日期，学位服，马来西亚典礼指南和这次的公告。`graduation-eligibility` 和 `course-completion` 保留原来的 slug，换成新地址
+- `graduations/apply`、`after`、`before`、`guides` 下的 27 个页面移出官网页面列表，`coverage.LEAVE_OUT` 防止链接遍历再加回来。它们要么跳转，要么还显示旧的“申请毕业”步骤和典礼费用，下次完整注册时会下线
+- 毕业准备清单最后一项改成按时确认学位授予信息，不再是查毕业申请
+
 ## 2026-12-16: drop a script widget's loading text from official pages
 
 - `JUNK_TEXT` in `backend/app/knowledge/cleaner.py` now drops the loading and error states of a script widget on monash.edu.my event pages ("Loading...", "Something went wrong, please try and reload the page.", "Too slow? ...", "Reload page", "Continue to wait..."). They were in 64 stored pages, including the Coffee and Chat series, where they were indexed and translated as content. Which states came through differed from one crawl to the next, so these pages kept showing up as changed when nothing on them had. Only a paragraph made up of nothing but this text is dropped. `EXTRACTOR_VERSION` is now 9, with a test in `backend/tests/test_cleaner.py`.

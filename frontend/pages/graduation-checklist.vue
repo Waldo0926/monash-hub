@@ -26,7 +26,7 @@ const checks = [
   { id: 'transfer', en: 'Confirm overseas or transferred credit has been officially recorded', zh: '确认交换或转学学分已获批准并入账' },
   { id: 'results', en: 'Check results, hurdles and unresolved assessments', zh: '确认成绩、Hurdle要求和待处理考核' },
   { id: 'admin', en: 'Review outstanding fees and administration holds', zh: '确认欠费和行政限制是否处理完毕' },
-  { id: 'application', en: 'Check the current graduation application and conferral procedure', zh: '查询最新毕业申请和学位授予流程' }
+  { id: 'conferral', en: 'Watch for the email to confirm your conferral details (graduation name, postal address, personal email) and submit it by the deadline', zh: '留意确认学位授予信息的邮件（毕业姓名、邮寄地址、个人邮箱），在截止日前提交' }
 ]
 const findings = computed(() => report.value?.issues || [])
 const labels = {

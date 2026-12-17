@@ -122,6 +122,10 @@ LEAVE_OUT = re.compile(
     # newsletter signup, a removed faculty mirror, and an external calendar.
     # Guidance remains on the parent pages and the central assessment page.
     r"/spec-con-extension-form$|/student-newsletter-subscription-form$|"
+    # The graduations section before December 2026: these addresses redirect
+    # to the new pages or still serve the "apply to graduate" text and the old
+    # attendance fee. The new pages are curated seeds (seeds.py).
+    r"^/students/admin/graduations/(?:apply|after|before|guides)(?:/|$)|"
     r"^/it/current-students/resources/supplementary-assessment$|"
     r"^/students/admin/dates/calendar/cultural-calendar$|"
     # This former coursework overview now contains only a legal disclaimer,
