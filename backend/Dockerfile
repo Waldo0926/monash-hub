@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir ${PIP_INDEX_URL:+-i "$PIP_INDEX_URL"} -r /srv/bac
 
 COPY backend /srv/backend
 COPY crawler /srv/crawler
+# 马莫百科 post list, shared with the website (app/knowledge/public_content.py).
+COPY frontend/data/mamo-posts.json /srv/frontend/data/mamo-posts.json
 
 # Both packages are importable: the crawler reads the parsers and models that
 # live in the backend app.

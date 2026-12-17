@@ -7,8 +7,57 @@ Program binary.
 """
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
+# The post list is shared with the website (frontend/data/mamo.ts imports it) and is
+# where the wechat-bot adds a post when the author sends it an article link. The
+# backend image copies the file to the same place relative to this module.
+MAMO_POSTS_FILE = Path(__file__).resolve().parents[3] / "frontend" / "data" / "mamo-posts.json"
+MAMO_TOPIC_LABELS = {
+    "policy": "政策制度",
+    "arrival": "新生入学",
+    "visa": "签证办理",
+    "exchange": "国际交换",
+    "tools": "实用系统",
+}
+
+
+def _load_mamo_posts() -> list[dict]:
+    try:
+        return json.loads(MAMO_POSTS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def mainland_title(title: str) -> str:
+    """The mainland site and mini program leave the university's English name out of titles."""
+    for word in ("Monash Malaysia", "Monash"):
+        title = title.replace(word, "")
+    return re.sub(r"\s{2,}", " ", title).strip()
+
+
+def _mamo_posts() -> list[dict]:
+    out = []
+    for post in _MAMO_POSTS:
+        mainland = post.get("mainland") or {}
+        topic = post.get("topic", "policy")
+        out.append({
+            "url": post["url"],
+            "date": post["date"],
+            "title": mainland.get("title") or mainland_title(post["title"]),
+            "topic": topic,
+            "topicLabel": MAMO_TOPIC_LABELS.get(topic, topic),
+            "summary": mainland.get("summary") or post.get("summary") or "",
+        })
+    return out
+
+
+_MAMO_POSTS = _load_mamo_posts()
+
 MAMO_PUBLIC_DATA: dict = {
-    "updated": "2026-12-17",
+    "updated": _MAMO_POSTS[0]["date"] if _MAMO_POSTS else "",
     "account": {
         "name": "马莫百科",
         "region": "马来西亚",
@@ -28,81 +77,7 @@ MAMO_PUBLIC_DATA: dict = {
         {"key": "exchange", "label": "国际交换"},
         {"key": "tools", "label": "实用系统"},
     ],
-    "posts": [
-        {
-            "url": "https://mp.weixin.qq.com/s/FgNclgZffdhyWPR3fYLfuw",
-            "date": "2026-12-17",
-            "title": (
-                "马莫百科｜学位证什么时候拿到？毕业新规细则："
-                "不用申请，每月授予，附2027时间表"
-            ),
-            "topic": "policy",
-            "topicLabel": "政策制度",
-            "summary": "毕业4步、授予后一周拿电子证、2027各轮截止日期与三个校区典礼时间",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/DXwDRcdt0dtNzjMVlY0sgQ",
-            "date": "2026-10-17",
-            "title": "马莫百科｜重磅！毕业制度大改革：免申请、每月自动授予学位！",
-            "topic": "policy",
-            "topicLabel": "政策制度",
-            "summary": "2026年12月起，毕业免申请、每月授予学位、先毕业再参加典礼",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/gUhzWBd5Q66N2rSf7auLnw",
-            "date": "2026-09-01",
-            "title": "马莫百科｜赴台必看：入台证申请条件、材料清单与完整办理指南",
-            "topic": "visa",
-            "topicLabel": "签证办理",
-            "summary": "入台证申请条件、材料清单与完整办理流程",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/r_QD2P-dLUYyl0pQi2cgJw",
-            "date": "2026-08-26",
-            "title": "马莫同学专访｜在意大利上3周课、游玩欧洲6个国家后，我又踩了国际交换的坑",
-            "topic": "exchange",
-            "topicLabel": "国际交换",
-            "summary": "意大利校区短期课程、欧洲旅行、真实花费与国际交换避坑经验",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/L_eLXcW_0MSQcpWlUCesTg",
-            "date": "2026-08-17",
-            "title": (
-                "马莫百科｜学生签证快到期？续签完整指南："
-                "时间、要求、SORS申请流程、EMGS节点及注意事项"
-            ),
-            "topic": "visa",
-            "topicLabel": "签证办理",
-            "summary": "续签时间窗口、SORS申请流程、EMGS审批节点与注意事项",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/gj3m9RCLm2GGcRa5a1lszQ",
-            "date": "2026-08-06",
-            "title": (
-                "马莫百科｜想去海外交换？国际交换完整指南："
-                "申请资格、时间线、选校志愿、学分与申请流程"
-            ),
-            "topic": "exchange",
-            "topicLabel": "国际交换",
-            "summary": "资格、选校、学分、费用与流程一站式整理",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/_E4j7ldLXni5RJLtgp_uwg",
-            "date": "2026-07-27",
-            "title": "马莫百科｜常用网站与系统指南：学习、选课、行政、支持",
-            "topic": "tools",
-            "topicLabel": "实用系统",
-            "summary": "学生邮箱、学习平台、课程选课、课表系统与咨询支持",
-        },
-        {
-            "url": "https://mp.weixin.qq.com/s/8TqQOmR9EMHwwtfFiHX-Dw",
-            "date": "2026-07-20",
-            "title": "马莫百科｜新生入境、报到、缴费、选课全流程指南",
-            "topic": "arrival",
-            "topicLabel": "新生入学",
-            "summary": "入境指南、校园报到、缴费指南与选课排课",
-        },
-    ],
+    "posts": _mamo_posts(),
 }
 
 PARENTS_PUBLIC_DATA: dict = {

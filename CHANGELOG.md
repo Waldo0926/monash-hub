@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-17: one 马莫百科 post list, filled in by the wechat-bot
+
+- The posts move out of `frontend/data/mamo.ts` into `frontend/data/mamo-posts.json`. The website imports it, `/api/v1/public/mamo` (mainland site and mini program) reads the same file, so the three no longer need editing separately. The backend image copies the file to `/srv/frontend/data/`. Posts may carry a `mainland` title and summary; without one the mainland title drops the English university name.
+- The wechat-bot adds a post itself: when the author sends it an article link, it opens a pull request that adds the entry and the cover and merges it once CI passes (wechat-bot `wxbot/hubpost.py`). A test checks the file on every pull request: unique links, newest first, known topics, covers that exist.
+- 马莫百科推文列表从 `frontend/data/mamo.ts` 移到 `frontend/data/mamo-posts.json`。网站直接引用，`/api/v1/public/mamo`（国内站和小程序）读同一个文件，三处不用再分别改。后端镜像会把这个文件复制到 `/srv/frontend/data/`。推文可以带 `mainland` 标题和摘要，没有的话国内用的标题会去掉学校英文名
+- wechat-bot 会自己加推文：作者把文章链接发给它，它开 PR 加上这条和封面，CI 通过后自动合并（wechat-bot 的 `wxbot/hubpost.py`）。每个 PR 都有测试检查这个文件：链接不重复、最新的在前、分类有效、封面文件存在
+
 ## 2026-12-17: 马莫百科 post on when the degree arrives
 
 - The 17 December 2026 post (the graduation steps, when the testamur arrives after conferral, the 2027 rounds and the ceremonies at all three campuses) is added to `/mamo` with its cover, and to the `/api/v1/public/mamo` snapshot that the mainland site and the mini program read.
