@@ -43,6 +43,15 @@ export const MAMO_ACCOUNT = {
 /** Newest first, the way the account itself lists them. */
 export const MAMO_POSTS: MamoPost[] = [
   {
+    url: 'https://mp.weixin.qq.com/s/FgNclgZffdhyWPR3fYLfuw',
+    date: '2026-12-17',
+    title:
+      '马莫百科｜学位证什么时候拿到？Monash毕业新规细则：不用申请，每月授予，附2027时间表',
+    topic: 'policy',
+    summary: '毕业 4 步・授予后一周拿电子证・2027 各轮截止日期・三个校区典礼时间',
+    cover: '/img/mamo/degree-timing.jpg'
+  },
+  {
     url: 'https://mp.weixin.qq.com/s/DXwDRcdt0dtNzjMVlY0sgQ',
     date: '2026-10-17',
     title: '马莫百科｜重磅！Monash毕业制度大改革：免申请、每月自动授予学位！',

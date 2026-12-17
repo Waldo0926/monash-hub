@@ -8,7 +8,7 @@ Program binary.
 from __future__ import annotations
 
 MAMO_PUBLIC_DATA: dict = {
-    "updated": "2026-12-06",
+    "updated": "2026-12-17",
     "account": {
         "name": "马莫百科",
         "region": "马来西亚",
@@ -29,6 +29,17 @@ MAMO_PUBLIC_DATA: dict = {
         {"key": "tools", "label": "实用系统"},
     ],
     "posts": [
+        {
+            "url": "https://mp.weixin.qq.com/s/FgNclgZffdhyWPR3fYLfuw",
+            "date": "2026-12-17",
+            "title": (
+                "马莫百科｜学位证什么时候拿到？毕业新规细则："
+                "不用申请，每月授予，附2027时间表"
+            ),
+            "topic": "policy",
+            "topicLabel": "政策制度",
+            "summary": "毕业4步、授予后一周拿电子证、2027各轮截止日期与三个校区典礼时间",
+        },
         {
             "url": "https://mp.weixin.qq.com/s/DXwDRcdt0dtNzjMVlY0sgQ",
             "date": "2026-10-17",
