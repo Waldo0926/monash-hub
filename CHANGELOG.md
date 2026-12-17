@@ -2,6 +2,13 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-17: official page change feed, cited pages read every day
+
+- New `GET /api/v1/official-changes?since=…` (`app/knowledge/changes.py`): official pages whose text changed after a time, each with up to 8 sentences added and 8 removed and the FAQ entries that cite it. The wechat-bot reads it every 6 hours and tells the owner when a page an answer is built on changed. Official text only; pages first read inside the window are left out.
+- Pages a FAQ answer cites, the fee and key date pages (`FIRST_SLUGS`) and the graduations pages are read every day (`crawler/sync/refresh.py`, `DAILY_PAGES`, 20 hours) instead of every 7 or 14 days. That is about 40 pages, a dozen on www.monash.edu.my. On 2026-12-17 Monash announced free ceremonies on the graduations page, and the answers built on it would have waited up to a week.
+- 新增 `GET /api/v1/official-changes?since=…`（`app/knowledge/changes.py`）：列出某个时间之后内容变了的官网页面，每页最多 8 句新增、8 句删除，以及引用它的 FAQ。wechat-bot 每 6 小时读一次，回答依据的页面变了就提醒作者。只有官网内容，时间段内第一次读到的页面不算改动
+- FAQ 引用的页面、学费和重要日期页（`FIRST_SLUGS`）以及毕业页改成每天读一次（`crawler/sync/refresh.py` 的 `DAILY_PAGES`，间隔 20 小时），原来是 7 天或 14 天。大约 40 页，其中十来页在 www.monash.edu.my。12 月 17 日 Monash 在毕业页公布典礼免费，靠这页写的回答原本最多要等一周才会读到
+
 ## 2026-12-17: graduation answers for the new process and free ceremonies from 2027
 
 - "Do I still need to apply to graduate?" is rewritten from the live monash.edu pages. Monash Malaysia's graduations page now links to the University's conferral, documents and ceremony pages, so the answer no longer splits by campus: no application anywhere, the four steps (course completion, the Conferral Confirmation form, monthly conferral, My eQuals and the posted testamur), the 2027 deadlines, what a missed form deadline does, and the 3 and 12 month delay rules, which the conferral page now states. It links the conferral schedule.

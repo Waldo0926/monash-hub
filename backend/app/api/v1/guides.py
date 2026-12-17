@@ -1,6 +1,8 @@
 """Official guide pages and the curated FAQ behind them."""
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -9,7 +11,7 @@ from app.api.deps import requested_locale
 from app.api.serializers import faq_brief, official_brief, official_detail
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.knowledge import translations
+from app.knowledge import changes, translations
 from app.models.knowledge import FaqEntry, OfficialPage
 from app.models.translation import FAQ_ENTRY, OFFICIAL_PAGE
 from app.search import service
@@ -126,3 +128,26 @@ def list_faq(
     entries = service.search_faq(db, q, limit=limit)
     tr = translations.load_many(db, locale, FAQ_ENTRY, [f.slug for f in entries], global_key=None)
     return {"total": len(entries), "results": [faq_brief(f, tr[f.slug]) for f in entries]}
+
+
+@router.get("/official-changes")
+def official_changes(
+    since: datetime = Query(..., description="ISO time; changes after it are listed"),
+    cited_only: bool = Query(False, description="Only pages a FAQ answer cites"),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Official pages whose text changed since ``since``, with the sentences that moved.
+
+    For whoever keeps hand-written answers up to date: each page lists the FAQ
+    entries that cite it. Official text only, nothing about users.
+    """
+    if since.tzinfo is None:
+        since = since.replace(tzinfo=UTC)
+    now = datetime.now(UTC)
+    # Older than this is not "what changed lately", and the diff walk is not free.
+    since = max(since, now - timedelta(days=30))
+    return {
+        "since": since.isoformat(),
+        "until": now.isoformat(),
+        "changes": changes.changes_since(db, since, cited_only=cited_only),
+    }
