@@ -54,3 +54,28 @@ def test_public_tools_endpoint_returns_only_public_tools():
 def test_public_content_is_enabled_in_readonly_mode():
     module_names = {mod.__name__ for mod in _READONLY_MODULES}
     assert "app.api.v1.public_content" in module_names
+
+
+def test_mamo_post_file_is_valid():
+    """frontend/data/mamo-posts.json is edited by hand and by the wechat-bot; catch a bad entry in CI."""
+    from app.knowledge.public_content import MAMO_POSTS_FILE, MAMO_TOPIC_LABELS, _load_mamo_posts
+
+    posts = _load_mamo_posts()
+    assert posts, f"no posts read from {MAMO_POSTS_FILE}"
+    urls = [p["url"] for p in posts]
+    assert len(urls) == len(set(urls))
+    dates = [p["date"] for p in posts]
+    assert dates == sorted(dates, reverse=True), "newest first"
+    public = MAMO_POSTS_FILE.parents[1] / "public"
+    for post in posts:
+        assert post["url"].startswith("https://mp.weixin.qq.com/s")
+        assert post["title"] and post["topic"] in MAMO_TOPIC_LABELS
+        if post.get("cover"):
+            assert (public / post["cover"].lstrip("/")).is_file(), post["cover"]
+
+
+def test_mainland_title_drops_the_english_name():
+    from app.knowledge.public_content import mainland_title
+
+    assert mainland_title("马莫百科｜Monash常用网站") == "马莫百科｜常用网站"
+    assert mainland_title("想去海外交换?Monash Malaysia国际交换") == "想去海外交换?国际交换"
