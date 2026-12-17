@@ -260,10 +260,6 @@ OFFICIAL_ZH_GAPS: dict[str, dict[str, str]] = {
         "ACX4040 Issues in accounting information systems S1 Caulfield 16/03/2021 - 25/05/2021 Final assessment 25/05/2021 30/03/2021 31/03/2021 28/042021 24/05/2021":
             "ACX4040 会计信息系统专题 S1 Caulfield 16/03/2021 - 25/05/2021 期末考核 25/05/2021 30/03/2021 31/03/2021 28/042021 24/05/2021",
     },
-    "guides-ceremony-australia": {
-        "You can buy a copy in DVD, Blu-ray or USB format for $25 – place an order online before or after the ceremony.":
-            "你可以购买 DVD、蓝光或 USB 格式的典礼录像，价格为 $25——可在典礼前或典礼后在线下单。",
-    },
     "hearings-before-the-hearing": {
         "It’s a good idea to bring supporting evidence with you to the hearing (but you need to submit this to the committee ahead of time). You can submit documentary evidence up to two working days before the hearing. If your documentation is not available by that date, you can request permission to submit further evidence at the hearing.":
             "建议你在听证会时带上支持性证据（但你需要提前把这些证据提交给委员会）。你最晚可以在听证会前两个工作日提交书面证据。如果你的文件到那时还无法准备好，可以申请在听证会上提交补充证据。",

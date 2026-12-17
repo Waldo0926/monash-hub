@@ -289,10 +289,11 @@ SEEDS: tuple[Seed, ...] = (
          "Apply to graduate (Monash Malaysia)", "graduation",
          ("malaysia", "apply to graduate", "graduation", "申请毕业", "毕业", "马来西亚"),
          tier="stable", applies_to="malaysia",
-         sign_in="Monash Malaysia's step-by-step page on applying to graduate. Monash shows "
-                 "it only after you sign in with your Monash account. Links to the current "
-                 "graduation dates, conferral preparation and ceremony guides are listed on "
-                 "Graduations (Monash Malaysia)."),
+         sign_in="Monash Malaysia's older page on applying to graduate, written for the "
+                 "process before December 2026. Monash shows it only after you sign in. "
+                 "From December 2026 you no longer apply: Graduations (Monash Malaysia) now "
+                 "links to the University's conferral, documents and ceremony pages, and "
+                 "those are the steps to follow."),
     # Monash Malaysia's fee calculator is an app behind sign-in; its page on
     # monash.edu.my only forwards to it. Checked by a signed-in student on
     # 2026-10-25.
@@ -478,16 +479,68 @@ SEEDS: tuple[Seed, ...] = (
     Seed("graduations", "https://www.monash.edu/students/admin/graduations",
          "Graduations", "fees-dates", ("graduation", "毕业"),
          applies_to="all"),
+    # The graduations section was rebuilt for the December 2026 change
+    # (conferral every month, no application, ceremonies after conferral).
+    # The old apply/, before/, after/ and guides/ addresses either redirect
+    # here or still serve the old "apply to graduate" text, so they are left
+    # out of coverage (coverage.LEAVE_OUT) and these pages replace them. Every
+    # campus follows them: Monash Malaysia's graduations page links here.
     Seed("graduation-eligibility",
-         "https://www.monash.edu/students/admin/graduations/before/eligibility",
-         "Eligibility to graduate", "fees-dates",
+         "https://www.monash.edu/students/admin/graduations/prepare/eligibility",
+         "Eligibility for conferral", "graduation",
          ("graduation", "eligibility", "encumbrance", "毕业条件", "毕业"),
          applies_to="all"),
     Seed("course-completion",
-         "https://www.monash.edu/students/admin/graduations/eligibility/course-completion",
-         "Course completion", "fees-dates",
+         "https://www.monash.edu/students/admin/graduations/prepare/course-completion",
+         "Course completion", "graduation",
          ("course completion", "graduation", "完成学业", "毕业"),
          applies_to="all"),
+    Seed("graduations-confirm-conferral",
+         "https://www.monash.edu/students/admin/graduations/prepare/confirm-conferral",
+         "Confirming your conferral details", "graduation",
+         ("graduation", "conferral", "testamur", "毕业", "学位授予", "毕业证"),
+         applies_to="all"),
+    Seed("graduations-conferral",
+         "https://www.monash.edu/students/admin/graduations/conferral",
+         "Conferral of your degree", "graduation",
+         ("graduation", "conferral", "dates", "毕业", "学位授予", "毕业时间"),
+         tier="dynamic", applies_to="all"),
+    Seed("graduations-documents",
+         "https://www.monash.edu/students/admin/graduations/documents",
+         "Receive your graduation documents", "graduation",
+         ("graduation", "testamur", "ahegs", "my equals", "毕业", "毕业证", "学位证"),
+         applies_to="all"),
+    Seed("graduations-ceremony-invitations",
+         "https://www.monash.edu/students/admin/graduations/ceremony/invitations",
+         "Graduation ceremony invitations", "graduation",
+         ("graduation", "ceremony", "rsvp", "毕业", "毕业典礼"),
+         applies_to="all"),
+    Seed("graduations-ceremony-international",
+         "https://www.monash.edu/students/admin/graduations/ceremony/international",
+         "International ceremonies", "graduation",
+         ("graduation", "ceremony", "tickets", "毕业", "毕业典礼"),
+         applies_to="all"),
+    Seed("graduations-ceremony-dates",
+         "https://www.monash.edu/students/admin/graduations/ceremony/dates",
+         "Ceremony dates and deadlines", "graduation",
+         ("graduation", "ceremony", "graduation dates", "毕业", "毕业典礼", "毕业典礼日期"),
+         tier="dynamic", applies_to="all"),
+    Seed("graduations-academic-dress",
+         "https://www.monash.edu/students/admin/graduations/ceremony/academic-dress",
+         "Academic dress", "graduation",
+         ("graduation", "ceremony", "gown", "毕业", "毕业典礼", "学位服"),
+         applies_to="all"),
+    Seed("graduations-ceremony-malaysia",
+         "https://www.monash.edu/students/admin/graduations/ceremony/guides/ceremony-malaysia",
+         "Your ceremony in Malaysia", "graduation",
+         ("malaysia", "graduation", "ceremony", "毕业", "毕业典礼", "马来西亚"),
+         applies_to="malaysia"),
+    # Announced 2026-12-17: no attendance fee for ceremonies from 2027.
+    Seed("free-graduation-ceremonies-2027",
+         "https://www.monash.edu/students/news/articles/free-graduation-ceremonies-from-2027",
+         "Free graduation ceremonies from 2027", "graduation",
+         ("graduation", "ceremony", "fee", "毕业", "毕业典礼", "费用"),
+         tier="stable", applies_to="all"),
     Seed("academic-transcripts",
          "https://www.monash.edu/students/support/connect/official-documents/academic-transcripts",
          "Academic records (transcripts)", "fees-dates",

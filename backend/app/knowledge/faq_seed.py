@@ -490,53 +490,107 @@ FAQ_SEEDS: tuple[FaqSeed, ...] = (
         priority=50,
         malaysia_pages=("malaysia-outbound-exchange-program",),
     ),
-    # Monash switched monash.edu over in December 2026: the graduations page
-    # now describes course completion, monthly conferral rounds and documents,
-    # with no application step. Monash Malaysia's graduation FAQ still says you
-    # must apply through the Graduation portal, so the answer is split by
-    # campus (written Australia then Malaysia, as every two-campus answer is;
-    # search/router.py shows Malaysia first). Recheck the Malaysia page each time it is
-    # harvested and merge the two halves once it changes.
-    # The delay rule (3 months in the system, up to 12 through Monash Connect)
-    # is still on no page: the graduations office confirmed it in writing in
-    # October 2026, and the answer says so.
+    # Rewritten 2026-12-17 from the live graduations pages. From December 2026
+    # every campus follows one process: Monash Malaysia's graduations page now
+    # links to the University's conferral, documents and ceremony pages, and
+    # the Malaysia ceremonies are scheduled by conferral round. The delay rule
+    # (3 months on the form, up to 12 through Monash Connect) is now on the
+    # conferral page too. Dates are the 2027 conferral schedule; recheck them
+    # when the graduations-conferral page changes.
     FaqSeed(
         "automatic-conferral",
         "Do I still need to apply to graduate?",
-        "It depends on your campus. "
-        "Australia: you no longer apply. Complete every course requirement, including "
-        "placements, and make sure you owe the University no fees. Your faculty then marks "
-        "you course complete, usually within 10 days of results release, and you can check "
-        "your status with the virtual assistant after signing in. You confirm a few details, "
-        "join the next monthly conferral round, receive your digital documents through My "
-        "eQuals, and your printed testamur is mailed to you. The ceremony invite comes by "
-        "email after conferral. Not on the website, but confirmed by Monash's graduations "
-        "office in October 2026: after you complete your course you can delay conferral "
-        "yourself in the system by up to 3 months. For a longer delay, for example for a "
-        "graduate recruitment program, ask Monash Connect; it can be up to 12 months after "
-        "you complete. Your testamur shows the date the award was actually conferred. "
-        "Malaysia: the Malaysia graduation pages still say you must apply to graduate "
-        "through the Graduation portal during your final teaching period, even if you will "
-        "not attend a ceremony, so follow them until they change.",
+        "No. From December 2026 you no longer apply to graduate, at Monash Malaysia as well "
+        "as in Australia, and your award is conferred before any ceremony. First, complete "
+        "every course requirement, including placements, and owe the University no fees. "
+        "Your faculty marks you course complete, usually within 10 days of results release, "
+        "and you can check your status with MoVA after signing in. Next, you get an email to "
+        "confirm your conferral details: your graduation name and award title, which are "
+        "printed on your testamur, your postal address and your personal email. Submit the "
+        "Conferral Confirmation form by its deadline. If you miss it, conferral moves to the "
+        "next round; after two deferrals you are conferred with the details on record and "
+        "have to request and pay for the postage of your testamur. Awards are conferred just "
+        "before the end of each month. 2027 rounds (course completion / form deadline): "
+        "January 6 Jan / 20 Jan, February 3 Feb / 17 Feb, no March round, April 7 Apr / "
+        "21 Apr, May 5 May / 19 May, July 16 Jul / 23 Jul, August 4 Aug / 18 Aug, September "
+        "8 Sep / 22 Sep, October 6 Oct / 20 Oct; June and December are on the schedule. "
+        "To delay conferral, use the confirmation form for up to 3 months; if being "
+        "conferred within 3 months of course completion would disadvantage you, for "
+        "example for a graduate recruitment program, Monash Connect can delay it up to 12 "
+        "months after course completion. The week after conferral your digital testamur, "
+        "transcript and AHEGS are on My eQuals (sign up with the personal email you "
+        "confirmed), and the printed testamur is posted to the address you confirmed, where "
+        "someone must sign for it. The ceremony invitation comes with the conferral "
+        "confirmation email.",
         "graduation",
-        ("graduation", "graduate", "graduating", "ceremony", "degree", "award", "awards",
-         "automatic", "automatically", "december", "2026", "monthly", "faculty",
+        ("graduation", "graduate", "graduating", "degree", "award", "awards",
+         "automatic", "automatically", "december", "2026", "2027", "monthly", "faculty",
          "complete", "completed", "change", "changes", "new", "process", "still",
-         "apply", "applied", "malaysia", "毕业", "毕业典礼", "典礼", "学位", "自动",
-         "每月", "学院", "完成", "变化", "改变", "新", "还", "12月", "十二月",
-         "马来西亚", "校区", "申请", "毕业证", "学位证", "证书", "delay", "defer",
-         "postpone", "months", "3", "12", "recruitment", "program", "延迟", "推迟", "延期",
-         "晚点", "个月", "三个月", "十二个月", "招聘", "工作", "日期", "connect"),
+         "apply", "applied", "malaysia", "毕业", "学位", "自动", "每月", "学院", "完成",
+         "变化", "改变", "新", "还", "12月", "十二月", "马来西亚", "校区", "申请",
+         "毕业证", "学位证", "证书", "delay", "defer", "postpone", "months", "3", "12",
+         "recruitment", "program", "延迟", "推迟", "延期", "晚点", "个月", "三个月",
+         "十二个月", "招聘", "工作", "日期", "connect", "deadline", "截止", "address",
+         "地址", "寄", "email", "邮箱", "name", "名字", "姓名", "when", "什么时候",
+         "多久", "收到", "拿到", "get", "receive", "digital", "documents", "document",
+         "电子版", "文件", "流程", "步骤", "what"),
         ("apply to graduate", "applying to graduate", "apply for graduation",
          "graduation application", "conferral", "conferred", "confer", "testamur",
-         "in absentia", "delay conferral", "defer conferral", "postpone conferral",
+         "delay conferral", "defer conferral", "postpone conferral", "my equals",
+         "conferral confirmation", "confirm conferral", "course complete",
          "延迟授予", "推迟授予", "延期授予", "晚点授予", "授予延期", "延迟毕业", "推迟毕业",
          "申请毕业", "毕业申请", "授予学位", "学位授予", "自动毕业",
-         "自动授予", "缺席毕业", "毕业要不要申请", "毕业还要申请", "毕业还需要申请",
-         "毕业需要申请", "毕业要申请"),
-        "graduations",
+         "自动授予", "毕业要不要申请", "毕业还要申请", "毕业还需要申请",
+         "毕业需要申请", "毕业要申请", "毕业流程", "毕业证什么时候", "确认授予信息"),
+        "graduations-conferral",
         priority=45,
-        malaysia_pages=("malaysia-apply-to-graduate", "malaysia-graduations"),
+        malaysia_pages=("malaysia-graduations",),
+    ),
+    # Ceremonies after the December 2026 change. The fee line is from the
+    # announcement of 2026-12-17 (free-graduation-ceremonies-2027): no
+    # attendance fee from 2027, academic dress and optional services still
+    # cost money. The Malaysia ceremony guide still mentions a "graduation
+    # application" and collecting the testamur at the venue; under the new
+    # process the testamur is posted after conferral, so neither is repeated.
+    FaqSeed(
+        "graduation-ceremony",
+        "How do I attend a graduation ceremony, and does it cost anything?",
+        "From 2027 there is no fee to attend a graduation ceremony (Monash announced this on "
+        "17 December 2026); you only pay for academic dress and optional services such as "
+        "professional photography. You can attend only after your award is conferred. The "
+        "invitation comes with your conferral confirmation email, to your student and "
+        "personal email, and you RSVP through the GFP Portal link in it. If you can't make "
+        "that round, you can defer once in the GFP Portal to a round within 12 months of your "
+        "conferral date. If you don't reply, you won't be invited to later rounds. Don't book "
+        "travel until your ceremony date and time are confirmed. You typically get one "
+        "ticket for yourself and two guest tickets, and you can attend a ceremony at another "
+        "campus if you RSVP for it. "
+        "Australia: May round 26 Apr to 28 May 2027 (conferred by the February 2027 round, "
+        "RSVP by 7 Mar 2027), October round 4 to 22 Oct 2027 (July round, RSVP by 8 Aug "
+        "2027); the December round is by invitation for some cohorts. You register with GFP "
+        "Graduations to hire or buy academic dress about six weeks before. "
+        "Malaysia: ceremonies are at Sunway Resort Hotel, at 10am and 3pm. April round 10 to "
+        "11 Apr 2027: be conferred by the January 2027 round and RSVP by 7 Feb 2027. "
+        "November round 6 to 7 Nov 2027: be conferred by the August 2027 round and RSVP by "
+        "5 Sep 2027. Allow 5 to 8 hours. Hire academic dress at the venue on the day, no "
+        "booking needed, and return it on time: a next-day return costs RM700 and a damaged "
+        "gown RM1500. Wear business, formal or national dress (no jeans, shorts or "
+        "t-shirts), bring your phone and student ID, and be at the compulsory rehearsal "
+        "before the ceremony. Enquiries: mum.studentadmin@monash.edu.",
+        "graduation",
+        ("graduation", "graduate", "graduating", "malaysia", "australia", "2027", "date",
+         "dates", "when", "where", "how", "cost", "costs", "price", "pay", "free", "fee",
+         "fees", "attend", "guest", "guests", "family", "parents", "ticket", "tickets",
+         "毕业", "马来西亚", "澳大利亚", "马莫", "什么时候", "几号", "在哪", "哪里", "怎么",
+         "多少钱", "要钱", "收费", "费用", "免费", "参加", "家长", "父母", "家人", "门票",
+         "票", "报名", "4月", "四月", "11月", "十一月", "穿", "衣服", "租"),
+        ("graduation ceremony", "graduation ceremonies", "ceremony", "ceremonies", "rsvp",
+         "gfp", "gfp portal", "academic dress", "gown", "in absentia", "ceremony fee",
+         "毕业典礼", "典礼", "学位服", "毕业服", "毕业袍", "缺席毕业", "毕业典礼报名",
+         "毕业典礼时间", "毕业典礼费用", "毕业典礼免费", "毕业典礼要钱"),
+        "graduations-ceremony-dates",
+        priority=45,
+        malaysia_pages=("graduations-ceremony-malaysia", "malaysia-graduations"),
     ),
     # Malaysia campus only. The unit list changes with the intake and differs for
     # Malaysian and international students, and students ask for their own row,
