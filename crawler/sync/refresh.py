@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 
 from app.knowledge.faq_seed import FAQ_SEEDS
 from app.models.knowledge import OfficialPage
+
 from crawler.official.seeds import FIRST_SLUGS
 
 REFRESH_INTERVALS = {
