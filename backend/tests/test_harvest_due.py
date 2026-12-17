@@ -56,6 +56,23 @@ def test_dynamic_and_medium_pages_wait_a_week():
         assert is_due(_page(refresh_tier=tier, last_checked=NOW - timedelta(days=7)), now=NOW)
 
 
+def test_pages_an_answer_or_feature_is_built_on_are_read_every_day():
+    """2026-12-17: Monash announced free ceremonies on the graduations page, and
+    the answers built on it waited up to a week for the page to be read again."""
+    from crawler.sync.refresh import DAILY_PAGES, is_due
+
+    assert {"graduations-conferral", "malaysia-graduations", "graduations", "census-dates"} <= DAILY_PAGES
+    yesterday = NOW - timedelta(hours=21)
+    assert is_due(_page(slug="graduations-conferral", refresh_tier="medium",
+                        last_checked=yesterday), now=NOW)
+    assert is_due(_page(slug="malaysia-ugfees", refresh_tier="stable",
+                        last_checked=yesterday), now=NOW)
+    assert not is_due(_page(slug="graduations", last_checked=NOW - timedelta(hours=19)), now=NOW)
+    # Every other page keeps its tier.
+    assert not is_due(_page(slug="some-policy", refresh_tier="medium",
+                            last_checked=yesterday), now=NOW)
+
+
 def test_a_capped_host_gets_the_important_pages_and_the_oldest_stable_ones():
     """2026-12-02: www.monash.edu.my refused the harvest after 85 of 1,466 due
     pages. Capped, a run asks for the fee pages, then the dynamic and medium
