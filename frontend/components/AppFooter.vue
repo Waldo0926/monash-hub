@@ -138,7 +138,7 @@ const featuresHeading = computed(() => {
           <span>{{ $t('footer.conceptBy') }} <a href="https://github.com/Laceyxinx" rel="noopener external" target="_blank">@Laceyxinx</a></span>
           <span>{{ $t('footer.builtMaintainedBy') }} <a href="https://github.com/Waldo0926" rel="noopener external" target="_blank">@Waldo0926</a></span>
           <a
-            :href="locale === 'zh' ? 'https://docs.secureview.tech/zh-cn/' : 'https://docs.secureview.tech/'"
+            :href="locale === 'zh' ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/'"
             rel="noopener external"
             target="_blank"
           >{{ locale === 'zh' ? 'Monash免费开源工具' : 'Monash Open-Source Tools' }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>

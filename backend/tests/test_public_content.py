@@ -42,7 +42,7 @@ def test_public_tools_endpoint_returns_only_public_tools():
     res = client.get("/api/v1/public/tools")
     assert res.status_code == 200
     body = res.json()
-    assert body["docsSite"]["url"].startswith("https://docs.secureview.tech")
+    assert body["docsSite"]["url"].startswith("https://docs.sxwen.com")
     assert len(body["tools"]) >= 4
     ids = {t["id"] for t in body["tools"]}
     assert {"study-kit", "attendance-helper", "ed-web", "wechat-bot"}.issubset(ids)
