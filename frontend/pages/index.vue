@@ -179,10 +179,10 @@ const systems = computed(() =>
 
 const freeTools = computed(() => {
   const isZh = locale.value === 'zh'
-  const base = isZh ? 'https://docs.secureview.tech/zh-cn/' : 'https://docs.secureview.tech/'
+  const base = isZh ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/'
   return {
     heading: isZh ? '免费学习工具 · 开源' : 'Free open-source tools',
-    allLabel: 'docs.secureview.tech',
+    allLabel: 'docs.sxwen.com',
     allUrl: base,
     items: [
       {

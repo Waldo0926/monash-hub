@@ -93,8 +93,8 @@ const openSourceTools = computed(() => {
     sub: isZh
       ? '由@Waldo0926开源维护，文档站覆盖Windows、macOS、手机端与ChatGPT配置'
       : 'Built and maintained by @Waldo0926 with bilingual guides for Windows, macOS, mobile and ChatGPT',
-    allLabel: isZh ? '打开完整文档站（docs.secureview.tech）' : 'Open full docs (docs.secureview.tech)',
-    allUrl: isZh ? 'https://docs.secureview.tech/zh-cn/' : 'https://docs.secureview.tech/',
+    allLabel: isZh ? '打开完整文档站（docs.sxwen.com）' : 'Open full docs (docs.sxwen.com)',
+    allUrl: isZh ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/',
     items: [
       {
         name: 'Study Kit',
@@ -102,7 +102,7 @@ const openSourceTools = computed(() => {
         desc: isZh
           ? '让AI读你自己的Moodle、Ed与OnTrack，查截止日期、作业与评语，贴一句话即可让AI自动安装'
           : 'Let Claude or ChatGPT read your Moodle, Ed and OnTrack deadlines, posts and submissions locally',
-        url: isZh ? 'https://docs.secureview.tech/zh-cn/study-kit/' : 'https://docs.secureview.tech/study-kit/'
+        url: isZh ? 'https://docs.sxwen.com/zh-cn/study-kit/' : 'https://docs.sxwen.com/study-kit/'
       },
       {
         name: isZh ? '签到助手' : 'Attendance Helper',
@@ -110,7 +110,7 @@ const openSourceTools = computed(() => {
         desc: isZh
           ? '自动识别课堂签到码，确认后再提交，已上架Chrome商店并提供离线zip安装包'
           : 'Finds attendance codes and submits only classes you confirm, on Chrome Web Store and offline zip',
-        url: isZh ? 'https://docs.secureview.tech/zh-cn/attendance/' : 'https://docs.secureview.tech/attendance/'
+        url: isZh ? 'https://docs.sxwen.com/zh-cn/attendance/' : 'https://docs.sxwen.com/attendance/'
       },
       {
         name: 'Ed Web',
@@ -118,7 +118,7 @@ const openSourceTools = computed(() => {
         desc: isZh
           ? '在浏览器中更清爽地阅读和搜索Ed课程论坛，适合复习季快速翻找老师答疑'
           : 'A cleaner browser interface for reading and searching Ed discussion threads',
-        url: isZh ? 'https://docs.secureview.tech/zh-cn/ed-web/' : 'https://docs.secureview.tech/ed-web/'
+        url: isZh ? 'https://docs.sxwen.com/zh-cn/ed-web/' : 'https://docs.sxwen.com/ed-web/'
       },
       {
         name: isZh ? '公众号问答机器人' : 'WeChat Q&A Bot',
@@ -126,7 +126,7 @@ const openSourceTools = computed(() => {
         desc: isZh
           ? '在「马莫百科」公众号发消息即可问选课、签证与政策，附官方出处链接'
           : 'Ask policy, visa and enrolment questions directly inside the 马莫百科 WeChat account',
-        url: isZh ? 'https://docs.secureview.tech/zh-cn/wechat-bot/' : 'https://docs.secureview.tech/wechat-bot/'
+        url: isZh ? 'https://docs.sxwen.com/zh-cn/wechat-bot/' : 'https://docs.sxwen.com/wechat-bot/'
       }
     ]
   }

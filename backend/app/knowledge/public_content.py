@@ -390,8 +390,8 @@ TOOLS_PUBLIC_DATA: dict = {
             "涵盖Windows、macOS、iPhone/iPad、Android与ChatGPT配置，"
             "全部开源免费，纯本地或个人自部署使用"
         ),
-        "url": "https://docs.secureview.tech/zh-cn/",
-        "urlEn": "https://docs.secureview.tech/",
+        "url": "https://docs.sxwen.com/zh-cn/",
+        "urlEn": "https://docs.sxwen.com/",
     },
     "tools": [
         {
@@ -407,11 +407,11 @@ TOOLS_PUBLIC_DATA: dict = {
                 "一句话粘贴给Claude、ChatGPT或Codex即可自动安装配置",
                 "数据仅保存在自己设备，不经过第三方服务器",
             ],
-            "docUrl": "https://docs.secureview.tech/zh-cn/study-kit/",
-            "docUrlEn": "https://docs.secureview.tech/study-kit/",
-            "aiSetupUrl": "https://docs.secureview.tech/zh-cn/ai-setup/",
+            "docUrl": "https://docs.sxwen.com/zh-cn/study-kit/",
+            "docUrlEn": "https://docs.sxwen.com/study-kit/",
+            "aiSetupUrl": "https://docs.sxwen.com/zh-cn/ai-setup/",
             "aiPrompt": (
-                "请打开 https://docs.secureview.tech/zh-cn/ai-setup/ "
+                "请打开 https://docs.sxwen.com/zh-cn/ai-setup/ "
                 "并按页面里的步骤帮我安装和配置 Study Kit。"
             ),
         },
@@ -428,8 +428,8 @@ TOOLS_PUBLIC_DATA: dict = {
                 "支持Chrome商店一键安装与国内离线zip包安装",
                 "只在你手动确认后提交签到，避免误签",
             ],
-            "docUrl": "https://docs.secureview.tech/zh-cn/attendance/",
-            "docUrlEn": "https://docs.secureview.tech/attendance/",
+            "docUrl": "https://docs.sxwen.com/zh-cn/attendance/",
+            "docUrlEn": "https://docs.sxwen.com/attendance/",
         },
         {
             "id": "ed-web",
@@ -441,8 +441,8 @@ TOOLS_PUBLIC_DATA: dict = {
                 "界面简洁，适合快速按关键词翻找老师和助教回复",
                 "完全开源免费，开箱即用",
             ],
-            "docUrl": "https://docs.secureview.tech/zh-cn/ed-web/",
-            "docUrlEn": "https://docs.secureview.tech/ed-web/",
+            "docUrl": "https://docs.sxwen.com/zh-cn/ed-web/",
+            "docUrlEn": "https://docs.sxwen.com/ed-web/",
         },
         {
             "id": "wechat-bot",
@@ -457,8 +457,8 @@ TOOLS_PUBLIC_DATA: dict = {
                 "无需安装任何软件，在微信聊天窗口直接提问",
                 "回答标注出处链接，方便二次核对官网原文",
             ],
-            "docUrl": "https://docs.secureview.tech/zh-cn/wechat-bot/",
-            "docUrlEn": "https://docs.secureview.tech/wechat-bot/",
+            "docUrl": "https://docs.sxwen.com/zh-cn/wechat-bot/",
+            "docUrlEn": "https://docs.sxwen.com/wechat-bot/",
             "tabUrl": "/pages/mamo/index",
         },
     ],
