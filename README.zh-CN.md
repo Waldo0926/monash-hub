@@ -183,7 +183,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 本 README 面向产品使用者。架构、部署、抓取和本地开发说明请查看：
 
 - [架构说明](docs/ARCHITECTURE.md)
-- [百倍规模容量设计笔记](https://blog.secureview.tech/zh/2026/12/13/monash-hub-100x-scale-design-note/)
+- [百倍规模容量设计笔记](https://sxwen.com/zh/2026/12/13/monash-hub-100x-scale-design-note/)
 - [架构决策记录](docs/adr/README.md)
 - [部署说明](docs/DEPLOYMENT.md)
 - [抓取说明](docs/CRAWLING.md)
