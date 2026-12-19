@@ -30,7 +30,7 @@ def get_public_parents(response: Response) -> dict:
 
 @router.get("/tools")
 def get_public_tools(response: Response) -> dict:
-    """Return curated public open-source student tools from docs.secureview.tech."""
+    """Return curated public open-source student tools from docs.sxwen.com."""
     response.headers["Cache-Control"] = "public, max-age=1800"
     return TOOLS_PUBLIC_DATA
 
