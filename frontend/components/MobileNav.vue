@@ -4,8 +4,7 @@
 // shrinking the header never makes a section disappear.
 const { $t } = useNuxtApp()
 const { cnReadonly } = useSiteMode()
-const { user } = useAuth()
-const { unread } = useNotifications()
+const { locale } = useLocale()
 const route = useRoute()
 
 const menuOpen = ref(false)
@@ -17,21 +16,18 @@ const primaryItems = computed(() => [
   { to: '/', label: $t('nav.home'), icon: 'home', badge: 0 },
   { to: '/search', label: $t('nav.search'), icon: 'search', badge: 0 },
   { to: '/mamo', label: $t('nav.mamo'), icon: 'pin', badge: 0 },
-  cnReadonly.value
-    ? { to: '/units', label: $t('nav.units'), icon: 'book', badge: 0 }
-    : user.value
-      ? { to: '/notifications', label: $t('nav.notifications'), icon: 'bell', badge: unread.value }
-      : { to: '/login', label: $t('nav.account'), icon: 'user', badge: 0 }
+  { to: '/parents', label: locale.value === 'zh' ? $t('nav.parents') : 'Parents', icon: 'heart', badge: 0 }
 ])
 
 const sectionNavigation = useSectionNavigation()
 const sectionItems = computed(() => [
-  ...sectionNavigation.value,
-  { to: '/parents', label: $t('nav.parents'), icon: 'heart' }
+  { to: '/parents', label: $t('nav.parents'), icon: 'heart' },
+  ...sectionNavigation.value
 ])
 
 const sectionActive = computed(() => sectionItems.value.some(item =>
   item.to !== '/mamo' &&
+  item.to !== '/parents' &&
   (route.path === item.to || route.path.startsWith(`${item.to}/`))
 ))
 
