@@ -2,6 +2,10 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-20: keep search queries out of request logs
+
+- Disabled Nginx and Uvicorn access logs for the Monash Hub sites. Search terms in request URLs are therefore not retained with IP addresses in access logs; zero-result reporting continues to use daily aggregates.
+
 ## 2026-12-17: one 马莫百科 post list, filled in by the wechat-bot
 
 - The posts move out of `frontend/data/mamo.ts` into `frontend/data/mamo-posts.json`. The website imports it, `/api/v1/public/mamo` (mainland site and mini program) reads the same file, so the three no longer need editing separately. The backend image copies the file to `/srv/frontend/data/`. Posts may carry a `mainland` title and summary; without one the mainland title drops the English university name.

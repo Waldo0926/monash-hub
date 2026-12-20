@@ -87,7 +87,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Server logs and third-party requests</h2>
         <ul>
-          <li>The web server keeps standard access logs (timestamp, path, status code and IP address) solely for troubleshooting and abuse protection.</li>
+          <li>Nginx and API request access logs are disabled so request URLs, including search terms, are not retained there. Operational errors may still be logged.</li>
           <li>This edition uses no advertising, no third-party analytics trackers and no external webfont CDNs.</li>
         </ul>
 
@@ -183,7 +183,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>Codes for signing up and resetting a password are sent to your address through an email delivery service. Only a hash of each code is stored, and codes expire.</p>
 
         <h2>Abuse protection</h2>
-        <p>To limit password guessing and request floods, the site briefly counts failed sign-ins, code requests, reports and ratings by email address or network address, and deletes the counts when they expire. The web server's access log also records network addresses.</p>
+        <p>To limit password guessing and request floods, the site briefly counts failed sign-ins, code requests, reports and ratings by email address or network address, and deletes the counts when they expire. Nginx also uses network addresses transiently for rate limiting; search queries are not included in access logs.</p>
 
         <h2>Search statistics</h2>
         <p>Short, non-personal search keywords (including zero-result topic terms) are counted only as daily aggregates to guide official guide coverage and home-page trending topics, with no account, network address, or full-sentence history stored.</p>

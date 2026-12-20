@@ -17,6 +17,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name mumguide.cn www.mumguide.cn;
+    access_log off;
 
     # ACME HTTP-01 challenge path for Let's Encrypt / certbot renewals.
     location ^~ /.well-known/acme-challenge/ {
@@ -33,6 +34,7 @@ server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name www.mumguide.cn;
+    access_log off;
 
     ssl_certificate     /etc/letsencrypt/live/mumguide.cn/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/mumguide.cn/privkey.pem;
@@ -45,7 +47,7 @@ server {
     listen [::]:443 ssl http2;
     server_name mumguide.cn;
 
-    access_log /var/log/nginx/mumguide.cn.access.log;
+    access_log off;
     error_log  /var/log/nginx/mumguide.cn.error.log;
 
     ssl_certificate     /etc/letsencrypt/live/mumguide.cn/fullchain.pem;
