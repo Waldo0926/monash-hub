@@ -472,58 +472,60 @@ useHead({
         <button type="button" :class="{ on: englishMode === 'pte' }" @click="englishMode = 'pte'">PTE Academic</button>
         <button type="button" :class="{ on: englishMode === 'toefl' }" @click="englishMode = 'toefl'">托福 iBT</button>
       </div>
-      <table v-if="englishMode === 'both'" class="table compare">
-        <thead>
-          <tr>
-            <th scope="col">专业</th>
-            <th scope="col">雅思（IELTS Academic）</th>
-            <th scope="col">PTE Academic（考点机考）</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
-            <th scope="row">{{ row.who }}</th>
-            <td>
-              <b>总分 {{ row.ieltsOverall }}</b>
-              <span class="sub-line">{{ row.ieltsEach }}</span>
-            </td>
-            <td>
-              <b>总分 {{ row.pteOverall }}</b>
-              <span class="sub-line">{{ row.pteEach }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-else-if="englishMode === 'ielts'" class="table compare">
-        <thead>
-          <tr><th scope="col">专业</th><th scope="col">雅思总分</th><th scope="col">单项要求</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ENGLISH_TESTS.ielts" :key="row.who">
-            <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-else-if="englishMode === 'pte'" class="table compare">
-        <thead>
-          <tr><th scope="col">专业</th><th scope="col">PTE总分</th><th scope="col">单项要求（Communicative Skills）</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ENGLISH_TESTS.pte" :key="row.who">
-            <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-else class="table compare">
-        <thead>
-          <tr><th scope="col">专业</th><th scope="col">托福iBT总分</th><th scope="col">单项要求</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
-            <th scope="row">{{ row.who }}</th><td><b>{{ row.toeflOverall }}</b></td><td>{{ row.toeflEach }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table v-if="englishMode === 'both'" class="table compare">
+          <thead>
+            <tr>
+              <th scope="col">专业</th>
+              <th scope="col">雅思（IELTS Academic）</th>
+              <th scope="col">PTE Academic（考点机考）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
+              <th scope="row">{{ row.who }}</th>
+              <td>
+                <b>总分 {{ row.ieltsOverall }}</b>
+                <span class="sub-line">{{ row.ieltsEach }}</span>
+              </td>
+              <td>
+                <b>总分 {{ row.pteOverall }}</b>
+                <span class="sub-line">{{ row.pteEach }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-else-if="englishMode === 'ielts'" class="table compare">
+          <thead>
+            <tr><th scope="col">专业</th><th scope="col">雅思总分</th><th scope="col">单项要求</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in ENGLISH_TESTS.ielts" :key="row.who">
+              <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-else-if="englishMode === 'pte'" class="table compare">
+          <thead>
+            <tr><th scope="col">专业</th><th scope="col">PTE总分</th><th scope="col">单项要求（Communicative Skills）</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in ENGLISH_TESTS.pte" :key="row.who">
+              <th scope="row">{{ row.who }}</th><td><b>{{ row.overall }}</b></td><td>{{ row.each }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-else class="table compare">
+          <thead>
+            <tr><th scope="col">专业</th><th scope="col">托福iBT总分</th><th scope="col">单项要求</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in ENGLISH_TESTS.rows" :key="row.who">
+              <th scope="row">{{ row.who }}</th><td><b>{{ row.toeflOverall }}</b></td><td>{{ row.toeflEach }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p class="swipe-hint">
         重要提醒：学校不接受PTE Academic Online和托福家庭版（TOEFL iBT Special Home Edition），考PTE或托福请报名线下考点机考；雅思认可Academic、单科重考（One Skill Retake）与IELTS Online。
       </p>
@@ -624,16 +626,18 @@ useHead({
       <p>
         先去交换再申请转校区的，也从转入那年开始按澳大利亚的标准交费
       </p>
-      <table class="table compare">
-        <thead>
-          <tr><th scope="col"><span class="visually-hidden">对比项</span></th><th scope="col">去澳大利亚交换</th><th scope="col">转到澳大利亚校区</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">学籍</th><td>仍是马来西亚校区学生</td><td>转为澳大利亚校区学生</td></tr>
-          <tr><th scope="row">学费</th><td>按马币缴纳</td><td>按澳元缴纳</td></tr>
-          <tr><th scope="row">毕业</th><td>一般回马来西亚校区读完最后一个学期</td><td>在澳大利亚读完</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="table compare">
+          <thead>
+            <tr><th scope="col"><span class="visually-hidden">对比项</span></th><th scope="col">去澳大利亚交换</th><th scope="col">转到澳大利亚校区</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">学籍</th><td>仍是马来西亚校区学生</td><td>转为澳大利亚校区学生</td></tr>
+            <tr><th scope="row">学费</th><td>按马币缴纳</td><td>按澳元缴纳</td></tr>
+            <tr><th scope="row">毕业</th><td>一般回马来西亚校区读完最后一个学期</td><td>在澳大利亚读完</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="src">
         <a :href="TRANSFER.url" target="_blank" rel="noopener external">查看英文原文（Internal Course Transfer）</a>
         <a :href="TRANSFER.rulesUrl" target="_blank" rel="noopener external">查看英文原文（转校区条件）</a>
@@ -680,42 +684,44 @@ useHead({
       </p>
 
       <h3>各专业学费明细</h3>
-      <table v-if="feeRows.length" class="table fee-table">
-        <thead>
-          <tr>
-            <th>专业</th>
-            <th>每年学费</th>
-            <th class="wide-only">加 {{ taxPercent }}% 服务税</th>
-            <th class="wide-only">每年折合人民币</th>
-            <th>读完全程折合人民币</th>
-          </tr>
-        </thead>
-        <tbody v-if="!feeOpen">
-          <tr v-for="f in feeRows" :key="f.label">
-            <td>{{ f.label }}<span v-if="f.years" class="years">{{ f.years }} 年制</span></td>
-            <td class="num">{{ rm(f.amount) }}</td>
-            <td class="num wide-only">{{ rm(withTax(f.amount)) }}</td>
-            <td class="num wide-only">{{ cny(withTax(f.amount)) }}</td>
-            <td class="num total">{{ feeTotal(f) ? cny(feeTotal(f)!) : '/' }}</td>
-          </tr>
-        </tbody>
-        <template v-else>
-          <tbody v-for="g in feeGroups" :key="g.school">
-            <tr class="fee-school"><th colspan="5" scope="rowgroup">{{ g.school }}</th></tr>
-            <tr v-for="f in g.lines" :key="f.label + f.amount">
-              <td>
-                {{ f.label }}
-                <span v-if="f.once" class="years">{{ f.length ? `${f.length}，` : '' }}全程一次性收费</span>
-                <span v-else-if="f.years" class="years">{{ f.years }} 年制</span>
-              </td>
-              <td class="num">{{ rm(f.amount) }}<span v-if="f.once" class="years">全程</span></td>
+      <div v-if="feeRows.length" class="table-wrap">
+        <table class="table fee-table">
+          <thead>
+            <tr>
+              <th>专业</th>
+              <th>每年学费</th>
+              <th class="wide-only">加 {{ taxPercent }}% 服务税</th>
+              <th class="wide-only">每年折合人民币</th>
+              <th>读完全程折合人民币</th>
+            </tr>
+          </thead>
+          <tbody v-if="!feeOpen">
+            <tr v-for="f in feeRows" :key="f.label">
+              <td>{{ f.label }}<span v-if="f.years" class="years">{{ f.years }} 年制</span></td>
+              <td class="num">{{ rm(f.amount) }}</td>
               <td class="num wide-only">{{ rm(withTax(f.amount)) }}</td>
-              <td class="num wide-only">{{ f.once ? '/' : cny(withTax(f.amount)) }}</td>
+              <td class="num wide-only">{{ cny(withTax(f.amount)) }}</td>
               <td class="num total">{{ feeTotal(f) ? cny(feeTotal(f)!) : '/' }}</td>
             </tr>
           </tbody>
-        </template>
-      </table>
+          <template v-else>
+            <tbody v-for="g in feeGroups" :key="g.school">
+              <tr class="fee-school"><th colspan="5" scope="rowgroup">{{ g.school }}</th></tr>
+              <tr v-for="f in g.lines" :key="f.label + f.amount">
+                <td>
+                  {{ f.label }}
+                  <span v-if="f.once" class="years">{{ f.length ? `${f.length}，` : '' }}全程一次性收费</span>
+                  <span v-else-if="f.years" class="years">{{ f.years }} 年制</span>
+                </td>
+                <td class="num">{{ rm(f.amount) }}<span v-if="f.once" class="years">全程</span></td>
+                <td class="num wide-only">{{ rm(withTax(f.amount)) }}</td>
+                <td class="num wide-only">{{ f.once ? '/' : cny(withTax(f.amount)) }}</td>
+                <td class="num total">{{ feeTotal(f) ? cny(feeTotal(f)!) : '/' }}</td>
+              </tr>
+            </tbody>
+          </template>
+        </table>
+      </div>
       <p v-else class="note">学费数据暂时无法读取，请查看各专业学费页</p>
       <button v-if="feeGroups.length" type="button" class="fee-toggle" :aria-expanded="feeOpen" @click="toggleFees">
         {{ feeOpen ? '收起，只看常见专业 ↑' : `展开全部 ${feeCount} 个专业和课程的学费 ↓` }}
@@ -741,9 +747,26 @@ useHead({
 
       <h3>生活费（双威城2026年实际行情参考）</h3>
       <p>按双威城学生公寓公开价目（Sunway House）及周边实际餐饮与水电开销整理：</p>
-      <ul class="living">
-        <li v-for="l in LIVING.items" :key="l.item"><span>{{ l.item }}</span><b>{{ l.amount }}</b></li>
-      </ul>
+      <div class="table-wrap">
+        <table class="table living-table">
+          <thead>
+            <tr>
+              <th scope="col">开销项目</th>
+              <th scope="col">参考金额（双威城2026年实际行情）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(l, idx) in LIVING.items"
+              :key="l.item"
+              :class="{ 'living-total': idx === LIVING.items.length - 1 }"
+            >
+              <th scope="row">{{ l.item }}</th>
+              <td>{{ l.amount }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p class="note">{{ LIVING.note }}</p>
       <p class="src">
         <a :href="LIVING.sunwayHouseUrl" target="_blank" rel="noopener external">查看学生公寓公开价目（Sunway House）</a>
@@ -927,9 +950,13 @@ useHead({
 .rank-name { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 .ranks b { color: var(--brand-700); font-size: 1.2rem; white-space: nowrap; }
 
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 var(--s3); }
 .table { width: 100%; margin: 0 0 var(--s3); border-collapse: collapse; font-size: 0.95rem; }
-.table th, .table td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: baseline; }
-.table th { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
+.table-wrap .table { margin: 0; }
+.table th, .table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: baseline; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table thead th { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
+.table tbody th[scope='row'] { color: var(--text); font-weight: 500; }
 .table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .years { display: block; color: var(--muted-2); font-size: 0.8rem; }
 .fee-table .total { color: var(--brand-700); font-weight: 600; }
@@ -950,9 +977,17 @@ useHead({
 }
 .fee-toggle:hover { border-color: var(--brand); }
 
-.living { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); column-gap: var(--s6); margin: 0 0 var(--s3); padding: 0; list-style: none; }
-.living li { display: flex; justify-content: space-between; gap: var(--s4); padding: 8px 0; border-bottom: 1px solid var(--border); }
-.living b { font-weight: 500; white-space: nowrap; }
+.living-table th[scope='row'] { width: 38%; color: var(--text); font-weight: 500; }
+.living-table td { font-variant-numeric: tabular-nums; line-height: 1.6; }
+.living-table tr.living-total th,
+.living-table tr.living-total td {
+  border-top: 1px solid var(--border-strong);
+  background: var(--blue-50);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+.living-table tr.living-total th { padding-left: 10px; }
+.living-table tr.living-total td { padding-right: 10px; }
 
 .entry-frame { margin: var(--s4) 0; }
 .entry-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: var(--s3); }
@@ -1133,6 +1168,7 @@ useHead({
 .wechat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0 0 var(--s4); }
 .wechat img { border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
 .wechat p { margin: 0 0 var(--s2); }
+.wechat .id { font-size: 0.9rem; overflow-wrap: anywhere; }
 .id { font-size: 0.9rem; }
 .copy {
   margin-left: 6px;
@@ -1178,6 +1214,13 @@ useHead({
   .contact-side { padding-left: 0; padding-top: var(--s4); border-left: 0; border-top: 1px solid var(--border); }
 }
 
+@media (max-width: 680px) {
+  .fee-table .wide-only { display: none; }
+}
+@media (max-width: 640px) {
+  .compare th[scope='row'] { white-space: normal; }
+  .living-table th[scope='row'] { width: 42%; }
+}
 @media (max-width: 520px) {
   .entry { font-size: 0.8rem; }
   .entry tbody th.sticky { min-width: 9em; max-width: 10em; }
@@ -1187,10 +1230,12 @@ useHead({
   .toc { margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); }
   .ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .table { font-size: 0.875rem; }
-  .fee-table .wide-only { display: none; }
   .fee-table td:first-child { min-width: 8em; }
   .more { grid-template-columns: 1fr; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wechat img { width: 112px; height: 112px; }
+}
+@media (max-width: 480px) {
+  .wechat { grid-template-columns: 1fr; }
 }
 </style>

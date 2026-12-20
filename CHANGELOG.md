@@ -2,6 +2,15 @@
 
 All notable changes to Monash Hub are documented here.
 
+## 2026-12-20: parents living-cost table, mobile parents entry and MDAC post
+
+- Fixed the `/parents` living-cost layout by replacing the crushed multi-column `.living` flex grid with a semantic two-column `.living-table` (matching the note below it), wrapped all `.table` blocks in horizontal scroll containers, scoped `thead th` header styling, widened cell spacing, let `.compare` row labels wrap below `640px`, hid `.fee-table .wide-only` below `680px`, and stacked `.wechat` below `480px`.
+- Made `家长入口` directly visible on mobile and tablet: promoted it to slot 4 of `MobileNav.vue` (and top of the `更多` sheet without lighting up `更多`), and added a compact `Parents` / `家长入口` pill in `AppHeader.vue` for `561px` to `1180px`.
+- Added the 2026-12-20 马莫百科 post on Malaysia's MDAC Health Declaration update (from 1 January 2027 via MyNIISe 2.0 / NIISe Portal) to `frontend/data/mamo-posts.json` with its resized cover image at `frontend/public/img/mamo/mdac-health-declaration.jpg`.
+- 修复 `/parents` 生活费排版错乱问题：将原先在长文案下挤压成竖排单字的多列 `.living` 网格改为语义化两列表格 `.living-table`（与下方“上表”说明一致），为页面全部 `.table` 外包横向滚动容器 `.table-wrap`，将表头小号灰色样式限定到 `thead th`，增加单元格间距，在 `640px` 以下允许 `.compare` 行标题换行，在 `680px` 以下隐藏 `.fee-table .wide-only` 次要列，并在 `480px` 以下将 `.wechat` 联系方式改为单列避免邮箱溢出
+- 提升移动端和平板端 `家长入口` 可见度：将 `家长入口` 放到 `MobileNav.vue` 底部导航栏第4格及“更多”面板首位（且进入 `/parents` 时不再高亮“更多”），并在 `AppHeader.vue` 中为 `561px` 至 `1180px` 平板宽度增加顶部 `家长入口` 按钮
+- 收录 2026-12-20 马莫百科推文（2027年1月1日起入境马来西亚 MDAC 新增健康声明，MyNIISe 2.0 与 NIISe Portal 填写指引）及封面图 `frontend/public/img/mamo/mdac-health-declaration.jpg` 到 `frontend/data/mamo-posts.json`
+
 ## 2026-12-17: one 马莫百科 post list, filled in by the wechat-bot
 
 - The posts move out of `frontend/data/mamo.ts` into `frontend/data/mamo-posts.json`. The website imports it, `/api/v1/public/mamo` (mainland site and mini program) reads the same file, so the three no longer need editing separately. The backend image copies the file to `/srv/frontend/data/`. Posts may carry a `mainland` title and summary; without one the mainland title drops the English university name.
