@@ -2,6 +2,10 @@
 
 All notable changes to Monash Hub are documented here.
 
+## Unreleased
+
+- Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。
+
 ## 2026-12-20: parents living-cost table, mobile parents entry and MDAC post
 
 - Fixed the `/parents` living-cost layout by replacing the crushed multi-column `.living` flex grid with a semantic two-column `.living-table` (matching the note below it), wrapped all `.table` blocks in horizontal scroll containers, scoped `thead th` header styling, widened cell spacing, let `.compare` row labels wrap below `640px`, hid `.fee-table .wide-only` below `680px`, and stacked `.wechat` below `480px`.

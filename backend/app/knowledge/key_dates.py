@@ -11,7 +11,9 @@ What is read, and from where:
   ``period | dates | census | first day Withdrawn shows | last day before
   Withdrawn Fail | last day to withdraw``. We take the census date, the last
   day a withdrawal stays a plain Withdrawn, and the last column, which is the
-  day teaching ends.
+  day teaching ends. A column headed Withdrawn Fail starts is converted to
+  the last plain Withdrawn day. Malaysia Principal Dates takes precedence
+  when it explicitly publishes that deadline.
 - final-assessment-dates: one row per teaching period, five cells -
   ``period | swot vac | timetable release | final assessment period | results``.
 - principal dates (Malaysia and Australia): ``Day | Date | Description`` rows
@@ -39,7 +41,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
@@ -143,7 +145,13 @@ def _period_code(cell: str) -> str | None:
     return m[1] if m else None
 
 
-def parse_census(rows: list[list[str]], source: str = CENSUS) -> list[KeyDate]:
+def parse_census(
+    rows: list[list[str]], source: str = CENSUS, *, columns: list[str] | None = None
+) -> list[KeyDate]:
+    fail_starts = (
+        columns is not None and len(columns) == 6
+        and " ".join(columns[4].lower().split()) == "withdrawn fail starts"
+    )
     out: list[KeyDate] = []
     for row in rows:
         if len(row) != 6:
@@ -159,7 +167,10 @@ def parse_census(rows: list[list[str]], source: str = CENSUS) -> list[KeyDate]:
         for kind, cell in (("withdraw", row[4]), ("teaching_end", row[5])):
             parsed = parse_range(cell)
             if parsed:
-                out.append(KeyDate(parsed[0], None, kind, source, code))
+                day = parsed[0]
+                if kind == "withdraw" and fail_starts:
+                    day -= timedelta(days=1)
+                out.append(KeyDate(day, None, kind, source, code))
     return out
 
 
@@ -387,6 +398,15 @@ def parse_principal_milestones(
             text = " ".join((raw or "").split())
             low = text.lower()
             code = _period_code(text)
+
+            if (
+                campus == "malaysia" and code in periods
+                and low.startswith("last day to withdraw")
+                and re.search(r"\bwith withdrawn\b", low)
+                and re.search(r"\bafter this date will show as withdrawn fail\b", low)
+            ):
+                out.append(KeyDate(day, None, "withdraw", source, code))
+                continue
 
             if low.startswith("fees due:") and code in periods:
                 out.append(KeyDate(day, None, "fees_due", source, code))
@@ -693,6 +713,23 @@ def _infer_year(rows: list[list[str]], around: int) -> int | None:
     return best if best_score >= 0.9 else None
 
 
+
+def principal_calendar_rows(blocks: list[dict], around: int) -> set[tuple[date, str]]:
+    """Dated rows from the campus calendar, retaining the original descriptions."""
+    rows: set[tuple[date, str]] = set()
+    for block in blocks:
+        if block.get("type") != "table":
+            continue
+        table = block.get("rows") or []
+        year = _infer_year(table, around)
+        if year is not None:
+            rows.update(
+                (day, " ".join(text.split()))
+                for day, weekday, text in _walk(table, year) if day.weekday() == weekday
+            )
+    return rows
+
+
 def _holiday_name(text: str) -> str | None:
     m = re.match(r"\s*(?:University closed|Public holiday)\s*:\s*(.+)", text, re.I)
     if not m:
@@ -754,13 +791,23 @@ def upcoming(
     """Dates that have not finished yet, soonest first, at most ``limit``."""
     periods = PERIODS[campus]
     items: list[KeyDate] = []
-    for rows in _tables(pages.get(CENSUS)):
-        items += [k for k in parse_census(rows) if k.period in periods]
+    for block in _blocks(pages.get(CENSUS)):
+        if block.get("type") == "table":
+            items += [
+                k for k in parse_census(block.get("rows") or [], columns=block.get("columns"))
+                if k.period in periods
+            ]
     items += [k for k in parse_finals_blocks(_blocks(pages.get(FINALS))) if k.period in periods]
     items += [k for k in parse_summary_dates(_blocks(pages.get(SUMMARY))) if k.period in periods]
     principal_tables = _tables(pages.get(PRINCIPAL[campus]))
     items += parse_holidays(principal_tables, PRINCIPAL[campus], today.year)
-    items += parse_principal_milestones(principal_tables, PRINCIPAL[campus], today.year, campus)
+    milestones = parse_principal_milestones(principal_tables, PRINCIPAL[campus], today.year, campus)
+    local_withdraw = {(k.start.year, k.period) for k in milestones if k.kind == "withdraw"}
+    items = [
+        k for k in items
+        if k.kind != "withdraw" or (k.start.year, k.period) not in local_withdraw
+    ]
+    items += milestones
     allocate = parse_allocate(_blocks(pages.get(ALLOCATE))).get(campus, [])
     items += [k for k in allocate if k.period in periods]
     if campus == "australia":

@@ -131,6 +131,7 @@ A plan is stored only in your own browser and is never saved to an account. Each
 
 ### Key dates
 
+- Withdrawal dates distinguish the last day for Withdrawn from the first day for Withdrawn Fail. The Malaysia campus calendar supplies the deadline when it lists it explicitly.
 - The home page shows the next few academic dates for your campus: census, withdrawal, SWOT vac, exams and results
 - `/dates` lists every upcoming date by month, including Allocate+ and WES re-enrolment windows, with public holidays you can hide
 

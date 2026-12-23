@@ -5,7 +5,7 @@ final-assessment and principal-dates pages.
 """
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -419,3 +419,32 @@ def test_summary_deferred_me_and_principal_milestones():
     assert p_items[("add_unit", "S1-01")] == (date(2026, 3, 13), None)
     assert p_items[("transfer_open", "S2-01")] == (date(2026, 3, 16), None)
     assert p_items[("graduation_ceremony", "April")] == (date(2026, 4, 11), date(2026, 4, 12))
+
+
+@pytest.mark.parametrize(
+    ("period", "month", "start", "local_day", "expected"),
+    [
+        ("S1-01", "May", "11 May 2027", ["Tue", "11"], date(2027, 5, 11)),
+        ("S2-01", "October", "5 Oct 2027", ["Mon", "4"], date(2027, 10, 4)),
+        ("OCT-MY-01", "December", "21 Dec 2027", ["Mon", "20"], date(2027, 12, 20)),
+    ],
+)
+def test_malaysia_2027_withdrawal_prefers_explicit_campus_deadline(
+    period, month, start, local_day, expected
+):
+    census = _page([[["Semester (" + period + ")", "", "24 Mar 2027", "", start, ""]]])
+    census.blocks[0]["columns"] = ["Period", "Dates", "Census", "WD", "Withdrawn Fail starts", "End"]
+    slug = kd.PRINCIPAL["malaysia"]
+    principal = _page([[
+        [month, "", ""],
+        [*local_day, f"Last day to withdraw from units ({period}) with Withdrawn showing "
+                     "on your academic record. Units withdrawn after this date will show as Withdrawn Fail"],
+    ]])
+    today = date(2027, 1, 1)
+    pages = {kd.CENSUS: census, slug: principal}
+    assert [(k.start, k.source) for k in kd.upcoming(pages, "malaysia", today, 20)
+            if k.kind == "withdraw"] == [(expected, slug)]
+    fallback = kd.upcoming({kd.CENSUS: census}, "malaysia", today, 20)
+    assert [k.start for k in fallback if k.kind == "withdraw"] == [
+        kd.parse_range(start)[0] - timedelta(days=1)
+    ]
