@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import pytest
-
 from app.search.service import campus_in_query
 
 
