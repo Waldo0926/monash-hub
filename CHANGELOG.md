@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- Search recognises campus names and words such as EMGS and OSHC when Chinese is typed right next to them ("clayton怎么租房"). / 搜索词里的校区名和 EMGS、OSHC 等词前后紧跟中文时也能认出校区，例如「clayton怎么租房」。
 - The API container may use 2 GB instead of 1 GB, and its image sets `MALLOC_ARENA_MAX=2`. The API was OOM-killed seven times between 12 November and 23 December 2026. In a load test with about 330 requests its memory went from 230 MB to 289 MB before and stayed at about 217 MB after, with similar response times. / API 容器内存上限从 1 GB 调到 2 GB，镜像里加了 `MALLOC_ARENA_MAX=2`。11 月 12 日到 12 月 23 日 API 因内存超限被杀了 7 次。压测约 330 个请求，原来内存从 230 MB 涨到 289 MB，现在保持在 217 MB 左右，响应时间差不多
 - Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。
 - Read Malaysia orientation weeks from the campus calendar only. The shared summary page gave 18 to 26 February 2027, and the campus calendar says 22 to 26 February. / 马来西亚迎新周只读校区校历。原先取自澳洲汇总页的 2027 年 2 月 18 日至 26 日有误，校区校历为 2 月 22 日至 26 日。
