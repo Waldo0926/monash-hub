@@ -98,3 +98,22 @@ def test_a_page_first_read_in_the_window_is_not_a_change(client, db):
     slugs = [c["slug"] for c in client.get(
         "/api/v1/official-changes", params={"since": since}).json()["changes"]]
     assert "brand-new-test" not in slugs
+
+
+def test_calendar_diff_reports_only_dated_student_milestones():
+    from app.knowledge.changes import calendar_diff
+
+    before = [{"type": "table", "rows": [
+        ["October 2027", "", ""],
+        ["Tue", "5", "Last day to withdraw with Withdrawn showing"],
+        ["Wed", "6", "A late payment penalty will apply after this date"],
+    ]}]
+    after = [{"type": "table", "rows": [
+        ["October 2027", "", ""],
+        ["Mon", "4", "Last day to withdraw with Withdrawn showing"],
+        ["Thu", "7", "A late payment penalty will apply after this date"],
+    ]}]
+    assert calendar_diff(before, after, 2026) == {
+        "added": ["2027-10-04 · Last day to withdraw with Withdrawn showing"], "more_added": 0,
+        "removed": ["2027-10-05 · Last day to withdraw with Withdrawn showing"], "more_removed": 0,
+    }

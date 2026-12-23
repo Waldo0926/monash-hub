@@ -56,7 +56,15 @@ jobs:
         # no published port and only sees text it fetched itself.
         run: |
           pip install pip-audit
-          pip-audit -r backend/requirements.txt
+          # GHSA-rr9w-vmjp-9cg9 (rated low by Pillow): ImageMath can crash on a
+          # crafted image. Every release up to 13.0.0 has it and the fix is due
+          # in 13.1.0. Avatars go through Image and ImageOps, which never call
+          # ImageMath; the grep keeps that true. Drop both with the upgrade.
+          if grep -rn ImageMath backend/app crawler; then
+            echo "::error::ImageMath is used, so GHSA-rr9w-vmjp-9cg9 can no longer be ignored."
+            exit 1
+          fi
+          pip-audit -r backend/requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: Lint
         run: ruff check --config ruff.toml backend crawler e2e

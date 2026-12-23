@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.knowledge.faq_seed import FAQ_SEEDS
+from app.knowledge.key_dates import PRINCIPAL, principal_calendar_rows
 from app.models.knowledge import FaqEntry, OfficialPage, OfficialPageVersion
 
 #: A change is cut to this many added and this many removed sentences: the
@@ -71,6 +72,24 @@ def sentence_diff(old: str | None, new: str | None) -> dict[str, Any]:
         "more_added": max(0, len(added) - MAX_LINES),
         "more_removed": max(0, len(removed) - MAX_LINES),
     }
+
+
+_CALENDAR_EVENT = re.compile(
+    r"census date|last day to withdraw|mid.semester break|swot vac|"
+    r"final assessments?(?: period)?[: ]+(?:start|end|begin)",
+    re.IGNORECASE,
+)
+
+
+def calendar_diff(old: list[dict], new: list[dict], around: int) -> dict[str, Any]:
+    before = principal_calendar_rows(old, around)
+    after = principal_calendar_rows(new, around)
+    result: dict[str, Any] = {}
+    for side, entries in (("added", after - before), ("removed", before - after)):
+        events = [(day, text) for day, text in sorted(entries) if _CALENDAR_EVENT.search(text)]
+        result[side] = [_clip(f"{day.isoformat()} · {text}") for day, text in events[:MAX_LINES]]
+        result[f"more_{side}"] = max(0, len(events) - MAX_LINES)
+    return result
 
 
 def _faq_citations(db: Session) -> dict[int, list[dict[str, str]]]:
@@ -128,6 +147,8 @@ def changes_since(db: Session, since: datetime, *, cited_only: bool = False) -> 
         if not (diff["added"] or diff["removed"]):
             # Only markup or whitespace moved.
             continue
+        if page.slug == PRINCIPAL["malaysia"] and base.blocks and page.blocks:
+            diff["calendar"] = calendar_diff(base.blocks, page.blocks, since.year)
         out.append({
             "slug": page.slug,
             "title": page.title,
