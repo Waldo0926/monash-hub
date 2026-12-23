@@ -75,10 +75,13 @@ services:
     ports:
       - "127.0.0.1:${API_PORT:-8100}:8000"
     networks: [internal]
+    # 1g was too tight: uvicorn was OOM-killed seven times between 12 November
+    # and 23 December 2026. MALLOC_ARENA_MAX in backend/Dockerfile slows the
+    # growth, and this leaves room for a burst of degree pages.
     deploy:
       resources:
         limits:
-          memory: 1g
+          memory: 2g
 
   web:
     build:
