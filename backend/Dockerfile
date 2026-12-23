@@ -6,6 +6,11 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
+# glibc gives threads their own malloc arenas, up to 8 per core, and rarely
+# hands the memory back. Requests run on a thread pool here, so the API kept
+# growing until its container limit. Two arenas kept it flat in a load test.
+ENV MALLOC_ARENA_MAX=2
+
 WORKDIR /srv
 
 ARG PIP_INDEX_URL=""
