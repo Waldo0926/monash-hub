@@ -109,6 +109,8 @@ function openPalette() {
           <kbd class="cmd-kbd">⌘K</kbd>
         </button>
 
+        <NuxtLink to="/parents" class="mobile-parents-link">{{ zh ? $t('nav.parents') : 'Parents' }}</NuxtLink>
+
         <!-- One compact tray for theme, language and account. -->
         <div class="account" :class="{ 'account--readonly': cnReadonly }">
           <ClientOnly>
@@ -376,12 +378,37 @@ function openPalette() {
   box-sizing: content-box;
 }
 
+.mobile-parents-link { display: none; }
+
 @media (max-width: 1180px) {
   .nav, .cmd-trigger, .nickname-text { display: none; }
+  .mobile-parents-link {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    background: var(--blue-50);
+    color: var(--brand-700);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  }
+  .mobile-parents-link:hover {
+    background: var(--blue-100);
+    color: var(--navy);
+    text-decoration: none;
+  }
+  .mobile-parents-link.router-link-active {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
   .nickname { padding: 0 4px; }
   .inner { gap: var(--s2); padding: 0 var(--s3); }
 }
 @media (max-width: 560px) {
+  .mobile-parents-link { display: none; }
   .sign-out { display: none; }
   .brand { gap: 6px; font-size: 0.95rem; }
   .brand :deep(svg) { width: 24px; height: 24px; }
