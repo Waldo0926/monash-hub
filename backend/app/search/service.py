@@ -964,15 +964,23 @@ def _search_with_fallback(db: Session, query: str, **kwargs) -> tuple[list[Offic
     return found
 
 
+def _latin(*words: str) -> str:
+    """The words as a pattern that Chinese may touch: "clayton怎么租房".
+
+    Python's \\b treats CJK as word characters (see UNIT_CODE_RE in keywords.py).
+    """
+    return r"(?<![A-Za-z0-9])(?:" + "|".join(words) + r")(?![A-Za-z0-9])"
+
+
 # How students name a campus. Monash Malaysia is 马莫 to its students, after the
 # way 澳莫 is Monash Australia; Sunway is the town it is in.
 _CAMPUS_WORDS = {
     "malaysia": re.compile(
-        r"马莫|大马|马来西亚(?:校区)?|马校|吉隆坡|双威|monash\s+malaysia|\bmalaysia(?:n)?\b|"
-        r"\bmum\b|\bsunway\b", re.IGNORECASE),
+        r"马莫|大马|马来西亚(?:校区)?|马校|吉隆坡|双威|monash\s+malaysia|"
+        + _latin("malaysian?", "mum", "sunway"), re.IGNORECASE),
     "australia": re.compile(
-        r"澳莫|澳洲|澳大利亚|墨尔本|克莱顿|考菲尔德|\bclayton\b|\bcaulfield\b|\bmelbourne\b|"
-        r"\baustralia(?:n)?\b", re.IGNORECASE),
+        r"澳莫|澳洲|澳大利亚|墨尔本|克莱顿|考菲尔德|"
+        + _latin("clayton", "caulfield", "melbourne", "australian?"), re.IGNORECASE),
 }
 
 
@@ -980,9 +988,9 @@ _CAMPUS_WORDS = {
 # the query - they are what the question is about. A Malaysian student pass is
 # not an Australian visa, and 学生准证续签 was answered with the visa page.
 _CAMPUS_HINTS = {
-    "malaysia": re.compile(r"学生准证|student pass|\bemgs\b|jompay|令吉|马币|\bringgit\b",
+    "malaysia": re.compile(r"学生准证|student pass|jompay|令吉|马币|" + _latin("emgs", "ringgit"),
                            re.IGNORECASE),
-    "australia": re.compile(r"\boshc\b|hecs|fee-help|\bcsp\b|centrelink|subclass 500",
+    "australia": re.compile(r"hecs|fee-help|centrelink|subclass 500|" + _latin("oshc", "csp"),
                             re.IGNORECASE),
 }
 
