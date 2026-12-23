@@ -13,7 +13,8 @@ What is read, and from where:
   day a withdrawal stays a plain Withdrawn, and the last column, which is the
   day teaching ends. A column headed Withdrawn Fail starts is converted to
   the last plain Withdrawn day. Malaysia Principal Dates takes precedence
-  when it explicitly publishes that deadline.
+  when it explicitly publishes that deadline. The same goes for its
+  mid-semester breaks, and its orientation weeks are read from nowhere else.
 - final-assessment-dates: one row per teaching period, five cells -
   ``period | swot vac | timetable release | final assessment period | results``.
 - principal dates (Malaysia and Australia): ``Day | Date | Description`` rows
@@ -713,7 +714,6 @@ def _infer_year(rows: list[list[str]], around: int) -> int | None:
     return best if best_score >= 0.9 else None
 
 
-
 def principal_calendar_rows(blocks: list[dict], around: int) -> set[tuple[date, str]]:
     """Dated rows from the campus calendar, retaining the original descriptions."""
     rows: set[tuple[date, str]] = set()
@@ -785,6 +785,10 @@ def _tables(page: OfficialPage | None) -> list[list[list[str]]]:
     return [b.get("rows") or [] for b in _blocks(page) if b.get("type") == "table"]
 
 
+#: Kinds the Malaysia calendar can restate with a day of its own.
+_CAMPUS_FIRST = ("withdraw", "mid_break")
+
+
 def upcoming(
     pages: dict[str, OfficialPage | None], campus: str, today: date, limit: int
 ) -> list[KeyDate]:
@@ -802,11 +806,19 @@ def upcoming(
     principal_tables = _tables(pages.get(PRINCIPAL[campus]))
     items += parse_holidays(principal_tables, PRINCIPAL[campus], today.year)
     milestones = parse_principal_milestones(principal_tables, PRINCIPAL[campus], today.year, campus)
-    local_withdraw = {(k.start.year, k.period) for k in milestones if k.kind == "withdraw"}
-    items = [
-        k for k in items
-        if k.kind != "withdraw" or (k.start.year, k.period) not in local_withdraw
-    ]
+    if campus == "malaysia":
+        # The census and summary pages are written for the Australian campuses.
+        # Where the Malaysia calendar prints its own day for the same thing,
+        # that day is the only one shown.
+        local = {(k.kind, k.start.year, k.period) for k in milestones}
+        items = [
+            k for k in items
+            if k.kind not in _CAMPUS_FIRST or (k.kind, k.start.year, k.period) not in local
+        ]
+        # Orientation there starts days earlier than in Malaysia (18 against 22
+        # February 2027), so a year the campus calendar has not reached yet
+        # shows no orientation at all.
+        items = [k for k in items if k.kind != "orientation"]
     items += milestones
     allocate = parse_allocate(_blocks(pages.get(ALLOCATE))).get(campus, [])
     items += [k for k in allocate if k.period in periods]

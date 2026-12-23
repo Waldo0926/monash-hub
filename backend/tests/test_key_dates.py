@@ -448,3 +448,35 @@ def test_malaysia_2027_withdrawal_prefers_explicit_campus_deadline(
     assert [k.start for k in fallback if k.kind == "withdraw"] == [
         kd.parse_range(start)[0] - timedelta(days=1)
     ]
+
+
+def test_malaysia_orientation_comes_from_the_campus_calendar_only():
+    """The shared summary page starts S1 orientation on 18 February 2027, Malaysia on the 22nd."""
+    summary = SimpleNamespace(status="ok", blocks=[
+        {"type": "heading", "text": "Semester dates 2027-2028"},
+        {"type": "table", "rows": [
+            ["Orientation", "18 Feb - 26 Feb", "17 Feb - 25 Feb"],
+            ["Mid-semester break", "29 Mar - 2 Apr", "17 Apr - 21 Apr"],
+        ]},
+    ])
+    slug = kd.PRINCIPAL["malaysia"]
+    principal = _page([[
+        ["February", "", ""],
+        ["Mon", "22", "Orientation starts: Semester One (S1-01)"],
+        ["Fri", "26", "Orientation ends: Semester One (S1-01)"],
+        ["April", "", ""],
+        ["Mon", "12", "Mid-semester break: begins for Semester One (S1-01)"],
+        ["Fri", "16", "Mid-semester break: ends for semester One (S1-01)"],
+    ]])
+    today = date(2027, 1, 1)
+    got = kd.upcoming({kd.SUMMARY: summary, slug: principal}, "malaysia", today, 20)
+    assert [(k.kind, k.start, k.end) for k in got] == [
+        ("orientation", date(2027, 2, 22), date(2027, 2, 26)),
+        ("mid_break", date(2027, 4, 12), date(2027, 4, 16)),
+        # The campus has not published 2028, and only the break falls back.
+        ("mid_break", date(2028, 4, 17), date(2028, 4, 21)),
+    ]
+    australia = kd.upcoming({kd.SUMMARY: summary}, "australia", today, 20)
+    assert [k.start for k in australia if k.kind == "orientation"] == [
+        date(2027, 2, 18), date(2028, 2, 17)
+    ]
