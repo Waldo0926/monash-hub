@@ -48,8 +48,10 @@ have working first versions.**
    [source quality audit](SOURCE-QUALITY-AUDIT.md).
 2. **Watch real queries (#315, implementation landed).** Anonymised short
    zero-result topic terms (`zero:` prefix, max 40 chars and 3 words, personal
-   queries/sentences dropped) and `python -m app.search.misses_report` are
-   ready to guide future curated official seeds once deployed.
+   queries/sentences dropped), access logs without query strings, and
+   `python -m app.search.misses_report` are ready to guide future curated
+   official seeds once deployed. Review real recurring misses and add matching
+   curated seeds before closing the issue.
 3. **Seed the community.** An empty forum stays empty. A handful of genuinely
    useful threads is what makes the first visitors post.
 4. **Complete change-tracking acceptance (#262 / #316, verified 2026-12-13).**

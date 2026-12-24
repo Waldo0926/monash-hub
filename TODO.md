@@ -22,7 +22,7 @@ Verify the withdrawal deadline sources in the [roadmap](docs/ROADMAP-STATUS.md) 
 
 - [ ] Upgrade Pillow to 13.1.0 once it is on PyPI and drop `--ignore-vuln GHSA-rr9w-vmjp-9cg9` from `.github/workflows/ci.yml` / Pillow 13.1.0 发布后升级，并移除 CI 里对应的豁免
 - [x] [#314](https://github.com/Waldo0926/monash-hub/issues/314) Spot-check full 2026 Handbook backfill across faculties and record evidence in [`docs/SOURCE-QUALITY-AUDIT.md`](docs/SOURCE-QUALITY-AUDIT.md) (30/30 sampled units across all 10 faculties matched live Handbook `__NEXT_DATA__` on 2026-12-13) / 跨学院抽检 2026 Handbook 全量回填质量并沉淀审计记录（2026-12-13 完成 10 个学院 30 门课抽检，全部一致）
-- [ ] [#315](https://github.com/Waldo0926/monash-hub/issues/315) Track anonymised zero-result searches to guide the next curated official seed expansion (anonymised `zero:` counter, `app.search.misses_report` CLI, and privacy notice landed; close after deploy verification and first live miss review) / 记录匿名无结果搜索词，用真实需求驱动官网 seed 扩充（已实现隐私安全的零结果聚合计数、`misses_report`脚本与隐私页说明，待部署验证并观察线上词频后关闭）
+- [ ] [#315](https://github.com/Waldo0926/monash-hub/issues/315) Track anonymised zero-result searches to guide the next curated official seed expansion (daily `zero:` aggregates, access logs without query strings, and `app.search.misses_report` CLI; close after deployment verification, first live miss review, and matching curated seeds) / 记录匿名无结果搜索词，用真实需求驱动官网 seed 扩充（已实现每日聚合计数、访问日志不含搜索词并提供 `misses_report` 脚本；待部署验证、查看首批线上高频词并添加对应官方 seed 后关闭）
 
 ## P2 — Hardening & quality / 质量加固
 

@@ -32,6 +32,7 @@ tracking is hosted on `mumguide.cn`.
 | `deployment/nginx/monashhub-local-cn.conf` | 127.0.0.1:18080, for previews over an ssh tunnel while ICP is pending |
 | `deployment/nginx/mumguide.cn.https.conf.template` | the public site, after ICP approval |
 | `deployment/nginx/mumguide-limits.conf` | its rate limit zone, goes in `/etc/nginx/conf.d/` |
+| `deployment/nginx/monash-hub-log.conf` | the access log format both sites use, goes in `/etc/nginx/conf.d/` |
 | `deployment/sync-cn-public-data.sh` | copies the public tables from the main server |
 | `deployment/deploy-cn.sh` | rebuilds, migrates and verifies `monash-hub-cn` with automatic rollback |
 

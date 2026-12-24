@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- Access logs no longer contain search words. The new `monashhub_no_query` format drops everything after `?` from the address and the referer, and keeps the fields the daily visitor counts need. Uvicorn's own access log is off. The privacy page says what the log keeps, for how long and what it is used for. nginx has to be updated by hand, see `docs/DEPLOYMENT.md`. / 访问日志不再含搜索词。新的 `monashhub_no_query` 格式去掉请求地址和来源地址里 `?` 之后的内容，每日访问统计需要的字段都保留。Uvicorn 自己的访问日志关闭。隐私页写明了日志记录什么、保留多久、用来做什么。nginx 配置需要手动更新，见 `docs/DEPLOYMENT.md`。
 - Search recognises campus names and words such as EMGS and OSHC when Chinese is typed right next to them ("clayton怎么租房"). / 搜索词里的校区名和 EMGS、OSHC 等词前后紧跟中文时也能认出校区，例如「clayton怎么租房」。
 - The API container may use 2 GB instead of 1 GB, and its image sets `MALLOC_ARENA_MAX=2`. The API was OOM-killed seven times between 12 November and 23 December 2026. In a load test with about 330 requests its memory went from 230 MB to 289 MB before and stayed at about 217 MB after, with similar response times. / API 容器内存上限从 1 GB 调到 2 GB，镜像里加了 `MALLOC_ARENA_MAX=2`。11 月 12 日到 12 月 23 日 API 因内存超限被杀了 7 次。压测约 330 个请求，原来内存从 230 MB 涨到 289 MB，现在保持在 217 MB 左右，响应时间差不多
 - Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。

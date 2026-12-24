@@ -57,7 +57,9 @@ The deployment script backs up the database, pulls the reviewed `main` branch, r
 
 The repository contains nginx templates for the application. Obtain a certificate for the production hostname before enabling a server block that references it. The exact ACME/certbot procedure depends on the host's existing nginx setup.
 
-After the certificate exists, install the Monash Hub nginx snippets from `deployment/nginx/`, run `nginx -t`, then reload nginx.
+After the certificate exists, install the Monash Hub nginx snippets from `deployment/nginx/`, run `nginx -t`, then reload nginx. `monash-hub-limits.conf` and `monash-hub-log.conf` go in `/etc/nginx/conf.d/` and have to be there before the site is enabled. A deploy does not touch nginx, so a change to these files has to be installed by hand.
+
+The access log leaves out everything after `?` in the address and the referer, which is where search words are. Anything that reads the log still finds the fields of nginx's `combined` format in the same order.
 
 Do not copy host-wide nginx configuration, credentials, certificates or unrelated server blocks into the repository.
 
