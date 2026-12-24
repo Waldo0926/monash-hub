@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- Access logs no longer contain search words. The new `monashhub_no_query` format drops everything after `?` from the address and the referer, and keeps the fields the daily visitor counts need. Uvicorn's own access log is off. The privacy page says what the log keeps, for how long and what it is used for. nginx has to be updated by hand, see `docs/DEPLOYMENT.md`. / 访问日志不再含搜索词。新的 `monashhub_no_query` 格式去掉请求地址和来源地址里 `?` 之后的内容，每日访问统计需要的字段都保留。Uvicorn 自己的访问日志关闭。隐私页写明了日志记录什么、保留多久、用来做什么。nginx 配置需要手动更新，见 `docs/DEPLOYMENT.md`。
 - Search recognises campus names and words such as EMGS and OSHC when Chinese is typed right next to them ("clayton怎么租房"). / 搜索词里的校区名和 EMGS、OSHC 等词前后紧跟中文时也能认出校区，例如「clayton怎么租房」。
 - The API container may use 2 GB instead of 1 GB, and its image sets `MALLOC_ARENA_MAX=2`. The API was OOM-killed seven times between 12 November and 23 December 2026. In a load test with about 330 requests its memory went from 230 MB to 289 MB before and stayed at about 217 MB after, with similar response times. / API 容器内存上限从 1 GB 调到 2 GB，镜像里加了 `MALLOC_ARENA_MAX=2`。11 月 12 日到 12 月 23 日 API 因内存超限被杀了 7 次。压测约 330 个请求，原来内存从 230 MB 涨到 289 MB，现在保持在 217 MB 左右，响应时间差不多
 - Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。
@@ -18,10 +19,6 @@ All notable changes to Monash Hub are documented here.
 - 修复 `/parents` 生活费排版错乱问题：将原先在长文案下挤压成竖排单字的多列 `.living` 网格改为语义化两列表格 `.living-table`（与下方“上表”说明一致），为页面全部 `.table` 外包横向滚动容器 `.table-wrap`，将表头小号灰色样式限定到 `thead th`，增加单元格间距，在 `640px` 以下允许 `.compare` 行标题换行，在 `680px` 以下隐藏 `.fee-table .wide-only` 次要列，并在 `480px` 以下将 `.wechat` 联系方式改为单列避免邮箱溢出
 - 提升移动端和平板端 `家长入口` 可见度：将 `家长入口` 放到 `MobileNav.vue` 底部导航栏第4格及“更多”面板首位（且进入 `/parents` 时不再高亮“更多”），并在 `AppHeader.vue` 中为 `561px` 至 `1180px` 平板宽度增加顶部 `家长入口` 按钮
 - 收录 2026-12-20 马莫百科推文（2027年1月1日起入境马来西亚 MDAC 新增健康声明，MyNIISe 2.0 与 NIISe Portal 填写指引）及封面图 `frontend/public/img/mamo/mdac-health-declaration.jpg` 到 `frontend/data/mamo-posts.json`
-
-## 2026-12-20: keep search queries out of request logs
-
-- Disabled Nginx and Uvicorn access logs for the Monash Hub sites. Search terms in request URLs are therefore not retained with IP addresses in access logs; zero-result reporting continues to use daily aggregates.
 
 ## 2026-12-17: one 马莫百科 post list, filled in by the wechat-bot
 

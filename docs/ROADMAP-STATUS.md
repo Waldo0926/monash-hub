@@ -48,7 +48,7 @@ have working first versions.**
    [source quality audit](SOURCE-QUALITY-AUDIT.md).
 2. **Watch real queries (#315, implementation landed).** Anonymised short
    zero-result topic terms (`zero:` prefix, max 40 chars and 3 words, personal
-   queries/sentences dropped), no request access logs, and
+   queries/sentences dropped), access logs without query strings, and
    `python -m app.search.misses_report` are ready to guide future curated
    official seeds once deployed. Review real recurring misses and add matching
    curated seeds before closing the issue.

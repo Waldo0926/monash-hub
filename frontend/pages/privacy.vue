@@ -13,7 +13,7 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-12-14' : '2026-12-13'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-24'))
 const CONTACT = 'wensx0926@gmail.com'
 const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
@@ -59,7 +59,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>服务器访问日志与第三方资源</h2>
         <ul>
-          <li>服务器仅保留常规 Web 访问日志（包含访问时间、请求路径、状态码及 IP 地址），仅用于故障排查与基本安全防护</li>
+          <li>服务器仅保留常规 Web 访问日志（包含访问时间、请求路径、状态码、浏览器标识及 IP 地址），仅用于故障排查与基本安全防护。日志不记录网址中 ? 之后的内容，因此不含搜索词。请求出错时，错误日志可能记下完整网址</li>
           <li>本站点不投放广告，不接入第三方统计追踪脚本，也不加载海外字体外链</li>
         </ul>
 
@@ -87,7 +87,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Server logs and third-party requests</h2>
         <ul>
-          <li>Nginx and API request access logs are disabled so request URLs, including search terms, are not retained there. Operational errors may still be logged.</li>
+          <li>The web server keeps standard access logs (timestamp, path, status code, browser and IP address) solely for troubleshooting and abuse protection. Everything after ? in an address is left out, so search terms are not in them. If a request fails, the error log may contain its full address.</li>
           <li>This edition uses no advertising, no third-party analytics trackers and no external webfont CDNs.</li>
         </ul>
 
@@ -127,7 +127,10 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>注册和重置密码时，验证码通过邮件发送服务送到你的邮箱。验证码只保存哈希，过期后失效</p>
 
         <h2>防滥用记录</h2>
-        <p>为了限制猜密码和刷请求，网站会短时间记录登录失败、索取验证码、举报和评分的次数，按邮箱或网络地址计数，过期后自动清理。服务器访问日志也会记录网络地址</p>
+        <p>为了限制猜密码和刷请求，网站会短时间记录登录失败、索取验证码、举报和评分的次数，按邮箱或网络地址计数，过期后自动清理</p>
+
+        <h2>访问日志</h2>
+        <p>服务器访问日志记录时间、请求路径、状态码、浏览器标识和网络地址，用来排查故障、防止滥用和统计每天的访问人数，保留约两周。统计结果只有每天的总数，不含网络地址。日志不记录网址中 ? 之后的内容，所以不含搜索词。请求出错时，错误日志可能记下完整网址</p>
 
         <h2>搜索统计</h2>
         <p>对于不含个人信息和长问句的简短搜索关键词（包括无结果的主题关键词），网站仅按天汇总搜索次数，用于改善官方页面覆盖与首页热门搜索，不保存账号、网络地址或个人提问内容</p>
@@ -183,7 +186,10 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>Codes for signing up and resetting a password are sent to your address through an email delivery service. Only a hash of each code is stored, and codes expire.</p>
 
         <h2>Abuse protection</h2>
-        <p>To limit password guessing and request floods, the site briefly counts failed sign-ins, code requests, reports and ratings by email address or network address, and deletes the counts when they expire. Nginx also uses network addresses transiently for rate limiting; search queries are not included in access logs.</p>
+        <p>To limit password guessing and request floods, the site briefly counts failed sign-ins, code requests, reports and ratings by email address or network address, and deletes the counts when they expire.</p>
+
+        <h2>Access logs</h2>
+        <p>The web server's access log records the time, path, status code, browser and network address of each request. It is used for troubleshooting, to stop abuse and to count daily visitors, and is kept for about two weeks. The counts are daily totals and contain no addresses. Everything after ? in an address is left out, so search terms are not in the log. If a request fails, the error log may contain its full address.</p>
 
         <h2>Search statistics</h2>
         <p>Short, non-personal search keywords (including zero-result topic terms) are counted only as daily aggregates to guide official guide coverage and home-page trending topics, with no account, network address, or full-sentence history stored.</p>
