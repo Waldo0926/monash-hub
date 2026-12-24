@@ -5,6 +5,8 @@ moves.
 
 ## Where we are
 
+For calendar changes, compare the deployed API and mainland mirror with the campus Principal Dates, including 2027 S1, S2 and October intake. Check both the final Withdrawn date and the retained source link.
+
 **Stage 0 complete. Stage 1A and 1B delivered at seed scale. Stages 2 and 3
 have working first versions.**
 

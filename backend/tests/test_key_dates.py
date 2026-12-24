@@ -5,7 +5,7 @@ final-assessment and principal-dates pages.
 """
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -419,3 +419,64 @@ def test_summary_deferred_me_and_principal_milestones():
     assert p_items[("add_unit", "S1-01")] == (date(2026, 3, 13), None)
     assert p_items[("transfer_open", "S2-01")] == (date(2026, 3, 16), None)
     assert p_items[("graduation_ceremony", "April")] == (date(2026, 4, 11), date(2026, 4, 12))
+
+
+@pytest.mark.parametrize(
+    ("period", "month", "start", "local_day", "expected"),
+    [
+        ("S1-01", "May", "11 May 2027", ["Tue", "11"], date(2027, 5, 11)),
+        ("S2-01", "October", "5 Oct 2027", ["Mon", "4"], date(2027, 10, 4)),
+        ("OCT-MY-01", "December", "21 Dec 2027", ["Mon", "20"], date(2027, 12, 20)),
+    ],
+)
+def test_malaysia_2027_withdrawal_prefers_explicit_campus_deadline(
+    period, month, start, local_day, expected
+):
+    census = _page([[["Semester (" + period + ")", "", "24 Mar 2027", "", start, ""]]])
+    census.blocks[0]["columns"] = ["Period", "Dates", "Census", "WD", "Withdrawn Fail starts", "End"]
+    slug = kd.PRINCIPAL["malaysia"]
+    principal = _page([[
+        [month, "", ""],
+        [*local_day, f"Last day to withdraw from units ({period}) with Withdrawn showing "
+                     "on your academic record. Units withdrawn after this date will show as Withdrawn Fail"],
+    ]])
+    today = date(2027, 1, 1)
+    pages = {kd.CENSUS: census, slug: principal}
+    assert [(k.start, k.source) for k in kd.upcoming(pages, "malaysia", today, 20)
+            if k.kind == "withdraw"] == [(expected, slug)]
+    fallback = kd.upcoming({kd.CENSUS: census}, "malaysia", today, 20)
+    assert [k.start for k in fallback if k.kind == "withdraw"] == [
+        kd.parse_range(start)[0] - timedelta(days=1)
+    ]
+
+
+def test_malaysia_orientation_comes_from_the_campus_calendar_only():
+    """The shared summary page starts S1 orientation on 18 February 2027, Malaysia on the 22nd."""
+    summary = SimpleNamespace(status="ok", blocks=[
+        {"type": "heading", "text": "Semester dates 2027-2028"},
+        {"type": "table", "rows": [
+            ["Orientation", "18 Feb - 26 Feb", "17 Feb - 25 Feb"],
+            ["Mid-semester break", "29 Mar - 2 Apr", "17 Apr - 21 Apr"],
+        ]},
+    ])
+    slug = kd.PRINCIPAL["malaysia"]
+    principal = _page([[
+        ["February", "", ""],
+        ["Mon", "22", "Orientation starts: Semester One (S1-01)"],
+        ["Fri", "26", "Orientation ends: Semester One (S1-01)"],
+        ["April", "", ""],
+        ["Mon", "12", "Mid-semester break: begins for Semester One (S1-01)"],
+        ["Fri", "16", "Mid-semester break: ends for semester One (S1-01)"],
+    ]])
+    today = date(2027, 1, 1)
+    got = kd.upcoming({kd.SUMMARY: summary, slug: principal}, "malaysia", today, 20)
+    assert [(k.kind, k.start, k.end) for k in got] == [
+        ("orientation", date(2027, 2, 22), date(2027, 2, 26)),
+        ("mid_break", date(2027, 4, 12), date(2027, 4, 16)),
+        # The campus has not published 2028, and only the break falls back.
+        ("mid_break", date(2028, 4, 17), date(2028, 4, 21)),
+    ]
+    australia = kd.upcoming({kd.SUMMARY: summary}, "australia", today, 20)
+    assert [k.start for k in australia if k.kind == "orientation"] == [
+        date(2027, 2, 18), date(2028, 2, 17)
+    ]
