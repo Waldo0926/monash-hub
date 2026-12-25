@@ -59,8 +59,7 @@ const joiner = computed(() => {
 <style scoped>
 .rule { display: grid; gap: var(--s1); }
 .rule--nested {
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-  padding: var(--s3); background: var(--surface-2);
+  border-radius: 16px; padding: 10px; background: var(--surface-2);
 }
 
 .joiner {
@@ -68,21 +67,20 @@ const joiner = computed(() => {
   color: var(--muted); font-size: 0.75rem; font-weight: 600;
 }
 .joiner span {
-  background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--radius-pill); padding: 1px var(--s2);
+  background: var(--butter); color: var(--text);
+  border-radius: var(--radius-pill); padding: 1px 10px;
 }
-.rule--nested .joiner span { background: var(--surface); }
 /* The rule between the chip and the edge, so the join reads as a join. */
 .joiner::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
 .unit {
-  display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: var(--s3);
-  align-items: baseline; padding: var(--s2) var(--s3); border-radius: var(--radius-sm);
-  border: 1px solid var(--border); background: var(--surface);
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: var(--s3);
+  align-items: center; min-height: 46px; padding: 6px 14px; border-radius: var(--radius-sm);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
   color: inherit; text-decoration: none;
 }
-.unit:hover { border-color: var(--blue); }
-.mono { font: 600 0.82rem var(--font-mono); color: var(--navy); }
+.unit:hover { background: var(--blue-50); }
+.mono { color: var(--text); font-weight: 700; }
 .muted { color: var(--muted); font-size: 0.88rem; }
 .tiny { font-size: 0.75rem; white-space: nowrap; }
 .pre { white-space: pre-line; margin: 0 0 var(--s2); }

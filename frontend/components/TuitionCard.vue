@@ -33,7 +33,7 @@ function rowLabel(row: FeeRow) {
 </script>
 
 <template>
-  <section class="fee card" aria-labelledby="fee-title">
+  <section class="fee blk blk--peach" aria-labelledby="fee-title">
     <h2 id="fee-title">
       {{ fee.year ? $t('fees.cardTitle', { year: fee.year }) : $t('fees.cardTitleNoYear') }}
     </h2>
@@ -76,8 +76,8 @@ function rowLabel(row: FeeRow) {
       </p>
     </div>
 
-    <p class="tiny muted">{{ $t('fees.excludes') }}</p>
-    <p class="tiny muted sources">
+    <p class="tiny">{{ $t('fees.excludes') }}</p>
+    <p class="tiny sources">
       {{ $t('fees.source') }}
       <template v-for="([slug, source], n) in Object.entries(fee.sources)" :key="slug">
         <template v-if="n">, </template>
@@ -86,7 +86,7 @@ function rowLabel(row: FeeRow) {
       </template>
       · <NuxtLink to="/fees">{{ $t('fees.all') }}</NuxtLink>
     </p>
-    <p v-if="fee.previous" class="tiny muted sources">
+    <p v-if="fee.previous" class="tiny sources">
       {{ $t('fees.previousSource', { year: fee.previous.year }) }}
       <template v-for="([key, source], n) in Object.entries(fee.previous.sources)" :key="key">
         <template v-if="n">, </template>
@@ -97,24 +97,20 @@ function rowLabel(row: FeeRow) {
 </template>
 
 <style scoped>
-.fee { margin: 0 0 var(--s5); padding: var(--s4) var(--s5); }
-.fee h2 { margin: 0 0 var(--s3); font-size: 1.05rem; }
-.row { padding: var(--s3) 0; border-top: 1px solid var(--border); }
-.row:first-of-type { border-top: 0; padding-top: 0; }
-.label { margin: 0 0 var(--s2); font-weight: 600; }
-.amounts { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); margin: 0; }
-.amounts div { display: grid; gap: 2px; }
-.amounts dt { font-size: 0.75rem; color: var(--muted); }
-.amounts dd { margin: 0; display: grid; gap: 2px; }
-.amount { font: 600 1.05rem var(--font-mono); color: var(--navy); }
-.stream { display: block; font-family: var(--font); font-weight: 400; }
-.basis {
-  display: inline-block; padding: 0 var(--s2); border-radius: 999px;
-  font-size: 0.85rem; font-weight: 600; border: 1px solid currentColor;
-}
-.basis--full_course { color: var(--warning); }
-.basis--per_year { color: var(--blue); }
-.warn { margin: var(--s2) 0 0; color: var(--warning); }
+.fee h2 { margin: 0 0 var(--s3); font-size: var(--text-body); }
+.row { padding: 14px 0 0; }
+.row + .row { margin-top: 14px; border-top: 1px solid var(--veil); }
+.row:first-of-type { padding-top: 0; }
+.label { margin: 0 0 var(--s2); font-weight: 700; }
+.amounts { display: flex; flex-wrap: wrap; gap: 14px var(--s5); margin: 0; }
+.amounts dt { color: var(--on-block); font-size: var(--text-sm); }
+.amounts dd { margin: 0; display: grid; gap: 4px; }
+.amount { font-size: 1.625rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.amount :deep(.delta) { color: var(--on-block); letter-spacing: 0; }
+.stream { display: block; color: var(--on-block); font-weight: 400; letter-spacing: 0; }
+.basis { display: inline-block; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--veil); font-size: var(--text-xs); font-weight: 600; }
+.warn { margin: var(--s2) 0 0; font-weight: 600; }
 .note { margin: var(--s2) 0 0; }
-.fee .tiny { margin: var(--s2) 0 0; overflow-wrap: anywhere; }
+.fee .tiny { margin: var(--s2) 0 0; color: var(--on-block); overflow-wrap: anywhere; }
+.fee .sources a { color: inherit; text-decoration: underline; }
 </style>

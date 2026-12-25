@@ -90,18 +90,23 @@ function countOf(value: string): number | null {
 
 <style scoped>
 .options { display: grid; gap: 2px; }
-.find { margin-bottom: var(--s2); padding: 6px var(--s2); font-size: 0.85rem; }
+.find { min-height: 40px; margin-bottom: var(--s2); padding: 6px 12px; }
 .option {
   display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: var(--s2); align-items: start;
-  padding: 5px 4px; border-radius: 6px; cursor: pointer; font-size: 0.88rem; line-height: 1.35;
+  padding: 7px 6px; border-radius: 9px; cursor: pointer; font-size: 0.9rem; line-height: 1.35;
 }
 .option:hover { background: var(--surface-2); }
-.option input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--navy); cursor: pointer; }
+.option input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--art-blue); cursor: pointer; }
 .option-count { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; padding-top: 1px; }
 .option.empty .option-label { color: var(--muted); }
 .more {
-  justify-self: start; margin-top: 4px; padding: 4px; border: 0; background: none; cursor: pointer;
+  justify-self: start; min-height: 36px; padding: 4px 6px; border: 0; background: none; cursor: pointer;
   color: var(--brand); font: inherit; font-size: 0.85rem; font-weight: 500;
 }
 .more:hover { text-decoration: underline; }
+@media (max-width: 960px) {
+  .option { min-height: 44px; align-items: center; font-size: 1rem; }
+  .option input { width: 20px; height: 20px; margin: 0; }
+  .option { grid-template-columns: 22px minmax(0, 1fr) auto; }
+}
 </style>

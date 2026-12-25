@@ -18,6 +18,6 @@ defineProps<{ code: string; year: number; missing: number }>()
 <style scoped>
 .year-notice {
   margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
-  background: var(--warning-bg); color: var(--warning);
+  background: var(--butter); color: var(--text);
 }
 </style>

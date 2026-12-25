@@ -1,71 +1,36 @@
 <script setup lang="ts">
-/**
- * One degree as a link. The full card is a single row for wide lists such as
- * search results; `compact` stacks the facts under the name so it fits the
- * narrower panels on the degree page.
- */
-defineProps<{ course: any; compact?: boolean }>()
+/** One degree as a row that opens its page. */
+const props = defineProps<{ course: any }>()
 
 const { $t } = useNuxtApp()
 const { withYear } = useHandbookYear()
+const campusName = useCampusName()
+
+/** The first letter of the code is the faculty, and each gets its own colour. */
+const TONES: Record<string, string> = { A: 'pink', B: 'butter', C: 'sky', D: 'peach', E: 'peach', S: 'lime', P: 'lime', M: 'pink', L: 'butter' }
+const letter = computed(() => String(props.course.course_code || '').charAt(0))
+const facts = computed(() => [
+  props.course.duration_years && $t('courses.years', { n: props.course.duration_years }),
+  props.course.credit_points && $t('plan.cp', { n: props.course.credit_points })
+].filter(Boolean) as string[])
 </script>
 
 <template>
-  <NuxtLink
-    class="course-card"
-    :class="{ 'course-card--compact': compact }"
-    :to="withYear(`/courses/${course.course_code}`)"
-  >
-    <span class="code">{{ course.course_code }}</span>
-    <span class="name">{{ course.title }}</span>
-    <span v-if="compact" class="meta">
-      <span v-if="course.credit_points" class="fact">{{ course.credit_points }} cp</span>
-      <span v-if="course.duration_years" class="fact">{{ $t('courses.years', { n: course.duration_years }) }}</span>
-      <span v-for="campus in course.campuses" :key="campus" class="chip">{{ campus }}</span>
+  <NuxtLink class="row-card" :to="withYear(`/courses/${course.course_code}`)">
+    <span class="ico" :class="`ico--${TONES[letter] || 'sky'}`" aria-hidden="true"><b>{{ letter }}</b></span>
+    <span class="grow">
+      <b>{{ course.title }}</b>
+      <small class="facts">
+        <span>{{ course.course_code }}</span>
+        <span v-for="fact in facts" :key="fact">{{ fact }}</span>
+        <span v-if="course.campuses?.length">{{ course.campuses.map((c: string) => campusName(c)).join(' / ') }}</span>
+      </small>
     </span>
-    <span v-else class="facts">
-      <span v-if="course.credit_points">{{ course.credit_points }} cp</span>
-      <span v-if="course.duration_years">{{ $t('courses.years', { n: course.duration_years }) }}</span>
-      <span v-for="campus in course.campuses" :key="campus" class="chip">{{ campus }}</span>
-    </span>
+    <PlanIcon name="chevron" :size="18" />
   </NuxtLink>
 </template>
 
 <style scoped>
-.course-card {
-  display: grid; grid-template-columns: 72px minmax(12rem, 1fr) minmax(0, 2fr); gap: var(--s3);
-  align-items: baseline; padding: var(--s3) var(--s4); background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius); color: inherit;
-  text-decoration: none;
-}
-.course-card:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); }
-.code { font: 600 0.85rem var(--font-mono); color: var(--navy); }
-.name { font-weight: 500; }
-.facts {
-  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2);
-  align-items: center; min-width: 0; font-size: 0.8rem; color: var(--muted);
-}
-.chip {
-  background: var(--surface-2); border-radius: var(--radius-pill);
-  padding: 2px var(--s2); white-space: nowrap;
-}
-
-/* Inside a panel the panel draws the box, so a row is just a hover band. */
-.course-card--compact {
-  grid-template-columns: 64px minmax(0, 1fr); row-gap: 2px;
-  padding: var(--s2) var(--s4); border: 0; border-radius: 0; background: transparent;
-}
-.course-card--compact:hover { box-shadow: none; background: var(--blue-50); }
-.course-card--compact:focus-visible { outline-offset: -2px; }
-.course-card--compact .meta {
-  grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2);
-  font-size: 0.8rem; color: var(--muted);
-}
-.course-card--compact .fact + .fact::before { content: '·'; margin-right: var(--s2); color: var(--muted-2); }
-.course-card--compact .chip { font-size: 0.75rem; padding: 0 var(--s2); }
-
-@media (max-width: 700px) {
-  .course-card { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
-  .course-card--compact { grid-template-columns: 56px minmax(0, 1fr); gap: 2px var(--s2); }
-}
+.ico b { font-size: 1.25rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 10px; }
 </style>

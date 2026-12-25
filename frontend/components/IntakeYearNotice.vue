@@ -27,10 +27,9 @@ defineProps<{ year: number; closed?: boolean }>()
 .intake {
   margin: 0 0 var(--s4);
   padding: var(--s3) var(--s4);
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  color: var(--muted);
+  color: var(--on-block);
 }
 .intake p { margin: 0; }
 .intake p + p { margin-top: var(--s2); }

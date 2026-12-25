@@ -23,6 +23,7 @@ const emit = defineEmits<{ toggle: [id: number] }>()
 const { $t } = useNuxtApp()
 const { locale } = useLocale()
 const { withYear } = useHandbookYear()
+const campusName = useCampusName()
 
 const expanded = ref(props.open ?? props.depth === 0)
 function toggle() {
@@ -55,6 +56,10 @@ function unitCodes(node: any): string[] {
 function fact(code: string) {
   return props.units?.[code] || { in_year: false, offered_at_campus: false, periods: [] }
 }
+const MAIN = ['S1', 'S2', 'OCT', 'FY']
+const mainPeriods = (code: string) => (fact(code).periods as string[]).filter(p => MAIN.includes(p))
+/** Summer, winter and the like, which the three dots have no place for. */
+const otherPeriods = (code: string) => ((fact(code).periods || []) as string[]).filter(p => !MAIN.includes(p))
 function away(code: string) {
   const f = fact(code)
   return Boolean(props.campus) && f.in_year && !f.offered_at_campus
@@ -64,10 +69,10 @@ function away(code: string) {
 <template>
   <div class="group" :class="`group--d${depth}`">
     <button class="header" type="button" :aria-expanded="expanded" @click="toggle">
-      <span class="caret" :class="{ 'caret--open': expanded }">▸</span>
       <span class="title">{{ node.title || $t('courses.unnamedGroup') }}</span>
-      <span v-if="node.credit_points" class="points">{{ node.credit_points }} cp</span>
+      <span v-if="node.credit_points" class="points">{{ $t('plan.cp', { n: node.credit_points }) }}</span>
       <span v-if="elsewhere" class="flag">{{ $t('courses.groupNotHere', { n: elsewhere }) }}</span>
+      <PlanIcon name="chevron-down" :size="20" class="caret" :class="{ 'caret--open': expanded }" />
     </button>
 
     <div v-if="expanded" class="body">
@@ -86,12 +91,12 @@ function away(code: string) {
             <span class="code">{{ item.code }}</span>
             <span class="name">{{ fact(item.code).title || item.name }}</span>
             <span class="meta">
-              <span v-if="fact(item.code).periods?.length" class="periods">
-                {{ fact(item.code).periods.join('·') }}
-              </span>
+              <span v-if="otherPeriods(item.code).length" class="tag">{{ otherPeriods(item.code).join(' ') }}</span>
               <span v-if="fact(item.code).teach_out?.length" class="tag tag--teach" :title="fact(item.code).teach_out[0].plan">{{ teachOutLabel(fact(item.code).teach_out[0].change, locale) }}</span>
               <span v-if="!fact(item.code).in_year" class="tag tag--gone">{{ $t('courses.notInYear', { year }) }}</span>
-              <span v-else-if="away(item.code)" class="tag tag--away">✕ {{ campus }}</span>
+              <span v-else-if="away(item.code)" class="tag tag--away">{{ $t('tree.keyAway', { campus: campusName(campus) }) }}</span>
+              <UnitDots v-else-if="campus && fact(item.code).periods?.length" :periods="fact(item.code).periods" />
+              <span v-else-if="fact(item.code).periods?.length" class="tag">{{ mainPeriods(item.code).join(' ') }}</span>
             </span>
           </NuxtLink>
           <span v-if="item.type === 'unit' && !fact(item.code).in_year && fact(item.code).years?.length" class="years">
@@ -103,7 +108,7 @@ function away(code: string) {
             <span class="name">{{ item.name }}</span>
             <span class="meta">
               <span class="tag">{{ item.type }}</span>
-              <span v-if="item.credit_points">{{ item.credit_points }} cp</span>
+              <span v-if="item.credit_points">{{ $t('plan.cp', { n: item.credit_points }) }}</span>
             </span>
           </NuxtLink>
           <NuxtLink
@@ -111,7 +116,8 @@ function away(code: string) {
             class="tree"
             :to="`/tree?unit=${item.code}&campus=${campus}`"
             :title="$t('courses.openTree')"
-          >⤳</NuxtLink>
+            :aria-label="`${$t('courses.openTree')} ${item.code}`"
+          ><PlanIcon name="tree" :size="19" /></NuxtLink>
         </li>
       </ul>
 
@@ -134,62 +140,54 @@ function away(code: string) {
 </template>
 
 <style scoped>
-.group {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); margin-bottom: var(--s2);
-}
-.group--d1, .group--d2, .group--d3 { background: var(--surface-2); }
+.group { margin-bottom: 10px; border-radius: var(--radius-block); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.group--d1, .group--d2, .group--d3 { border-radius: var(--radius); background: var(--surface-2); box-shadow: none; }
+.group--d2 { background: var(--surface); }
 
 .header {
-  display: flex; align-items: baseline; gap: var(--s2); width: 100%;
-  padding: var(--s3) var(--s4); background: none; border: 0; cursor: pointer;
-  font: inherit; text-align: left; color: var(--text);
+  display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 62px;
+  padding: 12px 20px; border: 0; border-radius: inherit; background: none; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
 }
-.caret { color: var(--muted); transition: transform 0.12s ease; display: inline-block; }
-.caret--open { transform: rotate(90deg); }
-.title { font-weight: 600; flex: 1; }
-.points {
-  background: var(--badge-handbook-bg); color: var(--badge-handbook);
-  border-radius: var(--radius-pill); padding: 2px var(--s2);
-  font-size: 0.78rem; white-space: nowrap;
-}
-.flag {
-  background: var(--warning-bg); color: var(--warning);
-  border-radius: var(--radius-pill); padding: 2px var(--s2);
-  font-size: 0.75rem; white-space: nowrap;
-}
+.group--d1 .header, .group--d2 .header, .group--d3 .header { min-height: 50px; padding: 8px 16px; }
+.header:hover .title { color: var(--brand); }
+.caret { flex: none; color: var(--muted); transition: transform 0.24s var(--ease-card); }
+.caret--open { transform: rotate(180deg); }
+.title { flex: 1; min-width: 0; font-weight: 700; }
+.group--d0 > .header .title { font-size: 1.0625rem; }
+.points { padding: 3px 11px; border-radius: var(--radius-pill); background: var(--sky); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.flag { padding: 3px 11px; border-radius: var(--radius-pill); background: var(--pill-warn-bg); color: var(--pill-warn); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
 
-.body { padding: 0 var(--s4) var(--s3); }
-.note { margin: 0 0 var(--s3); color: var(--muted); font-size: 0.85rem; white-space: pre-line; }
-.note--foot { margin-top: var(--s3); margin-bottom: 0; font-size: 0.8rem; }
+.body { padding: 0 20px 14px; }
+.group--d1 > .body, .group--d2 > .body, .group--d3 > .body { padding: 0 14px 12px; }
+.note { margin: 0 0 var(--s3); color: var(--on-block); font-size: var(--text-sm); white-space: pre-line; }
+.note--foot { margin-top: var(--s3); margin-bottom: 0; font-size: var(--text-xs); }
 
-.items { list-style: none; margin: 0 0 var(--s2); padding: 0; display: grid; gap: 2px; }
-.items li { display: flex; align-items: center; gap: var(--s1); }
+.items { display: grid; margin: 0 0 var(--s2); padding: 0; list-style: none; }
+.items li { display: flex; align-items: center; gap: var(--s1); border-top: 1px solid var(--border); }
+.items li:first-child { border-top: 0; }
 .item {
-  display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: var(--s3);
-  align-items: baseline; flex: 1; padding: var(--s2) var(--s3);
-  border-radius: var(--radius-sm); color: inherit; text-decoration: none;
+  display: grid; flex: 1; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  min-width: 0; min-height: 50px; padding: 6px 0; color: var(--text); text-decoration: none;
 }
-.item:hover { background: var(--blue-50); }
-.away .item { opacity: 0.72; }
-.code { font: 600 0.8rem var(--font-mono); color: var(--navy); }
-.name { font-size: 0.9rem; }
-.meta { display: flex; gap: var(--s2); align-items: center; font-size: 0.75rem; color: var(--muted); }
-.tag { background: var(--surface-2); border-radius: var(--radius-pill); padding: 1px var(--s2); }
+.item:hover .name { color: var(--brand); }
+.away .name, .away .code { color: var(--muted); }
+.code { font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font-size: var(--text-xs); }
+.tag { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--on-block); font-weight: 600; white-space: nowrap; }
 .item--aos .tag { background: var(--badge-community-bg); color: var(--badge-community); }
-.tag--away { background: var(--warning-bg); color: var(--warning); }
-.years { display: flex; gap: var(--s2); align-items: center; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
-.years a { padding: 1px var(--s2); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text); }
-.years a:hover { border-color: var(--text); text-decoration: none; }
-.tag--teach { background: var(--warning-bg); color: var(--warning); }
+.tag--away, .tag--teach { background: var(--pill-warn-bg); color: var(--pill-warn); }
 .tag--gone { background: var(--danger-bg); color: var(--danger); }
-.tree {
-  color: var(--muted); text-decoration: none; padding: 0 var(--s2);
-  font-size: 1rem; line-height: 1;
-}
-.tree:hover { color: var(--blue); }
+.years { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+.years a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text); font-weight: 600; }
+.tree { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--on-block); }
+.tree:hover { background: var(--surface-3); color: var(--brand); }
 
 @media (max-width: 700px) {
-  .item { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .header { min-height: 56px; padding: 10px 16px; flex-wrap: wrap; }
+  .title { flex: 1 1 60%; }
+  .body { padding: 0 16px 12px; }
+  .item { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 0; }
+  .item .name { grid-row: 2; grid-column: 1 / -1; color: var(--on-block); font-size: var(--text-sm); }
 }
 </style>

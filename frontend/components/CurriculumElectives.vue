@@ -32,6 +32,8 @@ const { data, pending, error, refresh } = useLocalisedApiFetch<any>(() => endpoi
   server: false, lazy: true, watch: false
 })
 watch([endpoint, locale], () => { if (opened.value) refresh() })
+// The first load says so through the missing data, not `pending`: the server
+// never starts this request, and its flag would not match the browser's.
 watch(() => [props.campus, props.year, props.scope.levels.join(',')], () => { offset.value = 0 })
 function toggle() {
   opened.value = !opened.value
@@ -42,24 +44,21 @@ function search() { offset.value = 0; query.value = keyword.value.trim() }
 
 <template>
   <div class="elective-browser">
-    <button type="button" class="btn" :aria-expanded="opened" @click="toggle">{{ c.title }}</button>
+    <button type="button" class="btn btn--ghost" :aria-expanded="opened" @click="toggle">{{ c.title }}</button>
     <template v-if="opened">
       <p class="small muted">{{ c.note }}</p>
-      <form class="search" @submit.prevent="search">
-        <input v-model="keyword" type="search" :aria-label="c.search" :placeholder="c.search">
-        <button type="submit" class="btn">{{ c.submit }}</button>
-      </form>
-      <p v-if="pending" role="status">{{ c.loading }}</p>
-      <p v-else-if="error" role="alert">{{ c.error }} <button type="button" @click="refresh()">{{ c.retry }}</button></p>
+      <SearchInput v-model="keyword" :placeholder="c.search" @submit="search" />
+      <p v-if="!data && !error" class="small muted" role="status">{{ c.loading }}</p>
+      <p v-else-if="error" role="alert">{{ c.error }} <button type="button" class="link-btn" @click="refresh()">{{ c.retry }}</button></p>
       <template v-else-if="data">
-        <p role="status">{{ data.total }} {{ c.count }}</p>
-        <div v-if="data.results?.length" class="results">
+        <p class="small total" role="status">{{ data.total }} {{ c.count }}</p>
+        <div v-if="data.results?.length" class="results" :class="{ busy: pending }">
           <UnitCard v-for="unit in data.results" :key="unit.unit_code" :unit="unit" />
         </div>
         <p v-else>{{ c.empty }}</p>
         <nav class="pagination" :aria-label="c.title">
-          <button class="btn" type="button" :disabled="offset === 0" @click="offset = Math.max(0, offset - limit)">{{ c.previous }}</button>
-          <button class="btn" type="button" :disabled="offset + limit >= data.total" @click="offset += limit">{{ c.next }}</button>
+          <button class="btn btn--ghost btn--small" type="button" :disabled="offset === 0" @click="offset = Math.max(0, offset - limit)">{{ c.previous }}</button>
+          <button class="btn btn--ghost btn--small" type="button" :disabled="offset + limit >= data.total" @click="offset += limit">{{ c.next }}</button>
           <NuxtLink :to="{ path: '/units', query: filters }">{{ c.all }}</NuxtLink>
         </nav>
       </template>
@@ -68,8 +67,11 @@ function search() { offset.value = 0; query.value = keyword.value.trim() }
 </template>
 
 <style scoped>
-.elective-browser { margin-block: var(--s3); }
-.search, .pagination { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block: var(--s3); align-items: center; }
-input { flex: 1; min-width: 0; padding: var(--s2); font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
-.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s2); }
+.elective-browser { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-block: var(--s3); justify-items: start; }
+.elective-browser > * { width: 100%; margin: 0; }
+.elective-browser > .btn { width: auto; }
+.total { font-weight: 700; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+.busy { opacity: 0.55; }
 </style>

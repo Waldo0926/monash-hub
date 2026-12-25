@@ -54,7 +54,7 @@ function chip(change: string): string | null {
 </script>
 
 <template>
-  <section class="teach card" aria-labelledby="teach-title">
+  <section class="teach blk blk--peach" aria-labelledby="teach-title">
     <h2 id="teach-title">{{ $t('teachOut.title') }}</h2>
 
     <div class="regions">
@@ -86,20 +86,22 @@ function chip(change: string): string | null {
 </template>
 
 <style scoped>
-.teach { margin-bottom: var(--s5); padding: var(--s4) var(--s5); border-color: var(--warning); }
-.teach h2 { margin: 0 0 var(--s3); font-size: 1.05rem; }
+.teach { margin-bottom: 16px; }
+.teach h2 { margin: 0 0 var(--s3); font-size: var(--text-block); }
+.teach .muted, .teach .small, .teach .tiny { color: var(--on-block); }
+.teach .tiny a { color: inherit; text-decoration: underline; }
 .regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s4); margin-bottom: var(--s3); }
 .region { min-width: 0; }
-.region h3 { margin: 0 0 var(--s2); font-size: 0.9rem; font-weight: 600; color: var(--warning); }
-.region:not(.region--home) h3 { color: var(--muted); }
+.region h3 { margin: 0 0 var(--s2); font-size: 0.9rem; font-weight: 700; }
+.region:not(.region--home) h3 { color: var(--on-block); }
 .entries { margin: 0 0 var(--s2); padding: 0; list-style: none; display: grid; gap: var(--s3); }
-.entries li { padding-top: var(--s3); border-top: 1px solid var(--border); }
+.entries li { padding-top: var(--s3); border-top: 1px solid var(--veil); }
 .entries li:first-child { padding-top: 0; border-top: 0; }
 .entries p { margin: 0; }
 .change { font-weight: 600; }
-.chip { display: inline-block; margin-right: var(--s1); padding: 0 var(--s2); border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--warning); border: 1px solid var(--warning); }
+.chip { display: inline-block; margin-right: var(--s1); padding: 1px 10px; border-radius: var(--radius-pill); background: var(--veil); font-size: var(--text-xs); font-weight: 600; }
 .plan { margin-top: var(--s1); white-space: pre-line; }
 .none { margin: 0 0 var(--s2); }
 .teach .tiny { margin: 0; overflow-wrap: anywhere; }
-.caution { padding-top: var(--s2); border-top: 1px solid var(--border); }
+.caution { padding-top: var(--s2); border-top: 1px solid var(--veil); }
 </style>

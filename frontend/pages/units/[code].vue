@@ -13,7 +13,7 @@ import { joinList, joinSentences } from '~/utils/prose'
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { $t, $term } = useNuxtApp() as any
+const { $t, $term, $assessmentName } = useNuxtApp() as any
 const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const campusName = useCampusName()
@@ -137,15 +137,31 @@ const totalHours = computed(() => {
 
 // --- assessment --------------------------------------------------------------
 
-/** Brand blue at falling strength, so neighbouring segments stay apart. */
-const SEGMENT_SHADES = ['var(--brand)', 'var(--navy)', '#4f97c9', '#9cc3df', '#2c6f9e', '#c9dceb']
+const SHADES = ['var(--chart-4)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-1)']
 
-const assessmentRows = computed(() =>
-  (unit.value?.assessments || []).map((item: any, i: number) => {
+/** The heaviest item gets the darkest blue, so the eye lands on it first. */
+const assessmentRows = computed(() => {
+  const rows = (unit.value?.assessments || []).map((item: any) => {
     const weight = Number(String(item.weight ?? '').replace('%', ''))
-    return { ...item, weightNumber: Number.isFinite(weight) && weight > 0 ? weight : null, shade: SEGMENT_SHADES[i % SEGMENT_SHADES.length] }
+    return { ...item, weightNumber: Number.isFinite(weight) && weight > 0 ? weight : null }
   })
-)
+  const steps = [...new Set(rows.map((r: any) => r.weightNumber || 0))].sort((a: any, b: any) => b - a)
+  return rows.map((r: any) => ({ ...r, shade: SHADES[Math.min(steps.indexOf(r.weightNumber || 0), SHADES.length - 1)] }))
+})
+const weighted = computed(() => assessmentRows.value.filter((r: any) => r.weightNumber))
+/** Past six bars the names no longer fit under them, so one stacked bar is drawn instead. */
+const asBars = computed(() => weighted.value.length > 0 && weighted.value.length <= 6)
+const heaviest = computed(() => Math.max(0, ...weighted.value.map((r: any) => r.weightNumber)))
+const assessmentTitle = computed(() => {
+  const top = weighted.value.filter((r: any) => r.weightNumber === heaviest.value)
+  if (weighted.value.length < 2 || top.length !== 1) return $t('unit.assessment')
+  const name = $assessmentName(top[0].name)
+  return locale.value === 'zh'
+    ? `${name}占 ${heaviest.value}%，是最重的一项`
+    : `${name} counts for ${heaviest.value}%, the most of any item`
+})
+/** Pointing at a bar or a row lights up its partner. */
+const lit = ref<string | number | null>(null)
 const weightTotal = computed(() =>
   assessmentRows.value.reduce((sum: number, row: any) => sum + (row.weightNumber || 0), 0)
 )
@@ -253,6 +269,11 @@ function codesIn(groups: any[]): string[] {
   groups.forEach(walk)
   return out
 }
+
+/** The first prerequisite named, for the block that opens the tree. */
+const prereqCodes = computed(() => codesIn(Object.entries(requisitesByType.value)
+  .filter(([type]) => /prereq/i.test(type)).flatMap(([, groups]) => groups)))
+const unlockList = computed<any[]>(() => unlocks.value?.units || [])
 
 // --- resources ---------------------------------------------------------------
 
@@ -362,21 +383,20 @@ const sections = computed(() => {
   const u = unit.value
   if (!u) return []
   return [
-    u.overview && { id: 'overview', label: $t('unit.overview') },
-    { id: 'offerings', label: $t('unit.offerings') },
-    { id: 'contacts', label: $t('unit.contacts') },
     { id: 'assessment', label: $t('unit.assessment') },
     { id: 'requisites', label: $t('unit.requisites') },
+    { id: 'offerings', label: $t('unit.offerings') },
     u.special_notes && { id: 'notes', label: $t('unit.notes') },
-    u.learning_outcomes?.length && { id: 'outcomes', label: $t('unit.outcomes') },
+    u.overview && { id: 'overview', label: $t('unit.overview') },
     { id: 'workload', label: $t('unit.workload') },
+    { id: 'contacts', label: $t('unit.contacts') },
+    u.learning_outcomes?.length && { id: 'outcomes', label: $t('unit.outcomes') },
     u.learning_resources?.length && { id: 'resources', label: $t('unit.resources') },
     u.other_unit_costs && { id: 'costs', label: $t('unit.otherCosts') },
     (u.areas?.length || areaLines.value.length) && { id: 'fits', label: $t('unit.whereItFits') },
     !cnReadonly.value && { id: 'reviews', label: $t('reviews.title') },
     { id: 'faq', label: $t('unit.commonQuestions') },
     { id: 'details', label: $t('unit.moreDetails') },
-    { id: 'next-tools', label: locale.value === 'zh' ? '继续规划' : 'Plan next' },
     !cnReadonly.value && { id: 'ask', label: $t('unit.askAbout', { code: u.unit_code }) },
     !cnReadonly.value && { id: 'community', label: $t('nav.community') }
   ].filter(Boolean) as { id: string; label: string }[]
@@ -440,95 +460,40 @@ useHead(() => ({
     <ErrorState v-if="error" :error="error" />
 
     <article v-else-if="unit" class="unit">
-      <header class="head card">
-        <div class="head-top">
-          <div>
-            <p class="tiny muted">
-              <NuxtLink to="/units">{{ $t('nav.units') }}</NuxtLink> / {{ unit.unit_code }}
-            </p>
-            <h1><span class="mono">{{ unit.unit_code }}</span> · {{ unit.title }}</h1>
-          </div>
-          <div class="head-actions">
-            <ClientOnly>
-              <button
-                v-if="!inPlan"
-                type="button"
-                class="btn btn--small btn--ghost plan-quick"
-                @click="addToMyPlan"
-              >
-                <PlanIcon name="plus" :size="15" />
-                {{ locale === 'zh' ? '加入选课规划' : 'Add to plan' }}
-              </button>
-              <NuxtLink v-else to="/plan" class="btn btn--small btn--ghost plan-quick plan-quick--in">
-                <PlanIcon name="check" :size="15" />
-                {{ locale === 'zh' ? '已在规划中' : 'In my plan' }}
-              </NuxtLink>
-            </ClientOnly>
-            <SourceBadge kind="handbook" />
-          </div>
-        </div>
-
-        <dl class="facts">
-          <div class="fact">
-            <dt>{{ $t('unit.factCredit') }}</dt>
-            <dd v-if="unit.credit_points">{{ unit.credit_points }}</dd>
-            <dd v-else class="fact-muted">{{ $t('unit.notStated') }}</dd>
-          </div>
-          <div class="fact">
-            <dt>{{ $t('unit.factOffered', { campus: campusName(campus) }) }}</dt>
-            <dd v-if="periodsHere.length">{{ joinList(periodsHere, locale) }}</dd>
-            <dd v-else class="fact-warn">{{ $t('unit.factNotHere') }}</dd>
-          </div>
-          <div class="fact">
-            <dt>{{ $t('unit.factAssessment') }}</dt>
-            <dd v-if="unit.has_exam === true">{{ $t('unit.factExam', { count: assessmentCount }) }}</dd>
-            <dd v-else-if="unit.has_exam === false">{{ $t('unit.factNoExam', { count: assessmentCount }) }}</dd>
-            <dd v-else class="fact-muted">{{ $t('unit.factUnknown') }}</dd>
-          </div>
-          <div class="fact">
-            <dt>{{ $t('unit.factLevel') }}</dt>
-            <dd v-if="unit.level">{{ $term('level', unit.level) }}</dd>
-            <dd v-else class="fact-muted">{{ $t('unit.notStated') }}</dd>
-          </div>
-        </dl>
-
-        <div class="head-foot">
-          <p class="chips">
-            <span class="chip">{{ $t('unit.handbookYear', { year: unit.academic_year }) }}</span>
-            <span v-if="unit.faculty" class="chip">{{ $term('faculty', unit.faculty) }}</span>
-            <a v-if="rating" href="#reviews" class="chip chip--rating">
-              <StarRating :value="rating.average" size="sm" />
-              <strong>{{ Number(rating.average).toFixed(1) }}</strong>
-              <span>{{ rating.count === 1 ? $t('reviews.countOne') : $t('reviews.count', { count: rating.count }) }}</span>
-              <span class="chip-source">{{ $t('badge.community') }}</span>
-            </a>
-          </p>
-          <div class="head-meta">
-            <LastChecked :value="unit.last_checked" />
-            <YearPicker
-              v-if="(unit.available_years || []).length > 1"
-              inline
-              :model-value="unit.academic_year"
-              :years="unit.available_years"
-              @update:model-value="pickYear"
-            />
-            <NuxtLink
-              class="compare-years"
-              :to="{
-                path: '/units/compare',
-                query: (unit.available_years || []).length > 1
-                  ? { code: unit.unit_code, from: unit.available_years[1], to: unit.available_years[0] }
-                  : { code: unit.unit_code }
-              }"
-            >
-              {{ locale === 'zh' ? '比较年份变化' : 'Compare years' }} →
-            </NuxtLink>
-            <span v-if="(unit.available_years || []).length < 2" class="tiny muted">
-              {{ locale === 'zh' ? '这门课目前没有两个可对照的年份，其他年份可能尚未收录' : 'This unit has fewer than two recorded years; other editions may be missing.' }}
-            </span>
-          </div>
-        </div>
+      <NuxtLink to="/units" class="crumb"><PlanIcon name="chevron" :size="15" class="back" />{{ $t('nav.units') }}</NuxtLink>
+      <header class="blk blk--hero hero rise" :class="`blk--${unitTone(unit.unit_code)}`">
+        <h1><span class="code">{{ unit.unit_code }}</span><span class="visually-hidden"> · </span>{{ unit.title }}</h1>
+        <p class="chips facts">
+          <span class="pill pill--veil">{{ unit.credit_points ? $t('plan.cp', { n: unit.credit_points }) : `${$t('unit.factCredit')} ${$t('unit.notStated')}` }}</span>
+          <span v-if="periodsHere.length" class="pill pill--veil">{{ campusName(campus) }} {{ joinList(periodsHere, locale) }}</span>
+          <span v-else class="pill pill--warn">{{ $t('unit.factOffered', { campus: campusName(campus) }) }} {{ $t('unit.factNotHere') }}</span>
+          <span v-if="unit.has_exam === true" class="pill pill--warn">{{ $t('unit.factExam', { count: assessmentCount }) }}</span>
+          <span v-else-if="unit.has_exam === false" class="pill pill--ok">{{ $t('unit.factNoExam', { count: assessmentCount }) }}</span>
+          <span v-else class="pill pill--veil">{{ $t('unit.factAssessment') }} {{ $t('unit.factUnknown') }}</span>
+          <span v-if="unit.level" class="pill pill--veil">{{ $term('level', unit.level) }}</span>
+          <span v-if="unit.faculty" class="pill pill--veil">{{ $term('faculty', unit.faculty) }}</span>
+          <span class="pill pill--veil">{{ $t('unit.handbookYear', { year: unit.academic_year }) }}</span>
+          <a v-if="rating" href="#reviews" class="pill pill--veil chip--rating">
+            <StarRating :value="rating.average" size="sm" />
+            <strong>{{ Number(rating.average).toFixed(1) }}</strong>
+            <span>{{ rating.count === 1 ? $t('reviews.countOne') : $t('reviews.count', { count: rating.count }) }}</span>
+            <span>{{ $t('badge.community') }}</span>
+          </a>
+        </p>
+        <ArtBooks class="art" />
       </header>
+
+      <div class="under">
+        <SourceBadge kind="handbook" />
+        <LastChecked :value="unit.last_checked" />
+        <YearPicker
+          v-if="(unit.available_years || []).length > 1"
+          inline
+          :model-value="unit.academic_year"
+          :years="unit.available_years"
+          @update:model-value="pickYear"
+        />
+      </div>
 
       <YearNotice v-if="unit.not_in_year" :code="unit.unit_code" :year="unit.academic_year" :missing="unit.not_in_year" />
       <TeachOutNotice v-if="unit.teach_out" :entries="unit.teach_out.entries" :sources="unit.teach_out.sources" :pages="unit.teach_out.pages" :campus="campus" />
@@ -537,20 +502,158 @@ useHead(() => ({
       </p>
 
       <div class="body">
-        <div class="content stack">
-          <section v-if="unit.overview" id="overview" class="card section">
-            <SectionHead icon="overview" :title="$t('unit.overview')" />
-            <TranslationNotice
-              v-if="unit.translation"
-              :translation="unit.translation"
-              :source-url="unit.source_url"
-              class="mb"
-            />
-            <p class="pre measure">{{ unit.overview }}</p>
+        <div class="content">
+          <section id="assessment" class="blk blk--plain section rise">
+            <div class="card-head">
+              <h2>{{ assessmentTitle }}</h2>
+              <span v-if="assessmentRows.length" class="small muted">
+                {{ locale === 'zh' ? `考核一共 ${assessmentRows.length} 项` : `${assessmentRows.length} ${assessmentRows.length === 1 ? 'item' : 'items'} in all` }}
+              </span>
+            </div>
+            <template v-if="assessmentRows.length">
+              <div v-if="asBars" class="bars" role="img" :aria-label="$t('unit.weightBar')">
+                <div
+                  v-for="(row, i) in weighted"
+                  :key="row.number"
+                  class="bar"
+                  :class="{ dim: lit !== null && lit !== row.number }"
+                  @pointerenter="lit = row.number"
+                  @pointerleave="lit = null"
+                >
+                  <b>{{ row.weightNumber }}%</b>
+                  <i class="grow-y" :style="{ '--i': i, height: `${Math.max(6, (row.weightNumber / heaviest) * 144)}px`, background: row.shade }" />
+                  <span>{{ $assessmentName(row.name) }}</span>
+                </div>
+              </div>
+              <div v-else-if="weightTotal" class="weight-bar grow-x" role="img" :aria-label="$t('unit.weightBar')">
+                <span
+                  v-for="row in weighted"
+                  :key="row.number"
+                  class="segment"
+                  :class="{ dim: lit !== null && lit !== row.number }"
+                  :style="{ flexGrow: row.weightNumber, background: row.shade }"
+                />
+                <span v-if="weightTotal < 100" class="segment segment--rest" :style="{ flexGrow: 100 - weightTotal }" />
+              </div>
+              <ol class="assess-list">
+                <li
+                  v-for="row in assessmentRows"
+                  :key="row.number"
+                  class="assess"
+                  :class="{ dim: lit !== null && lit !== row.number }"
+                  @pointerenter="lit = row.weightNumber ? row.number : null"
+                  @pointerleave="lit = null"
+                >
+                  <span class="dot" :style="{ background: row.weightNumber ? row.shade : 'transparent' }" />
+                  <div class="assess-main">
+                    <p class="assess-name">{{ $assessmentName(row.name) }}</p>
+                    <p class="assess-meta">
+                      <span v-if="row.type">{{ $term('assessmentType', row.type) }}</span>
+                      <span v-if="row.hurdle" class="hurdle">{{ $term('hurdle', row.hurdle) }}</span>
+                      <span v-if="row.learning_outcomes">{{ $t('unit.learningOutcomesShort') }}: {{ row.learning_outcomes }}</span>
+                      <span v-if="cleanScopeText(row.offering_scope)">{{ cleanScopeText(row.offering_scope) }}</span>
+                    </p>
+                    <p v-if="isDistinctDescription(row)" class="assess-desc small pre link-prose">
+                      <template v-for="(part, pi) in linkify(row.description)" :key="pi">
+                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                        <template v-else>{{ part.text }}</template>
+                      </template>
+                    </p>
+                    <p v-if="row.hurdle_detail" class="assess-hurdle-detail tiny pre link-prose">
+                      <strong>{{ $t('unit.hurdleDetail') }}: </strong>
+                      <template v-for="(part, pi) in linkify(row.hurdle_detail)" :key="pi">
+                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                        <template v-else>{{ part.text }}</template>
+                      </template>
+                    </p>
+                  </div>
+                  <span class="assess-weight">{{ row.weightNumber ? `${row.weightNumber}%` : '' }}</span>
+                </li>
+              </ol>
+            </template>
+            <p class="verdict small">
+              <template v-if="unit.has_exam === true">{{ $t('unit.examYes') }}</template>
+              <template v-else-if="unit.has_exam === false">{{ $t('unit.examNo') }}</template>
+              <template v-else>{{ $t('unit.examUnknown') }}</template>
+            </p>
+            <p v-if="unit.assessment_summary" class="small pre muted">{{ unit.assessment_summary }}</p>
+            <p v-if="unit.assessment_static_text" class="tiny muted pre">{{ unit.assessment_static_text }}</p>
+            <div v-if="unit.handbook_statement" class="statement">
+              <h3 class="side-label">{{ $t('unit.handbookStatement') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.handbook_statement)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
           </section>
 
-          <section id="offerings" class="card section">
-            <SectionHead icon="offerings" :title="$t('unit.offeringsIn', { year: unit.academic_year })" />
+          <div class="g g--2">
+            <NuxtLink :to="{ path: '/tree', query: { unit: unit.unit_code, campus } }" class="blk blk--lime link-block">
+              <span class="blk-title">{{ locale === 'zh' ? '先修课' : 'Take first' }}</span>
+              <span class="fig fig--md">{{ prereqCodes[0] || (locale === 'zh' ? '没有列出' : 'None listed') }}</span>
+              <span class="blk-note">{{
+                prereqCodes.length > 1
+                  ? (locale === 'zh' ? `等 ${prereqCodes.length} 门，看先修图` : `and ${prereqCodes.length - 1} more, see the map`)
+                  : (locale === 'zh' ? '看先修图' : 'See the prerequisite map')
+              }}</span>
+            </NuxtLink>
+            <NuxtLink :to="{ path: '/tree', query: { unit: unit.unit_code, direction: 'downstream', campus } }" class="blk blk--pink link-block">
+              <span class="blk-title">{{ locale === 'zh' ? '修完解锁' : 'Opens up' }}</span>
+              <span class="fig fig--md">{{ unlocks ? unlockList.length : '…' }}<small class="fig-unit"> {{ locale === 'zh' ? '门' : (unlockList.length === 1 ? 'unit' : 'units') }}</small></span>
+              <span class="blk-note">{{
+                unlockList.length
+                  ? `${joinList(unlockList.slice(0, 2).map((n: any) => n.unit_code), locale)}${unlockList.length > 2 ? (locale === 'zh' ? ' 等' : ' and more') : ''}`
+                  : (locale === 'zh' ? '没有课把它列为先修' : 'No unit lists it as a prerequisite')
+              }}</span>
+            </NuxtLink>
+          </div>
+
+          <section id="requisites" class="blk blk--plain section">
+            <h2 class="sec-title">{{ $t('unit.requisites') }}</h2>
+            <div class="before-after">
+              <div>
+                <h3 class="side-label">{{ $t('unlocks.before', { code: unit.unit_code }) }}</h3>
+                <template v-if="unit.requisites.length">
+                  <div v-for="(groups, type) in requisitesByType" :key="type" class="req">
+                    <h4 class="req-type">{{ $term('requisiteType', String(type)) }}</h4>
+                    <p v-if="String(type).startsWith('prohibit')" class="tiny muted req-hint">
+                      {{ $t('unit.prohibitionHint', { code: unit.unit_code }) }}
+                    </p>
+                    <RequisiteRule
+                      v-for="(group, gi) in groups"
+                      :key="gi"
+                      :rule="group"
+                      class="req-group"
+                    />
+                  </div>
+                </template>
+                <p v-else class="muted small">{{ $t('unit.noRequisites') }}</p>
+              </div>
+              <div>
+                <h3 class="side-label">{{ $t('unlocks.after', { code: unit.unit_code }) }}</h3>
+                <UnitUnlocks :code="unit.unit_code" :year="unit.academic_year" :campus="campus" />
+              </div>
+            </div>
+            <div v-if="unit.enrolment_rules?.length" class="enrol-rules">
+              <h3 class="side-label">{{ $t('unit.enrolmentRules') }}</h3>
+              <div v-for="(ruleGroup, rgi) in unit.enrolment_rules" :key="rgi" class="enrol-rule-group">
+                <p v-if="ruleGroup.group && unit.enrolment_rules.length > 1" class="tiny muted enrol-rule-title">{{ ruleGroup.group }}</p>
+                <ul class="res-list measure">
+                  <li v-for="(item, ri) in ruleGroup.items" :key="ri" class="pre link-prose">
+                    <template v-for="(part, pi) in linkify(item)" :key="pi">
+                      <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                      <template v-else>{{ part.text }}</template>
+                    </template>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section id="offerings" class="blk blk--plain section">
+            <h2 class="sec-title">{{ $t('unit.offeringsIn', { year: unit.academic_year }) }}</h2>
             <div v-if="offeringGroups.length" class="scroll-x">
               <table class="offer-table">
                 <thead>
@@ -574,8 +677,63 @@ useHead(() => ({
             <p v-else class="muted small">{{ $t('unit.noOfferingsPublished') }}</p>
           </section>
 
-          <section id="contacts" class="card section">
-            <SectionHead icon="contacts" :title="$t('unit.contacts')" />
+          <FoldCard v-if="unit.special_notes" id="notes" :title="$t('unit.notes')" open>
+            <p class="small pre measure link-prose">
+              <template v-for="(part, pi) in linkify(unit.special_notes)" :key="pi">
+                <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </p>
+          </FoldCard>
+
+          <FoldCard v-if="unit.overview" id="overview" :title="$t('unit.overview')" open>
+            <TranslationNotice
+              v-if="unit.translation"
+              :translation="unit.translation"
+              :source-url="unit.source_url"
+              class="mb"
+            />
+            <p class="pre measure">{{ unit.overview }}</p>
+          </FoldCard>
+
+          <FoldCard id="workload" :title="$t('unit.workloadTeaching')" :note="totalHours ? $t('unit.hours', { hours: totalHours }) : undefined">
+            <div v-if="unit.activities.length || totalHours" class="tiles">
+              <div v-if="totalHours" class="tile tile--strong">
+                <span class="tile-label">{{ $t('unit.totalHours') }}</span>
+                <span class="tile-value">{{ $t('unit.hours', { hours: totalHours }) }}</span>
+              </div>
+              <div v-for="(activity, i) in unit.activities" :key="i" class="tile">
+                <span class="tile-label">{{ $term('activityType', activity.activity_type) }}</span>
+                <span class="tile-value">{{ $term('duration', activity.name) || $t('unit.notStated') }}</span>
+                <span v-if="cleanScopeText(activity.description)" class="tile-note pre">{{ cleanScopeText(activity.description) }}</span>
+              </div>
+            </div>
+            <p v-if="unit.teaching_approach" class="pre small measure">{{ unit.teaching_approach }}</p>
+            <p v-if="unit.workload_requirements" class="pre muted small measure">{{ unit.workload_requirements }}</p>
+            <div v-if="unit.attendance_requirements" class="extra-note">
+              <h3 class="side-label">{{ $t('unit.attendanceRequirements') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.attendance_requirements)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
+            <div v-if="unit.fieldwork" class="extra-note">
+              <h3 class="side-label">{{ $t('unit.fieldwork') }}</h3>
+              <p class="small pre measure link-prose">
+                <template v-for="(part, pi) in linkify(unit.fieldwork)" :key="pi">
+                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </div>
+            <p v-if="!hasWorkloadContent" class="muted small">
+              {{ $t('unit.noWorkload') }}
+            </p>
+          </FoldCard>
+
+          <FoldCard id="contacts" :title="$t('unit.contacts')">
             <div v-if="contactGroups.length" class="contact-groups">
               <div v-for="group in contactGroups" :key="group.role" class="contact-group">
                 <h3 class="side-label">{{ $term('contactRole', group.role) || group.role }}</h3>
@@ -627,168 +785,17 @@ useHead(() => ({
                 </template>
               </p>
             </div>
-          </section>
+          </FoldCard>
 
-          <section id="assessment" class="card section">
-            <SectionHead icon="assessment" :title="$t('unit.assessment')" />
-            <p class="verdict small">
-              <template v-if="unit.has_exam === true">{{ $t('unit.examYes') }}</template>
-              <template v-else-if="unit.has_exam === false">{{ $t('unit.examNo') }}</template>
-              <template v-else>{{ $t('unit.examUnknown') }}</template>
-            </p>
-            <template v-if="assessmentRows.length">
-              <div v-if="weightTotal" class="weight-bar" role="img" :aria-label="$t('unit.weightBar')">
-                <span
-                  v-for="row in assessmentRows.filter((r: any) => r.weightNumber)"
-                  :key="row.number"
-                  class="segment"
-                  :style="{ flexGrow: row.weightNumber, background: row.shade }"
-                />
-                <span v-if="weightTotal < 100" class="segment segment--rest" :style="{ flexGrow: 100 - weightTotal }" />
-              </div>
-              <ol class="assess-list">
-                <li v-for="row in assessmentRows" :key="row.number" class="assess">
-                  <span class="dot" :style="{ background: row.weightNumber ? row.shade : 'transparent' }" />
-                  <div class="assess-main">
-                    <p class="assess-name">{{ $assessmentName(row.name) }}</p>
-                    <p class="assess-meta">
-                      <span v-if="row.type">{{ $term('assessmentType', row.type) }}</span>
-                      <span v-if="row.hurdle" class="hurdle">{{ $term('hurdle', row.hurdle) }}</span>
-                      <span v-if="row.learning_outcomes">{{ $t('unit.learningOutcomesShort') }}: {{ row.learning_outcomes }}</span>
-                      <span v-if="cleanScopeText(row.offering_scope)">{{ cleanScopeText(row.offering_scope) }}</span>
-                    </p>
-                    <p v-if="isDistinctDescription(row)" class="assess-desc small pre link-prose">
-                      <template v-for="(part, pi) in linkify(row.description)" :key="pi">
-                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                        <template v-else>{{ part.text }}</template>
-                      </template>
-                    </p>
-                    <p v-if="row.hurdle_detail" class="assess-hurdle-detail tiny pre link-prose">
-                      <strong>{{ $t('unit.hurdleDetail') }}: </strong>
-                      <template v-for="(part, pi) in linkify(row.hurdle_detail)" :key="pi">
-                        <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                        <template v-else>{{ part.text }}</template>
-                      </template>
-                    </p>
-                  </div>
-                  <span class="assess-weight">{{ row.weightNumber ? `${row.weightNumber}%` : '' }}</span>
-                </li>
-              </ol>
-            </template>
-            <p v-if="unit.assessment_summary" class="small pre muted">{{ unit.assessment_summary }}</p>
-            <p v-if="unit.assessment_static_text" class="tiny muted pre">{{ unit.assessment_static_text }}</p>
-            <div v-if="unit.handbook_statement" class="statement">
-              <h3 class="side-label">{{ $t('unit.handbookStatement') }}</h3>
-              <p class="small pre measure link-prose">
-                <template v-for="(part, pi) in linkify(unit.handbook_statement)" :key="pi">
-                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                  <template v-else>{{ part.text }}</template>
-                </template>
-              </p>
-            </div>
-          </section>
-
-          <section id="requisites" class="card section">
-            <SectionHead icon="requisites" :title="$t('unit.requisites')" />
-            <div class="before-after">
-              <div>
-                <h3 class="side-label">{{ $t('unlocks.before', { code: unit.unit_code }) }}</h3>
-                <template v-if="unit.requisites.length">
-                  <div v-for="(groups, type) in requisitesByType" :key="type" class="req">
-                    <h4 class="req-type">{{ $term('requisiteType', String(type)) }}</h4>
-                    <p v-if="String(type).startsWith('prohibit')" class="tiny muted req-hint">
-                      {{ $t('unit.prohibitionHint', { code: unit.unit_code }) }}
-                    </p>
-                    <RequisiteRule
-                      v-for="(group, gi) in groups"
-                      :key="gi"
-                      :rule="group"
-                      class="req-group"
-                    />
-                  </div>
-                </template>
-                <p v-else class="muted small">{{ $t('unit.noRequisites') }}</p>
-              </div>
-              <div>
-                <h3 class="side-label">{{ $t('unlocks.after', { code: unit.unit_code }) }}</h3>
-                <UnitUnlocks :code="unit.unit_code" :year="unit.academic_year" :campus="campus" />
-              </div>
-            </div>
-            <div v-if="unit.enrolment_rules?.length" class="enrol-rules">
-              <h3 class="side-label">{{ $t('unit.enrolmentRules') }}</h3>
-              <div v-for="(ruleGroup, rgi) in unit.enrolment_rules" :key="rgi" class="enrol-rule-group">
-                <p v-if="ruleGroup.group && unit.enrolment_rules.length > 1" class="tiny muted enrol-rule-title">{{ ruleGroup.group }}</p>
-                <ul class="res-list measure">
-                  <li v-for="(item, ri) in ruleGroup.items" :key="ri" class="pre link-prose">
-                    <template v-for="(part, pi) in linkify(item)" :key="pi">
-                      <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                      <template v-else>{{ part.text }}</template>
-                    </template>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </section>
-
-          <section v-if="unit.special_notes" id="notes" class="card section">
-            <SectionHead icon="notes" :title="$t('unit.notes')" />
-            <p class="small pre measure link-prose">
-              <template v-for="(part, pi) in linkify(unit.special_notes)" :key="pi">
-                <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                <template v-else>{{ part.text }}</template>
-              </template>
-            </p>
-          </section>
-
-          <section v-if="unit.learning_outcomes.length" id="outcomes" class="card section">
-            <SectionHead icon="outcomes" :title="$t('unit.outcomes')" />
+          <FoldCard v-if="unit.learning_outcomes.length" id="outcomes" :title="$t('unit.outcomes')">
             <ol class="outcomes measure">
               <li v-for="outcome in unit.learning_outcomes" :key="outcome.code">
                 {{ outcome.description }}
               </li>
             </ol>
-          </section>
+          </FoldCard>
 
-          <section id="workload" class="card section">
-            <SectionHead icon="workload" :title="$t('unit.workloadTeaching')" />
-            <div v-if="unit.activities.length || totalHours" class="tiles">
-              <div v-if="totalHours" class="tile tile--strong">
-                <span class="tile-label">{{ $t('unit.totalHours') }}</span>
-                <span class="tile-value">{{ $t('unit.hours', { hours: totalHours }) }}</span>
-              </div>
-              <div v-for="(activity, i) in unit.activities" :key="i" class="tile">
-                <span class="tile-label">{{ $term('activityType', activity.activity_type) }}</span>
-                <span class="tile-value">{{ $term('duration', activity.name) || $t('unit.notStated') }}</span>
-                <span v-if="cleanScopeText(activity.description)" class="tile-note pre">{{ cleanScopeText(activity.description) }}</span>
-              </div>
-            </div>
-            <p v-if="unit.teaching_approach" class="pre small measure">{{ unit.teaching_approach }}</p>
-            <p v-if="unit.workload_requirements" class="pre muted small measure">{{ unit.workload_requirements }}</p>
-            <div v-if="unit.attendance_requirements" class="extra-note">
-              <h3 class="side-label">{{ $t('unit.attendanceRequirements') }}</h3>
-              <p class="small pre measure link-prose">
-                <template v-for="(part, pi) in linkify(unit.attendance_requirements)" :key="pi">
-                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                  <template v-else>{{ part.text }}</template>
-                </template>
-              </p>
-            </div>
-            <div v-if="unit.fieldwork" class="extra-note">
-              <h3 class="side-label">{{ $t('unit.fieldwork') }}</h3>
-              <p class="small pre measure link-prose">
-                <template v-for="(part, pi) in linkify(unit.fieldwork)" :key="pi">
-                  <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
-                  <template v-else>{{ part.text }}</template>
-                </template>
-              </p>
-            </div>
-            <p v-if="!hasWorkloadContent" class="muted small">
-              {{ $t('unit.noWorkload') }}
-            </p>
-          </section>
-
-          <section v-if="unit.learning_resources?.length" id="resources" class="card section">
-            <SectionHead icon="resources" :title="$t('unit.resources')" />
+          <FoldCard v-if="unit.learning_resources?.length" id="resources" :title="$t('unit.resources')">
             <div v-for="group in unit.learning_resources" :key="group.type" class="res-group">
               <h3 class="side-label">{{ resourceLabel(group.type) }}</h3>
               <ul class="res-list measure">
@@ -801,20 +808,18 @@ useHead(() => ({
               </ul>
             </div>
             <p class="tiny muted">{{ $t('unit.resourcesNote') }}</p>
-          </section>
+          </FoldCard>
 
-          <section v-if="unit.other_unit_costs" id="costs" class="card section">
-            <SectionHead icon="costs" :title="$t('unit.otherCosts')" />
+          <FoldCard v-if="unit.other_unit_costs" id="costs" :title="$t('unit.otherCosts')">
             <p class="small pre measure link-prose">
               <template v-for="(part, pi) in linkify(unit.other_unit_costs)" :key="pi">
                 <a v-if="part.href" :href="part.href" rel="noopener nofollow external" target="_blank">{{ part.text }}</a>
                 <template v-else>{{ part.text }}</template>
               </template>
             </p>
-          </section>
+          </FoldCard>
 
-          <section v-if="unit.areas?.length || areaLines.length" id="fits" class="card section">
-            <SectionHead icon="fits" :title="$t('unit.whereItFits')" />
+          <FoldCard v-if="unit.areas?.length || areaLines.length" id="fits" :title="$t('unit.whereItFits')">
             <template v-if="unit.areas?.length">
               <p class="small">{{ $t(unit.areas.length === 1 ? 'unit.fitsIntroOne' : 'unit.fitsIntro', { code: unit.unit_code, count: unit.areas.length, year: unit.academic_year }) }}</p>
               <div class="fits">
@@ -839,22 +844,20 @@ useHead(() => ({
                 <li v-for="(line, li) in areaLines" :key="li">{{ line }}</li>
               </ul>
             </template>
-          </section>
+          </FoldCard>
 
           <UnitReviews v-if="!cnReadonly" :code="unit.unit_code" :campus="campus" @changed="refreshRatings" />
 
-          <section id="faq" class="card section">
-            <SectionHead icon="faq" :title="$t('unit.commonQuestions')" />
+          <FoldCard id="faq" :title="$t('unit.commonQuestions')" open>
             <div class="faq">
               <div v-for="item in faq" :key="item.q" class="qa">
                 <h3>{{ item.q }}</h3>
                 <p>{{ item.a }}</p>
               </div>
             </div>
-          </section>
+          </FoldCard>
 
-          <section id="details" class="card section">
-            <SectionHead icon="details" :title="$t('unit.moreDetails')" />
+          <FoldCard id="details" :title="$t('unit.moreDetails')">
             <dl class="details">
               <div v-if="unit.credit_points"><dt>{{ $t('unit.factCredit') }}</dt><dd>{{ unit.credit_points }}</dd></div>
               <div v-if="unit.level"><dt>{{ $t('unit.factLevel') }}</dt><dd>{{ $term('level', unit.level) }}</dd></div>
@@ -889,41 +892,10 @@ useHead(() => ({
                 </dd>
               </div>
             </dl>
-          </section>
+          </FoldCard>
 
-          <section id="next-tools" class="card section next-tools">
-            <SectionHead icon="plan" :title="locale === 'zh' ? `用 ${unit.unit_code} 继续规划` : `Plan with ${unit.unit_code}`" />
-            <p class="small muted">
-              {{ locale === 'zh'
-                ? '在先修关系图里查看前后置链路，把这门课放进学期计划，或对照不同年份的 Handbook 变化'
-                : 'Inspect prerequisites and unlocks on the graph, add this unit to your semester plan, or compare Handbook editions.' }}
-            </p>
-            <div class="tool-actions">
-              <NuxtLink
-                class="btn"
-                :to="{ path: '/tree', query: { unit: unit.unit_code, campus } }"
-              >
-                {{ locale === 'zh' ? '查看先修图' : 'Open prerequisite tree' }} →
-              </NuxtLink>
-              <NuxtLink class="btn btn--ghost" to="/plan">
-                {{ $t('nav.plan') }}
-              </NuxtLink>
-              <NuxtLink
-                class="btn btn--ghost"
-                :to="{
-                  path: '/units/compare',
-                  query: (unit.available_years || []).length > 1
-                    ? { code: unit.unit_code, from: unit.available_years[1], to: unit.available_years[0] }
-                    : { code: unit.unit_code }
-                }"
-              >
-                {{ locale === 'zh' ? '比较年份变化' : 'Compare years' }}
-              </NuxtLink>
-            </div>
-          </section>
-
-          <section v-if="!cnReadonly" id="ask" class="card section ask">
-            <SectionHead icon="ask" :title="$t('unit.askAbout', { code: unit.unit_code })" />
+          <section v-if="!cnReadonly" id="ask" class="blk blk--plain section ask">
+            <h2 class="sec-title">{{ $t('unit.askAbout', { code: unit.unit_code }) }}</h2>
             <p class="tiny muted">{{ $t('unit.askHint') }}</p>
             <SearchInput
               v-model="question"
@@ -944,10 +916,11 @@ useHead(() => ({
             />
           </section>
 
-          <section v-if="!cnReadonly" id="community" class="card section">
-            <SectionHead icon="community" :title="$t('unit.discussionsAbout', { code: unit.unit_code })">
+          <section v-if="!cnReadonly" id="community" class="blk blk--plain section">
+            <div class="card-head">
+              <h2>{{ $t('unit.discussionsAbout', { code: unit.unit_code }) }}</h2>
               <SourceBadge kind="community" />
-            </SectionHead>
+            </div>
             <p class="tiny muted">{{ $t('unit.discussionsNote') }}</p>
             <div v-if="discussions?.results?.length" class="grid">
               <PostCard v-for="post in discussions.results" :key="post.id" :post="post" />
@@ -965,6 +938,71 @@ useHead(() => ({
         </div>
 
         <aside class="side">
+          <div class="actions">
+            <div class="blk blk--plain">
+              <ClientOnly>
+                <button v-if="!inPlan" type="button" class="btn btn--ink wide press" @click="addToMyPlan">
+                  <PlanIcon name="plus" :size="18" />
+                  {{ locale === 'zh' ? '加入选课规划' : 'Add to plan' }}
+                </button>
+                <NuxtLink v-else to="/plan" class="btn wide in-plan press">
+                  <PlanIcon name="check" :size="18" />
+                  {{ locale === 'zh' ? '已在规划中，去看看' : 'In my plan, open it' }}
+                </NuxtLink>
+                <template #fallback><span class="btn btn--ink wide" aria-hidden="true">{{ locale === 'zh' ? '加入选课规划' : 'Add to plan' }}</span></template>
+              </ClientOnly>
+              <p class="blk-note">{{ locale === 'zh' ? '加进去后会自动检查先修和开课学期' : 'Checks prerequisites and semesters' }}</p>
+            </div>
+            <NuxtLink
+              class="row-card"
+              :to="{
+                path: '/units/compare',
+                query: (unit.available_years || []).length > 1
+                  ? { code: unit.unit_code, from: unit.available_years[1], to: unit.available_years[0] }
+                  : { code: unit.unit_code }
+              }"
+            >
+              <span class="ico"><PlanIcon name="repeat" :size="22" /></span>
+              <span class="grow">
+                <b>{{ locale === 'zh' ? '比较年份变化' : 'Compare years' }}</b>
+                <small>{{
+                  (unit.available_years || []).length > 1
+                    ? (locale === 'zh' ? `${unit.available_years[1]} 和 ${unit.available_years[0]}` : `${unit.available_years[1]} and ${unit.available_years[0]}`)
+                    : (locale === 'zh' ? '目前只收录一个年份' : 'One recorded year so far')
+                }}</small>
+              </span>
+              <PlanIcon name="chevron" :size="18" />
+            </NuxtLink>
+            <NuxtLink class="row-card" :to="{ path: '/tree', query: { unit: unit.unit_code, campus } }">
+              <span class="ico ico--lime"><PlanIcon name="tree" :size="22" /></span>
+              <span class="grow">
+                <b>{{ locale === 'zh' ? '查看先修图' : 'Prerequisite tree' }}</b>
+                <small>{{ locale === 'zh' ? '前后要修哪些课' : 'What comes before and after' }}</small>
+              </span>
+              <PlanIcon name="chevron" :size="18" />
+            </NuxtLink>
+            <NuxtLink class="row-card" to="/plan">
+              <span class="ico ico--butter"><PlanIcon name="columns" :size="22" /></span>
+              <span class="grow">
+                <b>{{ $t('nav.plan') }}</b>
+                <small>{{ locale === 'zh' ? '按学期排课' : 'Lay out your semesters' }}</small>
+              </span>
+              <PlanIcon name="chevron" :size="18" />
+            </NuxtLink>
+          </div>
+          <div class="blk source">
+            <h2 class="blk-title">{{ $t('unit.officialSource') }}</h2>
+            <p class="small">
+              <a :href="unit.source_url" rel="noopener external" target="_blank">
+                Monash Handbook {{ unit.academic_year }} ↗
+              </a>
+            </p>
+            <LastChecked :value="unit.last_checked" />
+            <p class="tiny">
+              {{ $t('unit.handbookVersion', { version: unit.handbook_version || $t('unit.notStated') }) }}
+              {{ $t('unit.moodleNote') }}
+            </p>
+          </div>
           <nav class="toc" :aria-label="$t('unit.onThisPage')">
             <h2 class="toc-title">{{ $t('unit.onThisPage') }}</h2>
             <a
@@ -975,19 +1013,6 @@ useHead(() => ({
               :aria-current="current === s.id ? 'location' : undefined"
             >{{ s.label }}</a>
           </nav>
-          <div class="card section">
-            <h2 class="small">{{ $t('unit.officialSource') }}</h2>
-            <p class="small">
-              <a :href="unit.source_url" rel="noopener external" target="_blank">
-                Monash Handbook {{ unit.academic_year }} ↗
-              </a>
-            </p>
-            <LastChecked :value="unit.last_checked" />
-            <p class="tiny muted">
-              {{ $t('unit.handbookVersion', { version: unit.handbook_version || $t('unit.notStated') }) }}
-              {{ $t('unit.moodleNote') }}
-            </p>
-          </div>
         </aside>
       </div>
     </article>
@@ -997,52 +1022,36 @@ useHead(() => ({
 <style scoped>
 .withdrawn {
   margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
-  background: var(--warning-bg); color: var(--warning);
+  background: var(--butter); color: var(--text);
 }
 .mb { margin-bottom: var(--s5); }
 .measure { max-width: none; }
 
 /* Header ---------------------------------------------------------------------- */
-.head { padding: var(--s5); margin-bottom: var(--s5); }
-.head-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s4); margin-bottom: var(--s4); }
-.head-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
-.plan-quick { font-size: var(--text-xs); }
-.plan-quick--in { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
-.head h1 { margin-bottom: 0; }
-.facts {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3);
-  margin: 0 0 var(--s4);
-}
-.fact {
-  padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-.fact dt { font-size: var(--text-xs); color: var(--muted); margin-bottom: 2px; }
-.fact dd { margin: 0; font-weight: 600; font-size: var(--text-body); }
-.fact-warn { color: var(--warning); }
-.fact-muted { color: var(--muted); font-weight: 500 !important; }
-.head-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
-.head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; }
-.chip { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-2); font-size: 0.78rem; }
-/* The student rating sits with the chips but is told apart from the Handbook
-   ones by its border and its own "Community" label. */
-.chip--rating {
-  display: inline-flex; align-items: center; gap: 6px; color: var(--text);
-  background: var(--surface); border: 1px solid var(--border-strong);
-}
-.chip--rating:hover { text-decoration: none; border-color: var(--badge-community); }
-.chip-source { color: var(--badge-community); font-weight: 600; }
+.back { transform: rotate(180deg); }
+.crumb { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: calc(-1 * var(--s3)); color: var(--on-block); font-size: var(--text-sm); }
+.hero { min-height: 210px; padding-right: 214px; }
+.hero h1 { font-size: var(--text-heading); line-height: 1.35; letter-spacing: -0.01em; }
+.hero .code { display: block; margin-bottom: 4px; font-size: clamp(2.75rem, 1.9rem + 3.4vw, 4.75rem); line-height: 1.05; letter-spacing: -0.03em; }
+.facts { margin: 18px 0 0; }
+.facts .pill { padding: 5px 13px; font-size: var(--text-sm); }
+.chip--rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.chip--rating:hover { text-decoration: none; color: var(--brand); }
+.hero .art { position: absolute; right: 30px; bottom: 26px; width: 158px; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 12px 4px 16px; }
 
 /* Layout ------------------------------------------------------------------------ */
-.body { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--s5); align-items: start; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
 /* A grid item defaults to min-width:auto, so a wide table inside .scroll-x
-   stretches its own column instead of scrolling, and the whole page ends up
-   scrolling sideways on a phone. This is the line that keeps the scroll inside
-   the table where it belongs. */
-.body > * { min-width: 0; }
-.section { padding: var(--s5); }
-section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
+   would stretch the page instead of scrolling. */
+.body > *, .content > * { min-width: 0; }
+.content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.section { overflow: visible; }
+.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--s3); margin-bottom: 18px; }
+.sec-title { margin-bottom: var(--s4) !important; }
+.link-block { display: grid; gap: 6px; align-content: start; min-height: 132px; }
+.link-block .fig-unit { margin-left: 3px; font-size: var(--text-body); letter-spacing: 0; }
 .pre { white-space: pre-line; }
 .side-label {
   font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
@@ -1071,7 +1080,7 @@ section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
   padding: var(--s3) var(--s4); border: 1px solid var(--border); border-radius: var(--radius-sm);
   display: grid; gap: var(--s1);
 }
-.contact-card.here { background: var(--blue-50); border-color: var(--blue-100); }
+.contact-card.here { background: var(--blue-50); border-color: transparent; }
 .contact-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
 .contact-name { font-weight: 600; }
 .contact-detail { font-size: 0.88rem; }
@@ -1083,24 +1092,23 @@ section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
 .link-prose a { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
 
 /* Assessment ---------------------------------------------------------------------- */
-.verdict {
-  padding: var(--s3) var(--s4);
-  border-left: 3px solid var(--blue);
-  background: var(--blue-50);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-.weight-bar {
-  display: flex; gap: 2px; height: 12px; margin: var(--s4) 0 var(--s3);
-  border-radius: var(--radius-pill); overflow: hidden;
-}
-.segment { flex-basis: 0; min-width: 4px; }
+.verdict { margin-bottom: var(--s3); padding: 12px 16px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.bars { display: flex; align-items: flex-end; gap: 14px; margin: 0 0 var(--s4); }
+.bar { flex: 1; min-width: 0; text-align: center; transition: opacity 0.18s var(--ease-out); }
+.bar b { display: block; font-size: var(--text-block); font-variant-numeric: tabular-nums; }
+.bar i { display: block; margin: 5px 0 8px; border-radius: 14px; }
+/* Two lines for every name, so the bars share one floor. */
+.bar span { display: -webkit-box; height: 2.9em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--on-block); font-size: var(--text-sm); line-height: 1.45; }
+.dim { opacity: 0.38; }
+.weight-bar { display: flex; gap: 3px; height: 26px; margin: 0 0 var(--s4); border-radius: 10px; overflow: hidden; }
+.segment { flex-basis: 0; min-width: 4px; transition: opacity 0.18s var(--ease-out); }
 .segment--rest { background: var(--surface-2); }
 .assess-list { list-style: none; margin: 0 0 var(--s4); padding: 0; }
 .assess {
   display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: var(--s3); align-items: start;
-  padding: var(--s3) 0; border-bottom: 1px solid var(--border);
+  padding: var(--s3) 0; border-top: 1px solid var(--border); transition: opacity 0.18s var(--ease-out);
 }
-.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; border: 1.5px solid var(--border-strong); }
+.dot { width: 12px; height: 12px; border-radius: 4px; margin-top: 6px; border: 1.5px solid var(--border-strong); }
 .assess-name { margin: 0; font-weight: 500; }
 .assess-meta { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; font-size: 0.82rem; color: var(--muted); }
 .assess-desc { margin: var(--s2) 0 0; color: var(--muted); }
@@ -1109,7 +1117,7 @@ section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
   background: var(--warning-bg); color: var(--warning);
 }
 .hurdle { padding: 0 8px; border-radius: 4px; background: var(--warning-bg); color: var(--warning); font-weight: 600; }
-.assess-weight { font-weight: 600; font-variant-numeric: tabular-nums; }
+.assess-weight { font-weight: 700; font-variant-numeric: tabular-nums; }
 .statement {
   margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
   background: var(--surface-2);
@@ -1168,52 +1176,58 @@ section.section[id] { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
 .years { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
 
 /* Ask, community ------------------------------------------------------------------- */
-.next-tools p { margin: 0 0 var(--s4); }
-.tool-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .suggestions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
 .chip-btn {
-  padding: 4px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  font: inherit;
-  font-size: 0.78rem;
-  cursor: pointer;
+  min-height: 40px; padding: 0 15px; border: 0; border-radius: var(--radius-pill); background: var(--surface-2);
+  color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
-.chip-btn:hover { background: var(--surface-2); }
+.chip-btn:hover { background: var(--surface-3); color: var(--text); }
 .answer { margin-top: var(--s4); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); }
 
-/* Contents ------------------------------------------------------------------------- */
-.side {
-  position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s4);
-  max-height: calc(100vh - var(--header-h) - var(--s6) - 64px);
-  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+/* Side ----------------------------------------------------------------------------- */
+.side { display: grid; gap: 14px; align-self: stretch; align-content: start; }
+.actions { display: grid; gap: 10px; }
+.actions .blk { padding: 18px; }
+.wide { width: 100%; min-height: 50px; gap: 7px; justify-content: center; }
+.in-plan { background: var(--lime-deep); color: var(--on-lime-deep); }
+.actions .blk-note { margin-top: 10px; }
+.source p { margin: 6px 0; }
+.source .tiny { margin-bottom: 0; color: var(--on-block); }
+.toc {
+  position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; padding: 8px 0;
+  max-height: calc(100vh - var(--header-h) - var(--s6)); overflow-y: auto; overscroll-behavior: contain;
 }
-.toc { display: grid; border-left: 1px solid var(--border); }
-.toc-title {
-  font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
-  color: var(--muted); margin: 0 0 var(--s2) var(--s4);
-}
-.toc a {
-  padding: 5px var(--s4); margin-left: -1px; border-left: 2px solid transparent;
-  color: var(--muted); font-size: 0.9rem;
-}
-.toc a:hover { color: var(--text); text-decoration: none; }
-.toc a.on { color: var(--text); font-weight: 600; border-left-color: var(--text); }
+.toc-title { margin: 0 0 var(--s2) 14px; color: var(--muted); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; }
+.toc a { padding: 7px 14px; border-radius: 11px; color: var(--on-block); font-size: 0.9rem; }
+.toc a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.toc a.on { background: var(--surface-2); color: var(--text); font-weight: 700; }
 
-@media (max-width: 1000px) {
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 900px) {
-  .body { grid-template-columns: 1fr; }
-  .side { position: static; max-height: none; overflow: visible; padding-right: 0; }
+@media (max-width: 960px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  /* The plan button and the tools come before the long read. */
+  .side { display: contents; }
+  .actions { order: -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .actions .blk { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s4); padding: 14px 16px; }
+  .actions .wide { width: auto; flex: none; }
+  .actions .blk-note { margin: 0; }
   .toc { display: none; }
-  .before-after, .faq, .details { grid-template-columns: 1fr; gap: var(--s5); }
+}
+@media (max-width: 700px) {
+  .before-after, .faq, .details { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
   .details { gap: 0; }
+  .hero { min-height: 0; padding-right: 17px; }
+  .hero .code { padding-right: 96px; }
+  .hero .art { top: 16px; right: 14px; bottom: auto; width: 74px; }
+  .content { gap: 10px; }
+  .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .actions .blk { display: block; padding: 14px; }
+  .actions .wide { width: 100%; }
+  .actions .blk-note { margin-top: 8px; }
+  .actions .row-card:last-child { grid-column: 1 / -1; min-height: 56px; }
+  .actions .row-card { gap: 9px; padding: 10px; }
+  .actions .row-card > .icon { display: none; }
+  .bars { gap: 8px; }
+  .bar span { font-size: var(--text-xs); }
 }
-@media (max-width: 600px) {
-  .head, .section { padding: var(--s4); }
-}
- .compare-years { font-size: .85rem; white-space: nowrap; }
 </style>

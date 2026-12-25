@@ -50,6 +50,14 @@ function search(value: string) {
 }
 
 const hasResults = computed(() => (data.value?.groups || []).some((g: any) => g.results?.length))
+const groupName = (kind: string) => (kind === 'handbook'
+  ? (locale.value === 'zh' ? '课程' : 'Units')
+  : $t(`search.group${kind.charAt(0).toUpperCase()}${kind.slice(1)}`))
+/** "课程 3，官方指南 2" above the groups. */
+const countLine = computed(() => ((data.value?.groups || []) as any[])
+  .filter(g => g.results?.length)
+  .map(g => `${groupName(g.kind)} ${g.total}`)
+  .join(locale.value === 'zh' ? '，' : ', '))
 const missingCategory = ref('units')
 const feedbackStatus = ref<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 watch(() => route.query.q, () => { feedbackStatus.value = 'idle' })
@@ -116,7 +124,9 @@ useSeoMeta({
 
 <template>
   <div class="container">
-    <SearchInput v-model="query" big @submit="search" />
+    <h1 class="page-h1">{{ query && route.query.q ? (locale === 'zh' ? '搜索结果' : 'Search results') : $t('search.title') }}</h1>
+    <SearchInput v-model="query" big class="finder" @submit="search" />
+    <p v-if="hasResults && data?.groups" class="small muted summary">{{ countLine }}</p>
 
     <ErrorState v-if="error" :error="error" :on-retry="refresh" class="mt" />
 
@@ -135,7 +145,7 @@ useSeoMeta({
           </template>
           <NuxtLink v-else to="/community" class="btn">{{ $t('units.askCommunity') }}</NuxtLink>
         </EmptyState>
-        <div v-if="!cnReadonly" class="missing-feedback card">
+        <div v-if="!cnReadonly" class="missing-feedback blk blk--plain">
           <p><strong>{{ locale === 'zh' ? '找不到需要的资料？' : 'Missing something?' }}</strong></p>
           <p class="small muted">{{ locale === 'zh' ? '可以匿名反馈缺少哪类资料。我们只记录分类和有效课程代码，不保存你的完整搜索内容或账号信息' : 'Optionally flag the missing topic. Only a category or a valid unit code is counted, never your full search, account or identifying details.' }}</p>
           <label class="missing-label">
@@ -159,27 +169,39 @@ useSeoMeta({
 
       <div v-else-if="query" class="groups mt">
         <section v-for="group in data.groups" :key="group.kind" class="group">
-          <div v-if="group.results.length" class="section-head">
+          <div v-if="group.results.length" class="sec-line head">
             <h2>
-              {{ $t(`search.group${group.kind.charAt(0).toUpperCase()}${group.kind.slice(1)}`) }}
+              {{ groupName(group.kind) }}
               <SourceBadge :kind="group.badge" />
             </h2>
-            <span class="tiny muted">
+            <span>
               {{ group.total === 1 ? $t('search.resultsOne') : $t('search.results', { count: group.total }) }}
             </span>
           </div>
 
           <div v-if="group.kind === 'handbook' && group.results.length" class="grid">
-            <UnitCard v-for="unit in group.results" :key="unit.unit_code" :unit="unit" />
+            <UnitCard v-for="(unit, i) in group.results" :key="unit.unit_code" class="rise" :style="{ '--i': Math.min(Number(i), 8) }" :unit="unit" />
           </div>
-          <div v-else-if="group.kind === 'degrees' && group.results.length" class="degree-list">
+          <div v-else-if="group.kind === 'degrees' && group.results.length" class="g g--2 g--stack">
             <CourseCard v-for="course in group.results" :key="course.course_code" :course="course" />
           </div>
-          <div v-else-if="group.kind === 'official' && group.results.length" class="grid">
-            <GuideCard v-for="page in group.results" :key="page.slug" :page="page" />
+          <div v-else-if="group.kind === 'official' && group.results.length" class="g g--2 g--stack">
+            <NuxtLink v-for="page in group.results" :key="page.slug" :to="`/guides/${page.slug}`" class="row-card">
+              <span class="ico ico--pink"><PlanIcon name="page" :size="22" /></span>
+              <span class="grow">
+                <b>{{ page.title }}</b>
+                <small class="two-lines">{{ page.summary }}</small>
+                <small class="tags">
+                  <span>{{ $t(`category.${page.category}`) }}</span>
+                  <span v-if="page.requires_sign_in">{{ $t('guides.signIn.label') }}</span>
+                  <CampusNotice :applies-to="page.applies_to" compact />
+                </small>
+              </span>
+              <PlanIcon name="chevron" :size="18" />
+            </NuxtLink>
           </div>
           <div v-else-if="group.kind === 'faq' && group.results.length" class="grid">
-            <article v-for="faq in group.results" :key="faq.slug" class="faq card">
+            <article v-for="faq in group.results" :key="faq.slug" class="faq blk blk--plain">
               <div class="faq-top">
                 <SourceBadge kind="official" />
                 <CampusNotice :applies-to="faq.applies_to" compact />
@@ -209,15 +231,22 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.mt { margin-top: var(--s5); }
-.missing-feedback { padding: var(--s4); margin-top: var(--s3); max-width: 680px; }
-.missing-label { display: grid; gap: var(--s2); margin: var(--s3) 0; max-width: 240px; }
-.groups { display: grid; gap: var(--s6); }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
-.section-head h2 { display: flex; align-items: center; gap: var(--s3); font-size: 1.1rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
-.degree-list { display: grid; gap: var(--s2); }
-.faq { padding: var(--s4); }
-.faq-top { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.faq h3 { margin: var(--s2) 0; font-size: 1rem; }
+.finder { max-width: 760px; }
+.summary { margin: var(--s3) 4px 0; }
+.mt { margin-top: 22px; }
+.missing-feedback { max-width: 680px; margin-top: 14px; }
+.missing-feedback p { margin: 0 0 var(--s2); }
+.missing-label { display: grid; gap: var(--s2); max-width: 240px; margin: var(--s3) 0; font-size: var(--text-sm); font-weight: 600; }
+.group:first-child .sec-line { margin-top: 0; }
+.head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.two-lines { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 3px; }
+.row-card .tags { display: flex; color: var(--muted); }
+.row-card .two-lines { display: -webkit-box; }
+.faq-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.faq h3 { margin: var(--s2) 0; }
+@media (max-width: 700px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
 </style>

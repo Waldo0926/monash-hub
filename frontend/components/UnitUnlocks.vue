@@ -108,34 +108,31 @@ const awayCount = computed(() => rows.value.filter((r) => !r.offered_at_campus).
 .away-note { color: var(--warning); margin-bottom: var(--s3); }
 .rows {
   list-style: none; margin: 0; padding: 0;
-  border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
 }
-.rows li + li { border-top: 1px solid var(--border); }
 .row {
-  display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: var(--s3);
-  align-items: center; padding: var(--s2) var(--s3); color: var(--text);
+  display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: var(--s3);
+  align-items: center; min-height: 46px; padding: 6px 0; color: var(--text);
 }
-.row:hover { background: var(--surface-2); text-decoration: none; }
+.row:hover { color: var(--brand); text-decoration: none; }
 .row--away .code, .row--away .title { color: var(--muted); }
-.code { font-size: 0.85rem; font-weight: 600; color: var(--navy); }
+.code { font-weight: 700; }
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
 .tags { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
 .tag {
-  padding: 0 6px; border-radius: 4px; font-size: 0.72rem; line-height: 1.6;
-  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  padding: 1px 8px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; line-height: 1.7;
+  background: var(--surface-2); color: var(--on-block);
 }
-.tag--coreq { background: var(--blue-50); color: var(--blue-700); border-color: transparent; }
-.tag--away { background: var(--warning-bg); color: var(--warning); border-color: transparent; }
+.tag--coreq { background: var(--blue-50); color: var(--blue-700); }
+.tag--away { background: var(--warning-bg); color: var(--warning); }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s3); }
 .more {
-  padding: 0; border: 0; background: none; font: inherit; font-size: 0.9rem;
+  min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.9rem;
   color: var(--blue-700); cursor: pointer;
 }
 .more:hover { text-decoration: underline; }
 
 @media (max-width: 600px) {
-  .row { grid-template-columns: 72px minmax(0, 1fr); }
-  .tags { grid-column: 2; justify-content: flex-start; }
+  .row { grid-template-columns: 72px minmax(0, 1fr) auto; }
   .title { white-space: normal; }
 }
 </style>

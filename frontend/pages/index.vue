@@ -106,22 +106,9 @@ const unitRows = computed(() => {
   })
 })
 
-/** The three main teaching periods, and whether the unit runs in each at this campus. */
-function periodsHere(unit: any) {
-  const here = new Set(unit.offerings.filter((o: any) => atCampus(o.campus_raw)).map((o: any) => o.short))
-  return [
-    { key: 'S1', short: '1', name: zh.value ? '第一学期' : 'Semester 1', on: here.has('S1') || here.has('FY') },
-    { key: 'S2', short: '2', name: zh.value ? '第二学期' : 'Semester 2', on: here.has('S2') || here.has('FY') },
-    { key: 'OCT', short: 'O', name: zh.value ? '十月入学' : 'October intake', on: here.has('OCT') }
-  ].filter(p => campus.value === 'malaysia' || p.key !== 'OCT')
-}
 const unitFacts = (unit: any) => (zh.value
   ? `${unit.credit_points}学分，${unit.assessment_count}项考核`
   : `${unit.credit_points} credits, ${unit.assessment_count} assessments`)
-const periodsLabel = (unit: any) => {
-  const names = periodsHere(unit).filter(p => p.on).map(p => p.name)
-  return names.length ? names.join(zh.value ? '、' : ', ') : (zh.value ? '没列这几个学期' : 'Not in these semesters')
-}
 
 const COPY = {
   en: {
@@ -392,9 +379,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
               class="area"
               :title="$t('home.facultyUnits', { faculty: unit.faculty || area })"
             >{{ area }}</NuxtLink>
-            <span class="dots" role="img" :aria-label="periodsLabel(unit)" :title="periodsLabel(unit)">
-              <i v-for="p in periodsHere(unit)" :key="p.key" :class="{ on: p.on }">{{ p.short }}</i>
-            </span>
+            <UnitDots :offerings="unit.offerings" />
             <span class="exam">
               <span v-if="unit.has_exam === true" class="pill pill--warn">{{ c.exam }}</span>
               <span v-else-if="unit.has_exam === false" class="pill pill--ok">{{ c.noExam }}</span>
@@ -443,9 +428,6 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .unit small, .area { flex: none; color: var(--muted); font-size: var(--text-sm); }
 .exam { flex: none; width: 92px; text-align: right; }
 html[lang='en'] .exam { width: 124px; }
-.dots { display: flex; flex: none; gap: 4px; }
-.dots i { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-3); color: var(--muted); font-size: 0.78rem; font-style: normal; font-weight: 600; line-height: 24px; text-align: center; }
-.dots .on { background: var(--art-blue); color: var(--on-brand); }
 
 @media (max-width: 960px) {
   .unit small { display: none; }

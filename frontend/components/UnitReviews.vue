@@ -269,10 +269,11 @@ function scoresOf(review: any) {
 </script>
 
 <template>
-  <section id="reviews" class="card section reviews">
-    <SectionHead icon="ratings" :title="$t('reviews.title')">
+  <section id="reviews" class="blk blk--plain section reviews">
+    <div class="title-line">
+      <h2>{{ $t('reviews.title') }}</h2>
       <SourceBadge kind="community" />
-    </SectionHead>
+    </div>
     <p class="tiny muted lede">{{ $t('reviews.note') }}</p>
 
     <ErrorState v-if="error" :error="error" />
@@ -482,37 +483,39 @@ function scoresOf(review: any) {
 </template>
 
 <style scoped>
-.reviews { padding: var(--s5); }
-.lede { margin: calc(-1 * var(--s2)) 0 var(--s4); }
+.reviews { overflow: visible; scroll-margin-top: calc(var(--header-h) + var(--s4)); }
+.title-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+.lede { margin: 6px 0 var(--s4); }
 .pre { white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Averages ------------------------------------------------------------------- */
 .summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s5);
-  align-items: center; padding: var(--s4); border-radius: var(--radius-sm); background: var(--surface-2);
+  align-items: center; padding: 20px; border-radius: var(--radius); background: var(--butter);
 }
+.summary .muted, .summary dt, .summary .bar-label, .summary .bar-count { color: var(--on-block); }
 .score { display: grid; justify-items: center; gap: var(--s1); padding: 0 var(--s3); }
-.score-number { font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.score-number { font-size: 3.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .bar-row { display: grid; grid-template-columns: 10px 12px minmax(0, 1fr) 24px; gap: 6px; align-items: center; font-size: 0.8rem; }
 .bar-label { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar-star { width: 12px; height: 12px; fill: var(--star); }
-.bar { height: 8px; border-radius: var(--radius-pill); background: var(--border); overflow: hidden; }
-.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--star); }
+.bar { height: 8px; border-radius: var(--radius-pill); background: var(--veil); overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
 .bar-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .dims { display: grid; gap: var(--s2); margin: 0; }
 .dim { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); font-size: 0.88rem; }
 .dim dt { color: var(--muted); }
 .dim dd { margin: 0; display: flex; align-items: center; gap: 6px; }
 .meter { display: inline-flex; gap: 2px; }
-.meter-step { width: 12px; height: 8px; border-radius: 2px; background: var(--border); }
-.meter-step.on { background: var(--navy); }
+.meter-step { width: 14px; height: 8px; border-radius: 4px; background: var(--veil); }
+.meter-step.on { background: var(--ink); }
 .few { margin: var(--s2) 0 0; }
 
 /* The reader's own rating ----------------------------------------------------- */
 .mine {
   display: grid; gap: var(--s3); justify-items: start;
-  margin: var(--s4) 0; padding: var(--s4); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  margin: var(--s4) 0 0; padding: 16px 18px; border-radius: var(--radius); background: var(--surface-2);
 }
 .mine > p { margin: 0; }
 .prompt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
@@ -525,19 +528,15 @@ function scoresOf(review: any) {
 .form-label .tiny { font-weight: 400; }
 .form-when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
 .form-when label { display: grid; gap: var(--s1); }
-.field {
-  width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
-}
 textarea.field { min-height: 110px; resize: vertical; }
-.field--small { width: auto; padding: 4px var(--s2); font-size: 0.85rem; }
+.field--small { width: auto; min-height: 40px; padding: 4px 34px 4px 14px; font-size: var(--text-sm); }
 .form-actions, .own-actions { display: flex; gap: var(--s3); }
 .own { display: grid; gap: var(--s2); width: 100%; }
 .own-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .own-body { margin: 0; }
 .warn { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning); }
 .link-btn {
-  padding: 0; border: 0; background: none; color: var(--brand); font-family: inherit; cursor: pointer;
+  min-height: 40px; padding: 0; border: 0; background: none; color: var(--brand); font-family: inherit; cursor: pointer;
   text-decoration: underline; text-underline-offset: 2px;
 }
 .link-btn.small { font-size: 0.88rem; }
@@ -573,7 +572,7 @@ textarea.field { min-height: 110px; resize: vertical; }
 /* Report dialog, as on a community post --------------------------------------- */
 .overlay {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
-  padding: var(--s4); background: rgb(0 0 0 / 0.45);
+  padding: var(--s4); background: var(--scrim);
 }
 .dialog { width: min(440px, 100%); padding: var(--s5); display: grid; gap: var(--s2); }
 .dialog h2 { margin: 0 0 var(--s2); font-size: 1.1rem; }
@@ -586,7 +585,6 @@ textarea.field { min-height: 110px; resize: vertical; }
   .dims { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  .reviews { padding: var(--s4); }
   .summary { grid-template-columns: 1fr; gap: var(--s4); }
   .score { grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: var(--s3); padding: 0; }
   .score-number { grid-row: span 2; }
