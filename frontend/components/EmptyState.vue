@@ -5,7 +5,8 @@ defineProps<{ title: string; hint?: string }>()
 </script>
 
 <template>
-  <div class="empty card">
+  <div class="empty blk">
+    <PlanIcon name="search" :size="36" class="mark" />
     <h3>{{ title }}</h3>
     <p v-if="hint" class="muted small">{{ hint }}</p>
     <div class="actions"><slot /></div>
@@ -13,7 +14,9 @@ defineProps<{ title: string; hint?: string }>()
 </template>
 
 <style scoped>
-.empty { padding: var(--s6) var(--s5); text-align: center; }
-.empty h3 { margin-bottom: var(--s2); }
+.empty { padding: 40px 20px; text-align: center; }
+.mark { color: var(--muted); }
+.empty h3 { margin: 10px 0 var(--s2); font-size: var(--text-block); }
 .actions { display: flex; gap: var(--s3); justify-content: center; flex-wrap: wrap; }
+.actions :slotted(.btn--ghost) { background: var(--surface); }
 </style>

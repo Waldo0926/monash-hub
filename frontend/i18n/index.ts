@@ -624,7 +624,7 @@ const en: Messages = {
   // --- unit search --------------------------------------------------------
   'units.title': 'Unit search',
   'units.metaTitle': 'Unit search',
-  'units.lead': '{year} Handbook data. Every result links back to the Handbook page it came from.',
+  'units.lead': '{year} Handbook data, each unit linked to its source page. Card colour is the year level, dots are teaching periods, O is October.',
   'units.searchPlaceholder': 'FIT2102, programming, databases…',
   'units.filters': 'Filters',
   'units.campus': 'Campus',
@@ -1878,7 +1878,7 @@ const zh: Messages = {
 
   'units.title': '课程搜索',
   'units.metaTitle': '课程搜索',
-  'units.lead': '数据来自 {year} Handbook，每条结果都能点开对应的Handbook原页面',
+  'units.lead': '数据来自 {year} Handbook，每条都能点开原页面。卡片颜色是年级，圆点是开课学期，O代表十月入学',
   'units.searchPlaceholder': 'FIT2102、programming、databases…',
   'units.filters': '筛选',
   'units.campus': '校区',

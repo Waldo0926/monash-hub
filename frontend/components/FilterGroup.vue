@@ -40,15 +40,15 @@ const id = useId()
 .group { border-top: 1px solid var(--border); }
 .group-head { margin: 0; font-size: inherit; }
 .group-toggle {
-  display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0;
-  border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.92rem;
+  display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 48px; padding: 0;
+  border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.95rem;
   text-align: left; cursor: pointer;
 }
 .group-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
 .group-title { flex: 1; }
 .group-count {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
-  border-radius: var(--radius-pill); background: var(--navy); color: var(--text-inverse);
+  border-radius: var(--radius-pill); background: var(--ink); color: var(--text-inverse);
   font-size: 0.72rem; font-weight: 600;
 }
 .group-sign { width: 16px; text-align: center; color: var(--muted); font-size: 1.1rem; font-weight: 400; }

@@ -29,5 +29,5 @@ const options = computed(() => [...new Set(props.years)].sort((a, b) => b - a))
 .year-picker { display: inline-flex; flex-direction: column; gap: var(--s1); min-width: 7rem; }
 .year-picker--inline { flex-direction: row; align-items: center; gap: var(--s2); min-width: 0; }
 .year-picker--inline span { white-space: nowrap; }
-.year-picker--inline .field { width: auto; min-height: 34px; padding: 4px var(--s3); font-size: var(--text-sm); }
+.year-picker--inline .field { width: auto; min-height: 40px; padding: 4px 34px 4px 14px; font-size: var(--text-sm); }
 </style>

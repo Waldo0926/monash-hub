@@ -56,7 +56,7 @@ function ask(question: string) {
 </script>
 
 <template>
-  <div class="answer card">
+  <div class="answer blk blk--plain">
     <div class="head">
       <h2>{{ title }}</h2>
       <div class="head-badges">
@@ -189,17 +189,16 @@ function ask(question: string) {
 </template>
 
 <style scoped>
-.block-link { display: inline-flex; margin-top: var(--s2); }
+.block-link { display: inline-flex; margin: var(--s2) 0 var(--s4); }
 
-.answer { padding: var(--s5); }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
 .head h2 { margin-bottom: var(--s4); overflow-wrap: anywhere; }
 .head-badges { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
 .verdict {
-  padding: var(--s3) var(--s4);
-  border-left: 3px solid var(--blue);
-  background: var(--blue-50);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--lime);
+  font-weight: 600;
 }
 .block { margin-bottom: var(--s4); }
 .pre { white-space: pre-line; margin: 0; }
@@ -214,24 +213,25 @@ function ask(question: string) {
 .caveat {
   padding: var(--s3) var(--s4);
   border-radius: var(--radius-sm);
-  background: var(--warning-bg);
-  color: var(--warning);
+  background: var(--surface-2);
+  color: var(--on-block);
 }
 .sources { display: grid; gap: var(--s1); color: var(--muted); }
 .related { margin-top: var(--s4); }
 .related p { margin: 0 0 var(--s2); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .chip-btn {
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-strong);
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: inherit;
+  background: var(--surface-2);
+  color: var(--on-block);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
-.chip-btn:hover { background: var(--surface-2); }
+.chip-btn:hover { background: var(--surface-3); color: var(--text); }
 </style>

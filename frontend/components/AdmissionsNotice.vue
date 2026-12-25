@@ -35,7 +35,7 @@ const periods: Record<string, string> = { february: '2月', july: '7月', octobe
 </template>
 
 <style scoped>
-.admissions-notice { display: block; padding: var(--s3); margin-block: var(--s3); border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
+.admissions-notice { display: block; padding: 18px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--text-sm); line-height: 1.6; overflow-wrap: anywhere; }
 .admissions-notice .notice-line { display: block; margin: .5em 0 0; }
-.compact { font-size: .8rem; }
+.compact { margin-block: var(--s2); padding: 12px 14px; border-radius: var(--radius-sm); font-size: var(--text-xs); }
 </style>

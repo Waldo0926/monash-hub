@@ -83,7 +83,7 @@ const filters = reactive({
 const page = ref(Math.max(1, Number(route.query.page) || 1))
 const drawerOpen = ref(false)
 
-const { data: facets } = await useApiFetch<any>(
+const { data: facets } = await useLocalisedApiFetch<any>(
   () => `/v1/units/filters${filters.year ? `?year=${filters.year}` : ''}`,
   { watch: [() => filters.year] }
 )
@@ -157,8 +157,11 @@ watch([query, () => JSON.stringify(filters)], () => { page.value = 1 })
  * How each filter's values are labelled. The value stays the Handbook's own string: it is what the API matches on.
  * The API sends the glossary's label for each value in the reader's language; the local dictionary covers the rest.
  */
-const labelled = (kind: TermKind) => (v: string) =>
-  facets.value?.labels?.[v] || $term(kind, v) || v
+const labelled = (kind: TermKind) => (v: string) => {
+  const sent = facets.value?.labels?.[v]
+  // A label equal to the value is one the glossary has no translation for.
+  return (sent && sent !== v ? sent : $term(kind, v)) || v
+}
 const LABEL: Record<MultiKey, (value: string) => string> = {
   campus: labelled('campus'),
   teaching_period: labelled('period'),
@@ -282,6 +285,14 @@ watch(view, (v) => {
 
 const { withYear } = useHandbookYear()
 
+/** The faculty and exam shortcuts above the results, the same filters as in the panel. */
+function toggleFilter(key: 'faculty' | 'exam_status', value: string) {
+  const list = filters[key] as string[]
+  filters[key] = (list.includes(value) ? list.filter(v => v !== value) : [...list, value]) as any
+}
+/** "Faculty of Information Technology" is too long for a chip in English. */
+const shortFaculty = (label: string) => label.replace(/^Faculty of /, '')
+
 /** Short teaching period labels for the list view, "S1 · S2" rather than two full names. */
 function periodsOf(unit: any): string {
   const seen: string[] = []
@@ -300,23 +311,50 @@ useSeoMeta({
 
 <template>
   <div class="container">
-    <h1>{{ $t('units.title') }}</h1>
-    <p class="muted">{{ $t('units.lead', { year: data?.academic_year || '' }) }}</p>
+    <h1 class="page-h1">{{ $t('units.title') }}</h1>
+    <p class="lead">{{ $t('units.lead', { year: data?.academic_year || '' }) }}</p>
     <SearchInput
       v-model="query"
+      class="finder"
       :placeholder="$t('units.searchPlaceholder')"
       @submit="v => (query = v)"
     />
 
-    <div class="compare-entry">
-      <p class="small">
-        <strong>{{ $t('handbook.compareTitle') }}</strong>
-        <span class="muted">{{ compareCode
-          ? $t('handbook.compareIntroCode', { code: compareCode })
-          : $t('handbook.compareIntro') }}</span>
-      </p>
-      <NuxtLink class="btn btn--ghost btn--small" :to="compareRoute">
-        {{ $t('handbook.compareCta') }} <span aria-hidden="true">→</span>
+    <div v-if="facets?.faculties?.length" class="chips chips--slide quick" role="group" :aria-label="$t('units.faculty')">
+      <button type="button" class="chip-link" :aria-pressed="!filters.faculty.length" @click="filters.faculty = []">
+        {{ locale === 'zh' ? '全部学院' : 'All faculties' }}
+      </button>
+      <button
+        v-for="option in optionsFor('faculty')"
+        :key="option.value"
+        type="button"
+        class="chip-link"
+        :aria-pressed="filters.faculty.includes(option.value)"
+        @click="toggleFilter('faculty', option.value)"
+      >{{ shortFaculty(option.label) }}</button>
+    </div>
+    <div class="chips chips--slide quick">
+      <button
+        v-for="option in examOptions.filter(o => o.value !== 'unknown')"
+        :key="option.value"
+        type="button"
+        class="chip-link"
+        :aria-pressed="filters.exam_status.includes(option.value)"
+        @click="toggleFilter('exam_status', option.value)"
+      >{{ option.label }}</button>
+      <button
+        type="button"
+        class="chip-link"
+        :aria-pressed="!!filters.no_prereq"
+        @click="filters.no_prereq = filters.no_prereq ? '' : 'true'"
+      >{{ $t('units.noPrereqShort') }}</button>
+      <NuxtLink
+        class="chip-link compare"
+        :to="compareRoute"
+        :title="compareCode ? $t('handbook.compareIntroCode', { code: compareCode }) : $t('handbook.compareIntro')"
+      >
+        <PlanIcon name="repeat" :size="17" />
+        {{ $t('handbook.compareCta') }}<template v-if="compareCode"> {{ compareCode }}</template>
       </NuxtLink>
     </div>
 
@@ -431,7 +469,16 @@ useSeoMeta({
       </aside>
 
       <div ref="top" class="results">
-        <div class="campus-bar">
+        <div class="head">
+          <h2 class="count" aria-live="polite">
+            <template v-if="data">{{ total === 1 ? $t('units.countOne') : $t('units.count', { count: total }) }}</template>
+          </h2>
+          <span v-if="data && total > PAGE" class="small muted">
+            {{ $t('units.showing', { from: shownFrom, to: shownTo, total }) }}
+          </span>
+          <SourceBadge kind="handbook" />
+        </div>
+        <div class="bar">
           <div class="segmented-bar" role="group" :aria-label="$t('campus.filter')">
             <button type="button" :aria-pressed="quickCampus === 'all'" @click="setQuickCampus('all')">
               {{ $t('campus.any') }}
@@ -443,17 +490,6 @@ useSeoMeta({
               {{ $t('campus.australia.label') }}
             </button>
           </div>
-          <SourceBadge kind="handbook" />
-        </div>
-        <div class="bar">
-          <p class="small count" aria-live="polite">
-            <template v-if="data && total > PAGE">
-              {{ $t('units.showing', { from: shownFrom, to: shownTo, total }) }}
-            </template>
-            <template v-else-if="data">
-              {{ total === 1 ? $t('units.countOne') : $t('units.count', { count: total }) }}
-            </template>
-          </p>
           <div class="bar-tools">
         <button
           class="btn btn--ghost btn--small filter-toggle"
@@ -483,7 +519,7 @@ useSeoMeta({
                 @click="view = 'cards'"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z" /></svg>
-                <span class="visually-hidden">{{ $t('units.viewCards') }}</span>
+                {{ $t('units.viewCards') }}
               </button>
               <button
                 type="button"
@@ -494,7 +530,7 @@ useSeoMeta({
                 @click="view = 'list'"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16" /></svg>
-                <span class="visually-hidden">{{ $t('units.viewList') }}</span>
+                {{ $t('units.viewList') }}
               </button>
             </div>
           </div>
@@ -519,21 +555,29 @@ useSeoMeta({
         <template v-else-if="data">
           <div :class="{ loading: pending }">
             <div v-if="data.results.length && view === 'cards'" class="grid">
-              <UnitCard v-for="unit in data.results" :key="unit.unit_code" :unit="unit" :show-source-badge="false" />
+              <UnitCard
+                v-for="(unit, i) in data.results"
+                :key="unit.unit_code"
+                class="rise"
+                :style="{ '--i': Math.min(Number(i), 8) }"
+                :unit="unit"
+                :show-source-badge="false"
+              />
             </div>
-            <ul v-else-if="data.results.length" class="list card">
+            <ul v-else-if="data.results.length" class="rows">
               <li v-for="unit in data.results" :key="unit.unit_code">
-                <NuxtLink :to="withYear(`/units/${unit.unit_code}`)" class="row">
-                  <span class="row-code mono">{{ unit.unit_code }}</span>
-                  <span class="row-title">{{ unit.title }}</span>
-                  <span class="row-meta tiny muted">
+                <NuxtLink :to="withYear(`/units/${unit.unit_code}`)">
+                  <span class="row-code" :class="`row-code--${unitTone(unit.unit_code)}`">{{ unit.unit_code }}</span>
+                  <span class="grow row-title">{{ unit.title }}</span>
+                  <span class="row-meta small muted">
                     <span v-if="!cnReadonly && unit.rating?.count" class="row-rating" :title="$t('reviews.cardTitle')">
                       <StarRating :value="unit.rating.average" size="sm" />
                       {{ Number(unit.rating.average).toFixed(1) }}
                     </span>
-                    <span v-if="periodsOf(unit)">{{ periodsOf(unit) }}</span>
+                    <span v-if="periodsOf(unit)" class="row-periods">{{ periodsOf(unit) }}</span>
                     <span v-if="unit.credit_points">{{ $t('plan.cp', { n: unit.credit_points }) }}</span>
                   </span>
+                  <UnitDots :offerings="unit.offerings" />
                 </NuxtLink>
               </li>
             </ul>
@@ -574,132 +618,121 @@ useSeoMeta({
 </template>
 
 <style scoped>
-h1 { margin-bottom: var(--s2); }
-/* Under the search box rather than above it, but still a strip with a button, not a footnote. */
-.compare-entry {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: var(--s2) var(--s4); margin-top: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4);
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
-}
-.compare-entry p { margin: 0; display: flex; flex-wrap: wrap; gap: 2px var(--s2); }
-.compare-entry .btn { flex-shrink: 0; background: var(--surface); }
+.finder { max-width: 760px; margin-bottom: var(--s4); }
+.quick + .quick { margin-top: 10px; }
+.compare { color: var(--brand); }
 
-.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--s6); margin-top: var(--s5); }
+.layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 22px; margin-top: 26px; }
 /* A card that scrolls on its own, so the headings stay in reach beside a
    long result list. */
 .filters {
   display: flex; flex-direction: column; align-self: start; min-width: 0;
   position: sticky; top: calc(var(--header-h) + var(--s4));
   max-height: calc(100vh - var(--header-h) - var(--s6));
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  border-radius: var(--radius-block); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
 }
-.filters-head { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); }
-.filters-title { flex: 1; margin: 0; font-family: inherit; font-size: 1rem; font-weight: 700; }
+.filters-head { display: flex; align-items: center; gap: var(--s2); min-height: 56px; padding: 6px 12px 6px 18px; }
+.filters-title { flex: 1; margin: 0; font-size: var(--text-block); }
 .clear-btn {
-  padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--brand); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill);
+  background: var(--surface-2); color: var(--brand); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
-.clear-btn:hover { border-color: var(--brand); }
+.clear-btn:hover { background: var(--surface-3); }
 .close-btn {
-  display: none; width: 36px; height: 36px; border: 0; border-radius: var(--radius-sm);
-  background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+  display: none; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer;
 }
-.filters-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s4) var(--s2); }
+.filters-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px var(--s2); }
 .filters-foot { display: none; }
 .note { margin: var(--s2) 0 0; }
 .backdrop { display: none; }
 
 .results { min-width: 0; scroll-margin-top: calc(var(--header-h) + var(--s4)); }
-.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
-.count { margin: 0; font-weight: 600; }
-.bar-tools { display: flex; align-items: center; gap: var(--s3); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); margin-bottom: var(--s3); }
+.count { flex: 1; margin: 0; min-height: 1.25em; white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.bar-tools { display: flex; align-items: center; gap: 10px; }
 .sort { display: flex; align-items: center; gap: var(--s2); }
-.field--small { width: auto; padding: 4px var(--s2); font-size: 0.85rem; }
-.views { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+.sort-label { white-space: nowrap; }
+.field--small { width: auto; min-height: 44px; padding: 4px 34px 4px 14px; font-size: var(--text-sm); }
+.views { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-2); }
 .view-btn {
-  display: grid; place-items: center; width: 36px; height: 32px; border: 0; background: var(--surface); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.view-btn + .view-btn { border-left: 1px solid var(--border-strong); }
-.view-btn svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
-.view-btn.on { background: var(--surface-2); }
-.view-btn.on svg { stroke: var(--text); }
+.view-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.view-btn.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); }
+.results > .chips { align-items: center; margin: 0 0 14px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 12px; cursor: pointer;
-  border: 1px solid var(--blue-50); border-radius: var(--radius-pill); background: var(--blue-50);
-  color: var(--navy); font: inherit; font-size: 0.82rem; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; cursor: pointer;
+  border-radius: var(--radius-pill); background: var(--sky); color: var(--text); font: inherit; font-size: var(--text-sm); font-weight: 600;
 }
-.chip:hover { border-color: var(--brand); }
-.chip-x { font-size: 1rem; line-height: 1; color: var(--muted); }
-.chip-clear { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-family: inherit; }
+.chip-x { font-size: 1.1rem; line-height: 1; color: var(--on-block); }
+.chip-clear { min-height: 36px; border: 0; background: none; color: var(--on-block); text-decoration: underline; cursor: pointer; font-family: inherit; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
 .loading { opacity: 0.55; transition: opacity 0.15s; }
-.campus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
-.list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
-.list li + li { border-top: 1px solid var(--border); }
-.row {
-  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: var(--s3); align-items: center;
-  padding: var(--s3) var(--s4); color: var(--text);
-}
-.row:hover { background: var(--surface-2); text-decoration: none; }
-.row-code { font-weight: 700; color: var(--navy); }
-.row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-code { flex: none; width: 94px; padding: 5px 0; border-radius: 10px; font-weight: 700; text-align: center; }
+.row-code--lime { background: var(--lime); }
+.row-code--sky { background: var(--sky); }
+.row-code--pink { background: var(--pink); }
+.row-code--butter { background: var(--butter); }
+.row-code--peach { background: var(--peach); }
+.row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .row-meta { display: flex; gap: var(--s3); white-space: nowrap; }
+.row-periods { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; }
 .row-rating { display: inline-flex; align-items: center; gap: 4px; }
 
-.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: var(--s5); }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: var(--s6); }
 .page-btn {
-  min-width: 36px; height: 36px; padding: 0 10px; cursor: pointer;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 0.88rem;
+  min-width: 44px; height: 44px; padding: 0 14px; cursor: pointer; border: 0; border-radius: var(--radius-pill);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: var(--text-sm); font-weight: 600;
 }
-.page-btn:hover:not(:disabled) { border-color: var(--brand); }
+.page-btn:hover:not(:disabled) { background: var(--surface-3); }
 .page-btn:disabled { opacity: 0.4; cursor: default; }
-.page-btn.on { background: var(--navy); border-color: var(--navy); color: var(--text-inverse); font-weight: 600; }
+.page-btn.on { background: var(--ink); color: var(--text-inverse); }
 .page-gap { padding: 0 4px; color: var(--muted); }
 
-.filter-toggle { display: none; gap: 6px; }
+.filter-toggle { display: none; gap: 7px; min-height: 44px; }
 .filter-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .toggle-count {
-  display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
-  border-radius: var(--radius-pill); background: var(--navy); color: var(--text-inverse); font-size: 0.72rem;
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: var(--radius-pill); background: var(--ink); color: var(--text-inverse); font-size: 0.75rem;
 }
 
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: var(--s4); }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .filter-toggle { display: inline-flex; align-items: center; }
-  /* On a phone the filters slide in over the results rather than pushing
-     them below the fold. */
+  /* The filters slide in over the results rather than pushing them below the fold. */
   .filters {
     display: none; position: fixed; z-index: 60; inset: 0 auto 0 0; top: 0;
-    width: min(360px, 88vw); max-height: none; border: 0; border-radius: 0;
-    box-shadow: var(--shadow);
+    width: min(380px, 88vw); max-height: none; border-radius: 0 var(--radius-block) var(--radius-block) 0; box-shadow: var(--shadow-lg);
     /* align-self also sizes a fixed box; start would end it where its content does. */
     align-self: stretch;
   }
   .filters-body > :first-child { border-top: 0; }
   .filters.open { display: flex; }
-  .backdrop { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(12, 27, 42, 0.4); }
-  .filters-head { border-bottom: 1px solid var(--border); }
+  .backdrop { display: block; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }
+  .filters-head { padding-top: calc(6px + env(safe-area-inset-top)); border-bottom: 1px solid var(--border); }
   .close-btn { display: grid; place-items: center; }
-  .filters-foot { display: block; padding: var(--s3) var(--s4); border-top: 1px solid var(--border); }
+  .filters-foot { display: block; padding: var(--s3) 18px calc(var(--s3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
   .show-btn { width: 100%; justify-content: center; }
 }
-@media (max-width: 600px) {
-  /* Filter, sort and view share one row under the count, all the same height. */
-  .bar { gap: var(--s2); }
-  .bar-tools { width: 100%; gap: var(--s2); }
-  .filter-toggle { min-height: 40px; margin-right: auto; }
-  .sort-label { display: none; }
-  .bar-tools .field--small { min-height: 40px; }
-  .view-btn { width: 40px; height: 38px; }
-  .compare-entry { flex-wrap: nowrap; padding: var(--s3); }
-  .compare-entry p { display: grid; gap: 2px; }
-  .row { grid-template-columns: 80px minmax(0, 1fr); }
-  .row-meta { display: none; }
-  .page-word { display: none; }
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .filters.open { animation: slide-in 0.3s var(--ease-card); }
+}
+@keyframes slide-in { from { transform: translateX(-100%); } }
+@media (max-width: 700px) {
+  .segmented-bar { width: 100%; }
+  .segmented-bar button { flex: 1; }
+  .bar-tools { width: 100%; justify-content: space-between; gap: var(--s2); }
+  .sort-label, .view-btn svg { display: none; }
+  .field--small { min-width: 0; max-width: 118px; font-size: 1rem; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .row-code { width: 82px; font-size: var(--text-sm); }
+  .row-title { white-space: normal; }
+  .row-meta, .page-word { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading { transition: none; }

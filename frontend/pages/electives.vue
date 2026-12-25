@@ -127,13 +127,18 @@ function path(endpoint: string, query: Query, extra: Record<string, string> = {}
 const { data: facets } = useApiFetch<any>(() => path('/v1/units/facets', base.value), {
   watch: [base], server: false, lazy: true
 })
-const count = (value: ExamStatus) => facets.value?.counts?.exam_status?.[value] as number | undefined
+// A status nobody has is left out of the reply, which means none, not unknown.
+const count = (value: ExamStatus) => (facets.value?.counts ? (facets.value.counts.exam_status?.[value] ?? 0) as number : undefined)
 
 const { data: sample, pending, error } = useLocalisedApiFetch<any>(
   () => path('/v1/units', chosen.value, { sort: 'mixed', limit: String(SAMPLE) }),
   { watch: [chosen], server: false, lazy: true }
 )
 const units = computed(() => (sample.value?.results || []) as any[])
+// From the data and not `pending`: the server never starts this request, so its
+// flag and the browser's first one differ and the page would not hydrate cleanly.
+const loading = computed(() => !sample.value && !error.value)
+const STATUS_TONE: Record<string, string> = { none: 'blk--lime', quiz: 'blk--butter', exam: 'blk--peach', unknown: '' }
 const total = computed(() => sample.value?.total as number | undefined)
 const listLink = computed(() => ({ path: '/units', query: chosen.value }))
 
@@ -147,11 +152,11 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/electives` 
 <template>
   <div class="container electives-page">
     <header class="head">
-      <div class="intro">
-        <h1>{{ c.title }}</h1>
+      <div>
+        <h1 class="page-h1">{{ c.title }}</h1>
         <p class="lead">{{ c.lead }}</p>
       </div>
-      <div class="seg" role="group" :aria-label="c.switcher">
+      <div class="segmented-bar" role="group" :aria-label="c.switcher">
         <button
           v-for="option in (['malaysia', 'australia'] as const)"
           :key="option"
@@ -164,246 +169,117 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/electives` 
       </div>
     </header>
 
-    <div class="panel">
-      <div class="statuses" role="group" :aria-label="c.statusGroup">
+    <div class="statuses" role="group" :aria-label="c.statusGroup">
+      <button
+        v-for="(value, i) in EXAM_STATUSES"
+        :key="value"
+        type="button"
+        class="blk status rise"
+        :class="STATUS_TONE[value]"
+        :style="{ '--i': i }"
+        :aria-pressed="status === value"
+        :title="$t(`units.statusHint.${value}`)"
+        @click="pick(value)"
+      >
+        <span class="blk-title">{{ $t(`units.status.${value}`) }}</span>
+        <span class="fig n"><RollNumber v-if="count(value) !== undefined" :value="count(value)!" /><template v-else>&nbsp;</template></span>
+        <PlanIcon v-if="status === value" name="check" :size="19" class="tick" />
+      </button>
+    </div>
+    <p class="hint small">{{ $t(`units.statusHint.${status}`) }}</p>
+    <div class="switches chips">
+      <button type="button" class="chip-link" :aria-pressed="noPrereq" @click="toggle('prereq', noPrereq)">{{ c.noPrereq }}</button>
+      <button v-if="stage === 'ug'" type="button" class="chip-link" :aria-pressed="level1" @click="toggle('level1', level1)">{{ c.level1 }}</button>
+      <div class="segmented-bar stage" role="group" :aria-label="c.stageGroup">
         <button
-          v-for="value in EXAM_STATUSES"
-          :key="value"
+          v-for="option in (['ug', 'pg'] as const)"
+          :key="option"
           type="button"
-          class="status"
-          :class="`status--${value}`"
-          :aria-pressed="status === value"
-          :title="$t(`units.statusHint.${value}`)"
-          @click="pick(value)"
+          :aria-pressed="stage === option"
+          @click="router.replace({ query: { ...route.query, stage: option === 'ug' ? undefined : option, level1: undefined } })"
         >
-          <span class="dot" aria-hidden="true" />
-          <span class="label">{{ $t(`units.status.${value}`) }}</span>
-          <span v-if="count(value) !== undefined" class="n mono">{{ count(value) }}</span>
+          {{ c.stage[option] }}
         </button>
-      </div>
-      <p class="hint small">{{ $t(`units.statusHint.${status}`) }}</p>
-      <div class="switches">
-        <button type="button" class="switch" :aria-pressed="noPrereq" @click="toggle('prereq', noPrereq)">
-          <span class="box" aria-hidden="true" />{{ c.noPrereq }}
-        </button>
-        <button v-if="stage === 'ug'" type="button" class="switch" :aria-pressed="level1" @click="toggle('level1', level1)">
-          <span class="box" aria-hidden="true" />{{ c.level1 }}
-        </button>
-        <div class="stage" role="group" :aria-label="c.stageGroup">
-          <button
-            v-for="option in (['ug', 'pg'] as const)"
-            :key="option"
-            type="button"
-            :aria-pressed="stage === option"
-            @click="router.replace({ query: { ...route.query, stage: option === 'ug' ? undefined : option, level1: undefined } })"
-          >
-            {{ c.stage[option] }}
-          </button>
-        </div>
       </div>
     </div>
 
-    <section class="sample" aria-labelledby="sample-title">
-      <div class="sample-head">
-        <h2 id="sample-title">
-          {{ $t(`units.status.${status}`) }}
-          <span v-if="total !== undefined" class="total">{{ c.found.replace('{n}', String(total)) }}</span>
-        </h2>
-        <p class="small muted">{{ c.scope[stage][campus] }}</p>
-      </div>
+    <div class="g g--side body">
+      <section aria-labelledby="sample-title">
+        <div class="sec-line first">
+          <h2 id="sample-title">
+            {{ $t(`units.status.${status}`) }}<template v-if="total !== undefined">{{ locale === 'zh' ? '，' : ', ' }}{{ c.found.replace('{n}', String(total)) }}</template>
+          </h2>
+          <span>{{ c.scope[stage][campus] }}</span>
+        </div>
 
-      <div v-if="pending && !units.length" class="grid" aria-busy="true">
-        <div v-for="n in 6" :key="n" class="card placeholder"><Skeleton :lines="3" /></div>
-      </div>
-      <p v-else-if="error" class="state small muted" role="status">{{ c.failed }}</p>
-      <p v-else-if="!units.length" class="state small muted" role="status">{{ c.empty }}</p>
-      <div v-else class="grid">
-        <UnitCard v-for="unit in units" :key="unit.unit_code" :unit="unit" />
-      </div>
+        <div v-if="loading" class="grid" aria-busy="true">
+          <div v-for="n in 6" :key="n" class="blk placeholder"><Skeleton :lines="3" /></div>
+        </div>
+        <p v-else-if="error" class="blk state small" role="status">{{ c.failed }}</p>
+        <p v-else-if="!units.length" class="blk state small" role="status">{{ c.empty }}</p>
+        <div v-else class="grid" :class="{ busy: pending }">
+          <UnitCard v-for="(unit, i) in units" :key="unit.unit_code" class="rise" :style="{ '--i': Math.min(i, 8) }" :unit="unit" />
+        </div>
 
-      <!-- Also when nothing fits: the unit list has more filters to loosen. -->
-      <div v-if="!error && !(pending && !units.length)" class="more">
-        <NuxtLink class="btn" :class="{ 'btn--ghost': !units.length }" :to="listLink">
-          {{ total ? c.seeAll.replace('{n}', String(total)) : c.openList }} <span aria-hidden="true">→</span>
-        </NuxtLink>
-      </div>
-    </section>
+        <!-- Also when nothing fits: the unit list has more filters to loosen. -->
+        <div v-if="!error && !loading" class="more">
+          <NuxtLink class="btn" :class="units.length ? 'btn--ink' : 'btn--ghost'" :to="listLink">
+            {{ total ? c.seeAll.replace('{n}', String(total)) : c.openList }}
+            <PlanIcon name="chevron" :size="17" />
+          </NuxtLink>
+        </div>
+      </section>
 
-    <section class="notes" aria-labelledby="notes-title">
-      <h2 id="notes-title">{{ c.notesTitle }}</h2>
-      <ul>
-        <li v-for="note in c.notes" :key="note">{{ note }}</li>
-      </ul>
-      <div class="links">
-        <NuxtLink class="btn btn--ghost btn--small" to="/courses">{{ c.course }} <span aria-hidden="true">→</span></NuxtLink>
-        <NuxtLink class="btn btn--ghost btn--small" to="/units">{{ c.all }} <span aria-hidden="true">→</span></NuxtLink>
-      </div>
-    </section>
+      <section class="blk blk--pink notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">{{ c.notesTitle }}</h2>
+        <ul>
+          <li v-for="note in c.notes" :key="note">{{ note }}</li>
+        </ul>
+        <div class="links">
+          <NuxtLink class="btn btn--ink" to="/courses">{{ c.course }}</NuxtLink>
+          <NuxtLink class="btn veil" to="/units">{{ c.all }}</NuxtLink>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.electives-page { padding-block: var(--s6) var(--s8); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); margin-bottom: 20px; }
+.head .lead { margin: 0; }
+.head .segmented-bar { flex: none; }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s5);
-  margin-bottom: var(--s5);
-}
-.intro { min-width: 0; }
-.head h1 { margin: 0 0 var(--s2); }
-.lead { margin: 0; color: var(--muted); }
+.statuses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.status { display: grid; gap: 8px; min-height: 118px; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.status .n { min-height: 1.1em; }
+.status[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--ink); }
+.tick { position: absolute; top: 20px; right: 18px; }
+.hint { margin: var(--s3) 4px; color: var(--on-block); }
+.switches { align-items: center; }
+.stage { margin-left: auto; }
 
-.seg {
-  flex: none;
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-.seg button {
-  min-height: 34px;
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.seg button[aria-pressed='true'] { background: var(--ink); color: var(--text-inverse); }
-
-.panel {
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.statuses { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 40px;
-  padding: 0 var(--s4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-.status:hover { border-color: var(--border-strong); }
-.status:focus-visible, .switch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.status .dot { width: 9px; height: 9px; border-radius: 50%; }
-.status .n { font-size: 0.8rem; color: var(--muted); }
-.status--none .dot { background: var(--success); }
-.status--quiz .dot { background: var(--warning); }
-.status--exam .dot { background: var(--danger); }
-.status--unknown .dot { background: var(--muted-2); }
-.status[aria-pressed='true'] { font-weight: 600; }
-.status--none[aria-pressed='true'] { background: var(--success-bg); border-color: var(--success); color: var(--success); }
-.status--quiz[aria-pressed='true'] { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
-.status--exam[aria-pressed='true'] { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
-.status--unknown[aria-pressed='true'] { background: var(--surface-2); border-color: var(--muted); color: var(--text); }
-.status[aria-pressed='true'] .n { color: inherit; }
-
-.hint { margin: var(--s3) 0 0; color: var(--muted); }
-
-.switches {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2) var(--s5);
-  margin-top: var(--s3);
-  padding-top: var(--s3);
-  border-top: 1px solid var(--border);
-}
-.stage {
-  display: inline-flex;
-  margin-left: auto;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-}
-.stage button {
-  min-height: 32px;
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.stage button[aria-pressed='true'] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-.switch .box {
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface);
-}
-.switch[aria-pressed='true'] .box {
-  border-color: var(--brand);
-  background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
-}
-
-.sample { margin-top: var(--s6); }
-.sample-head { margin-bottom: var(--s4); }
-.sample-head h2 { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s1); font-size: 1.2rem; }
-.sample-head .total { font-family: var(--font); font-size: 0.95rem; font-weight: 500; color: var(--muted); }
-.sample-head p { margin: 0; }
-
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
-.placeholder { padding: var(--s4); min-height: 150px; }
-.state { padding: var(--s5); border: 1px dashed var(--border-strong); border-radius: var(--radius); text-align: center; }
+.body { margin-top: 28px; }
+.first { margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.busy { opacity: 0.55; }
+.placeholder { min-height: 176px; }
+.state { margin: 0; padding: 36px 20px; text-align: center; }
 .more { display: flex; justify-content: center; margin-top: var(--s5); }
+.more .btn { gap: 5px; }
 
-.notes {
-  margin-top: var(--s7);
-  padding: var(--s5);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-.notes h2 { margin: 0 0 var(--s3); font-size: 1.05rem; }
-.notes ul { margin: 0; padding-left: 1.2em; }
-.notes li { margin-bottom: var(--s2); max-width: 52em; font-size: 0.94rem; }
-.links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.notes h2 { font-size: var(--text-block); }
+.notes ul { display: grid; gap: var(--s3); margin: var(--s3) 0 18px; padding-left: 1.15em; font-size: var(--text-sm); }
+.links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.veil { background: var(--veil); color: var(--text); }
 
-@media (max-width: 1000px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 640px) {
-  .head { flex-direction: column; align-items: flex-start; gap: var(--s4); }
-  .panel { padding: var(--s3); }
-  /* Four colours in two rows of two on a phone, the same width each. */
-  .statuses { display: grid; grid-template-columns: 1fr 1fr; }
-  .status { justify-content: flex-start; padding: 0 var(--s3); }
-  .status .n { margin-left: auto; }
-  .grid { grid-template-columns: 1fr; }
+@media (max-width: 700px) {
+  .head { flex-direction: column; align-items: stretch; gap: var(--s3); }
+  .head .segmented-bar button { flex: 1; }
+  .statuses { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .status { min-height: 104px; }
+  .stage { width: 100%; margin: 0; }
+  .stage button { flex: 1; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .grid > :nth-child(n + 7) { display: none; }
   .more .btn { width: 100%; }
 }

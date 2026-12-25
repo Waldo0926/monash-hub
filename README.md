@@ -72,7 +72,7 @@ Sources: the [changelog](CHANGELOG.md) and the test files in `backend/tests`, `f
 
 - Search by unit code or title
 - Check campuses, teaching periods, assessments, exams, requisites, learning outcomes and workload
-- See at a glance whether a unit lists an exam: each card has a colour (green no exam listed, amber quiz or test only, red exam listed, grey to check) and every assessment item with its weight
+- See at a glance whether a unit lists an exam: each card says no exam listed, quiz or test, exam or to check in its top corner, with every assessment item and its weight below. The card colour is the year level and the dots are teaching periods
 - Verify details through the Handbook link and last-checked date
 
 <p align="center"><img src="./docs/images/unit-en.webp" alt="Unit page for FIT2004: faculty notice, credit points, campus, assessment, offerings and the Handbook source link" width="900" /></p>

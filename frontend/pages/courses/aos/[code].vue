@@ -48,31 +48,34 @@ useHead(() => ({ title: aos.value ? `${code.value} ${aos.value.title}` : code.va
 </script>
 
 <template>
-  <div class="page">
+  <div class="container">
     <ErrorState v-if="error" :error="error" />
     <template v-else-if="aos">
       <YearNotice v-if="aos.not_in_year" :code="aos.aos_code" :year="aos.academic_year" :missing="aos.not_in_year" />
       <IntakeYearNotice :year="aos.academic_year" :closed="Object.values(aos.units || {}).some((u: any) => !u.in_year)" />
-      <header class="head">
-        <p class="crumb"><NuxtLink to="/courses">{{ $t('courses.title') }}</NuxtLink></p>
+      <NuxtLink to="/courses" class="crumb"><PlanIcon name="chevron" :size="15" class="back" />{{ $t('courses.title') }}</NuxtLink>
+      <header class="blk blk--hero blk--butter hero rise">
+        <span class="blk-title">{{ aos.aos_code }}</span>
         <h1>{{ aos.title }}</h1>
-        <p class="sub">
-          <span class="code">{{ aos.aos_code }}</span>
-          <span v-if="aos.aos_type">{{ aos.aos_type }}</span>
-          <span v-if="aos.credit_points">{{ aos.credit_points }} cp</span>
+        <p class="chips">
+          <span v-if="aos.aos_type" class="pill pill--veil">{{ aos.aos_type }}</span>
+          <span v-if="aos.credit_points" class="pill pill--veil">{{ $t('plan.cp', { n: aos.credit_points }) }}</span>
+          <span class="pill pill--veil">{{ $t('unit.handbookYear', { year: aos.academic_year }) }}</span>
         </p>
+        <ArtDegree class="art" />
       </header>
 
       <div class="bar">
         <label class="campus">
           <span>{{ $t('courses.viewAs') }}</span>
-          <select v-model="campus" class="input">
+          <select v-model="campus" class="field">
             <option v-for="choice in CAMPUS_CHOICES" :key="choice" :value="choice">{{ campusName(choice) }}</option>
             <option value="">{{ $t('tree.campusAny') }}</option>
           </select>
         </label>
         <YearPicker
           v-if="(aos.available_years || []).length > 1"
+          inline
           :model-value="aos.academic_year"
           :years="aos.available_years"
           @update:model-value="pickYear"
@@ -82,51 +85,56 @@ useHead(() => ({ title: aos.value ? `${code.value} ${aos.value.title}` : code.va
         </p>
       </div>
 
-      <p v-if="aos.overview" class="overview">{{ aos.overview }}</p>
-
-      <section class="structure">
-        <h2>{{ $t('courses.structure') }}</h2>
-        <CourseRequirement
-          v-for="node in aos.containers"
-          :key="node.id"
-          :node="node"
-          :units="aos.units"
-          :campus="campus"
-          :depth="0"
-          :year="aos.academic_year"
-        />
-      </section>
-
-      <CurriculumReferences :links="aos.reference_links" />
-
-      <p v-if="aos.source_url || aos.last_checked" class="source-meta tiny muted">
-        <a v-if="aos.source_url" :href="aos.source_url" target="_blank" rel="noopener external">
-          Monash Handbook {{ aos.academic_year }} ↗
-        </a>
-        <template v-if="aos.source_url && aos.last_checked"> · </template>
-        <LastChecked v-if="aos.last_checked" :value="aos.last_checked" />
-      </p>
+      <div class="main">
+        <p v-if="aos.overview" class="overview">{{ aos.overview }}</p>
+        <section class="structure">
+          <h2>{{ $t('courses.structure') }}</h2>
+          <CourseRequirement
+            v-for="node in aos.containers"
+            :key="node.id"
+            :node="node"
+            :units="aos.units"
+            :campus="campus"
+            :depth="0"
+            :year="aos.academic_year"
+          />
+        </section>
+        <CurriculumReferences :links="aos.reference_links" />
+        <div v-if="aos.source_url || aos.last_checked" class="blk source">
+          <h2 class="blk-title">{{ $t('unit.officialSource') }}</h2>
+          <p v-if="aos.source_url" class="small">
+            <a :href="aos.source_url" target="_blank" rel="noopener external">Monash Handbook {{ aos.academic_year }} ↗</a>
+          </p>
+          <LastChecked v-if="aos.last_checked" :value="aos.last_checked" />
+        </div>
+      </div>
     </template>
   </div>
 </template>
 
 <style scoped>
-.page { max-width: var(--container); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
-.crumb { margin: 0 0 var(--s2); font-size: 0.85rem; }
-.head h1 { margin: 0 0 var(--s2); }
-.sub { display: flex; gap: var(--s3); align-items: baseline; margin: 0 0 var(--s4); color: var(--muted); }
-.code { font: 600 0.9rem var(--font-mono); color: var(--navy); }
-.bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; margin-bottom: var(--s4); }
-.campus { display: grid; gap: var(--s1); font-size: 0.85rem; color: var(--muted); }
-.input {
-  min-height: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
+.back { transform: rotate(180deg); }
+.crumb { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: calc(-1 * var(--s3)); color: var(--on-block); font-size: var(--text-sm); }
+.hero { min-height: 212px; padding-right: 214px; }
+.hero h1 { margin: 6px 0 16px; }
+.hero .blk-title { font-size: var(--text-sm); }
+.hero .pill { padding: 5px 13px; font-size: var(--text-sm); white-space: normal; }
+.hero .art { position: absolute; top: 50%; right: 34px; width: 152px; transform: translateY(-50%); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 14px 4px 16px; }
+.campus { display: inline-flex; align-items: center; gap: var(--s2); }
+.campus span { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+.campus .field { width: auto; min-height: 44px; padding: 4px 34px 4px 14px; font-size: var(--text-sm); }
+.bar :deep(.year-picker .field) { min-height: 44px; }
+.warn { margin: 0; padding: 7px 15px; border-radius: var(--radius-pill); background: var(--pill-warn-bg); color: var(--pill-warn); font-size: var(--text-sm); font-weight: 600; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.structure h2 { margin: 14px 0 12px; }
+.overview { margin: 0; white-space: pre-line; }
+.source p { margin: 6px 0 0; }
+@media (max-width: 700px) {
+  .hero { min-height: 0; padding-right: 17px; }
+  .hero h1 { padding-right: 84px; font-size: 1.625rem; }
+  .hero .art { top: 14px; right: 14px; width: 80px; transform: none; }
+  .main { gap: 10px; }
+  .warn { border-radius: var(--radius-sm); }
 }
-.warn {
-  margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius-sm);
-  background: var(--warning-bg); color: var(--warning); font-size: 0.85rem;
-}
-.overview { white-space: pre-line; max-width: 78ch; margin: 0 0 var(--s6); }
-.structure h2 { font-size: 1.05rem; margin: 0 0 var(--s3); }
-.source-meta { margin: var(--s5) 0 0; }
 </style>

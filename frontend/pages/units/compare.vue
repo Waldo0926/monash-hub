@@ -126,32 +126,32 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/units/compa
 <template>
   <div class="container compare-page">
     <header class="intro">
-      <p class="crumb"><NuxtLink to="/units">{{ zh ? '课程搜索' : 'Unit search' }}</NuxtLink></p>
-      <h1>{{ zh ? 'Handbook年份比较' : 'Compare Handbook years' }}</h1>
-      <p class="lede">{{ zh ? '对照同一门课程在两个年份的先修要求、考核和开课安排。仅比较已收录的Handbook版本' : 'See how a unit changed between two loaded Handbook editions. Every result links back to the original sources.' }}</p>
+      <NuxtLink to="/units" class="crumb"><PlanIcon name="chevron" :size="15" class="back" />{{ zh ? '课程搜索' : 'Unit search' }}</NuxtLink>
+      <h1 class="page-h1">{{ zh ? 'Handbook年份比较' : 'Compare Handbook years' }}</h1>
+      <p class="lead">{{ zh ? '对照同一门课程在两个年份的先修要求、考核和开课安排。仅比较已收录的Handbook版本' : 'See how a unit changed between two loaded Handbook editions. Every result links back to the original sources.' }}</p>
     </header>
 
-    <form class="compare-form card" @submit.prevent="compare">
+    <form class="compare-form blk blk--plain" @submit.prevent="compare">
       <label>{{ zh ? '学位代码（可选）' : 'Degree code (optional)' }}
-        <input v-model="courseCode" class="compare-input" maxlength="16" placeholder="C2001" :disabled="busy">
+        <input v-model="courseCode" class="field" maxlength="16" placeholder="C2001" :disabled="busy">
       </label>
       <label>{{ zh ? '学位入学年份' : 'Degree commencement year' }}
-        <input v-model.number="commencementYear" class="compare-input" type="number" min="1990" max="2100" :required="!!courseCode.trim()" :disabled="busy">
+        <input v-model.number="commencementYear" class="field" type="number" min="1990" max="2100" :required="!!courseCode.trim()" :disabled="busy">
       </label>
       <label>{{ zh ? '课程代码' : 'Unit code' }}
-        <input v-model="code" class="compare-input" type="text" placeholder="FIT2102" maxlength="16" required autocomplete="off" :disabled="busy">
+        <input v-model="code" class="field" type="text" placeholder="FIT2102" maxlength="16" required autocomplete="off" :disabled="busy">
       </label>
       <label>{{ zh ? '原年份' : 'From year' }}
-        <select v-model.number="from" class="compare-input" required :disabled="busy">
+        <select v-model.number="from" class="field" required :disabled="busy">
           <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
         </select>
       </label>
       <label>{{ zh ? '新年份' : 'To year' }}
-        <select v-model.number="to" class="compare-input" required :disabled="busy">
+        <select v-model.number="to" class="field" required :disabled="busy">
           <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
         </select>
       </label>
-      <button type="submit" class="compare-submit" :disabled="busy || years.length < 2">{{ busy ? (zh ? '正在比较…' : 'Comparing…') : (zh ? '比较变化' : 'Compare') }}</button>
+      <button type="submit" class="btn btn--ink" :disabled="busy || years.length < 2">{{ busy ? (zh ? '正在比较…' : 'Comparing…') : (zh ? '比较变化' : 'Compare') }}</button>
     </form>
     <p v-if="message" role="alert" class="compare-message">{{ message }}</p>
     <p v-if="!years.length" class="small muted">{{ zh ? '暂时没有可用的Handbook年份' : 'No Handbook years are available right now.' }}</p>
@@ -163,32 +163,49 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/units/compa
       <CommencementRulesNotice v-if="result.commencement" :evidence="result.commencement" :show-structure="true" />
       <p v-if="changedInputs" class="compare-warning" role="status">{{ zh ? '选择已改变。下方仍为上次比较结果，请点击“比较变化”更新。' : 'Selection changed. The results below still show the last comparison; press Compare to update.' }}</p>
       <p class="small muted comparison-context">{{ result.code }} · {{ result.fromYear }} → {{ result.toYear }}</p>
-      <div v-if="!result.before || !result.after" class="card compare-warning" role="status">
+      <div v-if="!result.before || !result.after" class="blk blk--peach missing compare-warning" role="status">
         <h2>{{ zh ? '有年份未收录这门课' : 'A selected edition does not list this unit' }}</h2>
         <p>{{ zh ? '这不等于课程已经取消或要求被移除。只有两个年份都有对应记录时，才会显示正式差异' : 'Missing data is not proof the unit was discontinued or its rules were removed. Comparison requires records in both years.' }}</p>
         <p>{{ result.fromYear }}：{{ result.before ? (zh ? '有记录' : 'Available') : (zh ? '未找到记录' : 'Not found') }} · {{ result.toYear }}：{{ result.after ? (zh ? '有记录' : 'Available') : (zh ? '未找到记录' : 'Not found') }}</p>
       </div>
       <template v-else>
-        <p class="compare-summary">{{ changes.length
-          ? (zh ? `${result.fromYear}年和${result.toYear}年之间有${changes.length}项不同` : `${changes.length} ${changes.length === 1 ? 'field differs' : 'fields differ'} between ${result.fromYear} and ${result.toYear}`)
-          : (zh ? `两年可核实的字段没有发现差异` : `No differences in the verifiable fields`) }}</p>
         <p v-if="unavailable.length" class="compare-warning" role="status">
           {{ zh ? `以下字段资料不足，不能判断相同或变化：${unavailable.map(row => names[row.field]).join('、')}` : `Insufficient source data to compare: ${unavailable.map(row => names[row.field]).join(', ')}` }}
         </p>
         <div class="compare-grid">
-          <section v-for="row in changes" :key="row.field" class="card compare-row">
+          <div class="blk blk--sky total rise">
+            <span class="blk-title">{{ zh ? '一共' : 'In all' }}</span>
+            <p class="total-line">
+              <RollNumber :value="changes.length" class="fig fig--xl" />
+              <b>{{ zh ? '处变化' : (changes.length === 1 ? 'change' : 'changes') }}</b>
+            </p>
+            <p class="blk-note compare-summary">{{ changes.length
+              ? (zh ? `${result.fromYear}年和${result.toYear}年之间有${changes.length}项不同` : `${changes.length} ${changes.length === 1 ? 'field differs' : 'fields differ'} between ${result.fromYear} and ${result.toYear}`)
+              : (zh ? `两年可核实的字段没有发现差异` : `No differences in the verifiable fields`) }}</p>
+          </div>
+          <section
+            v-for="(row, i) in changes"
+            :key="row.field"
+            class="blk blk--plain compare-row rise"
+            :class="{ 'compare-row--long': `${row.from || ''}${row.to || ''}`.length > 90 }"
+            :style="{ '--i': i + 1 }"
+          >
             <div class="compare-row-head">
               <h2>{{ names[row.field] }}</h2>
-              <span class="compare-tag">{{ zh ? statusZh[row.status] : statusEn[row.status] }}</span>
+              <span class="pill">{{ zh ? statusZh[row.status] : statusEn[row.status] }}</span>
             </div>
             <div class="compare-two">
-              <div><strong>{{ result.fromYear }}</strong><pre>{{ row.from ? shown(row, row.from) : (zh ? '未列出' : 'Not listed') }}</pre></div>
-              <div><strong>{{ result.toYear }}</strong><pre>{{ row.to ? shown(row, row.to) : (zh ? '未列出' : 'Not listed') }}</pre></div>
+              <div class="old"><span>{{ result.fromYear }}</span><pre>{{ row.from ? shown(row, row.from) : (zh ? '未列出' : 'Not listed') }}</pre></div>
+              <div class="new"><span>{{ result.toYear }}</span><pre>{{ row.to ? shown(row, row.to) : (zh ? '未列出' : 'Not listed') }}</pre></div>
             </div>
           </section>
         </div>
+        <template v-if="same.length">
+          <div class="sec-line"><h2>{{ zh ? '没有变化' : 'Unchanged' }}</h2></div>
+          <p class="chips"><span v-for="row in same" :key="row.field" class="pill same-pill">{{ names[row.field] }}</span></p>
+        </template>
         <details v-if="same.length" class="compare-same">
-          <summary>{{ zh ? `两年相同：${same.map(row => names[row.field]).join('、')}` : `Same in both years: ${same.map(row => names[row.field]).join(', ')}` }}</summary>
+          <summary>{{ zh ? '看看这些内容写了什么' : 'See what these say' }}</summary>
           <dl>
             <div v-for="row in same" :key="row.field">
               <dt>{{ names[row.field] }}</dt>
@@ -197,7 +214,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/units/compa
           </dl>
         </details>
       </template>
-      <div class="compare-sources card">
+      <div class="compare-sources blk">
         <h2>{{ zh ? '原始资料' : 'Original sources' }}</h2>
         <p v-if="result.before?.source_url"><a :href="result.before.source_url" target="_blank" rel="noopener external">{{ result.fromYear }} Monash Handbook ↗</a><template v-if="result.before.last_checked"> · <LastChecked :value="result.before.last_checked" /></template></p>
         <p v-if="result.after?.source_url"><a :href="result.after.source_url" target="_blank" rel="noopener external">{{ result.toYear }} Monash Handbook ↗</a><template v-if="result.after.last_checked"> · <LastChecked :value="result.after.last_checked" /></template></p>
@@ -209,31 +226,47 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/units/compa
 </template>
 
 <style scoped>
-.compare-page { max-width: var(--container); margin-inline: auto; }
-.intro { margin-bottom: var(--s5); }
-.lede { color: var(--muted); max-width: 65ch; }
-.compare-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); padding: var(--s5); }
-.compare-form label { display: grid; gap: 6px; font-weight: 600; flex: 1 1 160px; font-size: .9rem; }
-.compare-input { min-height: 44px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 12px; font: inherit; width: 100%; background: var(--surface); }
-.compare-submit { min-height: 44px; border: 0; border-radius: 8px; padding: 10px 18px; background: var(--ink); color: var(--text-inverse); cursor: pointer; }
-.compare-submit:disabled { opacity: .6; cursor: wait; }
-.compare-message { color: var(--danger); }
-.compare-summary { margin: var(--s5) 0; font-weight: 600; }
-.compare-grid { display: grid; gap: var(--s3); }
-.compare-row { padding: var(--s4) var(--s5); }
-.compare-same { margin-top: var(--s4); padding: var(--s4) var(--s5); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.compare-same summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 10px 0; }
-.compare-same dl { margin: var(--s3) 0 0; display: grid; gap: var(--s3); }
-.compare-same dt { font-weight: 600; font-size: .9rem; }
-.compare-same dd { margin: 0; }
-.compare-same pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: .88rem; margin: var(--s1) 0 0; color: var(--muted); }
-.compare-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
-.compare-row h2, .compare-sources h2, .compare-warning h2 { font-size: 1rem; margin: 0; }
-.compare-tag { font-size: .8rem; background: var(--surface-2); color: var(--muted); border-radius: 5px; padding: 3px 8px; white-space: nowrap; }
-.compare-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s5); }
-.compare-two > div + div { border-left: 1px solid var(--border); padding-left: var(--s5); }
-.compare-two pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: .88rem; margin: var(--s2) 0 0; }
-.compare-sources, .compare-warning { margin-top: var(--s5); padding: var(--s5); }
-.compare-sources p { margin-top: var(--s2); overflow-wrap: anywhere; }
-@media (max-width: 620px) { .compare-submit { width: 100%; } .compare-two { grid-template-columns: 1fr; } .compare-two > div + div { border-left: 0; border-top: 1px solid var(--border); padding: 12px 0 0; } }
+.back { transform: rotate(180deg); }
+.crumb { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: calc(-1 * var(--s3)); color: var(--on-block); font-size: var(--text-sm); }
+.compare-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); }
+.compare-form label { display: grid; flex: 1 1 150px; gap: 6px; font-size: var(--text-sm); font-weight: 600; }
+.compare-form .field { width: 100%; }
+.compare-form .btn { min-height: 48px; }
+.compare-message { margin-top: var(--s3); color: var(--danger); }
+.comparison-context { margin: var(--s5) 0 var(--s3); }
+.compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.total { align-self: stretch; }
+.total-line { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 4px; }
+.compare-row--long { grid-column: span 2; }
+.compare-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: 14px; }
+.compare-row h2, .compare-sources h2, .compare-warning h2 { font-size: var(--text-body); }
+.compare-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.compare-two > div { padding: 14px; border-radius: 16px; }
+.compare-two span { color: var(--on-block); font-size: var(--text-sm); }
+.old { background: var(--surface-2); }
+.new { background: var(--lime); }
+pre { margin: 4px 0 0; font: inherit; font-size: 0.95rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare-two pre { font-weight: 600; }
+.compare-row--long pre { font-weight: 400; }
+.same-pill { padding: 7px 14px; font-size: var(--text-sm); }
+.compare-same { margin-top: var(--s3); }
+.compare-same summary { min-height: 44px; padding: 10px 0; color: var(--brand); font-size: var(--text-sm); cursor: pointer; }
+.compare-same dl { display: grid; gap: var(--s4); margin: var(--s2) 0 0; padding: 20px; border-radius: var(--radius); background: var(--surface-2); }
+.compare-same dt { font-size: var(--text-sm); font-weight: 700; }
+.compare-same dd { margin: 0; color: var(--on-block); }
+.compare-warning { margin: var(--s4) 0; }
+p.compare-warning { padding: 12px 16px; border-radius: var(--radius-sm); background: var(--butter); font-size: var(--text-sm); }
+.missing p { margin: 8px 0 0; }
+.compare-sources { margin-top: var(--s6); }
+.compare-sources p { margin: var(--s2) 0 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .total { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .compare-form label { flex-basis: 130px; }
+  .compare-form .btn { width: 100%; }
+  .compare-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .compare-row--long { grid-column: auto; }
+}
 </style>
