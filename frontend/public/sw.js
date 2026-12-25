@@ -20,7 +20,7 @@
  * Bump VERSION when the caching rules change. The new worker deletes every
  * cache the old one made, so nothing saved under old rules survives.
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `mh-shell-${VERSION}`
 const PAGES = `mh-pages-${VERSION}`
 const API = `mh-api-${VERSION}`
