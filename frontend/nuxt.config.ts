@@ -34,14 +34,19 @@ export default defineNuxtConfig({
     }
   },
 
-  css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
+  css: ['~/assets/css/tokens.css', '~/assets/css/base.css', '~/assets/css/blocks.css'],
+
+  postcss: {
+    plugins: { './scripts/postcss-hover.mjs': {} }
+  },
 
   app: {
     head: {
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#006DAE' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#152334', media: '(prefers-color-scheme: dark)' },
         // Added to an iPhone home screen, open full screen under this name
         // rather than as a Safari bookmark. Android reads the manifest.
         { name: 'apple-mobile-web-app-capable', content: 'yes' },

@@ -394,6 +394,31 @@ export function keyDateLabel(item: KeyDate, lang: KeyDateLang): { main: string; 
   return { main: t.kind[item.kind] ?? item.kind, sub: sub || null }
 }
 
+// Some labels explain the rule as well, which is too long for a headline.
+const SHORT_KIND: Partial<Record<KeyDateLang, Record<string, string>>> = {
+  en: { withdraw: 'Last day to be marked Withdrawn', teaching_end: 'Teaching ends' },
+  zh: { withdraw: '退课记Withdrawn截止', teaching_end: '教学结束', mid_break: '期中假期', census: 'Census date', swot_vac: '复习周', orientation: '迎新周', teaching_start: '开学' }
+}
+/** The label for the home page card, where it has one line. */
+export function keyDateShort(item: KeyDate, lang: KeyDateLang): string {
+  return SHORT_KIND[lang]?.[item.kind] ?? keyDateLabel(item, lang).main
+}
+
+export function weekdayName(iso: string, lang: 'en' | 'zh'): string {
+  const day = new Date(dayNumber(iso) * 86_400_000).getUTCDay()
+  return lang === 'zh' ? `周${'日一二三四五六'[day]}` : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day]!
+}
+
+/** Monday to Sunday of the week `today` is in. */
+export function weekOf(today: string): { iso: string; day: number }[] {
+  const n = dayNumber(today)
+  const monday = n - ((new Date(n * 86_400_000).getUTCDay() + 6) % 7)
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date((monday + i) * 86_400_000)
+    return { iso: date.toISOString().slice(0, 10), day: date.getUTCDate() }
+  })
+}
+
 export const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export function parts(iso: string) {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number]

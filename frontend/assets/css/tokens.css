@@ -25,8 +25,8 @@
   /* Surfaces */
   --bg: #fcfcfd;
   --surface: #ffffff;
-  --surface-2: #f3f6f9;
-  --surface-3: #e8eef4;
+  --surface-2: #f1f4f8;
+  --surface-3: #e6ebf0;
   --border: #e3e8ee;
   --border-strong: #c9d2dc;
   --hover-tint: rgba(12, 27, 42, 0.06);
@@ -49,6 +49,58 @@
   --text-inverse: #ffffff;
   --on-brand: #ffffff;
   --soon: #b4530a;
+
+  /* Colour blocks, the same five as the mini program. Titles on them use
+     --text and small print uses --on-block, both above 6.8:1. */
+  --lime: #c9ec9a;
+  --sky: #bfdffb;
+  --peach: #ffd0b0;
+  --pink: #fbd3ea;
+  --butter: #ffe89a;
+  --on-block: #33475a;
+  --lime-ink: #2c6b1f;
+  --sky-ink: #00507f;
+  --peach-ink: #b34512;
+  --pink-ink: #8a1f5c;
+  --butter-ink: #7a5200;
+  --lime-deep: #173404;
+  --on-lime-deep: #ffffff;
+  --veil: rgba(255, 255, 255, 0.72);
+  --track: rgba(255, 255, 255, 0.85);
+
+  /* Status pills */
+  --pill-warn: #6b2a06;
+  --pill-warn-bg: #ffe2cf;
+  --pill-ok: #0b5d3c;
+  --pill-ok-bg: #dff3e6;
+
+  /* Buttons: blue leads, the dark one is for search and colour blocks */
+  --btn-bg: #006dae;
+  --btn-bg-hover: #00588d;
+  --btn-text: #ffffff;
+
+  /* Chart steps, light to dark */
+  --chart-1: #bfdffb;
+  --chart-2: #86c1f0;
+  --chart-3: #3b97d8;
+  --chart-4: #00507f;
+
+  /* Phone tab bar */
+  --lime-solid: #c9ec9a;
+  --on-lime-solid: #173404;
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7));
+  --glass-edge: #ffffff;
+  --glass-shadow: 0 10px 28px rgba(12, 27, 42, 0.18);
+
+  /* Small drawings on the colour blocks. They keep their own colours in dark mode. */
+  --art-white: #ffffff;
+  --art-blue: #006dae;
+  --art-blue-deep: #17456e;
+  --art-orange: #ff7a45;
+  --art-green: #2c6b1f;
+  --art-green-deep: #173404;
+  --art-sage: #d7e6c8;
+  --art-sky: #bfdffb;
 
   /* Semantic */
   --success: #047857;
@@ -116,45 +168,61 @@
   --s7: 48px;
   --s8: 64px;
 
-  --radius: 10px;
-  --radius-sm: 8px;
+  --radius-block: 24px;
+  --radius: 18px;
+  --radius-sm: 12px;
   --radius-pill: 999px;
 
   --shadow-sm: 0 1px 2px rgba(12, 27, 42, 0.04);
-  --shadow: 0 1px 2px rgba(12, 27, 42, 0.05), 0 12px 32px -18px rgba(12, 27, 42, 0.18);
+  --shadow: 0 18px 40px -22px rgba(12, 27, 42, 0.28);
+  --shadow-lg: 0 24px 60px -20px rgba(12, 27, 42, 0.45);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-card: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --t-press: 0.12s;
+  --t-in: 0.42s;
+  --t-roll: 0.62s;
 
-  /* Two-family typography with tabular numerals instead of a third mono webfont */
-  --font-display: 'Source Serif 4', 'Songti SC', 'STSong', 'PingFang SC', Georgia, serif;
+  /* One family for text and headings, with tabular numerals for figures */
+  --font-display: var(--font);
   --font: 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
 
   /* Strict body typography scale (above-the-fold floor is 0.8125rem / 13px) */
-  --text-heading: 1.25rem;
+  --text-title: clamp(1.9375rem, 1.45rem + 2vw, 2.75rem);
+  --text-heading: clamp(1.25rem, 1.12rem + 0.55vw, 1.4375rem);
+  --text-block: 1.125rem;
   --text-body: 1rem;
   --text-sm: 0.875rem;
   --text-xs: 0.8125rem;
+
+  /* Figures: the one number a page is about, the ones on cards, the small ones */
+  --num-xl: clamp(4rem, 3rem + 3.4vw, 5.25rem);
+  --num-lg: clamp(2.375rem, 2.1rem + 0.9vw, 2.75rem);
+  --num-md: 1.875rem;
 
   /* Reading measure */
   --measure: 65ch;
   --measure-lede: 76ch;
 
-  --container: 1220px;
-  --header-h: 60px;
+  --container: 1200px;
+  --header-h: 62px;
+  /* Height the floating phone tab bar takes at the bottom of the page */
+  --tabbar-h: 0px;
 }
 
 /* Dark theme tokens (marine-slate palette matching Monash Hub blue accent) */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --brand: #3ba4e6;
-  --brand-700: #66baf0;
+  --brand: #5cb6ee;
+  --brand-700: #86cbf5;
   --navy: #90c8f2;
   --navy-700: #b3daf7;
-  --blue: #3ba4e6;
-  --blue-700: #66baf0;
+  --blue: #5cb6ee;
+  --blue-700: #86cbf5;
   --blue-50: rgba(59, 164, 230, 0.14);
   --blue-100: rgba(59, 164, 230, 0.22);
 
@@ -163,10 +231,10 @@
   --text-inverse: #0b131d;
 
   --bg: #0b131d;
-  --surface: #111c29;
-  --surface-2: #172536;
-  --surface-3: #1f3146;
-  --border: #223449;
+  --surface: #152334;
+  --surface-2: #1b2c3f;
+  --surface-3: #22354a;
+  --border: #26394e;
   --border-strong: #324a66;
   --hover-tint: rgba(238, 244, 250, 0.08);
   --scrim: rgba(4, 9, 15, 0.72);
@@ -176,6 +244,36 @@
   --muted: #9eb2c7;
   --muted-2: #879db4;
   --soon: #f59e0b;
+
+  --lime: #24380f;
+  --sky: #12324d;
+  --peach: #47291a;
+  --pink: #43203a;
+  --butter: #443812;
+  --on-block: #bccbda;
+  --lime-ink: #a5d96c;
+  --sky-ink: #8fcaf7;
+  --peach-ink: #ff9a62;
+  --pink-ink: #f7a8d6;
+  --butter-ink: #ffd968;
+  --lime-deep: #c9ec9a;
+  --on-lime-deep: #173404;
+  --veil: rgba(255, 255, 255, 0.14);
+  --track: rgba(255, 255, 255, 0.18);
+
+  --pill-warn: #ffc9a3;
+  --pill-warn-bg: #47291a;
+  --pill-ok: #9fe3c0;
+  --pill-ok-bg: #123a2c;
+
+  --chart-1: #12486f;
+  --chart-2: #1f6ea6;
+  --chart-3: #3b97d8;
+  --chart-4: #8fcaf7;
+
+  --glass: linear-gradient(180deg, rgba(43, 63, 85, 0.88), rgba(26, 42, 60, 0.8));
+  --glass-edge: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
 
   --success: #34d399;
   --success-bg: rgba(16, 185, 129, 0.14);
@@ -227,19 +325,19 @@
   --part-6-bg: rgba(148, 163, 184, 0.18);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 36px -18px rgba(0, 0, 0, 0.6);
+  --shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --brand: #3ba4e6;
-    --brand-700: #66baf0;
+    --brand: #5cb6ee;
+    --brand-700: #86cbf5;
     --navy: #90c8f2;
     --navy-700: #b3daf7;
-    --blue: #3ba4e6;
-    --blue-700: #66baf0;
+    --blue: #5cb6ee;
+    --blue-700: #86cbf5;
     --blue-50: rgba(59, 164, 230, 0.14);
     --blue-100: rgba(59, 164, 230, 0.22);
 
@@ -248,10 +346,10 @@
     --text-inverse: #0b131d;
 
     --bg: #0b131d;
-    --surface: #111c29;
-    --surface-2: #172536;
-    --surface-3: #1f3146;
-    --border: #223449;
+    --surface: #152334;
+    --surface-2: #1b2c3f;
+    --surface-3: #22354a;
+    --border: #26394e;
     --border-strong: #324a66;
     --hover-tint: rgba(238, 244, 250, 0.08);
     --scrim: rgba(4, 9, 15, 0.72);
@@ -261,6 +359,36 @@
     --muted: #9eb2c7;
     --muted-2: #879db4;
     --soon: #f59e0b;
+
+    --lime: #24380f;
+    --sky: #12324d;
+    --peach: #47291a;
+    --pink: #43203a;
+    --butter: #443812;
+    --on-block: #bccbda;
+    --lime-ink: #a5d96c;
+    --sky-ink: #8fcaf7;
+    --peach-ink: #ff9a62;
+    --pink-ink: #f7a8d6;
+    --butter-ink: #ffd968;
+    --lime-deep: #c9ec9a;
+    --on-lime-deep: #173404;
+    --veil: rgba(255, 255, 255, 0.14);
+    --track: rgba(255, 255, 255, 0.18);
+
+    --pill-warn: #ffc9a3;
+    --pill-warn-bg: #47291a;
+    --pill-ok: #9fe3c0;
+    --pill-ok-bg: #123a2c;
+
+    --chart-1: #12486f;
+    --chart-2: #1f6ea6;
+    --chart-3: #3b97d8;
+    --chart-4: #8fcaf7;
+
+    --glass: linear-gradient(180deg, rgba(43, 63, 85, 0.88), rgba(26, 42, 60, 0.8));
+    --glass-edge: rgba(255, 255, 255, 0.2);
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
 
     --success: #34d399;
     --success-bg: rgba(16, 185, 129, 0.14);
@@ -312,7 +440,7 @@
     --part-6-bg: rgba(148, 163, 184, 0.18);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 36px -18px rgba(0, 0, 0, 0.6);
+    --shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -321,4 +449,8 @@
 :root:lang(ko) {
   --measure: 44em;
   --measure-lede: 66em;
+}
+
+@media (max-width: 700px) {
+  :root { --tabbar-h: calc(80px + env(safe-area-inset-bottom)); }
 }

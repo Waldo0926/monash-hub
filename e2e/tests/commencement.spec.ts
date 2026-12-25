@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { words } from './words'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -19,9 +20,9 @@ test('comparison retains the exact commencement edition and source while inputs 
   await expect(context).toContainText('C9001 · 2025')
   await expect(context).toContainText('Synthetic requirement 2025')
   await expect(context.getByRole('link', { name: /2025 Monash Handbook/ })).toHaveAttribute('href', /2025\/courses\/C9001$/)
-  await page.getByLabel(/学位入学年份|Degree commencement year/).fill('2024')
+  await page.getByLabel(words('学位入学年份', 'Degree commencement year')).fill('2024')
   await expect(context).toContainText('C9001 · 2025')
-  await expect(page.locator('.compare-warning').first()).toContainText(/选择已改变|Selection changed/)
+  await expect(page.locator('.compare-warning').first()).toContainText(words('选择已改变', 'Selection changed'))
   expect(requests).toEqual([2025])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
@@ -42,7 +43,7 @@ test('a missing commencement edition is not replaced by a newer indexed degree',
   await page.goto('/plan')
   await expect(page.locator('.commencement-context')).toHaveAttribute('data-state', 'not_indexed')
   await expect(page.locator('.commencement-context')).toContainText('C9001 · 2024')
-  await expect(page.locator('.commencement-context')).toContainText(/没有使用邻近|No nearby/)
+  await expect(page.locator('.commencement-context')).toContainText(words('没有使用邻近', 'No nearby'))
   await expect(page.locator('.parts')).toHaveCount(0)
   expect(years).toEqual([2024])
 })

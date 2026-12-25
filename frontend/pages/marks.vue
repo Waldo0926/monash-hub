@@ -1082,9 +1082,7 @@ th.numcol { font-family: var(--font); }
   /* The summary is now below the list, so the numbers ride along at the
      bottom of the screen while the list is being filled in. */
   .dock {
-    /* Above the tab bar the site puts at the bottom below 1180px, which is
-       56px tall plus the safe area. */
-    position: fixed; left: var(--s3); right: var(--s3); bottom: calc(56px + var(--s2) + env(safe-area-inset-bottom));
+    position: fixed; left: var(--s3); right: var(--s3); bottom: calc(var(--tabbar-h) + var(--s2) + env(safe-area-inset-bottom));
     z-index: 20; display: flex; justify-content: space-around; gap: var(--s3);
     padding: 10px var(--s4); border-radius: 14px;
     background: var(--ink); color: var(--text-inverse); box-shadow: 0 10px 30px -10px rgba(12, 27, 42, 0.5);
@@ -1092,6 +1090,10 @@ th.numcol { font-family: var(--font); }
   .dock span { display: grid; text-align: center; font: 700 1.05rem var(--font-mono); }
   .dock small { font: 500 0.66rem var(--font); letter-spacing: 0.06em; opacity: 0.7; }
   .page { padding-bottom: calc(var(--s7) + 64px); }
+}
+/* --tabbar-h already counts the safe area. */
+@media (max-width: 700px) {
+  .dock { bottom: calc(var(--tabbar-h) + var(--s2)); }
 }
 
 @media (max-width: 760px) {

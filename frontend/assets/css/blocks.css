@@ -1,0 +1,200 @@
+/*
+ * The shared pieces of the 2026 redesign: colour blocks, pills, list rows and
+ * the entrance motion. Pages compose these and only add layout of their own.
+ */
+
+/* --- blocks -------------------------------------------------------------- */
+.blk {
+  position: relative;
+  display: block;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-block);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.blk--lime { background: var(--lime); }
+.blk--sky { background: var(--sky); }
+.blk--peach { background: var(--peach); }
+.blk--pink { background: var(--pink); }
+.blk--butter { background: var(--butter); }
+.blk--plain { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.blk--hero { padding: clamp(20px, 2.4vw, 28px); }
+.blk h1, .blk h2, .blk h3 { margin: 0; }
+.blk-title { display: block; font-size: var(--text-body); font-weight: 700; line-height: 1.4; }
+.blk-note { margin: 0; color: var(--on-block); font-size: var(--text-sm); line-height: 1.5; }
+a.blk:hover { text-decoration: none; filter: brightness(0.975); }
+:root[data-theme='dark'] a.blk:hover { filter: brightness(1.12); }
+
+/* Anything that can be tapped gives a little when pressed. */
+a.blk, button.blk, .press {
+  touch-action: manipulation;
+  transition: transform var(--t-press) var(--ease-card);
+}
+a.blk:active, button.blk:active, .press:active { transform: scale(0.975); }
+
+/* --- figures ------------------------------------------------------------- */
+.fig { font-size: var(--num-lg); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.fig--xl { font-size: var(--num-xl); }
+.fig--md { font-size: var(--num-md); }
+.fig-unit { font-weight: 700; }
+
+/* --- pills and chips ----------------------------------------------------- */
+.pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--on-block);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pill--veil { background: var(--veil); color: var(--text); }
+.pill--ok { background: var(--pill-ok-bg); color: var(--pill-ok); }
+.pill--warn { background: var(--pill-warn-bg); color: var(--pill-warn); }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--on-block);
+  font: inherit;
+  font-size: 0.90625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform var(--t-press) var(--ease-card);
+}
+.chip-link:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
+.chip-link:active { transform: scale(0.96); }
+.chip-link[aria-pressed='true'], .chip-link.on { background: var(--ink); color: var(--text-inverse); }
+
+/* On a phone a long row of filters slides sideways instead of stacking up. */
+@media (max-width: 700px) {
+  .chips--slide {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding: 2px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips--slide::-webkit-scrollbar { display: none; }
+  .chips--slide > * { flex: none; }
+}
+
+/* --- icon tiles and rows ------------------------------------------------- */
+.ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+.ico--lime { background: var(--lime); color: var(--lime-ink); }
+.ico--peach { background: var(--peach); color: var(--peach-ink); }
+.ico--pink { background: var(--pink); color: var(--pink-ink); }
+.ico--butter { background: var(--butter); color: var(--butter-ink); }
+.ico--sm { width: 34px; height: 34px; border-radius: 11px; }
+
+.row-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  text-align: left;
+  touch-action: manipulation;
+  transition: background-color 0.16s var(--ease-out), transform var(--t-press) var(--ease-card);
+}
+a.row-card:hover, button.row-card:hover { background: var(--surface-2); text-decoration: none; }
+a.row-card:active, button.row-card:active { transform: scale(0.975); }
+.row-card > .grow { flex: 1; min-width: 0; }
+.row-card b { display: block; font-weight: 700; line-height: 1.4; }
+.row-card small { display: block; color: var(--on-block); font-size: var(--text-sm); line-height: 1.45; }
+.row-card > .icon { flex: none; color: var(--muted); }
+
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows > li { border-bottom: 1px solid var(--border); }
+.rows > li:last-child { border-bottom: 0; }
+.rows > li > a, .rows > li > .row {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 54px;
+  padding: 13px 4px;
+  color: var(--text);
+}
+.rows > li > a:hover { color: var(--brand); text-decoration: none; }
+.rows .grow { flex: 1; min-width: 0; }
+.rows .icon { flex: none; color: var(--muted); }
+
+/* --- section headings ---------------------------------------------------- */
+.sec-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  margin: clamp(32px, 3.6vw, 44px) 0 clamp(12px, 1.4vw, 16px);
+}
+.sec-line h2 { margin: 0; }
+.sec-line > a, .sec-line > span, .sec-line > button { font-size: 0.90625rem; }
+.sec-line > span { color: var(--muted); }
+.sec-line > a, .link-btn { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand); }
+.link-btn { padding: 0; border: 0; background: none; font: inherit; font-size: 0.90625rem; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+
+.lead { margin: 0 0 22px; color: var(--on-block); }
+.page-h1 { margin: 0 0 10px; }
+
+/* --- layout -------------------------------------------------------------- */
+.g { display: grid; gap: 14px; }
+.g > * { min-width: 0; }
+.g--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g--side { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+@media (max-width: 960px) {
+  .g--side { grid-template-columns: minmax(0, 1fr); }
+  .g--3, .g--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .g { gap: 10px; }
+  .g--2.g--stack, .g--3 { grid-template-columns: minmax(0, 1fr); }
+  .g--3.g--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blk { padding: 17px; border-radius: 22px; }
+  .row-card { gap: 10px; padding: 12px; }
+  .row-card .ico { width: 42px; height: 42px; border-radius: 14px; }
+  .row-card small { font-size: var(--text-xs); }
+}
+
+/* --- motion -------------------------------------------------------------- */
+/* Played once on arrival, then still. --i staggers neighbours. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise var(--t-in) var(--ease-card) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .grow-y { transform-origin: bottom; animation: grow-y 0.55s var(--ease-card) both; animation-delay: calc(0.2s + var(--i, 0) * 70ms); }
+  .grow-x { transform-origin: left; animation: grow-x 0.55s var(--ease-card) 0.2s both; }
+  .pop { animation: pop 0.5s var(--ease-pop) 0.3s both; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes grow-y { from { transform: scaleY(0.04); } }
+@keyframes grow-x { from { transform: scaleX(0.02); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.86) rotate(-6deg); } }

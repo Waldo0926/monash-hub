@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { words } from './words'
 
 // Routing must reach Playwright rather than the production PWA worker.
 // PWA behavior remains covered separately in pwa.spec.ts.
@@ -22,16 +23,16 @@ async function comparisonPage(page: import('@playwright/test').Page, wrongYear =
 test('completed results keep their original year labels when selection changes', async ({ page }) => {
   await comparisonPage(page)
   await expect(page.locator('.comparison-context')).toHaveText('TST1001 · 2025 → 2026')
-  await expect(page.locator('.compare-warning')).toContainText(/资料不足|Insufficient source data/)
+  await expect(page.locator('.compare-warning')).toContainText(words('资料不足', 'Insufficient source data'))
   await page.locator('.compare-form select').nth(0).selectOption('2024')
   await expect(page.locator('.comparison-context')).toHaveText('TST1001 · 2025 → 2026')
-  await expect(page.locator('.compare-warning').first()).toContainText(/选择已改变|Selection changed/)
+  await expect(page.locator('.compare-warning').first()).toContainText(words('选择已改变', 'Selection changed'))
   await expect(page.locator('.compare-sources a').first()).toHaveAttribute('href', /2025\/units\/TST1001$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
 
 test('an API response for another year is rejected rather than mislabeled', async ({ page }) => {
   await comparisonPage(page, true)
-  await expect(page.getByRole('alert')).toContainText(/暂时无法读取|Could not read/)
+  await expect(page.getByRole('alert')).toContainText(words('暂时无法读取', 'Could not read'))
   await expect(page.locator('.comparison-context')).toHaveCount(0)
 })

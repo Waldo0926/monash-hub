@@ -69,9 +69,8 @@ useSeoMeta({
   twitterImageAlt: defaultImageAlt
 })
 
-// Load at most two Google Font families (display serif + UI sans) outside China
-// read-only mode; CJK glyphs use crisp local system fonts and digits rely on
-// tabular-nums instead of downloading a third monospace family.
+// One Google Font family outside China read-only mode. Chinese uses the system
+// font, and figures rely on tabular-nums instead of a monospace family.
 useHead({
   link: cnReadonly.value
     ? [{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }]
@@ -81,7 +80,7 @@ useHead({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'
         }
       ],
   script: cloudflareAnalyticsScripts(config.public.cfAnalyticsToken, cnReadonly.value)

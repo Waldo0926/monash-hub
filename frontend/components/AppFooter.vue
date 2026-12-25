@@ -1,150 +1,81 @@
 <script setup lang="ts">
 import { MONASH_SYSTEMS } from '~/data/systems'
 
-const EVERY_CAMPUS_SYSTEMS = MONASH_SYSTEMS.filter(s => s.appliesTo !== 'malaysia')
-const MALAYSIA_SYSTEMS = MONASH_SYSTEMS.filter(s => s.appliesTo === 'malaysia')
-const sectionLinks = useSectionNavigation()
-const { cnReadonly, siteOperator, icpNumber } = useSiteMode()
+const { pick } = useSiteTools()
+const { siteOperator, icpNumber } = useSiteMode()
 const { locale } = useLocale()
 const { $t } = useNuxtApp()
-const showDisclaimer = true
+const zh = computed(() => locale.value === 'zh')
 
-// The account name is a link to /mamo, so the sentence is split around it.
-// The name stays in Chinese in every language because that is what people
-// search for in WeChat.
-const wechatParts = computed(() => $t('footer.wechat').split('{name}'))
+const everyday = computed(() => pick('units', 'plan', 'marks', 'dates'))
+const more = computed(() => [
+  ...pick('mamo'),
+  { to: '/mamo#follow', label: $t('mamo.accountTitle') },
+  ...pick('exchange', 'about'),
+  { to: '/privacy', label: $t('footer.privacy') }
+])
+const official = computed(() => [
+  { to: 'https://handbook.monash.edu', label: $t('footer.handbookLink') },
+  { to: 'https://www.monash.edu.my/student-services', label: $t('footer.monashMalaysia') },
+  { to: 'https://www.monash.edu/students', label: $t('footer.monashStudents') }
+])
 
 const standalone = ref(true)
 onMounted(() => { standalone.value = isStandalone() })
-
-const featuresHeading = computed(() => {
-  if (locale.value === 'zh') return '功能导航'
-  if (locale.value === 'en') return 'Features'
-  return $t('footer.explore')
-})
 </script>
 
 <template>
-  <footer class="footer" :class="{ 'footer--readonly': cnReadonly }">
+  <footer class="footer">
     <div class="container">
-      <div class="top">
+      <div class="cols">
         <div class="about">
           <NuxtLink to="/" class="brand">
-            <AppLogo :size="28" tone="onLight" />
-            <strong>Monash Hub</strong>
+            <AppLogo :size="30" tone="onLight" />
+            Monash Hub
           </NuxtLink>
-          <p class="tagline small">{{ $t('footer.about') }}</p>
-          <p v-if="showDisclaimer" class="disclaimer small">{{ $t('footer.disclaimer') }}</p>
-          <p v-if="siteOperator" class="operator small">
-            <template v-if="locale === 'zh'">
-              运营主体：<NuxtLink to="/about">{{ siteOperator }}</NuxtLink>
-              · 业务咨询：<a href="mailto:XCTadmissions@outlook.com" class="mono">XCTadmissions@outlook.com</a>
-            </template>
-            <template v-else>
-              Operator: <NuxtLink to="/about">{{ siteOperator }}</NuxtLink>
-              · Enquiries: <a href="mailto:XCTadmissions@outlook.com" class="mono">XCTadmissions@outlook.com</a>
-            </template>
+          <p>{{ $t('footer.disclaimer') }}</p>
+          <p v-if="siteOperator">
+            {{ zh ? '运营主体：' : 'Operator: ' }}<NuxtLink to="/about">{{ siteOperator }}</NuxtLink><br>
+            {{ zh ? '业务咨询：' : 'Enquiries: ' }}<a href="mailto:XCTadmissions@outlook.com">XCTadmissions@outlook.com</a>
           </p>
           <!-- Always here, for anyone who closed the hint at the top of the page.
                Not shown inside the installed app, where it has nothing to do. -->
           <ClientOnly>
             <details v-if="!standalone" class="install">
-              <summary class="small">{{ $t('pwa.footerTitle') }}</summary>
+              <summary>{{ $t('pwa.footerTitle') }}</summary>
               <InstallSteps />
             </details>
           </ClientOnly>
         </div>
 
-        <div class="cols">
-          <nav class="col" :aria-label="featuresHeading">
-            <h2 class="heading">{{ featuresHeading }}</h2>
-            <div class="col-links--two">
-              <NuxtLink v-for="link in sectionLinks" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
-            </div>
-          </nav>
-
-          <nav class="col" :aria-label="$t('footer.official')">
-            <h2 class="heading">{{ $t('footer.official') }}</h2>
-            <a href="https://handbook.monash.edu" rel="noopener external" target="_blank">
-              {{ $t('footer.handbookLink') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
-            </a>
-            <a href="https://www.monash.edu.my/student-services" rel="noopener external" target="_blank">
-              {{ $t('footer.monashMalaysia') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
-            </a>
-            <a href="https://www.monash.edu/students" rel="noopener external" target="_blank">
-              {{ $t('footer.monashStudents') }}&#8288;<span class="ext" aria-hidden="true">↗</span>
-            </a>
-          </nav>
-
-          <!-- Malaysia campus systems first so Malaysian campus students find
-               SORS, Attendance and MoVA immediately, followed by all-campus systems. -->
-          <nav class="col" :aria-label="$t('footer.systemsMalaysia')">
-            <h2 class="heading">{{ $t('footer.systemsMalaysia') }}</h2>
-            <a
-              v-for="system in MALAYSIA_SYSTEMS"
-              :key="system.url"
-              :href="system.url"
-              rel="noopener external"
-              target="_blank"
-            >{{ system.name }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
-          </nav>
-
-          <nav class="col" :aria-label="$t('footer.systems')">
-            <h2 class="heading">{{ $t('footer.systems') }}</h2>
-            <a
-              v-for="system in EVERY_CAMPUS_SYSTEMS"
-              :key="system.url"
-              :href="system.url"
-              rel="noopener external"
-              target="_blank"
-            >{{ system.name }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
-          </nav>
-        </div>
+        <nav class="col" aria-labelledby="footer-everyday">
+          <h2 id="footer-everyday">{{ $t('footer.everyday') }}</h2>
+          <NuxtLink v-for="link in everyday" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
+        </nav>
+        <nav class="col" aria-labelledby="footer-more">
+          <h2 id="footer-more">{{ $t('footer.more') }}</h2>
+          <NuxtLink v-for="link in more" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
+        </nav>
+        <nav class="col" aria-labelledby="footer-official">
+          <h2 id="footer-official">{{ $t('footer.official') }}</h2>
+          <a v-for="link in official" :key="link.to" :href="link.to" rel="noopener external" target="_blank">{{ link.label }}</a>
+        </nav>
       </div>
 
-      <!-- Points at the 马莫百科 page rather than only naming the account, so
-           someone can see what it posts and scan the QR codes there. A filled
-           button, because as plain bold text nobody saw it could be clicked. -->
-      <div class="wechat">
-        <p class="wechat-text small">
-          {{ wechatParts[0] }}<NuxtLink to="/mamo" class="wechat-name">马莫百科</NuxtLink>{{ wechatParts[1] }}
-        </p>
-        <NuxtLink to="/mamo#follow" class="btn btn--small wechat-cta">
-          <svg class="qr-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path
-              d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span>{{ $t('footer.wechatCta') }}</span>
-        </NuxtLink>
-      </div>
+      <!-- On every page, so nobody has to go back to the home page to find Moodle. -->
+      <nav class="systems" :aria-label="$t('home.systems')">
+        <b>{{ $t('home.systems') }}</b>
+        <a v-for="system in MONASH_SYSTEMS" :key="system.url" :href="system.url" rel="noopener external" target="_blank">{{ system.name }}</a>
+      </nav>
 
-      <div class="bottom tiny">
-        <p class="copyright">
-          <span>{{ $t('footer.copyright') }}</span>
-          <a
-            v-if="icpNumber"
-            href="https://beian.miit.gov.cn/"
-            rel="noopener external"
-            target="_blank"
-            class="icp"
-          >{{ icpNumber }}</a>
-        </p>
-        <p class="credits">
-          <span>{{ $t('footer.conceptBy') }} <a href="https://github.com/Laceyxinx" rel="noopener external" target="_blank">@Laceyxinx</a></span>
-          <span>{{ $t('footer.builtMaintainedBy') }} <a href="https://github.com/Waldo0926" rel="noopener external" target="_blank">@Waldo0926</a></span>
-          <a
-            :href="locale === 'zh' ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/'"
-            rel="noopener external"
-            target="_blank"
-          >{{ locale === 'zh' ? 'Monash免费开源工具' : 'Monash Open-Source Tools' }}&#8288;<span class="ext" aria-hidden="true">↗</span></a>
-          <NuxtLink to="/about">{{ $t('nav.about') }}</NuxtLink>
-          <NuxtLink to="/privacy">{{ $t('footer.privacy') }}</NuxtLink>
-        </p>
+      <div class="bottom">
+        <span>{{ $t('footer.copyright') }}</span>
+        <a v-if="icpNumber" href="https://beian.miit.gov.cn/" rel="noopener external" target="_blank">{{ icpNumber }}</a>
+        <span>{{ $t('footer.conceptBy') }} <a href="https://github.com/Laceyxinx" rel="noopener external" target="_blank">@Laceyxinx</a></span>
+        <span>{{ $t('footer.builtMaintainedBy') }} <a href="https://github.com/Waldo0926" rel="noopener external" target="_blank">@Waldo0926</a></span>
+        <a :href="zh ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/'" rel="noopener external" target="_blank">
+          {{ zh ? 'Monash免费开源工具' : 'Monash open-source tools' }}
+        </a>
       </div>
     </div>
   </footer>
@@ -152,117 +83,44 @@ const featuresHeading = computed(() => {
 
 <style scoped>
 .footer {
-  margin-top: var(--s5);
-  padding: var(--s7) 0 var(--s5);
+  padding: 34px 0 calc(28px + var(--tabbar-h));
   background: var(--footer-bg);
-  border-top: 1px solid var(--footer-border);
-  color: var(--footer-text);
+  color: var(--on-block);
+  font-size: var(--text-sm);
 }
-.footer--readonly {
-  margin-top: var(--s4);
-}
-
-.top {
-  display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.4fr);
-  gap: var(--s6) var(--s7);
-  align-items: start;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-size: 1.05rem;
-}
-.footer .brand { color: var(--footer-heading); }
-.footer .brand:hover { text-decoration: none; }
-.tagline { margin: var(--s2) 0 var(--s3); color: var(--footer-heading); }
-.disclaimer { margin: 0; max-width: 32em; line-height: 1.6; }
-.operator { margin: var(--s2) 0 0; max-width: 34em; line-height: 1.6; }
-.install { margin-top: var(--s3); color: var(--footer-heading); }
-.install summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.install :deep(.install-steps) { margin-top: var(--s2); }
-
-.cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.25fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
-  gap: var(--s5);
-}
-.col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
-.col-links--two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  gap: 10px var(--s5);
-}
-.heading {
-  margin: 0 0 var(--s1);
-  font-family: var(--font);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-.col a { font-size: var(--text-sm); line-height: 1.45; }
-.ext { display: inline-block; margin-left: 0.25em; color: var(--muted-2); font-size: 0.85em; white-space: nowrap; }
-
-.wechat {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3) var(--s4);
-  margin-top: var(--s6);
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--footer-border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.wechat-text { margin: 0; color: var(--footer-heading); }
-.footer .wechat-name { color: var(--brand); font-weight: 600; }
-.footer .wechat-cta { background: var(--brand); color: var(--on-brand); font-weight: 600; }
-.footer .wechat-cta:hover { background: var(--brand-700); color: var(--on-brand); }
-.qr-icon { flex: none; }
-
+.cols { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-size: 1.0625rem; font-weight: 700; }
+.brand:hover { text-decoration: none; }
+.about p { max-width: 27em; margin: var(--s3) 0 0; line-height: 1.7; }
+.about p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.install { margin-top: var(--s2); }
+.install summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 600; cursor: pointer; }
+.col { display: flex; flex-direction: column; align-items: flex-start; }
+.col h2 { margin: 0 0 var(--s1); font-size: var(--text-sm); letter-spacing: 0; }
+.col a { display: flex; align-items: center; min-height: 34px; color: var(--on-block); }
+.col a:hover, .bottom a:hover { color: var(--brand); }
+.systems { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); margin-top: var(--s4); }
+.systems b { color: var(--text); }
+.systems a { display: inline-flex; align-items: center; min-height: 34px; color: var(--on-block); }
+.systems a:hover { color: var(--brand); }
 .bottom {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2) var(--s4);
-  margin-top: var(--s5);
+  gap: var(--s1) var(--s5);
+  margin-top: var(--s4);
   padding-top: var(--s4);
-  border-top: 1px solid var(--footer-border);
+  border-top: 1px solid var(--border-strong);
+  color: var(--muted);
 }
-.bottom p { margin: 0; }
-.copyright { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
-.icp { color: var(--muted); }
-.credits { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
-.credits a { font-weight: 600; }
+.bottom a { color: inherit; }
 
-@media (max-width: 1000px) {
-  .top { grid-template-columns: 1fr; }
-  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s5); }
+@media (max-width: 760px) {
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about { grid-column: 1 / -1; }
+  .systems b { width: 100%; }
 }
-@media (max-width: 480px) {
-  .col-links--two { grid-template-columns: 1fr; }
+@media (pointer: coarse) {
+  .col a, .systems a { min-height: 44px; }
+  .bottom { row-gap: var(--s2); }
 }
-@media (max-width: 640px) {
-  .footer { padding-top: var(--s6); }
-  .wechat { align-items: flex-start; }
-  .wechat .btn { width: 100%; }
-  .bottom { flex-direction: column; align-items: flex-start; }
-}
-@media (max-width: 1180px) {
-  .footer { padding-bottom: calc(var(--s5) + 72px); }
-}
-.footer :deep(a) { color: var(--footer-link); }
-.footer :deep(a:hover) { color: var(--footer-link-hover); }
-.footer :deep(.muted),
-.disclaimer { color: var(--footer-text); }
 </style>

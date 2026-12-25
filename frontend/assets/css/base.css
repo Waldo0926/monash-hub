@@ -8,14 +8,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* The phone bar is fixed over the bottom of the page. Scrolling a focused or
    targeted element into view must stop above it, or a short screen lands the
    element behind the bar. */
-@media (max-width: 1180px) {
-  html { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-}
+html { scroll-padding-bottom: var(--tabbar-h); }
 
 body {
   margin: 0;
@@ -32,7 +31,7 @@ h1, h2, h3, h4 {
   margin: 0 0 var(--s3);
   line-height: 1.25;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 h1, h2 {
@@ -40,7 +39,7 @@ h1, h2 {
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem); letter-spacing: -0.025em; }
+h1 { font-size: var(--text-title); line-height: 1.15; }
 h2 { font-size: var(--text-heading); }
 h3 { font-size: var(--text-body); }
 
@@ -64,14 +63,13 @@ img { max-width: 100%; height: auto; }
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 var(--s4);
+  padding: 0 clamp(16px, 2.4vw, 28px);
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-block);
 }
 
 .stack > * + * { margin-top: var(--s4); }
@@ -94,35 +92,39 @@ img { max-width: 100%; height: auto; }
   min-height: 44px;
   padding: 0 var(--s5);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: var(--text-inverse);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
+  touch-action: manipulation;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform var(--t-press) var(--ease-card);
 }
-.btn:hover { background: var(--ink-700); text-decoration: none; }
+.btn:hover { background: var(--btn-bg-hover); text-decoration: none; }
+.btn:active { transform: scale(0.975); }
+.btn--ink { background: var(--ink); color: var(--text-inverse); }
+.btn--ink:hover { background: var(--ink-700); }
 .btn--ghost {
-  background: var(--surface);
-  border-color: var(--border-strong);
+  background: var(--surface-2);
   color: var(--text);
 }
-.btn--ghost:hover { background: var(--surface-2); }
-.btn--small { min-height: 36px; padding: 0 var(--s4); font-size: var(--text-sm); }
+.btn--ghost:hover { background: var(--surface-3); }
+.btn--small { min-height: 40px; padding: 0 var(--s4); font-size: var(--text-sm); }
 
 .field {
   width: 100%;
   min-height: 44px;
   padding: var(--s2) var(--s3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--surface-2);
   color: var(--text);
   font: inherit;
 }
+.field:focus { border-color: var(--blue); background: var(--surface); outline: none; }
 .field::placeholder { color: var(--muted); }
 
 .visually-hidden {
@@ -166,21 +168,20 @@ tbody tr:last-child td { border-bottom: 0; }
 .segmented-bar {
   display: inline-flex;
   align-items: center;
-  padding: 3px;
-  border: 1px solid var(--border-strong);
+  padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 .segmented-bar button {
-  min-height: 32px;
-  padding: 0 var(--s3);
+  min-height: 38px;
+  padding: 0 var(--s4);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--muted);
+  color: var(--on-block);
   font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
@@ -188,8 +189,23 @@ tbody tr:last-child td { border-bottom: 0; }
 .segmented-bar button:hover { color: var(--text); }
 .segmented-bar button[aria-pressed='true'],
 .segmented-bar button.active {
-  background: var(--ink);
-  color: var(--text-inverse);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(12, 27, 42, 0.12);
+}
+
+/* iOS zooms the page when a field under 16px gets focus. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { font-size: 1rem !important; }
+}
+
+/* Word breaks put in by plugins/zh-wrap.client.ts. Until it has run the page
+   wraps the ordinary way, so nothing overflows without JavaScript. */
+:root[data-zw]:lang(zh),
+:root[data-zw] :lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
 @media (prefers-reduced-motion: reduce) {

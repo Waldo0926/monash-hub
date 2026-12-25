@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The "Ask" button in the corner of every page, and the chat panel it opens.
+ * The chat panel behind the 提问 button in the header.
  *
  * It is the same router as the search page (POST /v1/ask), drawn as a
  * conversation so a student can ask from wherever they are without losing the
@@ -46,14 +46,9 @@ const { year } = useHandbookYear()
 const open = ref(false)
 const draft = ref('')
 const turns = ref<Turn[]>([])
-const fab = ref<HTMLButtonElement | null>(null)
 const input = ref<HTMLTextAreaElement | null>(null)
 const log = ref<HTMLElement | null>(null)
 let nextId = 1
-
-// The search page already is this, full width, so a second copy in the
-// corner would only cover its results.
-const hidden = computed(() => route.path === '/search')
 
 // Asked on a unit page, "is there an exam?" is about that unit.
 const unitCode = computed(() => {
@@ -228,10 +223,13 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-const isPhone = () => import.meta.client && window.matchMedia('(max-width: 640px)').matches
+const isPhone = () => import.meta.client && window.matchMedia('(max-width: 700px)').matches
 let previousBodyOverflow = ''
+// Whatever was focused when the panel opened gets the focus back.
+let opener: HTMLElement | null = null
 
 async function show() {
+  if (!open.value) opener = document.activeElement as HTMLElement | null
   open.value = true
   await nextTick()
   input.value?.focus()
@@ -241,7 +239,7 @@ async function show() {
 function hide(restoreFocus = true) {
   if (!open.value) return
   open.value = false
-  if (restoreFocus) nextTick(() => fab.value?.focus())
+  if (restoreFocus) nextTick(() => opener?.focus())
 }
 
 watch(open, (value) => {
@@ -261,7 +259,7 @@ watch(() => route.fullPath, () => {
   if (isPhone()) hide(false)
 })
 
-const openFromPage = () => { if (!hidden.value) show() }
+const openFromPage = () => { show() }
 onMounted(() => {
   restore()
   window.addEventListener(OPEN_ASSISTANT, openFromPage)
@@ -273,23 +271,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="!hidden" class="assistant site-assistant">
-    <button
-      v-show="!open"
-      ref="fab"
-      type="button"
-      class="fab"
-      :aria-label="$t('assistant.open')"
-      aria-controls="site-assistant"
-      :aria-expanded="open"
-      @click="show"
-    >
-      <PlanIcon name="chat" :size="20" />
-      <span class="fab-label">{{ $t('assistant.fab') }}</span>
-    </button>
-
+  <div v-if="open" class="assistant">
     <section
-      v-if="open"
       id="site-assistant"
       class="panel"
       role="dialog"
@@ -483,37 +466,13 @@ onBeforeUnmount(() => {
 /* Above the page and the phone tab bar (z-index 30), below dialogs (50). */
 .assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 42; }
 
-.fab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 50px;
-  padding: 0 var(--s5) 0 var(--s4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--text-inverse);
-  font: 600 0.95rem var(--font);
-  box-shadow: var(--shadow-lg);
-  cursor: pointer;
-  transition: background-color 0.15s var(--ease-out), transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
-}
-.fab:hover {
-  background: var(--ink-700);
-  transform: translateY(-1px);
-}
-.fab:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-
 .panel {
   display: flex;
   flex-direction: column;
   width: min(420px, calc(100vw - 2 * var(--s5)));
   height: min(640px, calc(100dvh - var(--header-h) - 2 * var(--s5)));
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-block);
   background: var(--bg);
   box-shadow: 0 24px 60px -20px rgba(12, 27, 42, 0.45);
   overflow: hidden;
@@ -677,37 +636,15 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-/* The tab bar is at the bottom below 1180px: 56px plus the safe area. */
-@media (max-width: 1180px) {
-  .assistant { right: var(--s4); bottom: calc(56px + var(--s3) + env(safe-area-inset-bottom)); }
-  .fab { min-height: 46px; }
-  .panel { height: min(640px, calc(100dvh - var(--header-h) - 56px - 2 * var(--s5))); }
-}
-
 /* A phone gets the whole screen, or the answer has no room. */
-@media (max-width: 640px) {
-  .fab {
-    min-height: 44px;
-    padding: 0 var(--s4) 0 var(--s3);
-    font-size: 0.9rem;
-  }
-  .assistant:has(.panel) { inset: 0; }
+@media (max-width: 700px) {
+  .assistant { inset: 0; }
   .panel {
     width: 100%;
     height: 100dvh;
     border: 0;
     border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-</style>
-
-<style>
-/* The calculator's summary bar (pages/marks.vue) rides on the tab bar below
-   1100px while it is showing, so the floating button moves up out of its way. */
-@media (max-width: 1100px) {
-  body:has(.dock) .site-assistant:not(:has(.panel)) {
-    bottom: calc(56px + 76px + env(safe-area-inset-bottom));
   }
 }
 </style>

@@ -22,7 +22,7 @@ const { cnReadonly } = useSiteMode()
 
 <style scoped>
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
-.main { flex: 1; padding: var(--s6) 0 var(--s7); }
+.main { flex: 1; padding: clamp(22px, 2.6vw, 36px) 0 clamp(44px, 5vw, 64px); }
 .skip {
   position: absolute;
   left: -9999px;

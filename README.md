@@ -102,7 +102,7 @@ It is a Handbook filter and the page says so. "Not listed" is what the Handbook 
 - **Course map**: put units into semesters and have each one checked for you: whether your campus offers it, whether that teaching period offers it, and whether what it requires is sitting earlier in the plan
 - **Unit tree**: follow a unit back to what it needs, or forward to what it unlocks; units your campus does not teach are marked rather than hidden
 
-The three of them sit under **Planning** in the header.
+The planner and the degree list are in the header, and all three are under **All tools** beside them (**Tools** in the bar at the bottom on a phone).
 
 A plan is stored only in your own browser and is never saved to an account. Each check sends the plan to the API so it can be compared with the Handbook, and nothing is kept once the answer comes back. To open a plan on another device, use **Copy plan code** in the course map's More menu: it copies a link with the plan written after the `#`, which the browser never sends to the server. Open the link on the other device, or paste it into **Paste plan code** there. Export still works if you would rather keep a file.
 
