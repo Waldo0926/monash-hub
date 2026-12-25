@@ -771,6 +771,7 @@ const en: Messages = {
   'guides.lead':
     'The Monash pages students use most, saved as searchable text with the source link and the date we last checked. The official wording is kept as is.',
   'guides.searchPlaceholder': 'special consideration, WAM, visa…',
+  'guides.pages': 'pages',
   'guides.all': 'All',
   'guides.more': 'Show more ({shown} of {total})',
   'guides.empty': 'No guide matched that',
@@ -1040,6 +1041,13 @@ const en: Messages = {
   'notifications.unread': '{count} unread',
 
   // --- accounts -----------------------------------------------------------
+  'auth.why.title': 'With an account you can',
+  'auth.why.post': 'Post and answer in the community',
+  'auth.why.rate': 'Keep your unit ratings',
+  'auth.why.notify': 'Hear when someone answers you',
+  'auth.why.without': 'The course map and marks work without one and stay in your browser',
+  'auth.showPassword': 'Show',
+  'auth.hidePassword': 'Hide',
   'auth.signInTitle': 'Sign in',
   'auth.signUpTitle': 'Create an account',
   'auth.metaSignIn': 'Sign in',
@@ -2026,6 +2034,7 @@ const zh: Messages = {
   'guides.lead':
     '收录了常用的Monash官方页面，正文可以搜索，附来源链接和最后核对时间。内容保留官方原文，不做改写',
   'guides.searchPlaceholder': 'special consideration、WAM、签证…',
+  'guides.pages': '篇',
   'guides.all': '全部',
   'guides.more': '显示更多（已显示 {shown} / 共 {total}）',
   'guides.empty': '没有匹配的指南',
@@ -2288,6 +2297,13 @@ const zh: Messages = {
   'notifications.viewAll': '全部通知 →',
   'notifications.unread': '{count} 条未读',
 
+  'auth.why.title': '登录以后可以',
+  'auth.why.post': '在社区发帖和回答',
+  'auth.why.rate': '保留你给课程的评分',
+  'auth.why.notify': '有人回答时收到通知',
+  'auth.why.without': '选课规划和成绩不登录也能用，只存在你的浏览器里',
+  'auth.showPassword': '显示',
+  'auth.hidePassword': '隐藏',
   'auth.signInTitle': '登录',
   'auth.signUpTitle': '注册账号',
   'auth.metaSignIn': '登录',

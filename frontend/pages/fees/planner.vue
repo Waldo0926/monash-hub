@@ -140,6 +140,7 @@ useSeoMeta({
       </div>
       <footer class="fee-source">
         <p v-if="source?.url">{{ zh ? '学费来源' : 'Published source' }}：<a :href="source.url" target="_blank" rel="noopener external">{{ source.title || 'Monash Malaysia' }} ↗</a> <template v-if="source.last_checked"><LastChecked :value="source.last_checked" /></template></p>
+        <p>{{ zh ? '学费年份' : 'Fee table year' }}{{ zh ? '：' : ': ' }}<b>{{ data?.year ?? (zh ? '未核实' : 'Unverified') }}</b>{{ zh ? '。有学费不代表这个学位正在招生，也不代表你已拿到奖学金' : '. A fee row does not confirm an open intake or a scholarship award.' }}</p>
         <p class="muted">{{ zh ? '这是个人计算器，不是Monash收费通知或奖学金资格评估。奖学金可能只覆盖部分学期或收费项目，汇率、额外费用和生活费也可能变化' : 'This is a scenario calculator, not an invoice or a scholarship eligibility assessment. Award terms, periods, extra charges and actual living costs may differ.' }}</p>
       </footer>
     </template>

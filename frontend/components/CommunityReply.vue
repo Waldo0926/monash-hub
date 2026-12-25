@@ -126,48 +126,28 @@ const who = computed(() =>
 </template>
 
 <style scoped>
-.reply { padding: var(--s3) 0; border-top: 1px solid var(--border); }
-.reply:first-child { border-top: 0; }
-.reply--accepted { background: var(--success-bg); border-radius: var(--radius-sm); padding: var(--s3); }
-
-.byline { display: flex; gap: var(--s2); align-items: baseline; margin: 0 0 var(--s1); }
-.anon { font-style: italic; }
-.tag {
-  background: var(--success-bg); color: var(--success);
-  border-radius: var(--radius-pill); padding: 1px var(--s2); font-size: 0.7rem;
-}
-.body { margin: 0 0 var(--s2); }
-.deleted { font-style: italic; margin: 0 0 var(--s2); }
-
-.actions { display: flex; gap: var(--s3); align-items: center; }
-.like {
-  border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
-  border-radius: var(--radius-pill); padding: 2px var(--s3); font: inherit;
-  font-size: 0.78rem; cursor: pointer; line-height: 1.6;
-}
-.like--on { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
-.like:hover { border-color: var(--danger); }
-.link {
-  border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.78rem;
-  cursor: pointer; padding: 0;
-}
-.link:hover { color: var(--blue); text-decoration: underline; }
-
+.reply { padding: 4px 0; }
+.reply .reply { padding-top: 14px; }
+.reply--accepted { margin: -8px; padding: 14px; border-radius: var(--radius); background: var(--success-bg); }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 6px; }
+.anon, .deleted { font-style: italic; }
+.tag { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--pill-ok-bg); color: var(--pill-ok); font-weight: 600; }
+.body { margin: 0 0 6px; line-height: 1.7; overflow-wrap: anywhere; }
+.deleted { margin: 0 0 var(--s2); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.like { min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.like--on { background: var(--danger-bg); color: var(--danger); }
+.link { min-height: 40px; padding: 0; border: 0; background: none; color: var(--on-block); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.link:hover { color: var(--brand); text-decoration: underline; }
 .composer { display: grid; gap: var(--s2); margin-top: var(--s2); }
-.field {
-  width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; resize: vertical;
-  background: var(--surface); color: var(--text);
-}
-.anon-check { display: flex; gap: var(--s2); align-items: center; font-size: 0.8rem; color: var(--muted); }
-.composer-actions { display: flex; gap: var(--s3); align-items: center; }
+.composer .field { resize: vertical; }
+.anon-check { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--text-sm); }
+.anon-check input { width: 20px; height: 20px; accent-color: var(--blue); }
+.composer-actions { display: flex; align-items: center; gap: var(--s3); }
 
 /* Indent twice, then stop: past that it is two people talking, and the column
    is worth more than the depth. */
-.children { margin-left: var(--s5); border-left: 2px solid var(--border); padding-left: var(--s3); }
-.children.flat { margin-left: 0; border-left: 0; padding-left: 0; }
-
-@media (max-width: 600px) {
-  .children { margin-left: var(--s3); padding-left: var(--s2); }
-}
+.children { margin: 10px 0 0 var(--s4); padding-left: var(--s4); border-left: 2px solid var(--border); }
+.children.flat { margin-left: 0; padding-left: 0; border-left: 0; }
+@media (max-width: 600px) { .children { margin-left: 4px; padding-left: var(--s3); } }
 </style>

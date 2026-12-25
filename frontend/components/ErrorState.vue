@@ -16,16 +16,17 @@ const message = computed(() => {
 </script>
 
 <template>
-  <div class="error card" role="alert">
+  <div class="error blk" role="alert">
     <h3>{{ $t('state.loadError') }}</h3>
     <p class="small">{{ message }}</p>
-    <button v-if="onRetry" class="btn btn--ghost btn--small" @click="onRetry()">
+    <button v-if="onRetry" class="btn btn--ink btn--small" @click="onRetry()">
       {{ $t('state.retry') }}
     </button>
   </div>
 </template>
 
 <style scoped>
-.error { padding: var(--s5); border-color: var(--danger); background: var(--danger-bg); }
+.error { background: var(--danger-bg); }
+.error p { margin: 6px 0 14px; }
 .error h3 { color: var(--danger); }
 </style>

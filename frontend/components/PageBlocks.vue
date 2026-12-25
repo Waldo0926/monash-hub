@@ -286,7 +286,7 @@ watch(blocks, () => nextTick(measure))
 .table-links { margin-top: var(--s3); }
 .block-table .scroll-x {
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   /* The property the comment above the markup has always promised. Without it
      a single cell of Chinese prose - 2,547px of it on the Malaysia student pass
      page - widened the table, the card and the page, and every paragraph on a

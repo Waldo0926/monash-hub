@@ -15,7 +15,7 @@ defineProps<{ title: string; hint?: string }>()
 
 <style scoped>
 .empty { padding: 40px 20px; text-align: center; }
-.mark { color: var(--muted); }
+.mark { margin: 0 auto; color: var(--muted); }
 .empty h3 { margin: 10px 0 var(--s2); font-size: var(--text-block); }
 .actions { display: flex; gap: var(--s3); justify-content: center; flex-wrap: wrap; }
 .actions :slotted(.btn--ghost) { background: var(--surface); }

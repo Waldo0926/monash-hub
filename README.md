@@ -137,11 +137,11 @@ A plan is stored only in your own browser and is never saved to an account. Each
 
 ### A page for parents
 
-`/parents` is written in Chinese for parents looking at the Malaysia campus: the campus in numbers and its SETARA rating, rankings, the degree certificate, entry scores by 高考, A-Level, IB, AP, SAT, ACT, MUFY and CIMP, the MUFY and diploma routes, scholarships, transferring to an Australian campus, exchange, tuition with the 6% service tax and a yuan estimate, the visa fee, living costs, campus life and what the university can tell parents. Each official fact links the English page it came from and says when it was checked.
+`/parents` is written in Chinese for parents looking at the Malaysia campus: the campus in numbers and its SETARA rating, rankings, the degree certificate, entry scores by 高考, A-Level, IB, AP, SAT, ACT, MUFY and CIMP, a slider that lists the degrees a 高考 score can reach, the MUFY and diploma routes, scholarships, transferring to an Australian campus, exchange, tuition with the 6% service tax and a yuan estimate, the visa fee, living costs, campus life and what the university can tell parents. Each official fact links the English page it came from and says when it was checked.
 
 ### Ask a question
 
-Every page except search has an Ask button in the corner. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, it shows the account's QR code so the question can be sent there and answered later.
+Every page except search has an Ask button in the header. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, it shows the account's QR code so the question can be sent there and answered later.
 
 ### Join the student community
 

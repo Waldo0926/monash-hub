@@ -178,6 +178,22 @@ const courseFee = (match: string, fallback: number | string) => {
   const n = live ?? fallback
   return typeof n === 'number' ? group(n) : n
 }
+// Degrees only: the last group is the one-year diploma, not a degree.
+const DEGREES = ENTRY_SCHOOLS.flatMap(g => g.courses).filter(c => c.years > 1)
+// The lowest yearly fee of any undergraduate degree, for the first block.
+const lowestFee = computed(() => Math.min(...DEGREES
+  .map(c => findFeeRow(c.match)?.international[0]?.value ?? c.fee)
+  .filter((n): n is number => typeof n === 'number')))
+
+// "What can my child apply for": gaokao share of the total against every
+// degree's minimum. Subject requirements are shown, not checked.
+const GAOKAO = DEGREES
+  .filter((c): c is typeof c & { gaokao: number } => c.gaokao != null)
+  .sort((a, b) => a.gaokao - b.gaokao)
+const lowestGaokao = GAOKAO[0]?.gaokao ?? 0
+const myGaokao = ref(70)
+const reachable = computed(() => GAOKAO.filter(c => c.gaokao <= myGaokao.value))
+
 const withTax = (n: number) => n * (1 + SST.rate)
 const taxPercent = Math.round(SST.rate * 100)
 
@@ -186,10 +202,10 @@ const exchangePosts = MAMO_POSTS.filter(p => p.topic === 'exchange' && p.url)
   .map(p => ({ ...p, title: p.title.replace(/^马莫百科[｜|]\s*/, '') }))
 
 const MORE = [
-  { to: '/courses', title: '专业与学位', text: '每个专业的课程结构、必修课和专业方向' },
-  { to: '/units', title: '课程', text: '每门课的内容、开课学期和考核方式，可以按课程代码或关键词搜索' },
-  { to: '/guides', title: '官方指南', text: '学校官网上选课、考试、签证等规定的中文整理' },
-  { to: '/mamo', title: '马莫百科', text: '在读学生写的入境报到、签证续签、海外交换等文章' }
+  { to: '/courses', icon: 'degree', tone: 'ico--butter', title: '专业与学位', text: '每个专业的课程结构、必修课和专业方向' },
+  { to: '/units', icon: 'book', tone: 'ico--butter', title: '课程', text: '每门课的内容、开课学期和考核方式，可以按课程代码或关键词搜索' },
+  { to: '/guides', icon: 'page', tone: 'ico--pink', title: '官方指南', text: '学校官网上选课、考试、签证等规定的中文整理' },
+  { to: '/mamo', icon: 'bookmark', tone: 'ico--pink', title: '马莫百科', text: '在读学生写的入境报到、签证续签、海外交换等文章' }
 ]
 
 const copied = ref(false)
@@ -225,16 +241,31 @@ useHead({
 </script>
 
 <template>
-  <div class="page" lang="zh-Hans">
+  <div class="page container parents" lang="zh-Hans">
     <header class="intro">
-      <h1>莫纳什大学马来西亚校区</h1>
+      <h1 class="page-h1">莫纳什大学马来西亚校区</h1>
       <p class="lead">
-        莫纳什大学（Monash University，国内也译作蒙纳士大学）是澳大利亚八校联盟成员，总部在墨尔本，马来西亚校区位于吉隆坡附近的双威城
-      </p>
-      <p class="lead">
-        以下内容整理自学校官网，每一项下面都附有英文原文链接
+        莫纳什大学（Monash University，国内也译作蒙纳士大学）是澳大利亚八校联盟成员，总部在墨尔本，马来西亚校区位于吉隆坡附近的双威城。以下内容整理自学校官网，每一项都附有英文原文链接
       </p>
     </header>
+
+    <div class="g g--3 top">
+      <a href="#cost" class="blk blk--peach rise">
+        <span class="blk-title">一年学费，{{ feeYear }} 年</span>
+        <span class="big"><small>RM</small><RollNumber :value="group(lowestFee)" class="fig" /><small>起</small></span>
+        <span class="blk-note">加{{ taxPercent }}% 服务税{{ cny(withTax(lowestFee)) }}</span>
+      </a>
+      <a href="#rankings" class="blk blk--sky rise" style="--i: 1">
+        <span class="blk-title">{{ RANKINGS[0]!.name }}，{{ RANKINGS[0]!.year }}</span>
+        <span class="big"><RollNumber :value="RANKINGS[0]!.place.replace(/\D/g, '')" class="fig" /><small>位</small></span>
+        <span class="blk-note">整所大学的排名，各校区共用</span>
+      </a>
+      <a href="#entry" class="blk blk--lime rise" style="--i: 2">
+        <span class="blk-title">高考成绩申请</span>
+        <span class="big"><RollNumber :value="lowestGaokao" class="fig" /><small>% 起</small></span>
+        <span class="blk-note">按总分的百分比，各专业要求不同</span>
+      </a>
+    </div>
 
     <nav class="toc" aria-label="本页目录">
       <a
@@ -246,8 +277,29 @@ useHead({
       >{{ item.label }}</a>
     </nav>
 
-    <section id="about" class="block">
-      <h2>学校概况</h2>
+    <section class="blk blk--plain blk--hero match" aria-labelledby="match-title">
+      <h2 id="match-title">孩子的分数能申请哪些专业</h2>
+      <div class="match-top">
+        <label>
+          <span>高考总分约 <b>{{ score(myGaokao) }}</b> 分（满分750，{{ myGaokao }}%）</span>
+          <input v-model.number="myGaokao" type="range" min="50" max="90" step="1">
+        </label>
+        <p class="match-count" aria-live="polite"><RollNumber :value="reachable.length" class="fig" /> <b>个专业达到总分要求</b></p>
+      </div>
+      <ul v-if="reachable.length" class="rows match-list" tabindex="0" aria-label="达到总分要求的专业">
+        <li v-for="c in reachable" :key="c.name">
+          <div class="row">
+            <span class="grow"><b>{{ c.name }}</b><small>{{ c.gaokaoSubjects }}</small></span>
+            <span class="match-year">{{ c.years }} 年，{{ c.intakes }}月入学</span>
+            <span class="pill">{{ c.gaokao }}% 起</span>
+          </div>
+        </li>
+      </ul>
+      <p v-else class="match-none">这个分数没有直接对应的本科专业，可以看看<a href="#foundation">预科和文凭课程</a></p>
+      <p class="note">这里只对照总分，还要满足单科和英语要求，最终以学校录取为准</p>
+    </section>
+
+    <FoldCard id="about" title="学校概况" note="1998 年建校" open class="part">
       <p>
         马来西亚校区建于1998年，是马来西亚第一个外国大学校区，也是莫纳什大学第三大的校区
       </p>
@@ -268,10 +320,9 @@ useHead({
         <a :href="SETARA_SOURCE.url" target="_blank" rel="noopener external">查看英文原文（SETARA评级）</a>
         <span>核对于 {{ ABOUT.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="rankings" class="block">
-      <h2>学校排名</h2>
+    <FoldCard id="rankings" title="学校排名" open class="part">
       <ul class="ranks">
         <li v-for="r in RANKINGS" :key="r.name">
           <span class="rank-name">{{ r.name }} {{ r.year }}</span>
@@ -291,10 +342,9 @@ useHead({
         <a :href="RANKINGS_SOURCE.url" target="_blank" rel="noopener external">查看英文原文</a>
         <span>核对于 {{ RANKINGS_SOURCE.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="degree" class="block">
-      <h2>毕业证书</h2>
+    <FoldCard id="degree" title="毕业证书" note="与澳洲校区相同" class="part">
       <p>
         不论在哪个校区完成学业，毕业证书都由莫纳什大学颁发，与澳大利亚校区的毕业生相同
       </p>
@@ -315,10 +365,9 @@ useHead({
         <a :href="DEGREE_FAQ_URL" target="_blank" rel="noopener external">查看英文原文（常见问题）</a>
         <span>核对于 {{ DEGREE_SOURCE.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="programs" class="block">
-      <h2>开设学院与主要专业</h2>
+    <FoldCard id="programs" title="开设学院与主要专业" note="7 个学院" class="part">
       <p>
         马来西亚校区共设七个学院，提供本科、荣誉学位和授课型硕士课程。可以先按孩子感兴趣的领域看学校开哪些专业，再对照下一节的具体录取分数线
       </p>
@@ -335,10 +384,9 @@ useHead({
         <NuxtLink to="/courses">查看全部专业与学位介绍（含硕士与课程结构） →</NuxtLink>
         <a href="#entry">对照孩子成绩看各专业录取线 ↓</a>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="entry" class="block">
-      <h2>录取要求</h2>
+    <FoldCard id="entry" title="录取要求" note="全部本科专业" open class="part">
       <p>
         学校接受多种高中学历直接申请本科，包括中国高考、A-Level、IB、AP、香港DSE和美国高中等，每个专业有各自的分数线和单科要求
       </p>
@@ -346,11 +394,11 @@ useHead({
         下表列出马来西亚校区全部本科专业，可以先对照孩子的成绩，看看能选哪些专业
       </p>
       <div class="entry-frame">
-        <div class="entry-jump">
+        <div class="entry-jump chips chips--slide">
           <span class="entry-jump-label">按学院筛选</span>
           <button
             type="button"
-            :class="{ on: selectedSchool === 'all' }"
+            class="chip-link" :aria-pressed="selectedSchool === 'all'"
             @click="selectedSchool = 'all'"
           >
             全部学院
@@ -359,19 +407,19 @@ useHead({
             v-for="g in ENTRY_SCHOOLS"
             :key="g.school"
             type="button"
-            :class="{ on: selectedSchool === g.school }"
+            class="chip-link" :aria-pressed="selectedSchool === g.school"
             @click="selectedSchool = g.school"
           >
             {{ g.school }}
           </button>
         </div>
-        <div class="entry-jump">
+        <div class="entry-jump chips chips--slide">
           <span class="entry-jump-label">按孩子的学历查看</span>
           <button
             v-for="col in [{ key: 'gaokao', label: '高考' }, ...ENTRY_COLUMNS]"
             :key="col.key"
             type="button"
-            :class="{ on: activeCol === col.key }"
+            class="chip-link" :aria-pressed="activeCol === col.key"
             @click="jumpToCol(col.key)"
           >
             {{ col.label }}
@@ -461,16 +509,18 @@ useHead({
         <span>核对于 {{ ENTRY_SOURCE.checked }}</span>
       </p>
 
-      <h3 id="english" class="sub-anchor">英语要求（雅思 / PTE / 托福）</h3>
+    </FoldCard>
+
+    <FoldCard id="english" title="英语要求" note="雅思、PTE、托福" class="part">
       <p>
         除了上面的学术成绩，所有申请人还需达到英语要求。学校同时认可雅思（学术类）、PTE Academic、托福iBT和剑桥C1/C2，并非只能考雅思
       </p>
-      <div class="entry-jump">
+      <div class="entry-jump chips chips--slide">
         <span class="entry-jump-label">选择考试类型</span>
-        <button type="button" :class="{ on: englishMode === 'both' }" @click="englishMode = 'both'">雅思与PTE对照</button>
-        <button type="button" :class="{ on: englishMode === 'ielts' }" @click="englishMode = 'ielts'">雅思 IELTS</button>
-        <button type="button" :class="{ on: englishMode === 'pte' }" @click="englishMode = 'pte'">PTE Academic</button>
-        <button type="button" :class="{ on: englishMode === 'toefl' }" @click="englishMode = 'toefl'">托福 iBT</button>
+        <button type="button" class="chip-link" :aria-pressed="englishMode === 'both'" @click="englishMode = 'both'">雅思与PTE对照</button>
+        <button type="button" class="chip-link" :aria-pressed="englishMode === 'ielts'" @click="englishMode = 'ielts'">雅思 IELTS</button>
+        <button type="button" class="chip-link" :aria-pressed="englishMode === 'pte'" @click="englishMode = 'pte'">PTE Academic</button>
+        <button type="button" class="chip-link" :aria-pressed="englishMode === 'toefl'" @click="englishMode = 'toefl'">托福 iBT</button>
       </div>
       <div class="table-wrap">
         <table v-if="englishMode === 'both'" class="table compare">
@@ -526,7 +576,7 @@ useHead({
           </tbody>
         </table>
       </div>
-      <p class="swipe-hint">
+      <p class="warn">
         重要提醒：学校不接受PTE Academic Online和托福家庭版（TOEFL iBT Special Home Edition），考PTE或托福请报名线下考点机考；雅思认可Academic、单科重考（One Skill Retake）与IELTS Online。
       </p>
       <ul class="note-list">
@@ -540,7 +590,9 @@ useHead({
         <span>核对于 {{ ENGLISH_TESTS.checked }}</span>
       </p>
 
-      <h3 id="timeline" class="sub-anchor">入学批次与准备节奏</h3>
+    </FoldCard>
+
+    <FoldCard id="timeline" title="入学时间与准备" note="2月、7月、10月" class="part">
       <p>
         马来西亚校区每年有2月、7月、10月三次主要入学，国内高三家庭不用局限于9月入学；但拿到无条件录取（Full Offer）后需办理马来西亚学生签证（EMGS/eVAL），建议至少提前2至3个月预留签证时间
       </p>
@@ -554,7 +606,9 @@ useHead({
         高三家庭实用建议：高考前可以先准备雅思或PTE成绩与高中成绩单；6月高考出分后递交申请，语言达标即可衔接当年10月或次年2月入学。
       </p>
 
-      <h3>没有高考成绩或分数不够时</h3>
+    </FoldCard>
+
+    <FoldCard id="foundation" title="没有高考成绩或分数不够时" class="part">
       <ul class="programs">
         <li>
           <h4>Monash大学预科（MUFY）</h4>
@@ -579,10 +633,9 @@ useHead({
       </ul>
       <p>也有学生在其他院校读加拿大国际大学预科（CIMP），取得安大略省高中文凭（OSSD）后申请，各专业要求的成绩同样见上表</p>
       <p class="src"><span>核对于 {{ MUFY.checked }}</span></p>
-    </section>
+    </FoldCard>
 
-    <section id="scholarship" class="block">
-      <h2>奖学金</h2>
+    <FoldCard id="scholarship" title="奖学金" class="part">
       <p>
         国际新生可以申请的本科奖学金主要有下面几项，前两项不用单独申请，学校审核入学申请时会一起评估，符合条件的会在录取通知书里一并告知
       </p>
@@ -613,10 +666,9 @@ useHead({
         <a :href="SCHOLARSHIP.url" target="_blank" rel="noopener external">查看英文原文</a>
         <span>核对于 {{ SCHOLARSHIP.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="transfer" class="block">
-      <h2>转到澳大利亚校区</h2>
+    <FoldCard id="transfer" title="转到澳大利亚校区" class="part">
       <p>
         在读本科生在马来西亚校区读满至少一年后，可以申请转到澳大利亚的校区，继续读同类学位，各学院对已修学分和平均成绩有各自的要求，由澳大利亚校区的学院审批，毕业证书同样由莫纳什大学颁发
       </p>
@@ -644,10 +696,9 @@ useHead({
         <a :href="PARENTS_INFO.url" target="_blank" rel="noopener external">查看英文原文（家长常见问题）</a>
         <span>核对于 {{ TRANSFER.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="exchange" class="block">
-      <h2>海外交换</h2>
+    <FoldCard id="exchange" title="海外交换" class="part">
       <p>不转校区的学生，也可以通过以下项目到海外学习一段时间：</p>
       <ul class="programs">
         <li v-for="p in EXCHANGE.programs" :key="p.name">
@@ -665,10 +716,9 @@ useHead({
           </li>
         </ul>
       </div>
-    </section>
+    </FoldCard>
 
-    <section id="cost" class="block">
-      <h2>费用</h2>
+    <FoldCard id="cost" title="费用" note="学费、签证、生活费" open class="part">
       <h3>一年总花费大概多少（人民币速览）</h3>
       <ul class="budget-grid">
         <li v-for="b in BUDGET_OVERVIEW" :key="b.label">
@@ -723,7 +773,7 @@ useHead({
         </table>
       </div>
       <p v-else class="note">学费数据暂时无法读取，请查看各专业学费页</p>
-      <button v-if="feeGroups.length" type="button" class="fee-toggle" :aria-expanded="feeOpen" @click="toggleFees">
+      <button v-if="feeGroups.length" type="button" class="btn btn--ghost fee-toggle" :aria-expanded="feeOpen" @click="toggleFees">
         {{ feeOpen ? '收起，只看常见专业 ↑' : `展开全部 ${feeCount} 个专业和课程的学费 ↓` }}
       </button>
       <ul class="note-list">
@@ -773,10 +823,9 @@ useHead({
         <a :href="LIVING.url" target="_blank" rel="noopener external">查看学校官网原文（Money Matters）</a>
         <span>核对于 {{ LIVING.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="campus" class="block">
-      <h2>校园与生活</h2>
+    <FoldCard id="campus" title="校园与生活" class="part">
       <p>
         校园里有餐厅和食堂、健身房和室外游泳池，学生社团经常办市集、比赛、文化节和音乐节，学校所在的双威城有商场和休闲场所，走路就能到
       </p>
@@ -807,10 +856,9 @@ useHead({
         <a :href="CAMPUS.securityUrl" target="_blank" rel="noopener external">查看英文原文（校园安全）</a>
         <span>核对于 {{ CAMPUS.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="parents-note" class="block">
-      <h2>家长须知</h2>
+    <FoldCard id="parents-note" title="家长须知" class="part">
       <p>
         根据马来西亚《2010年个人资料保护法》，未经学生本人同意，学校不能向任何第三方透露学生的信息，家长也包括在内
       </p>
@@ -827,15 +875,16 @@ useHead({
         <a :href="PARENTS_INFO.url" target="_blank" rel="noopener external">查看英文原文</a>
         <span>核对于 {{ PARENTS_INFO.checked }}</span>
       </p>
-    </section>
+    </FoldCard>
 
-    <section id="more" class="block">
-      <h2>想进一步了解</h2>
-      <ul class="more">
+    <section id="more">
+      <div class="sec-line"><h2>想进一步了解</h2></div>
+      <ul class="more g g--2">
         <li v-for="m in MORE" :key="m.to">
-          <NuxtLink :to="m.to">
-            <b>{{ m.title }}</b>
-            <span>{{ m.text }}</span>
+          <NuxtLink :to="m.to" class="row-card">
+            <span class="ico" :class="m.tone"><PlanIcon :name="m.icon" :size="22" /></span>
+            <span class="grow"><b>{{ m.title }}</b><small>{{ m.text }}</small></span>
+            <PlanIcon name="chevron" :size="18" />
           </NuxtLink>
         </li>
       </ul>
@@ -843,9 +892,9 @@ useHead({
 
     <MamoIntro parents class="mamo-block" />
 
-    <section id="contact" class="block">
-      <h2>咨询</h2>
-      <div class="card contact-panel">
+    <section id="contact">
+      <div class="sec-line"><h2>咨询</h2></div>
+      <div class="contact-panel blk blk--lime blk--hero">
         <div class="contact-primary">
           <div class="wechat">
             <img src="/img/mamo/qr-wechat.png" alt="作者微信二维码" width="132" height="132" loading="lazy">
@@ -853,7 +902,7 @@ useHead({
               <p>作者是马来西亚校区在读学生，也是莫纳什大学马来西亚校区的授权招生代理，申请和入学的各类问题都可以添加微信咨询</p>
               <p class="id">
                 微信号：<span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
-                <button type="button" class="copy" @click="copyId">{{ copied ? '已复制' : '复制' }}</button>
+                <button type="button" class="copy press" @click="copyId">{{ copied ? '已复制' : '复制' }}</button>
               </p>
               <p class="id">
                 咨询邮箱：<a :href="`mailto:${EXCHANGE_EMAIL}`" class="mono">{{ EXCHANGE_EMAIL }}</a>
@@ -880,362 +929,178 @@ useHead({
 </template>
 
 <style scoped>
-/* As wide as the entry table needs, so the table and the text around it
-   share one edge instead of the table jutting out of a narrow column. */
-.page { max-width: 1240px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
-.intro h1 { margin: 0 0 var(--s3); font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.3rem); line-height: 1.25; }
-.lead { margin: 0 0 var(--s3); color: var(--muted); font-size: var(--text-body); line-height: 1.75; }
+.parents { padding-bottom: var(--s8); }
+.intro .lead { line-height: 1.75; }
+.top { margin-bottom: 14px; }
+.top .blk { display: flex; flex-direction: column; min-height: 164px; }
+.big { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 8px; }
+.big small { font-size: var(--text-block); font-weight: 700; }
+.top .blk-note { margin-top: auto; }
+
+/* The page is long, so its contents follow the reader down. */
 .toc {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 12;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--s4);
-  margin: var(--s4) calc(-1 * var(--s5)) 0;
-  padding: 0 var(--s5);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  position: sticky; top: var(--header-h); z-index: 12;
+  display: flex; gap: var(--s2); margin: 0 calc(-1 * var(--s2)) 14px; padding: 8px var(--s2);
+  overflow-x: auto; scrollbar-width: none; background: var(--bg);
 }
 .toc::-webkit-scrollbar { display: none; }
 .toc a {
-  flex: none;
-  padding: 11px 2px;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+  display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0 14px;
+  border-radius: var(--radius-pill); color: var(--on-block); font-size: var(--text-sm); font-weight: 600; white-space: nowrap;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
-.toc a:hover { color: var(--text); text-decoration: none; }
-.toc a.active { color: var(--brand-700); font-weight: 600; border-bottom-color: var(--brand); }
+.toc a:hover { background: var(--surface-2); text-decoration: none; }
+.toc a.active { background: var(--ink); color: var(--text-inverse); }
 
-.block { padding-block: var(--s6); border-top: 1px solid var(--border); scroll-margin-top: calc(var(--header-h) + 56px); }
-.toc + .block { border-top: 0; }
-.block h2 { margin: 0 0 var(--s4); font-size: 1.35rem; }
-.block h3 { margin: var(--s5) 0 var(--s3); font-size: 1.05rem; }
-.sub-anchor { scroll-margin-top: calc(var(--header-h) + 60px); }
-.sub-line { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-.budget-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: var(--s3);
-  margin: 0 0 var(--s3);
-  padding: 0;
-  list-style: none;
-}
-.budget-grid li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-.budget-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
-.budget-main { color: var(--brand-700); font-size: 1.2rem; }
-.budget-sub { color: var(--text); font-size: 0.875rem; font-weight: 500; }
-.budget-detail { margin: 4px 0 0 !important; color: var(--muted); font-size: 0.82rem; line-height: 1.6 !important; }
-.block h2 + h3 { margin-top: 0; }
-.block p { margin: 0 0 var(--s3); line-height: 1.85; }
+.match { margin-bottom: 14px; }
+.match-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: end; margin: 14px 0 8px; }
+.match-top label { display: grid; gap: 10px; }
+.match-top input { width: 100%; height: 44px; accent-color: var(--blue); }
+.match-count { margin: 0; }
+.match-list { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; }
+.match-list small { display: block; color: var(--on-block); font-size: var(--text-sm); line-height: 1.5; }
+.match-year { color: var(--on-block); font-size: var(--text-sm); white-space: nowrap; }
+.match-none { margin: 16px 0; }
+.match .note { margin: 12px 0 0; }
 
-/* Lists that were full-width rows in the narrow column are cards on the
-   wide page, so a label and its figure never sit a screen apart. */
-.ranks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); margin: 0 0 var(--s4); padding: 0; list-style: none; }
-.ranks li { display: grid; gap: 4px; align-content: start; padding: var(--s3) var(--s4); border-radius: 10px; background: var(--surface-2); }
-.rank-name { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
-.ranks b { color: var(--brand-700); font-size: 1.2rem; white-space: nowrap; }
+.parents .part { margin-bottom: 12px; scroll-margin-top: calc(var(--header-h) + 72px); }
+.part p { margin: 0 0 var(--s3); line-height: 1.8; }
+.part h3 { margin: var(--s5) 0 var(--s3); font-size: var(--text-block); }
+.part :deep(.inside > :first-child) { margin-top: 0; }
+#contact, #more { scroll-margin-top: calc(var(--header-h) + 60px); }
 
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 var(--s3); }
-.table { width: 100%; margin: 0 0 var(--s3); border-collapse: collapse; font-size: 0.95rem; }
-.table-wrap .table { margin: 0; }
-.table th, .table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: baseline; }
+.ranks, .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.ranks li, .facts li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius); background: var(--surface-2); }
+.ranks b, .facts b { margin-top: auto; font-size: 1.375rem; line-height: 1.3; }
+.ranks b { white-space: nowrap; }
+.rank-name, .facts span { color: var(--on-block); font-size: var(--text-sm); line-height: 1.5; }
+h3 + p + .ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+h3 + p + .ranks li { background: var(--sky); }
+
+.budget-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 var(--s3); padding: 0; list-style: none; }
+.budget-grid li { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: var(--radius); background: var(--peach); }
+.budget-label { font-size: var(--text-sm); font-weight: 600; }
+.budget-main { margin: 4px 0; font-size: 1.375rem; line-height: 1.3; }
+.budget-sub { font-size: var(--text-sm); font-weight: 600; }
+.part .budget-detail { margin: 4px 0 0; color: var(--on-block); font-size: var(--text-sm); line-height: 1.6; }
+
+.table-wrap { margin: 0 0 var(--s3); overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.table th, .table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: baseline; }
 .table th:last-child, .table td:last-child { padding-right: 0; }
-.table thead th { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
-.table tbody th[scope='row'] { color: var(--text); font-weight: 500; }
+.table thead th { color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
+.table tbody th[scope='row'] { font-weight: 600; }
 .table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.years { display: block; color: var(--muted-2); font-size: 0.8rem; }
-.fee-table .total { color: var(--brand-700); font-weight: 600; }
-.fee-table tr.fee-school th { padding-top: var(--s4); color: var(--brand); font-size: 0.9rem; font-weight: 600; }
-.fee-toggle {
-  display: block;
-  width: 100%;
-  margin: 0 0 var(--s4);
-  padding: 10px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
-  background: var(--blue-50);
-  color: var(--brand-700);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-.fee-toggle:hover { border-color: var(--brand); }
-
-.living-table th[scope='row'] { width: 38%; color: var(--text); font-weight: 500; }
-.living-table td { font-variant-numeric: tabular-nums; line-height: 1.6; }
-.living-table tr.living-total th,
-.living-table tr.living-total td {
-  border-top: 1px solid var(--border-strong);
-  background: var(--blue-50);
-  color: var(--brand-700);
-  font-weight: 600;
-}
-.living-table tr.living-total th { padding-left: 10px; }
-.living-table tr.living-total td { padding-right: 10px; }
+.years, .sub-line { display: block; margin-top: 2px; color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
+.fee-table .total { font-weight: 700; }
+.fee-table tr.fee-school th { padding-top: var(--s5); color: var(--brand); font-weight: 700; }
+.fee-toggle { width: 100%; margin: 0 0 var(--s4); }
+.living-table th[scope='row'] { width: 38%; }
+.living-table td { line-height: 1.6; font-variant-numeric: tabular-nums; }
+.living-table tr.living-total th, .living-table tr.living-total td { border-bottom: 0; background: var(--butter); font-weight: 700; }
+.living-table tr.living-total th { padding-left: 14px; border-radius: 12px 0 0 12px; }
+.living-table tr.living-total td { padding-right: 14px; border-radius: 0 12px 12px 0; }
 
 .entry-frame { margin: var(--s4) 0; }
-.entry-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: var(--s3); }
-.entry-jump-label { margin-right: 4px; color: var(--text); font-size: 0.875rem; font-weight: 500; }
-.entry-jump button {
-  padding: 3px 11px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-.entry-jump button:hover { border-color: var(--brand); color: var(--brand); }
-.entry-jump button.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
-.school-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s3);
-  margin: var(--s4) 0;
-  padding: 0;
-  list-style: none;
-}
-.school-card {
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.school-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s2);
-}
-.school-card h3 { margin: 0; font-size: var(--text-body); font-weight: 600; }
-.school-years {
-  flex: none;
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--blue-50);
-  color: var(--brand-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.school-card p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
-@media (max-width: 640px) {
-  .school-grid { grid-template-columns: 1fr; }
-}
-.swipe-hint {
-  margin: 0 0 var(--s2) !important;
-  padding: 8px 12px;
-  border-left: 3px solid var(--brand);
-  border-radius: 6px;
-  background: var(--blue-50);
-  color: var(--brand-700);
-  font-size: 0.9rem;
-  font-weight: 500;
-  line-height: 1.6 !important;
-}
+.entry-jump { align-items: center; margin-bottom: var(--s3); }
+.entry-jump-label { margin-right: 4px; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.entry-jump .chip-link { padding: 0 14px; font-size: var(--text-sm); }
+.part .swipe-hint { margin: 0 0 var(--s2); color: var(--on-block); font-size: var(--text-sm); }
+.part .warn { padding: 14px 16px; border-radius: var(--radius); background: var(--butter); line-height: 1.7; }
 .entry-box { position: relative; }
-.entry-wrap {
-  max-height: 72vh;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  -webkit-overflow-scrolling: touch;
-}
-/* Fades over the edges that have more behind them, inside the border. */
+.entry-wrap { max-height: 72vh; overflow: auto; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.entry-wrap:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Fades over the edges that have more behind them. */
 .edge { position: absolute; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
 .edge.show { opacity: 1; }
-.edge-right { top: 1px; right: 1px; bottom: 1px; width: 56px; border-radius: 0 10px 10px 0; background: linear-gradient(to right, transparent, var(--surface) 92%); }
-.edge-bottom { right: 1px; bottom: 1px; left: 1px; height: 56px; border-radius: 0 0 10px 10px; background: linear-gradient(to bottom, transparent, var(--surface) 92%); }
-.nudge {
-  position: absolute;
-  top: 50%;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
-  color: var(--on-brand);
-  font-size: 1.1rem;
-  cursor: pointer;
-  transform: translateY(-50%);
+.edge-right { top: 1px; right: 1px; bottom: 1px; width: 56px; border-radius: 0 var(--radius) var(--radius) 0; background: linear-gradient(to right, transparent, var(--surface) 92%); }
+.edge-bottom { right: 1px; bottom: 1px; left: 1px; height: 56px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(to bottom, transparent, var(--surface) 92%); }
+.nudge, .nudge-down {
+  position: absolute; z-index: 5; border: 0; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--text-inverse); font: inherit; font-weight: 600; cursor: pointer;
 }
+.nudge { top: 50%; display: grid; place-items: center; width: 44px; height: 44px; transform: translateY(-50%); }
 .nudge-right { right: 8px; animation: nudge 1.6s ease-in-out 3; }
-.nudge-down {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  z-index: 5;
-  padding: 5px 14px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--brand);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
-  color: var(--on-brand);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-  transform: translateX(-50%);
-}
+.nudge-down { bottom: 10px; left: 50%; min-height: 44px; padding: 0 18px; font-size: var(--text-sm); white-space: nowrap; transform: translateX(-50%); }
 @keyframes nudge { 50% { transform: translate(5px, -50%); } }
 @media (prefers-reduced-motion: reduce) { .nudge-right { animation: none; } }
-.entry-wrap:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.entry { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.entry th, .entry td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; vertical-align: top; }
+.entry { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.entry th, .entry td { padding: 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; vertical-align: top; }
 .entry th { font-size: inherit; letter-spacing: normal; text-transform: none; }
-.entry thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border-strong);
-  font-weight: 600;
-  line-height: 1.35;
-}
+.entry thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-weight: 600; line-height: 1.35; }
 .entry .sticky { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; box-shadow: 1px 0 0 var(--border); }
 .entry thead .sticky { z-index: 3; background: var(--surface-2); }
-.entry tbody th.sticky { min-width: 13em; max-width: 16em; white-space: normal; font-weight: 500; }
-.entry .sub { display: block; color: var(--muted-2); font-size: 0.72rem; font-weight: 400; }
-.entry .gaokao { min-width: 14em; white-space: normal; line-height: 1.5; text-align: left; }
+.entry tbody th.sticky { min-width: 13em; max-width: 16em; font-weight: 600; white-space: normal; }
+.entry .sub { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.entry .gaokao { min-width: 14em; line-height: 1.5; text-align: left; white-space: normal; }
 .entry .num { text-align: right; }
-.entry thead th.on { background: var(--blue-50); color: var(--brand-700); box-shadow: inset 0 -2px 0 var(--brand); }
-.entry tr.school th, .entry tr.school td { padding-top: 12px; background: var(--surface); color: var(--brand); font-weight: 600; }
-.entry-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
-.entry-links a { color: var(--brand); font-weight: 500; }
-.src-link { color: var(--brand); font-size: 0.8rem; }
+.entry thead th.on { background: var(--lime); }
+.entry tr.school th, .entry tr.school td { padding-top: 14px; background: var(--surface); color: var(--brand); font-weight: 700; }
+.entry-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+.entry-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 600; }
 
-.programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--s3); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.programs, .school-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px; margin: 0 0 var(--s4); padding: 0; list-style: none; }
 /* Four cards go two by two rather than three and a lone one. */
-.programs:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
-.programs li { display: flex; flex-direction: column; padding: var(--s4) var(--s5); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.programs h3, .programs h4 { margin: 0 0 var(--s2); font-size: 1rem; line-height: 1.5; }
-.programs .src-link { margin-top: auto; padding-top: var(--s2); }
-.programs p { margin: 0 0 var(--s1); }
-.reading { margin-top: var(--s4); padding: var(--s4); border-radius: 10px; background: var(--surface-2); }
-.reading-title { margin: 0 0 var(--s2) !important; font-weight: 500; }
+.programs:has(> li:nth-child(4):last-child), .school-grid { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+.programs li, .school-card { display: flex; flex-direction: column; padding: 18px; border-radius: var(--radius); background: var(--surface-2); }
+.programs h3, .programs h4, .school-card h3 { margin: 0 0 var(--s2); font-size: 1rem; line-height: 1.5; }
+.programs p, .school-card p { margin: 0 0 var(--s1); line-height: 1.7; }
+.school-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.school-years { flex: none; color: var(--on-block); font-size: var(--text-sm); }
+.src-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: auto; color: var(--brand); font-size: var(--text-sm); }
+.reading { margin-top: var(--s4); padding: 18px; border-radius: var(--radius); background: var(--pink); }
+.part .reading-title { margin: 0 0 var(--s2); font-weight: 600; }
 .reading ul { margin: 0; padding-left: 1.2em; }
-.reading li { margin: 4px 0; line-height: 1.6; }
-.reading a { color: var(--brand); }
+.reading li { margin: 8px 0; line-height: 1.6; }
+.reading a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
-.note { color: var(--muted); font-size: 0.875rem; }
-.note-list { margin: 0 0 var(--s3); padding-left: 1.2em; color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
-.note-list a { color: var(--brand); }
-.src { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); color: var(--muted-2); font-size: 0.8rem; }
-.src a { color: var(--brand); }
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s4); padding: 0; list-style: none; }
-.facts li { display: grid; gap: 2px; padding: var(--s3); border-radius: 10px; background: var(--surface-2); }
-.facts span { color: var(--muted); font-size: 0.8rem; }
-.facts b { color: var(--brand-700); font-size: 1.05rem; }
-.compare th[scope='row'] { color: var(--muted); font-weight: 400; white-space: nowrap; }
+.note, .note-list { color: var(--muted); font-size: var(--text-sm); }
+.note-list { margin: 0 0 var(--s3); padding-left: 1.2em; line-height: 1.75; }
+.part .src { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); margin: var(--s2) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.src a { display: inline-flex; align-items: center; min-height: 36px; color: var(--brand); }
+.compare th[scope='row'] { white-space: nowrap; }
 .compare td { line-height: 1.6; }
 
-.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
-.more a {
-  display: grid;
-  gap: 4px;
-  height: 100%;
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: inherit;
-}
-.more a:hover { border-color: var(--brand); text-decoration: none; }
-.more a:hover b { color: var(--brand); }
-.more span { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
-.mamo-block { margin-block: var(--s6); }
-.wechat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0 0 var(--s4); }
-.wechat img { border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
-.wechat p { margin: 0 0 var(--s2); }
-.wechat .id { font-size: 0.9rem; overflow-wrap: anywhere; }
-.id { font-size: 0.9rem; }
-.copy {
-  margin-left: 6px;
-  padding: 2px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--brand);
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-.agent { margin: 0; padding: var(--s3) var(--s4); border-radius: 10px; background: var(--surface-2); line-height: 1.65; }
-.contact-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
-  gap: var(--s5);
-  align-items: center;
-  padding: var(--s5);
-  background: linear-gradient(135deg, var(--surface), var(--blue-50));
-}
-.contact-side {
-  display: grid;
-  gap: var(--s3);
-  padding-left: var(--s5);
-  border-left: 1px solid var(--border);
-}
-.contact-nav-card {
-  display: grid;
-  gap: 4px;
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
-}
-.contact-nav-card:hover { border-color: var(--brand); box-shadow: var(--shadow-sm); text-decoration: none; }
-.contact-nav-card strong { color: var(--brand-700); font-size: var(--text-sm); }
+.more { margin: 0; padding: 0; list-style: none; }
+.more .row-card { height: 100%; }
+.mamo-block { margin-top: clamp(32px, 3.6vw, 44px); }
 
-@media (max-width: 880px) {
-  .contact-panel { grid-template-columns: 1fr; }
-  .contact-side { padding-left: 0; padding-top: var(--s4); border-left: 0; border-top: 1px solid var(--border); }
-}
+.contact-panel { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.6fr); gap: 22px; align-items: center; }
+.contact-panel p { margin: 0 0 var(--s2); line-height: 1.7; }
+.wechat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; margin-bottom: 14px; }
+.wechat img { padding: 6px; border-radius: 16px; background: var(--qr-bg); }
+.id { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.id a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.copy { min-height: 44px; margin-left: 6px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--veil); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.contact-panel .agent { margin: 0; }
+.contact-side { display: grid; gap: 10px; }
+.contact-nav-card { display: grid; gap: 4px; padding: 16px; border-radius: var(--radius); background: var(--veil); color: var(--text); }
+.contact-nav-card:hover { text-decoration: none; }
+.contact-nav-card .small { color: var(--on-block); }
 
-@media (max-width: 680px) {
+@media (max-width: 960px) {
+  .top.g--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .contact-panel { grid-template-columns: minmax(0, 1fr); }
+  .contact-side { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  .ranks, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .top.g--3 { grid-template-columns: minmax(0, 1fr); }
+  .top .blk { min-height: 0; }
+  .toc { margin-inline: -16px; padding-inline: 16px; }
+  .match-top { grid-template-columns: minmax(0, 1fr); }
+  .match-list .row { flex-wrap: wrap; gap: 4px 12px; }
+  .match-list .grow { flex-basis: 100%; }
+  .match-list { max-height: 380px; }
   .fee-table .wide-only { display: none; }
-}
-@media (max-width: 640px) {
   .compare th[scope='row'] { white-space: normal; }
   .living-table th[scope='row'] { width: 42%; }
-}
-@media (max-width: 520px) {
-  .entry { font-size: 0.8rem; }
+  .budget-grid { grid-template-columns: minmax(0, 1fr); }
+  h3 + p + .ranks { grid-template-columns: minmax(0, 1fr); }
+  .ranks b, .facts b { font-size: 1.1875rem; }
+  .entry-jump { margin-inline: -17px; padding-inline: 17px; }
   .entry tbody th.sticky { min-width: 9em; max-width: 10em; }
-}
-@media (max-width: 520px) {
-  .page { padding: var(--s4) var(--s4) var(--s8); }
-  .toc { margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); }
-  .ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .table { font-size: 0.875rem; }
   .fee-table td:first-child { min-width: 8em; }
-  .more { grid-template-columns: 1fr; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wechat img { width: 112px; height: 112px; }
-}
-@media (max-width: 480px) {
-  .wechat { grid-template-columns: 1fr; }
+  .wechat { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

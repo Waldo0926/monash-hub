@@ -31,7 +31,7 @@ defineExpose({ focus: () => input.value?.focus() })
 
 <template>
   <div class="field-row">
-    <label :for="id" class="tiny muted">{{ label }}</label>
+    <label :for="id">{{ label }}</label>
     <div class="wrap">
       <input
         :id="id"
@@ -47,8 +47,8 @@ defineExpose({ focus: () => input.value?.focus() })
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
         @blur="emit('blur')"
       >
-      <button type="button" class="toggle tiny" @click="revealed = !revealed">
-        {{ revealed ? '🙈' : '👁' }}
+      <button type="button" class="toggle" :aria-pressed="revealed" @click="revealed = !revealed">
+        {{ revealed ? $t('auth.hidePassword') : $t('auth.showPassword') }}
       </button>
     </div>
     <p v-if="error" :id="`${id}-error`" class="tiny bad-text" role="alert">{{ error }}</p>
@@ -57,19 +57,23 @@ defineExpose({ focus: () => input.value?.focus() })
 </template>
 
 <style scoped>
-.field-row { display: grid; gap: var(--s1); }
+.field-row { display: grid; gap: 6px; }
+label { font-size: var(--text-sm); font-weight: 600; }
 .wrap { position: relative; display: flex; }
-.wrap .field { padding-right: 44px; }
+.wrap .field { padding-right: 64px; }
 .toggle {
   position: absolute;
   top: 0;
   right: 0;
-  width: 44px;
+  min-width: 60px;
   height: 100%;
   border: 0;
   background: none;
   cursor: pointer;
-  line-height: 1;
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .bad { border-color: var(--danger); }
 .bad-text { color: var(--danger); margin: 0; }

@@ -157,29 +157,24 @@ useSeoMeta({
     <ErrorState v-if="error" :error="error" />
 
     <article v-else-if="post">
-      <p class="tiny muted">
-        <NuxtLink to="/community">{{ $t('community.title') }}</NuxtLink> /
-        {{ $t(`communityCategory.${post.category}`) }}
-      </p>
+      <NuxtLink to="/community" class="link-btn back"><PlanIcon name="chevron" :size="15" />{{ $t('community.title') }}</NuxtLink>
 
-      <header class="card section">
-        <div class="head-top">
-          <h1>{{ post.title }}</h1>
+      <header class="blk blk--sky blk--hero post-head">
+        <div class="pills">
           <SourceBadge kind="community" />
+          <span class="pill pill--veil">{{ $t(`communityCategory.${post.category}`) }}</span>
+          <NuxtLink v-if="post.unit_code" :to="`/units/${post.unit_code}`" class="pill pill--veil">{{ post.unit_code }}</NuxtLink>
         </div>
-        <p class="tiny muted">
+        <h1>{{ post.title }}</h1>
+        <p class="blk-note">
           {{ $t('community.by') }}
-          <span :class="{ anon: post.anonymous }">{{ poster }}</span> ·
-          {{ post.answer_count === 1
+          <span :class="{ anon: post.anonymous }">{{ poster }}</span>{{ locale === 'zh' ? '，' : ', ' }}{{ post.answer_count === 1
             ? $t('community.answersOne')
             : $t('community.answers', { count: post.answer_count }) }}
-          <span v-if="post.unit_code">
-            · <NuxtLink :to="`/units/${post.unit_code}`" class="mono">{{ post.unit_code }}</NuxtLink>
-          </span>
         </p>
         <p class="pre">{{ post.body }}</p>
-        <p class="callout tiny">{{ $t('community.experienceNote') }}</p>
-        <p v-if="olderThanMonths(post.updated_at || post.created_at, 18)" class="callout tiny" role="note">
+        <p class="callout">{{ $t('community.experienceNote') }}</p>
+        <p v-if="olderThanMonths(post.updated_at || post.created_at, 18)" class="callout" role="note">
           {{ locale === 'zh' ? '这是较早的学生讨论，课程安排和学校政策可能已经变化。请核对最新Handbook和官方通知' : 'This is an older student discussion. Course offerings and university policies may have changed; check the current Handbook and official notices.' }}
         </p>
         <div class="actions">
@@ -190,10 +185,10 @@ useSeoMeta({
             :aria-pressed="post.viewer_voted"
             @click="vote('post', post.id)"
           >{{ post.viewer_voted ? '♥' : '♡' }} {{ post.vote_count }}</button>
-          <button class="btn btn--ghost btn--small" @click="report('post', post.id)">
+          <button class="btn veil btn--small" @click="report('post', post.id)">
             {{ $t('community.report') }}
           </button>
-          <button v-if="askedByMe" class="btn btn--ghost btn--small" :disabled="busy" @click="removePost">
+          <button v-if="askedByMe" class="btn veil btn--small" :disabled="busy" @click="removePost">
             {{ $t('community.delete') }}
           </button>
         </div>
@@ -205,7 +200,7 @@ useSeoMeta({
           : $t('community.answers', { count: post.answers.length }) }}
       </h2>
       <div class="stack">
-        <div v-for="a in post.answers" :key="a.id" class="card section">
+        <div v-for="a in post.answers" :key="a.id" class="blk blk--plain">
           <CommunityReply
             :reply="a"
             :depth="0"
@@ -225,7 +220,7 @@ useSeoMeta({
 
       <div v-if="reporting" class="overlay" role="dialog" aria-modal="true"
            :aria-label="$t('community.reportTitle')" @click.self="reporting = null">
-        <form class="card dialog" @submit.prevent="sendReport">
+        <form class="blk blk--plain dialog" @submit.prevent="sendReport">
           <h2>{{ $t('community.reportTitle') }}</h2>
           <fieldset class="reasons">
             <legend class="tiny muted">{{ $t('community.reportWhy') }}</legend>
@@ -245,7 +240,7 @@ useSeoMeta({
         </form>
       </div>
 
-      <section class="card section reply">
+      <section class="blk blk--plain reply">
         <h2>{{ $t('community.yourAnswer') }}</h2>
         <template v-if="user">
           <textarea
@@ -272,47 +267,32 @@ useSeoMeta({
 </template>
 
 <style scoped>
+.narrow { max-width: 860px; }
+.back { margin-bottom: 10px; }
+.back :deep(svg) { margin-right: 2px; transform: rotate(180deg); }
+.pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.post-head h1 { margin: 14px 0 6px; font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem); overflow-wrap: anywhere; }
 .anon { font-style: italic; }
-.anon-check {
-  display: flex; gap: var(--s2); align-items: center;
-  font-size: 0.85rem; color: var(--muted); margin: var(--s2) 0;
-}
-.like {
-  border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
-  border-radius: var(--radius-pill); padding: var(--s1) var(--s3); font: inherit;
-  font-size: 0.82rem; cursor: pointer;
-}
-.like--on { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
-.like:hover { border-color: var(--danger); }
-
-.narrow { max-width: 820px; }
-.section { padding: var(--s5); }
-.head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
-.pre { white-space: pre-line; }
-.callout {
-  padding: var(--s3);
-  border-radius: var(--radius-sm);
-  background: var(--badge-community-bg);
-  color: var(--badge-community);
-}
-.actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.answers-title { margin: var(--s6) 0 var(--s3); font-size: 1.05rem; }
-.accepted { border-color: var(--success); }
-.accepted-tag { color: var(--success); font-weight: 600; }
-.reply { margin-top: var(--s5); display: grid; gap: var(--s3); justify-items: start; }
+.pre { margin: 18px 0; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.callout { margin: 0 0 10px; color: var(--on-block); font-size: var(--text-sm); line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 16px; }
+.veil, .veil:hover { background: var(--veil); color: var(--text); }
+.like { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--veil); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.like--on { background: var(--danger-bg); color: var(--danger); }
+.actions .btn { min-height: 44px; }
+.answers-title { margin: 28px 0 14px; }
+.reply { display: grid; gap: 12px; justify-items: start; margin-top: 14px; }
+.reply h2 { font-size: var(--text-block); }
+.reply p { margin: 0; }
 .body { min-height: 110px; padding: var(--s3); font-family: inherit; }
+.anon-check { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--text-sm); }
+.anon-check input, .reason input { width: 20px; height: 20px; accent-color: var(--blue); }
 .notice { color: var(--success); }
-.overlay {
-  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
-  padding: var(--s4); background: rgb(0 0 0 / 0.45);
-}
-.dialog { width: min(440px, 100%); padding: var(--s5); display: grid; gap: var(--s2); }
-.dialog h2 { margin: 0 0 var(--s2); font-size: 1.1rem; }
-.reasons { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); }
-.reason { display: flex; gap: var(--s2); align-items: center; min-height: 32px; }
-.dialog .field {
-  width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
-}
+.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--s4); background: rgb(0 0 0 / 0.45); }
+.dialog { display: grid; gap: var(--s2); width: min(440px, 100%); max-height: 100%; overflow-y: auto; }
+.dialog h2 { margin: 0 0 var(--s2); font-size: var(--text-block); }
+.reasons { margin: 0; padding: 0; border: 0; }
+.reason { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
 .dialog-actions { display: flex; gap: var(--s2); margin-top: var(--s2); }
+.dialog-actions .btn { min-height: 44px; }
 </style>

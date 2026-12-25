@@ -174,17 +174,17 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
 </script>
 
 <template>
-  <div class="container narrow page">
-    <div v-if="loading" class="card section"><Skeleton :lines="4" /></div>
+  <div class="container narrow">
+    <div v-if="loading" class="blk blk--plain blk--hero"><Skeleton :lines="4" /></div>
 
-    <div v-else-if="!profile" class="card section">
+    <div v-else-if="!profile" class="blk blk--plain blk--hero">
       <h1>{{ $t('profile.title') }}</h1>
       <p class="small muted">{{ $t('profile.signedOut') }}</p>
       <NuxtLink to="/login" class="btn">{{ $t('nav.signIn') }}</NuxtLink>
     </div>
 
     <template v-else>
-      <section class="card section head">
+      <section class="blk blk--butter blk--hero head">
         <div class="identity">
           <img v-if="showAvatar" :src="profile.avatar_url" class="avatar" alt=""
                @error="avatarBroken = true">
@@ -194,41 +194,41 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
           </span>
           <div class="who">
             <h1>{{ profile.nickname }}</h1>
-            <p class="tiny muted">{{ profile.email }}</p>
-            <p v-if="joined" class="tiny muted">{{ $t('profile.joined', { date: joined }) }}</p>
+            <p class="blk-note">{{ profile.email }}</p>
+            <p v-if="joined" class="blk-note">{{ $t('profile.joined', { date: joined }) }}</p>
           </div>
         </div>
 
         <div class="avatar-actions">
-          <label class="btn btn--ghost btn--small file">
+          <label class="btn veil file">
             {{ uploading ? $t('profile.uploading') : $t('profile.changeAvatar') }}
             <input ref="avatarInput" type="file" accept="image/*" :disabled="uploading"
                    @change="onAvatar">
           </label>
-          <button v-if="profile.avatar_url" class="btn btn--ghost btn--small" type="button"
+          <button v-if="profile.avatar_url" class="btn veil" type="button"
                   :disabled="uploading" @click="clearAvatar">
             {{ $t('profile.removeAvatar') }}
           </button>
         </div>
-        <p class="tiny muted">{{ $t('profile.avatarHelp') }}</p>
+        <p class="blk-note">{{ $t('profile.avatarHelp') }}</p>
       </section>
 
       <section class="stats">
-        <div class="card stat">
-          <p class="figure">{{ profile.counts.posts }}</p>
+        <div class="blk stat">
+          <p class="fig">{{ profile.counts.posts }}</p>
           <p class="tiny muted">{{ $t('profile.statPosts') }}</p>
         </div>
-        <div class="card stat">
-          <p class="figure">{{ profile.counts.answers }}</p>
+        <div class="blk stat">
+          <p class="fig">{{ profile.counts.answers }}</p>
           <p class="tiny muted">{{ $t('profile.statAnswers') }}</p>
         </div>
-        <div class="card stat">
-          <p class="figure">{{ profile.counts.bookmarks }}</p>
+        <div class="blk stat">
+          <p class="fig">{{ profile.counts.bookmarks }}</p>
           <p class="tiny muted">{{ $t('profile.statBookmarks') }}</p>
         </div>
       </section>
 
-      <section class="card section">
+      <section class="blk blk--plain blk--hero">
         <h2>{{ $t('profile.details') }}</h2>
         <div class="field-row">
           <label for="nickname" class="tiny muted">{{ $t('auth.nickname') }}</label>
@@ -248,11 +248,11 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
         </button>
       </section>
 
-      <section class="card section">
+      <section class="blk blk--plain blk--hero">
         <h2>{{ $t('profile.activity') }}</h2>
-        <div class="tabs">
+        <div class="chips tabs">
           <button v-for="key in (['posts', 'answered', 'bookmarks'] as const)" :key="key"
-                  class="tab" :class="{ 'tab--on': tab === key }" type="button" @click="tab = key">
+                  class="chip-link" :aria-pressed="tab === key" type="button" @click="tab = key">
             {{ $t(`profile.tab.${key}`) }}
           </button>
         </div>
@@ -264,7 +264,7 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
         </EmptyState>
       </section>
 
-      <section class="card section">
+      <section class="blk blk--plain blk--hero">
         <NuxtLink v-if="profile.is_admin" to="/moderation" class="btn btn--small mod-link">
           {{ $t('moderation.link') }}
         </NuxtLink>
@@ -273,7 +273,7 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
         </button>
       </section>
 
-      <section class="card section danger-zone">
+      <section class="blk blk--plain danger-zone">
         <h2>{{ $t('profile.close.title') }}</h2>
         <p class="small muted">{{ $t('profile.close.explain') }}</p>
         <button v-if="!closing" class="btn btn--ghost btn--small" type="button" @click="closing = true">
@@ -306,56 +306,44 @@ useSeoMeta({ title: () => $t('profile.metaTitle'), robots: 'noindex' })
 </template>
 
 <style scoped>
-.narrow { max-width: 860px; }
-.page { display: grid; gap: var(--s4); padding: var(--s5) var(--s4) var(--s7); }
-.section { padding: var(--s5); }
-
-.head { display: grid; gap: var(--s3); }
-.identity { display: flex; align-items: center; gap: var(--s4); }
-.avatar {
-  width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
-  border: 1px solid var(--border); flex: none;
-}
-.avatar--letter {
-  display: grid; place-items: center;
-  font-size: 2.4rem; font-weight: 600; border: 0;
-}
-.who h1 { margin: 0 0 var(--s1); }
-.who p { margin: 0; }
+.narrow { display: grid; gap: 14px; max-width: 900px; padding-block: 8px 40px; }
+.narrow > * { min-width: 0; }
+.head { display: grid; gap: 14px; }
+.identity { display: flex; align-items: center; gap: 18px; }
+.avatar { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.avatar--letter { display: grid; place-items: center; font-size: 2.25rem; font-weight: 700; }
+.who { min-width: 0; }
+.who h1 { font-size: 1.75rem; overflow-wrap: anywhere; }
+.who p { overflow-wrap: anywhere; }
 .avatar-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.veil, .veil:hover { background: var(--veil); color: var(--text); }
 /* The real file input is unusable and styled differently by every browser. */
 .file { position: relative; overflow: hidden; cursor: pointer; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s4); }
-.stat { padding: var(--s4) var(--s5); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .stat p { margin: 0; }
-.figure { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.stat:nth-child(1) { background: var(--sky); }
+.stat:nth-child(2) { background: var(--lime); }
+.stat:nth-child(3) { background: var(--pink); }
+.stat .muted { color: var(--on-block); }
 
-.field-row { display: grid; gap: var(--s1); margin-bottom: var(--s4); }
+h2 { font-size: var(--text-block); }
+.field-row { display: grid; gap: 6px; margin: 14px 0; }
+.field-row label, .close-form label { color: var(--text); font-size: var(--text-sm); font-weight: 600; }
 .field-row p { margin: 0; }
 textarea.field { resize: vertical; }
 .notice { color: var(--success); }
 .mod-link { margin-right: var(--s2); }
-.danger-zone { border-color: var(--danger); }
-.danger-zone h2 { color: var(--danger); }
+.danger-zone { box-shadow: inset 0 0 0 1px var(--danger); }
+.danger-zone h2 { margin-bottom: 6px; color: var(--danger); }
 .close-form { display: grid; gap: var(--s2); max-width: 420px; }
-.check { display: flex; gap: var(--s2); align-items: flex-start; font-size: 0.9rem; }
-.close-actions { display: flex; gap: var(--s3); align-items: center; margin-top: var(--s2); }
-.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-brand); }
-.link-btn { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.check { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+.check input { flex: none; width: 20px; height: 20px; accent-color: var(--danger); }
+.close-actions { display: flex; align-items: center; gap: var(--s4); margin-top: var(--s2); }
+.btn--danger { background: var(--danger); color: var(--on-brand); }
+.close-actions .link-btn { min-height: 44px; }
 .bad-text { color: var(--danger); }
-
-.tabs { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0 var(--s4); }
-.tab {
-  padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem;
-  cursor: pointer;
-}
-.tab--on { background: var(--navy); border-color: var(--navy); color: var(--text-inverse); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s3); }
-
-@media (max-width: 560px) {
-  .identity { flex-direction: column; align-items: flex-start; }
-}
+.tabs { margin: 12px 0 16px; }
+.grid { display: grid; gap: 10px; }
 </style>

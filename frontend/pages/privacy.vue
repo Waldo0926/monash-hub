@@ -22,10 +22,10 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
 <template>
   <div class="container privacy-page">
-    <aside class="card privacy-side">
+    <aside class="blk blk--lime blk--hero privacy-side">
       <h1>{{ $t('privacy.title') }}</h1>
-      <p class="tiny muted">{{ $t('privacy.updated', { date: UPDATED }) }}</p>
-      <p class="small muted side-summary">
+      <p class="blk-note">{{ $t('privacy.updated', { date: UPDATED }) }}</p>
+      <p class="side-summary">
         {{
           cnReadonly
             ? (zh ? '本国内站由星创途（厦门）教育咨询有限公司运营（非莫纳什大学官方网站），全程保持纯只读隔离展示。' : 'Operated by Xingchuang (Xiamen) Education Consulting Co., Ltd. as a strictly read-only portal.')
@@ -38,9 +38,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <NuxtLink v-if="cnReadonly" to="/about">{{ zh ? '查看运营主体与合规声明 →' : 'View operator & compliance →' }}</NuxtLink>
       </div>
     </aside>
-    <article class="card section prose">
-      <h2 class="article-title">{{ $t('privacy.title') }}</h2>
-
+    <article class="prose">
       <template v-if="cnReadonly && zh">
         <p>Monash Hub国内站（mumguide.cn）由星创途（厦门）教育咨询有限公司运营，是非官方的留学资讯、课程查询与学业规划展示平台，与Monash University无官方隶属关系。以下说明本站点的数据处理与只读安全隔离方式。</p>
 
@@ -219,36 +217,18 @@ useSeoMeta({ title: () => $t('privacy.title') })
 </template>
 
 <style scoped>
-.privacy-page {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.55fr);
-  gap: var(--s5);
-  align-items: start;
-  padding-bottom: var(--s7);
-}
-.privacy-side {
-  padding: var(--s5);
-  position: sticky;
-  top: calc(var(--header-h) + var(--s4));
-  background: linear-gradient(135deg, var(--blue-50), var(--surface) 75%);
-}
-.privacy-side h1 { margin: 0 0 var(--s2); font-size: 1.65rem; }
-.side-summary { margin: var(--s3) 0 var(--s4); line-height: 1.65; }
-.side-links {
-  display: grid;
-  gap: var(--s2);
-  padding-top: var(--s3);
-  border-top: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-.section { padding: var(--s5) var(--s6); }
-.article-title { margin-top: 0; font-size: 1.35rem; }
-.prose h2:not(.article-title) { margin-top: var(--s5); font-size: 1.1rem; }
-.prose ul { padding-left: 1.2em; display: grid; gap: var(--s2); }
-.prose p, .prose li { max-width: 72ch; line-height: 1.75; }
+.privacy-page { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: start; padding-bottom: var(--s7); }
+.privacy-side { position: sticky; top: calc(var(--header-h) + var(--s4)); }
+.privacy-side h1 { margin: 0 0 6px; font-size: 1.875rem; }
+.side-summary { margin: 14px 0; line-height: 1.7; }
+.side-links { display: grid; overflow-wrap: anywhere; }
+.side-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.prose { max-width: 760px; }
+.prose h2 { margin: 30px 0 10px; font-size: 1.25rem; }
+.prose ul { display: grid; gap: var(--s2); padding-left: 1.2em; }
+.prose p, .prose li { line-height: 1.8; }
 @media (max-width: 900px) {
-  .privacy-page { grid-template-columns: 1fr; }
+  .privacy-page { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .privacy-side { position: static; }
-  .section { padding: var(--s5); }
 }
 </style>

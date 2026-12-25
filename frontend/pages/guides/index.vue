@@ -48,6 +48,13 @@ watch([query, category, campus], () => {
 const shown = ref<any>(null)
 watch(data, v => { if (v) shown.value = v }, { immediate: true })
 
+// The fullest topics as big cards, until the reader picks one or searches.
+const TONES = ['pink', 'lime', 'sky', 'butter']
+const topTopics = computed(() => [...(shown.value?.categories || [])]
+  .sort((a: any, b: any) => b.count - a.count)
+  .slice(0, 4))
+const browsing = computed(() => !query.value && !category.value)
+
 useSeoMeta({
   title: () => $t('guides.metaTitle'),
   description:
@@ -57,14 +64,30 @@ useSeoMeta({
 
 <template>
   <div class="container">
-    <h1>{{ $t('guides.title') }}</h1>
-    <p class="muted">{{ $t('guides.lead') }}</p>
+    <h1 class="page-h1">{{ $t('guides.title') }}</h1>
+    <p class="lead">{{ $t('guides.lead') }}</p>
 
     <SearchInput
       v-model="query"
+      class="find"
       :placeholder="$t('guides.searchPlaceholder')"
       @submit="v => (query = v)"
     />
+
+    <div v-if="browsing && topTopics.length === 4" class="g g--4 topics">
+      <button
+        v-for="(cat, i) in topTopics"
+        :key="cat.key"
+        type="button"
+        class="blk topic rise"
+        :class="`blk--${TONES[i]}`"
+        :style="{ '--i': i }"
+        @click="category = cat.key"
+      >
+        <span class="blk-title">{{ $t(`category.${cat.key}`) }}</span>
+        <span class="count"><b class="fig">{{ cat.count }}</b> {{ $t('guides.pages') }}</span>
+      </button>
+    </div>
 
     <div class="filter-bar">
       <div class="segmented-bar" role="group" :aria-label="$t('campus.filter')">
@@ -84,18 +107,16 @@ useSeoMeta({
       <SourceBadge kind="official" />
     </div>
 
-    <div class="cats" role="tablist" :aria-label="$t('guides.title')">
-      <button type="button" role="tab" :aria-selected="!category" class="cat" :class="{ active: !category }" @click="category = ''">
+    <div class="chips chips--slide cats" role="group" :aria-label="$t('guides.title')">
+      <button type="button" class="chip-link" :aria-pressed="!category" @click="category = ''">
         {{ $t('guides.all') }}
       </button>
       <button
         v-for="cat in shown?.categories || []"
         :key="cat.key"
         type="button"
-        role="tab"
-        :aria-selected="category === cat.key"
-        class="cat"
-        :class="{ active: category === cat.key }"
+        class="chip-link"
+        :aria-pressed="category === cat.key"
         @click="category = cat.key"
       >
         {{ $t(`category.${cat.key}`) }} <span class="cat-count">{{ cat.count }}</span>
@@ -106,7 +127,7 @@ useSeoMeta({
     <Skeleton v-else-if="pending && !shown" :lines="8" />
     <template v-else-if="shown">
       <template v-if="shown.results.length">
-        <div class="grid">
+        <div class="g g--2 g--stack">
           <GuideCard v-for="page in shown.results" :key="page.slug" :page="page" :show-source-badge="false" />
         </div>
         <div v-if="shown.results.length < shown.total" class="more">
@@ -136,52 +157,17 @@ useSeoMeta({
 </template>
 
 <style scoped>
-h1 { margin-bottom: var(--s2); }
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin: var(--s4) 0 var(--s3);
-}
-.cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1) var(--s3);
-  margin: 0 0 var(--s5);
-  border-bottom: 1px solid var(--border);
-}
-.cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 6px 2px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
-}
-.cat:hover { color: var(--text); }
-.cat.active { color: var(--brand-700); font-weight: 600; border-bottom-color: var(--brand); }
-.cat-count { font-size: var(--text-xs); color: var(--muted-2); font-variant-numeric: tabular-nums; }
-.cat.active .cat-count { color: var(--brand-700); }
+.find { max-width: 760px; }
+.topics { margin-top: 20px; }
+.topic { display: flex; flex-direction: column; min-height: 148px; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.count { margin-top: auto; color: var(--on-block); font-size: var(--text-sm); }
+.count .fig { margin-right: 4px; color: var(--text); }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin: 22px 0 14px; }
+.cats { margin-bottom: 18px; }
+.cat-count { opacity: 0.7; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .more { display: flex; justify-content: center; margin-top: var(--s5); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
-@media (max-width: 720px) {
-  .cats {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: var(--s4);
-  }
-  .cats::-webkit-scrollbar { display: none; }
+@media (max-width: 700px) {
+  .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topic { min-height: 122px; }
 }
 </style>

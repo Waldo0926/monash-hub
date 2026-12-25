@@ -51,8 +51,8 @@ useSeoMeta({ title: () => $t('auth.google.finishing'), robots: 'noindex' })
 </script>
 
 <template>
-  <div class="container narrow page">
-    <div class="card section">
+  <div class="container narrow">
+    <div class="blk blk--plain blk--hero">
       <template v-if="failed">
         <h1>{{ $t('auth.google.failedTitle') }}</h1>
         <p class="small muted">{{ $t('auth.google.failedBody') }}</p>
@@ -67,7 +67,6 @@ useSeoMeta({ title: () => $t('auth.google.finishing'), robots: 'noindex' })
 </template>
 
 <style scoped>
-.narrow { max-width: 480px; }
-.page { padding: var(--s7) var(--s4); }
-.section { padding: var(--s5); }
+.narrow { max-width: 520px; padding-block: 32px; }
+h1 { margin-bottom: 10px; font-size: 1.75rem; }
 </style>
