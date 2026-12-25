@@ -12,6 +12,7 @@
  */
 import { MAX_PLANS, type StoredPlan } from '~/composables/usePlan'
 import { toCsv } from '~/utils/csv'
+import { unitTone } from '~/utils/unitTone'
 
 const { $t } = useNuxtApp()
 const { locale } = useLocale()
@@ -103,18 +104,6 @@ function rows(stored: StoredPlan) {
   return out
 }
 
-/**
- * A colour per subject area (FIT, MAT, ECO...), only so a glance can tell a
- * computing-heavy plan from a mixed one. Hashed from the prefix rather than
- * listed, because there are hundreds of prefixes.
- */
-function tone(code: string): number {
-  const prefix = code.replace(/\d.*$/, '')
-  let hash = 0
-  for (const ch of prefix) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return (hash % 5) + 1
-}
-
 function updated(stored: StoredPlan): string {
   try {
     return new Intl.DateTimeFormat(locale.value === 'zh' ? 'zh-CN' : locale.value, {
@@ -172,219 +161,149 @@ useSeoMeta({ title: () => $t('plans.title') })
 </script>
 
 <template>
-  <div class="page">
+  <div class="container plans">
+    <NuxtLink to="/plan" class="link-btn back"><PlanIcon name="chevron" :size="15" />{{ $t('plan.title') }}</NuxtLink>
     <header class="intro">
       <div>
-        <h1>{{ $t('plans.title') }}</h1>
-        <p class="lede">{{ $t('plans.lede') }}</p>
+        <h1 class="page-h1 rise">{{ $t('plans.title') }}</h1>
+        <p class="lead rise" style="--i: 1">{{ $t('plans.lede') }}</p>
       </div>
-      <button class="btn" type="button" :disabled="full" @click="startNew">
+      <button class="btn btn--ink" type="button" :disabled="full" @click="startNew">
         <PlanIcon name="plus" />{{ $t('plans.new') }}
       </button>
     </header>
 
-    <ul class="list">
+    <ul class="g g--2 g--stack list">
       <li
-        v-for="stored in library.plans"
+        v-for="(stored, i) in library.plans"
         :key="stored.id"
-        class="item"
-        :class="{ 'item--active': stored.id === library.activeId }"
+        class="blk item rise"
+        :class="stored.id === library.activeId ? 'blk--sky' : 'blk--butter'"
+        :style="{ '--i': i + 2 }"
       >
-        <div class="body">
-          <div class="info">
-            <div class="name-line">
-              <input
-                class="name"
-                type="text"
-                maxlength="60"
-                :value="stored.state.name"
-                :placeholder="$t('plans.untitled')"
-                :aria-label="$t('plans.name')"
-                @change="onRename(stored, $event)"
-              />
-              <span v-if="stored.id === library.activeId" class="badge">{{ $t('plans.active') }}</span>
-            </div>
-            <p class="degree">
-              <template v-if="stored.state.courseCode">
-                <span class="mono">{{ stored.state.courseCode }}</span>
-                {{ courseByCode.get(stored.state.courseCode)?.title || '' }}
-              </template>
-              <em v-else>{{ $t('plan.noCourse') }}</em>
-            </p>
+        <div class="name-line">
+          <input
+            class="name"
+            type="text"
+            maxlength="60"
+            :value="stored.state.name"
+            :placeholder="$t('plans.untitled')"
+            :aria-label="$t('plans.name')"
+            @change="onRename(stored, $event)"
+          />
+          <span v-if="stored.id === library.activeId" class="pill pill--veil">{{ $t('plans.active') }}</span>
+        </div>
 
-            <div class="meter" :aria-hidden="!required(stored)">
-              <span class="meter-fill" :style="{ width: `${fraction(stored) * 100}%` }" />
-            </div>
-            <p class="numbers">
-              <strong>{{ checked[stored.id]?.points ?? '…' }}</strong>
-              <template v-if="required(stored)"> / {{ required(stored) }}</template>
-              {{ $t('courses.creditPoints') }}
-              <span v-if="required(stored)" class="pct">{{ Math.round(fraction(stored) * 100) }}%</span>
+        <div class="sum">
+          <div class="grow">
+            <p class="points">
+              <RollNumber v-if="checked[stored.id]" class="fig" :value="checked[stored.id]!.points" />
+              <span v-else class="fig">…</span>
+              <b><template v-if="required(stored)"> / {{ required(stored) }}</template> {{ $t('courses.creditPoints') }}</b>
+            </p>
+            <p class="blk-note">
+              <template v-if="stored.state.courseCode">{{ stored.state.courseCode }} {{ courseByCode.get(stored.state.courseCode)?.title || '' }}</template>
+              <template v-else>{{ $t('plan.noCourse') }}</template>
             </p>
             <p v-if="checked[stored.id]?.problems" class="problems">
-              <PlanIcon name="alert" :size="13" />{{ $t('plan.errors', { n: checked[stored.id]!.problems }) }}
-            </p>
-
-            <p class="updated">
-              <span>{{ $t('plans.updated') }}</span>
-              {{ updated(stored) }}
+              <PlanIcon name="alert" :size="15" />{{ $t('plan.errors', { n: checked[stored.id]!.problems }) }}
             </p>
           </div>
+          <PlanRing v-if="required(stored)" :value="fraction(stored)" :size="92" :stroke="14">
+            <b>{{ Math.round(fraction(stored) * 100) }}%</b>
+          </PlanRing>
+        </div>
 
-          <!-- A thumbnail of the plan. Codes rather than blank boxes, so two
-               plans for the same degree can still be told apart. -->
-          <div class="mini" role="img" :aria-label="$t('plans.preview', { name: stored.state.name || $t('plans.untitled') })">
-            <div v-for="(row, i) in rows(stored)" :key="i" class="mini-row">
-              <span class="mini-label">{{ row.label }}</span>
-              <span
-                v-for="n in Math.max(4, row.codes.length)"
-                :key="n"
-                class="mini-cell"
-                :class="row.codes[n - 1] ? `tone-${tone(row.codes[n - 1]!)}` : 'mini-cell--empty'"
-              >{{ row.codes[n - 1] || '' }}</span>
-            </div>
+        <!-- A thumbnail of the plan. Codes rather than blank boxes, so two
+             plans for the same degree can still be told apart. -->
+        <div class="mini" role="img" :aria-label="$t('plans.preview', { name: stored.state.name || $t('plans.untitled') })">
+          <div v-for="(row, r) in rows(stored)" :key="r" class="mini-row">
+            <span class="mini-label">{{ row.label }}</span>
+            <span
+              v-for="n in Math.max(4, row.codes.length)"
+              :key="n"
+              class="mini-cell"
+              :class="row.codes[n - 1] ? `mini-cell--${unitTone(row.codes[n - 1]!)}` : 'mini-cell--empty'"
+            >{{ row.codes[n - 1] || '' }}</span>
           </div>
         </div>
 
-        <footer class="actions">
-          <button class="act" type="button" :disabled="!stored.state.entries.length" @click="downloadCsv(stored)">
-            <PlanIcon name="download" :size="15" />CSV
-          </button>
-          <span class="spacer" />
+        <p class="blk-note updated">{{ $t('plans.updated') }} {{ updated(stored) }}</p>
+
+        <div class="actions">
+          <button class="btn btn--ink" type="button" @click="open(stored.id)">{{ $t('plans.open') }}</button>
           <button class="act" type="button" :disabled="full" @click="copy(stored.id)">
-            <PlanIcon name="copy" :size="15" />{{ $t('plans.duplicate') }}
+            <PlanIcon name="copy" :size="16" />{{ $t('plans.duplicate') }}
+          </button>
+          <button class="act" type="button" :disabled="!stored.state.entries.length" @click="downloadCsv(stored)">
+            <PlanIcon name="download" :size="16" />CSV
           </button>
           <button class="act act--danger" type="button" @click="confirmDelete(stored)">
-            <PlanIcon name="trash" :size="15" />{{ $t('plans.delete') }}
+            <PlanIcon name="trash" :size="16" />{{ $t('plans.delete') }}
           </button>
-          <button class="btn btn--small" type="button" @click="open(stored.id)">
-            {{ $t('plans.open') }}<PlanIcon name="chevron" :size="15" />
-          </button>
-        </footer>
+        </div>
+      </li>
+
+      <li class="new-li">
+        <button class="new" type="button" :disabled="full" @click="startNew">
+          <PlanIcon name="plus" />{{ full ? $t('plans.limit', { n: MAX_PLANS }) : $t('plans.new') }}
+        </button>
       </li>
     </ul>
-
-    <button class="new" type="button" :disabled="full" @click="startNew">
-      <PlanIcon name="plus" />
-      <span>{{ full ? $t('plans.limit', { n: MAX_PLANS }) : $t('plans.new') }}</span>
-    </button>
 
     <p class="privacy"><PlanIcon name="lock" :size="14" />{{ $t('plan.privacy') }}</p>
   </div>
 </template>
 
 <style scoped>
-.page { max-width: 1400px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
-
-.intro {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: var(--s4); margin-bottom: var(--s5);
-}
-.intro h1 { margin: 0 0 var(--s1); }
-.lede { margin: 0; color: var(--muted); max-width: var(--measure-lede); font-size: 0.95rem; }
-
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
-.item {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  box-shadow: var(--shadow); overflow: hidden;
-}
-.item--active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
-
-.body { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
-.info { padding: var(--s5); border-right: 1px solid var(--border); min-width: 0; }
-
+.plans { padding-top: var(--s4); }
+.back { gap: 4px; min-height: 44px; }
+.back :deep(svg) { transform: rotate(180deg); }
+.intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px var(--s5); margin-bottom: 22px; }
+.intro .lead { margin: 0; }
+.list { margin: 0; padding: 0; list-style: none; }
+.item { display: flex; flex-direction: column; gap: var(--s3); }
 .name-line { display: flex; align-items: center; gap: var(--s2); }
 .name {
-  flex: 1; min-width: 0; margin-left: -8px; padding: 2px 8px;
-  border: 1px solid transparent; border-radius: 6px; background: none;
-  font: 600 1.15rem var(--font); color: var(--text);
+  flex: 1; min-width: 0; min-height: 44px; margin-left: -10px; padding: 0 10px; border: 0; border-radius: 12px;
+  background: none; color: var(--text); font: 700 1.125rem var(--font);
 }
-.name::placeholder { color: var(--text); }
-.name:hover { border-color: var(--border); }
-.name:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); }
-.badge {
-  flex: none; padding: 2px 8px; border-radius: var(--radius-pill);
-  background: var(--blue-50); color: var(--brand-700); font-size: 0.7rem; font-weight: 600;
-}
-.degree { margin: 2px 0 var(--s4); font-size: 0.85rem; color: var(--muted); }
-.degree em { font-style: italic; }
-.degree .mono { font-weight: 600; color: var(--navy); margin-right: 4px; }
-
-.meter { height: 6px; background: var(--surface-2); border-radius: var(--radius-pill); overflow: hidden; }
-.meter-fill { display: block; height: 100%; background: var(--brand); border-radius: inherit; transition: width 0.4s ease; }
-.numbers { display: flex; align-items: baseline; gap: 4px; margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
-.numbers strong { color: var(--text); font-size: 0.95rem; }
-.pct { margin-left: auto; font-family: var(--font-mono); }
-.problems { display: flex; align-items: center; gap: 5px; margin: var(--s2) 0 0; font-size: 0.8rem; color: var(--danger); }
-.updated { margin: var(--s4) 0 0; font-size: 0.8rem; color: var(--text); }
-.updated span {
-  display: block; font-size: var(--text-xs); font-weight: 600;
-  color: var(--muted);
-}
-
-.mini {
-  display: grid; gap: 4px; align-content: start; padding: var(--s5);
-  overflow-x: auto; background: var(--surface-2);
-}
-.mini-row {
-  display: grid; grid-template-columns: 120px; grid-auto-flow: column; grid-auto-columns: 92px;
-  gap: 4px; align-items: center; justify-content: start;
-}
-.mini-label { font-size: 0.72rem; color: var(--muted); text-align: right; padding-right: var(--s2); white-space: nowrap; }
-.mini-cell {
-  height: 24px; display: grid; place-items: center; border-radius: 4px;
-  font: 600 0.7rem var(--font-mono); color: var(--tone); background: var(--tone-bg);
-  border-left: 3px solid var(--tone);
-}
-.mini-cell--empty { border: 1px dashed var(--border-strong); background: none; }
-.tone-1 { --tone: var(--part-1); --tone-bg: var(--part-1-bg); }
-.tone-2 { --tone: var(--part-2); --tone-bg: var(--part-2-bg); }
-.tone-3 { --tone: var(--part-3); --tone-bg: var(--part-3-bg); }
-.tone-4 { --tone: var(--part-4); --tone-bg: var(--part-4-bg); }
-.tone-5 { --tone: var(--part-5); --tone-bg: var(--part-5-bg); }
-
-.actions {
-  display: flex; align-items: center; gap: var(--s1); flex-wrap: wrap;
-  padding: var(--s3) var(--s5); border-top: 1px solid var(--border);
-}
-.spacer { flex: 1; }
+.name::placeholder { color: var(--text); opacity: 1; }
+.name:hover, .name:focus { background: var(--veil); }
+.sum { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.sum .grow { min-width: 0; }
+.points { margin: 0 0 4px; }
+.problems { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--danger); font-size: var(--text-sm); font-weight: 600; }
+.mini { display: grid; gap: 5px; padding: 14px; border-radius: 18px; background: var(--surface); }
+.mini-row { display: grid; grid-template-columns: 104px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
+.mini-label { color: var(--muted); font-size: var(--text-xs); line-height: 1.3; }
+.mini-cell { display: grid; place-items: center; min-width: 0; height: 28px; overflow: hidden; border-radius: 9px; background: var(--peach); font-size: 0.75rem; font-weight: 700; }
+.mini-cell--lime { background: var(--lime); }
+.mini-cell--sky { background: var(--sky); }
+.mini-cell--pink { background: var(--pink); }
+.mini-cell--butter { background: var(--butter); }
+.mini-cell--empty { background: var(--surface-2); }
+.updated { margin-top: auto; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
 .act {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s3);
-  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text);
-  font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-pill);
+  background: none; color: var(--text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
-.act:hover:not(:disabled) { background: var(--surface-2); }
-.act:disabled { color: var(--muted-2); cursor: default; }
-.act--danger { color: var(--danger); }
-.act--danger:hover { background: var(--danger-bg) !important; }
-.btn :deep(svg) { margin: 0 -2px; }
-
+.act:hover:not(:disabled) { background: var(--veil); }
+.act:disabled { color: var(--muted); cursor: default; }
+.act--danger:hover { color: var(--danger); }
+.new-li { display: flex; }
 .new {
-  display: flex; align-items: center; justify-content: center; gap: var(--s2);
-  width: 100%; margin-top: var(--s4); min-height: 96px;
-  border: 1.5px dashed var(--border-strong); border-radius: 14px; background: none;
-  color: var(--muted); font: inherit; font-weight: 500; cursor: pointer;
+  display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--s2); min-height: 110px; padding: var(--s4);
+  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-block); background: none; color: var(--on-block); font: inherit; font-weight: 600; cursor: pointer;
 }
-.new:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--blue-50); }
+.new:hover:not(:disabled) { background: var(--surface-2); color: var(--brand); }
 .new:disabled { cursor: default; }
-
-.privacy {
-  display: flex; gap: var(--s2); align-items: flex-start; margin: var(--s5) 0 0;
-  font-size: 0.78rem; color: var(--muted);
-}
-.privacy :deep(svg) { margin-top: 3px; }
-
-@media (max-width: 860px) {
-  .page { padding: var(--s4) var(--s4) var(--s6); }
-  .body { grid-template-columns: minmax(0, 1fr); }
-  .info { border-right: 0; border-bottom: 1px solid var(--border); padding: var(--s4); }
-  .mini { padding: var(--s3) var(--s4); }
-  /* Four cells that share the width, rather than fixed cells that scroll. */
-  .mini-row { grid-auto-flow: row; grid-template-columns: 76px repeat(4, minmax(0, 1fr)); }
-  .mini-label { font-size: 0.66rem; white-space: normal; line-height: 1.2; }
-  .mini-cell { font-size: 0.6rem; border-left-width: 2px; }
-  .actions { padding: var(--s2) var(--s3); }
-  .spacer { display: none; }
-  .actions .btn { margin-left: auto; }
+.privacy { display: flex; gap: var(--s2); align-items: flex-start; margin: var(--s4) 0 0; color: var(--muted); font-size: var(--text-xs); }
+.privacy :deep(svg) { flex: none; margin-top: 3px; }
+@media (max-width: 700px) {
+  .mini { padding: 10px; }
+  .mini-row { grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .mini-cell { font-size: 0.6875rem; }
 }
 </style>

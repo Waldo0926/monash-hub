@@ -89,9 +89,24 @@ function pickYear(y: number) {
   year.value = y === unitYears.value[0] ? null : y
 }
 
-const layout = computed(() =>
-  layoutTree((data.value?.nodes || []) as TreeNode[], (data.value?.edges || []) as TreeEdge[])
-)
+const PAD = 28
+/** The zoom buttons lie over the bottom of the frame, so the fitted graph stays above them. */
+const TOOLS_H = 60
+
+/** The size of the frame, zero until the browser has measured it. */
+const room = reactive({ w: 0, h: 0 })
+
+/** Left to right or top to bottom, whichever can be shown larger in this frame. */
+const layout = computed(() => {
+  const nodes = (data.value?.nodes || []) as TreeNode[]
+  const edges = (data.value?.edges || []) as TreeEdge[]
+  const across = layoutTree(nodes, edges)
+  if (!room.w || !room.h) return across
+  const down = layoutTree(nodes, edges, true)
+  const scale = (l: { width: number; height: number }) =>
+    Math.min(1, room.w / (l.width + PAD * 2), (room.h - TOOLS_H) / (l.height + PAD * 2))
+  return scale(down) > scale(across) ? down : across
+})
 
 /**
  * The campus name as the reader would say it. The API filters on the Handbook's
@@ -106,7 +121,6 @@ const elsewhere = computed(() =>
   campus.value ? layout.value.nodes.filter((n) => n.in_year && !n.offered_at_campus).length : 0
 )
 
-const PAD = 48
 
 /**
  * The graph is drawn at its own size and navigated, not squeezed to fit.
@@ -122,8 +136,8 @@ const PAD = 48
  * visible at a glance, but zooming in goes to full size and past it.
  */
 const natural = computed(() => ({
-  w: Math.max(layout.value.width + PAD * 2, 400),
-  h: Math.max(layout.value.height + PAD * 2, 300)
+  w: layout.value.width + PAD * 2,
+  h: layout.value.height + PAD * 2
 }))
 
 const MIN_ZOOM = 0.08
@@ -146,7 +160,7 @@ const frame = ref<HTMLElement | null>(null)
 function fitScale(): number {
   const box = frame.value?.getBoundingClientRect()
   if (!box?.width || !box?.height || !natural.value.w || !natural.value.h) return zoom.value
-  return Math.min(1, box.width / natural.value.w, box.height / natural.value.h)
+  return Math.min(1, box.width / natural.value.w, (box.height - TOOLS_H) / natural.value.h)
 }
 
 function fit() {
@@ -155,7 +169,7 @@ function fit() {
   const scale = fitScale()
   zoom.value = scale
   pan.x = (box.width - natural.value.w * scale) / 2
-  pan.y = (box.height - natural.value.h * scale) / 2
+  pan.y = (box.height - TOOLS_H - natural.value.h * scale) / 2
 }
 
 /** Zoom about the middle of the frame, so the view does not jump. */
@@ -214,12 +228,20 @@ onMounted(() => {
   if (typeof ResizeObserver === 'undefined' || !frame.value) return
   // Fires once when the frame first has a size, and again whenever the window
   // changes - the second is what keeps a fitted graph fitted.
-  watcher = new ResizeObserver(() => fit())
+  watcher = new ResizeObserver(() => {
+    const box = frame.value?.getBoundingClientRect()
+    room.w = box?.width ?? 0
+    room.h = box?.height ?? 0
+    nextTick(fit)
+  })
   watcher.observe(frame.value)
 })
 onBeforeUnmount(() => watcher?.disconnect())
 
+/** What the side card is about: the unit picked on the graph, or the one the graph was drawn for. */
+const seed = computed(() => layout.value.nodes.find((n) => n.depth === 0) || null)
 const detail = computed(() => layout.value.nodes.find((n) => n.unit_code === selected.value) || null)
+const shown = computed(() => detail.value ?? seed.value)
 
 /**
  * Selecting a unit dims everything that is not on its own chain: the units it
@@ -243,87 +265,55 @@ const TITLE_CHARS = 22
 function clip(title: string): string {
   return title.length > TITLE_CHARS ? `${title.slice(0, TITLE_CHARS - 1)}…` : title
 }
-
-/** Faculty prefixes get a stable colour so a column reads as one discipline. */
-function hue(prefix: string): number {
-  let sum = 0
-  for (const ch of prefix) sum = (sum * 31 + ch.charCodeAt(0)) % 360
-  return sum
-}
 </script>
 
 <template>
-  <div class="page">
-    <header class="intro">
-      <h1>{{ $t('tree.title') }}</h1>
-      <p class="lede">{{ $t('tree.lede') }}</p>
-    </header>
+  <div class="container tree-page">
+    <h1 class="page-h1 rise">{{ $t('tree.title') }}</h1>
+    <p class="lead rise" style="--i: 1">{{ $t('tree.lede') }}</p>
 
-    <div class="split">
-      <aside class="rail">
-        <section class="card">
-          <label class="label" for="tree-unit">{{ $t('tree.unit') }}</label>
-          <form class="finder" @submit.prevent="show">
-            <input
-              id="tree-unit"
-              v-model="draft"
-              class="input"
-              :placeholder="$t('tree.unitPlaceholder')"
-              autocomplete="off"
-            />
-            <button class="btn btn--primary btn--small" type="submit">{{ $t('tree.show') }}</button>
-          </form>
+    <div class="bar">
+      <form class="finder" @submit.prevent="show">
+        <label class="visually-hidden" for="tree-unit">{{ $t('tree.unit') }}</label>
+        <input
+          id="tree-unit"
+          v-model="draft"
+          class="input"
+          :placeholder="$t('tree.unitPlaceholder')"
+          autocomplete="off"
+        />
+        <button class="btn btn--ink" type="submit">{{ $t('tree.show') }}</button>
+      </form>
+      <div class="segmented" role="group" :aria-label="$t('tree.direction')">
+        <button
+          v-for="option in ['upstream', 'downstream', 'both']"
+          :key="option"
+          class="seg"
+          type="button"
+          :aria-pressed="direction === option"
+          @click="direction = option"
+        >
+          {{ $t(`tree.dir.${option}`) }}
+        </button>
+      </div>
+      <select v-model="campus" class="input input--fit" :aria-label="$t('tree.campus')">
+        <option v-for="choice in CAMPUS_CHOICES" :key="choice" :value="choice">{{ campusName(choice) }}</option>
+        <option value="">{{ $t('tree.campusAny') }}</option>
+      </select>
+      <label class="depth" for="tree-depth">
+        <span>{{ $t('tree.depthValue', { n: depth }) }}</span>
+        <input id="tree-depth" v-model.number="depth" type="range" min="1" max="4" :aria-label="$t('tree.depth')" />
+      </label>
+      <YearPicker
+        v-if="unitYears.length > 1"
+        inline
+        :model-value="data?.academic_year ?? year"
+        :years="unitYears"
+        @update:model-value="pickYear"
+      />
+    </div>
 
-          <span class="label">{{ $t('tree.direction') }}</span>
-          <div class="segmented">
-            <button
-              v-for="option in ['upstream', 'downstream', 'both']"
-              :key="option"
-              class="seg"
-              :class="{ 'seg--on': direction === option }"
-              type="button"
-              @click="direction = option"
-            >
-              {{ $t(`tree.dir.${option}`) }}
-            </button>
-          </div>
-
-          <label class="label" for="tree-depth">{{ $t('tree.depth') }}</label>
-          <input id="tree-depth" v-model.number="depth" class="range" type="range" min="1" max="4" />
-          <p class="hint">{{ $t('tree.depthValue', { n: depth }) }}</p>
-
-          <label class="label" for="tree-campus">{{ $t('tree.campus') }}</label>
-          <select id="tree-campus" v-model="campus" class="input">
-            <option v-for="choice in CAMPUS_CHOICES" :key="choice" :value="choice">{{ campusName(choice) }}</option>
-            <option value="">{{ $t('tree.campusAny') }}</option>
-          </select>
-
-          <YearPicker
-            v-if="unitYears.length > 1"
-            class="year"
-            :model-value="data?.academic_year ?? year"
-            :years="unitYears"
-            @update:model-value="pickYear"
-          />
-        </section>
-
-        <section v-if="campus && elsewhere" class="card notice">
-          <strong>{{ $t('tree.notHereTitle', { n: elsewhere }) }}</strong>
-          <p>{{ $t('tree.notHereBody', { campus: campusLabel }) }}</p>
-        </section>
-
-        <section class="card legend">
-          <span class="label">{{ $t('tree.legend') }}</span>
-          <p class="key"><span class="swatch swatch--seed" />{{ $t('tree.keySeed') }}</p>
-          <p class="key"><svg class="line" viewBox="0 0 40 8"><path d="M0 4 H40" /></svg>{{ $t('tree.keyPrereq') }}</p>
-          <p class="key">
-            <svg class="line line--dash" viewBox="0 0 40 8"><path d="M0 4 H40" /></svg>{{ $t('tree.keyCoreq') }}
-          </p>
-          <p class="key"><span class="swatch swatch--away" />{{ $t('tree.keyAway', { campus: campusLabel || '—' }) }}</p>
-          <p class="key"><span class="swatch swatch--gone" />{{ $t('tree.keyGone', { year: shownYear }) }}</p>
-        </section>
-      </aside>
-
+    <div class="g g--side">
       <section class="canvas-wrap">
         <ErrorState v-if="error" :error="error" />
         <Skeleton v-else-if="pending" :lines="6" />
@@ -385,6 +375,8 @@ function hue(prefix: string): number {
                   class="node"
                   :class="{
                     'node--seed': node.depth === 0,
+                    'node--before': node.depth < 0,
+                    'node--after': node.depth > 0,
                     'node--away': campus && node.in_year && !node.offered_at_campus,
                     'node--gone': !node.in_year,
                     'node--on': selected === node.unit_code,
@@ -396,16 +388,9 @@ function hue(prefix: string): number {
                   role="button"
                   @keydown.enter="selected = node.unit_code"
                 >
-                  <rect class="card-bg" :width="CARD_W" :height="CARD_H" rx="10" />
-                  <rect
-                    class="stripe"
-                    width="6"
-                    :height="CARD_H"
-                    rx="3"
-                    :style="{ fill: `hsl(${hue(node.prefix)} 62% 48%)` }"
-                  />
+                  <rect class="card-bg" :width="CARD_W" :height="CARD_H" rx="16" />
                   <text class="code" x="16" y="22">{{ node.unit_code }}</text>
-                  <text class="period" :x="CARD_W - 12" y="22">{{ node.periods.join('·') }}</text>
+                  <text class="period" :x="CARD_W - 12" y="22">{{ node.periods.join(' ') }}</text>
                   <text class="name" x="16" y="40">
                     {{ clip(node.title || $t('tree.notPublished', { year: shownYear })) }}
                   </text>
@@ -421,10 +406,20 @@ function hue(prefix: string): number {
 
           </div>
 
+          <ul class="legend" :aria-label="$t('tree.legend')">
+            <li><span class="swatch swatch--seed" />{{ $t('tree.keySeed') }}</li>
+            <li><span class="swatch swatch--before" />{{ $t('tree.keyBefore') }}</li>
+            <li><span class="swatch swatch--after" />{{ $t('tree.keyAfter') }}</li>
+            <li><svg class="line" viewBox="0 0 40 8"><path d="M0 4 H40" /></svg>{{ $t('tree.keyPrereq') }}</li>
+            <li><svg class="line line--dash" viewBox="0 0 40 8"><path d="M0 4 H40" /></svg>{{ $t('tree.keyCoreq') }}</li>
+            <li v-if="campus"><span class="swatch swatch--away" />{{ $t('tree.keyAway', { campus: campusLabel }) }}</li>
+            <li><span class="swatch swatch--gone" />{{ $t('tree.keyGone', { year: shownYear }) }}</li>
+          </ul>
+
           <!-- The graph shows the shape; this is the names, for when the graph
                is too wide to read and all the reader wanted was the next step. -->
-          <section v-if="data?.seed" class="card after">
-            <h2 class="after-title">{{ $t('unlocks.after', { code: data.seed }) }}</h2>
+          <section v-if="data?.seed" class="blk blk--plain after">
+            <h2 class="blk-title">{{ $t('unlocks.after', { code: data.seed }) }}</h2>
             <UnitUnlocks
               :code="data.seed"
               :year="data.academic_year"
@@ -435,146 +430,129 @@ function hue(prefix: string): number {
         </template>
       </section>
 
-      <aside v-if="detail" class="panel card">
-        <button class="close" type="button" :aria-label="$t('tree.close')" @click="selected = null">×</button>
-        <h2>{{ detail.unit_code }}</h2>
-        <p class="panel-title">{{ detail.title || $t('tree.notPublished', { year: shownYear }) }}</p>
-        <p v-if="!detail.in_year" class="warn">{{ $t('tree.goneBody', { year: shownYear }) }}</p>
-        <p v-else-if="campus && !detail.offered_at_campus" class="warn">
-          {{ $t('tree.awayBody', { campus: campusLabel, year: shownYear }) }}
-        </p>
-        <p v-if="detail.periods.length" class="meta">
-          {{ $t('tree.periods') }}: {{ detail.periods.join(' · ') }}
-        </p>
-        <label class="focus-toggle">
-          <input v-model="focus" type="checkbox" />
-          {{ $t('tree.focusChain') }}
-        </label>
-        <p v-if="focus && chain" class="meta">{{ $t('tree.chainCount', { n: chain.size - 1 }) }}</p>
-        <NuxtLink v-if="detail.in_year" class="btn btn--ghost btn--small" :to="`/units/${detail.unit_code}${year ? `?year=${year}` : ''}`">
-          {{ $t('tree.openUnit') }}
-        </NuxtLink>
-        <button
-          v-if="detail.in_year && detail.unit_code !== code"
-          class="btn btn--ghost btn--small"
-          type="button"
-          @click="draft = detail.unit_code; show()"
-        >
-          {{ $t('tree.centre') }}
-        </button>
+      <aside class="side">
+        <section v-if="shown" class="blk blk--butter panel">
+          <p class="blk-note">{{ detail ? $t('tree.picked') : $t('tree.keySeed') }}</p>
+          <button v-if="detail" class="close" type="button" :aria-label="$t('tree.close')" @click="selected = null"><PlanIcon name="close" :size="18" /></button>
+          <h2 class="fig">{{ shown.unit_code }}</h2>
+          <p class="blk-title">{{ shown.title || $t('tree.notPublished', { year: shownYear }) }}</p>
+          <p v-if="shown.periods.length" class="blk-note">{{ $t('tree.periods') }} {{ shown.periods.join(', ') }}</p>
+          <p v-if="!shown.in_year" class="warn">{{ $t('tree.goneBody', { year: shownYear }) }}</p>
+          <p v-else-if="campus && !shown.offered_at_campus" class="warn">
+            {{ $t('tree.awayBody', { campus: campusLabel, year: shownYear }) }}
+          </p>
+          <template v-if="detail">
+            <label class="focus-toggle">
+              <input v-model="focus" type="checkbox" />
+              {{ $t('tree.focusChain') }}
+            </label>
+            <p v-if="focus && chain" class="blk-note">{{ $t('tree.chainCount', { n: chain.size - 1 }) }}</p>
+          </template>
+          <div class="acts">
+            <NuxtLink v-if="shown.in_year" class="btn btn--ink" :to="`/units/${shown.unit_code}${year ? `?year=${year}` : ''}`">
+              {{ $t('tree.openUnit') }}
+            </NuxtLink>
+            <button
+              v-if="shown.in_year && shown.unit_code !== code"
+              class="act"
+              type="button"
+              @click="draft = shown.unit_code; show()"
+            >
+              {{ $t('tree.centre') }}
+            </button>
+          </div>
+          <p v-if="!detail" class="blk-note hint">{{ $t('tree.pickHint') }}</p>
+        </section>
+
+        <section v-if="campus && elsewhere" class="blk blk--peach">
+          <strong class="blk-title">{{ $t('tree.notHereTitle', { n: elsewhere }) }}</strong>
+          <p class="blk-note">{{ $t('tree.notHereBody', { campus: campusLabel }) }}</p>
+        </section>
       </aside>
     </div>
   </div>
 </template>
 
 <style scoped>
-.page { max-width: var(--container); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
-.intro h1 { margin: 0 0 var(--s2); }
-.lede { color: var(--muted); margin: 0 0 var(--s5); max-width: var(--measure-lede); }
+.tree-page { padding-block: var(--s6) var(--s8); }
 
-.split { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--s4); align-items: start; }
-.split:has(.panel) { grid-template-columns: 260px minmax(0, 1fr) 260px; }
-
-.card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: var(--s4); box-shadow: var(--shadow-sm);
-}
-.rail { display: grid; gap: var(--s3); }
-.label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: var(--s3) 0 var(--s2); }
-.label:first-child { margin-top: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-bottom: 18px; }
 .finder { display: flex; gap: var(--s2); }
-.input {
-  width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
-}
-.range { width: 100%; }
-.hint { margin: var(--s1) 0 0; font-size: 0.8rem; color: var(--muted); }
+.input { width: 150px; min-width: 0; height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background-color: var(--surface-2); color: var(--text); font: inherit; font-size: 1rem; }
+.input--fit { width: auto; }
+.finder .input { font-weight: 700; }
+.segmented { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
+.seg { min-height: 40px; padding: 0 15px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.seg:hover { color: var(--text); }
+.seg[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.depth { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--on-block); font-size: var(--text-sm); white-space: nowrap; }
+.depth input { width: 96px; height: 32px; accent-color: var(--brand); }
 
-.segmented { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
-.seg { flex: 1; padding: var(--s2); border: 0; background: var(--surface); font: inherit; font-size: 0.82rem; cursor: pointer; color: var(--text); }
-.seg + .seg { border-left: 1px solid var(--border); }
-.seg--on { background: var(--navy); color: var(--text-inverse); }
-
-.notice { background: var(--warning-bg); border-color: var(--warning-border); }
-.notice strong { display: block; color: var(--warning); margin-bottom: var(--s1); }
-.notice p { margin: 0; font-size: 0.85rem; color: var(--text); }
-
-.legend .key { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: 0.82rem; color: var(--muted); }
-.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-strong); flex: none; }
-.swatch--seed { background: var(--blue-50); border-color: var(--blue); }
-.swatch--away { background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 3px, var(--border) 3px, var(--border) 6px); }
-.swatch--gone { background: var(--surface-2); border-style: dashed; }
-.line { width: 40px; height: 8px; flex: none; }
-.line path { stroke: var(--border-strong); stroke-width: 1.5; fill: none; }
-.line--dash path { stroke-dasharray: 4 3; }
-
-.canvas-wrap { position: relative; min-height: 420px; }
+.canvas-wrap { min-width: 0; min-height: 420px; }
 /* The zoom tools sit on the canvas, not on the section, so the list below
    the graph does not push them out of place. */
 .stage { position: relative; }
-.after { margin-top: var(--s4); }
-.after-title { font-size: 1.1rem; margin-bottom: var(--s3); }
-.canvas {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  overflow: hidden; height: 620px; touch-action: none; cursor: grab;
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
+.canvas { height: 560px; overflow: hidden; border-radius: var(--radius-block); background: var(--surface-2); touch-action: none; cursor: grab; }
 .canvas--dragging { cursor: grabbing; }
 .graph { display: block; transform-origin: 0 0; will-change: transform; }
+.canvas-tools { position: absolute; bottom: 14px; left: 14px; z-index: 2; display: flex; gap: 6px; }
+.tool { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-sm); color: var(--text); font: inherit; font-size: 1.125rem; line-height: 1; cursor: pointer; }
+.tool:active { transform: scale(0.95); }
+.tool--read { border-radius: var(--radius-pill); color: var(--muted); font-size: var(--text-xs); cursor: default; }
+.truncated { margin: 0 0 var(--s3); padding: 10px 14px; border-radius: 14px; background: var(--warning-bg); color: var(--warning); font-size: var(--text-sm); }
 
-.canvas-tools { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 2; display: grid; gap: var(--s1); }
-.tool {
-  width: 32px; height: 32px; border: 1px solid var(--border-strong); background: var(--surface);
-  border-radius: var(--radius-sm); cursor: pointer; font-size: 1rem; line-height: 1; color: var(--text);
-}
-.tool--read {
-  display: grid; place-items: center; width: auto; padding: 0 var(--s2);
-  font-size: 0.7rem; color: var(--muted); cursor: default;
-}
-.truncated {
-  position: absolute; right: var(--s3); top: var(--s3); z-index: 2; margin: 0;
-  background: var(--warning-bg); color: var(--warning); border-radius: var(--radius-pill);
-  padding: var(--s1) var(--s3); font-size: 0.78rem;
-}
-
-.edge { fill: none; stroke: var(--border-strong); stroke-width: 1.4; }
-.edge--coreq { stroke-dasharray: 5 4; }
-.edge--lit { stroke: var(--blue); stroke-width: 2.2; }
-.edge--chain { stroke: var(--blue); stroke-width: 1.8; }
+.edge { fill: none; stroke: var(--border-strong); stroke-width: 2.4; }
+.edge--coreq { stroke-dasharray: 6 5; }
+.edge--lit, .edge--chain { stroke: var(--brand); }
 .edge--dim { opacity: 0.18; }
 
 .node { cursor: pointer; transition: opacity 0.2s ease; }
-.node--dim { opacity: 0.22; }
-.focus-toggle { display: flex; align-items: center; gap: var(--s2); font-size: 0.85rem; cursor: pointer; }
-.card-bg { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
-.node--seed .card-bg { fill: var(--blue-50); stroke: var(--blue); stroke-width: 2; }
-.node--on .card-bg { stroke: var(--blue); stroke-width: 2; }
-.node--away .card-bg { fill: var(--surface-2); stroke: var(--warning); stroke-dasharray: 5 3; }
-.away-mark { font: 700 12px var(--font); fill: var(--warning); text-anchor: end; }
-.node--gone { opacity: 0.55; }
-.node--gone .card-bg { fill: var(--surface-2); stroke-dasharray: 3 3; }
-.node:focus-visible .card-bg { stroke: var(--blue); stroke-width: 2.5; }
+.node--dim { opacity: 0.25; }
+.card-bg { fill: var(--surface); stroke: transparent; stroke-width: 2; }
+.node--before .card-bg { fill: var(--lime); }
+.node--after .card-bg { fill: var(--pink); }
+.node--seed .card-bg { fill: var(--butter); }
+.node--away .card-bg { fill: var(--surface); stroke: var(--warning); stroke-dasharray: 5 4; }
+.node--gone .card-bg { fill: var(--surface-2); stroke: var(--border-strong); stroke-dasharray: 3 4; }
+.node--on .card-bg, .node:focus-visible .card-bg { stroke: var(--brand); stroke-width: 3; stroke-dasharray: none; }
+.node:focus { outline: none; }
+.away-mark { fill: var(--warning); font: 700 13px var(--font); text-anchor: end; }
+.code { fill: var(--text); font: 700 14px var(--font); }
+.period { fill: var(--on-block); font: 600 11px var(--font); text-anchor: end; }
+.name { fill: var(--on-block); font: 400 12px var(--font); }
 
-.code { font: 600 12px var(--font-mono); fill: var(--text); }
-.period { font: 500 10px var(--font); fill: var(--muted); text-anchor: end; }
-.name { font: 400 11px var(--font); fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 4px 22px; padding: 0; color: var(--on-block); font-size: var(--text-sm); list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { flex: none; width: 18px; height: 18px; border-radius: 6px; }
+.swatch--seed { background: var(--butter); }
+.swatch--before { background: var(--lime); }
+.swatch--after { background: var(--pink); }
+.swatch--away { border: 2px dashed var(--warning); }
+.swatch--gone { border: 2px dashed var(--border-strong); }
+.line { flex: none; width: 34px; height: 8px; }
+.line path { fill: none; stroke: var(--muted); stroke-width: 2.4; }
+.line--dash path { stroke-dasharray: 6 5; }
+.after .blk-title { margin-bottom: var(--s3); }
 
-.panel { position: relative; display: grid; gap: var(--s2); justify-items: start; }
-.panel h2 { margin: 0; font-size: 1.05rem; font-family: var(--font-mono); }
-.panel-title { margin: 0; font-weight: 600; }
-.meta { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.warn { margin: 0; font-size: 0.85rem; color: var(--warning); background: var(--warning-bg); padding: var(--s2); border-radius: var(--radius-sm); }
-.close { position: absolute; top: var(--s2); right: var(--s2); border: 0; background: none; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.panel .fig { margin: 2px 0; }
+.panel .blk-title { margin: 0 0 4px; }
+.warn { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--veil); font-size: var(--text-sm); font-weight: 600; }
+.focus-toggle { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.focus-toggle input { width: 20px; height: 20px; accent-color: var(--butter-ink); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 14px; }
+.act { min-height: 46px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--veil); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.hint { margin-top: 12px; }
+.close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--on-block); cursor: pointer; }
+.close:hover { background: var(--veil); }
 
-@media (max-width: 900px) {
-  .split, .split:has(.panel) { grid-template-columns: minmax(0, 1fr); }
-  .canvas { height: 480px; }
-  /* Stacked, the rail fills a phone screen and the graph - the thing the page
-     is for - starts below the fold. The controls read fine underneath it. */
-  .canvas-wrap { order: -1; }
-  .panel { order: -2; }
+@media (max-width: 700px) {
+  .tree-page { padding-block: var(--s5) var(--s7); }
+  .finder { width: 100%; }
+  .finder .input { flex: 1; }
+  .segmented { width: 100%; }
+  .seg { flex: 1; padding: 0 6px; }
+  .canvas { height: 460px; }
+  .depth input { width: 70px; }
 }
-
-.year { margin-top: var(--s3); width: 100%; }
 </style>

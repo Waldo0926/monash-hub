@@ -20,6 +20,7 @@ type Table = {
 
 const { $t } = useNuxtApp()
 const { locale } = useLocale()
+const zh = computed(() => locale.value === 'zh')
 const route = useRoute()
 const router = useRouter()
 
@@ -47,7 +48,20 @@ const empty = computed(() => !data.value?.sections?.length)
 
 function label(row: FeeRow) {
   const title = feeTitle(row, locale.value)
-  return row.variant ? `${title} · ${row.variant}` : title
+  return row.variant ? `${title}, ${row.variant}` : title
+}
+
+/**
+ * How long the bar under a yearly fee is, against the dearest yearly fee on
+ * the page. A full-course price is not comparable with one year, so it has none.
+ */
+const dearest = computed(() => Math.max(0, ...(data.value?.sections || [])
+  .flatMap(s => s.schools.flatMap(g => g.rows))
+  .filter(row => row.basis === 'per_year')
+  .map(row => row.international[0]?.value ?? 0)))
+function share(row: FeeRow): number {
+  const value = row.international[0]?.value
+  return row.basis === 'per_year' && value && dearest.value ? (value / dearest.value) * 100 : 0
 }
 
 /** The undergraduate table gives a bare number of years ("3"). */
@@ -74,28 +88,40 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
 </script>
 
 <template>
-  <div class="page">
+  <div class="page container fees">
     <ErrorState v-if="error" :error="error" />
     <template v-else>
-      <header class="intro">
-        <p class="crumb"><NuxtLink to="/courses">{{ $t('courses.title') }}</NuxtLink></p>
-        <h1>{{ title }}</h1>
-        <p class="lede">{{ $t('fees.lede') }}</p>
-        <p class="fee-planner-link"><NuxtLink to="/fees/planner">{{ locale === 'zh' ? '自己估算学费、减免和生活费' : 'Estimate tuition, discounts and living costs' }} →</NuxtLink></p>
-      </header>
+      <NuxtLink to="/courses" class="link-btn back"><PlanIcon name="chevron" :size="15" />{{ $t('courses.title') }}</NuxtLink>
+      <h1 class="page-h1 rise">{{ title }}</h1>
+      <p class="lead rise" style="--i: 1">{{ $t('fees.lede') }}</p>
+
+      <NuxtLink to="/fees/planner" class="blk blk--butter blk--hero planner rise" style="--i: 2">
+        <span class="grow">
+          <b class="big">{{ zh ? '算算读完一共要多少' : 'What will the whole degree cost' }}</b>
+          <span class="blk-note">{{ zh ? '学费、奖学金减免和生活费一起算' : 'Tuition, discounts and living costs together' }}</span>
+          <span class="btn btn--ink">{{ zh ? '开始估算' : 'Start the estimate' }}</span>
+        </span>
+        <ArtWallet class="art" />
+      </NuxtLink>
 
       <EmptyState v-if="empty" :title="$t('fees.emptyTitle')" :hint="$t('fees.emptyBody')" />
       <template v-else>
-        <input
-          v-model="query"
-          class="field filter"
-          type="search"
-          :placeholder="$t('fees.filter')"
-          :aria-label="$t('fees.filter')"
-          autocomplete="off"
-        />
+        <div class="find">
+          <label class="filter-box">
+            <PlanIcon name="search" :size="20" />
+            <input
+              v-model="query"
+              class="filter"
+              type="search"
+              :placeholder="$t('fees.filter')"
+              :aria-label="$t('fees.filter')"
+              autocomplete="off"
+            />
+          </label>
+          <a v-for="section in sections" :key="section.source" class="chip-link" :href="`#fees-${section.level}`">{{ $t(`fees.level.${section.level}`) }}</a>
+        </div>
 
-        <ul class="keys small">
+        <ul class="keys blk small">
           <li>{{ $t('fees.keyBasis') }}</li>
           <li>{{ $t('fees.excludes') }}</li>
           <li>{{ $t('fees.noTotal') }}</li>
@@ -110,18 +136,18 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
 
         <p v-if="!sections.length" class="small muted">{{ $t('fees.noMatch', { q: query }) }}</p>
 
-        <section v-for="section in sections" :key="section.source" class="level">
-          <h2>{{ $t(`fees.level.${section.level}`) }}<span v-if="section.year"> · {{ section.year }}</span></h2>
+        <section v-for="section in sections" :key="section.source" class="level" :id="`fees-${section.level}`">
+          <h2>{{ $t(`fees.level.${section.level}`) }}<span v-if="section.year"> {{ section.year }}</span></h2>
           <p class="tiny muted">
             <a :href="data!.sources[section.source]?.url" rel="noopener external" target="_blank">{{ data!.sources[section.source]?.title }}</a>
             <template v-if="data!.sources[section.source]?.last_checked">
-              · <LastChecked :value="data!.sources[section.source]!.last_checked" />
+              <LastChecked :value="data!.sources[section.source]!.last_checked" />
             </template>
           </p>
 
           <div v-for="group in section.schools" :key="group.school" class="school">
             <h3>{{ schoolName(group.school) }}</h3>
-            <div class="table" role="table" :aria-label="schoolName(group.school)">
+            <div class="table blk blk--plain" role="table" :aria-label="schoolName(group.school)">
               <div class="tr th" role="row">
                 <span role="columnheader">{{ $t('fees.course') }}</span>
                 <span role="columnheader">{{ $t('fees.domestic') }}</span>
@@ -134,7 +160,7 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
                   <span v-if="locale === 'zh' && row.title_zh" class="tiny muted en">{{ row.title }}</span>
                   <span class="tiny muted">
                     <template v-if="row.duration && !row.variant">{{ duration(row.duration) }}</template>
-                    <template v-if="row.mode"> · {{ modeName(row.mode) }}</template>
+                    <template v-if="row.mode">{{ row.duration && !row.variant ? (zh ? '，' : ', ') : '' }}{{ modeName(row.mode) }}</template>
                   </span>
                   <span v-if="row.covers.length" class="tiny muted covers">
                     {{ $t('fees.covers') }}{{ locale === 'zh' ? '：' : ': ' }}{{ row.covers.join(', ') }}
@@ -153,17 +179,18 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
                     {{ formatAmount(a) }}<small v-if="a.label"> {{ a.label }}</small>
                     <FeeDelta :delta="deltaAt(row.change, 'international', n)" :year="row.change?.year" />
                   </span>
+                  <span v-if="share(row)" class="meter" aria-hidden="true"><i class="grow-x" :style="{ width: `${share(row)}%` }" /></span>
                 </span>
                 <span role="cell" :data-label="$t('fees.basis')">
-                  <span v-if="row.basis" class="basis" :class="`basis--${row.basis}`">{{ $t(`fees.basis.${row.basis}`) }}</span>
+                  <span v-if="row.basis" class="pill" :class="{ 'pill--warn': row.basis === 'full_course' }">{{ $t(`fees.basis.${row.basis}`) }}</span>
                 </span>
               </div>
             </div>
           </div>
         </section>
 
-        <section v-if="data?.general?.length" class="general">
-          <h2>{{ $t('fees.general') }}</h2>
+        <section v-if="data?.general?.length" class="blk general">
+          <h2 class="blk-title">{{ $t('fees.general') }}</h2>
           <ul class="small">
             <li v-for="line in data.general" :key="line">{{ line }}</li>
           </ul>
@@ -174,55 +201,51 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
 </template>
 
 <style scoped>
-.page { max-width: var(--container); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
-.crumb { margin: 0 0 var(--s2); font-size: 0.85rem; }
-.intro h1 { margin: 0 0 var(--s2); }
-.lede { margin: 0 0 var(--s4); color: var(--muted); }
-.filter {
-  width: 100%; max-width: 28rem; margin-bottom: var(--s3);
-  padding: var(--s2) var(--s3); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--text);
-}
-.keys { margin: 0 0 var(--s5); padding-left: 1.2em; color: var(--muted); display: grid; gap: var(--s1); }
+.fees { padding-block: var(--s4) var(--s8); }
+.back { gap: 4px; min-height: 44px; }
+.back :deep(svg) { transform: rotate(180deg); }
+.planner { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); color: var(--text); }
+.planner .grow { display: grid; justify-items: start; gap: 6px; }
+.planner .btn { margin-top: 10px; }
+.big { font-size: var(--text-h2, 1.5rem); line-height: 1.3; }
+.art { flex: none; width: 150px; height: 130px; }
 
-.level { margin-bottom: var(--s6); }
-.level h2 { margin: 0 0 var(--s1); font-size: 1.15rem; }
-.level > .tiny { margin: 0 0 var(--s3); overflow-wrap: anywhere; }
-.school { margin-bottom: var(--s4); }
-.school h3 { margin: 0 0 var(--s2); font-size: 0.95rem; color: var(--navy); }
+.find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 22px 0 14px; }
+.filter-box { display: flex; flex: 1 1 280px; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted); }
+.filter-box:focus-within { box-shadow: inset 0 0 0 2px var(--brand); }
+.filter { flex: 1; min-width: 0; height: 48px; border: 0; background: none; color: var(--text); font: inherit; font-size: 1rem; outline: none; }
+.keys { display: grid; gap: 5px; margin: 0; padding: 18px 20px 18px 38px; color: var(--on-block); font-size: var(--text-sm); }
 
-.table { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.tr {
-  display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) 6.5rem;
-  gap: var(--s3); padding: var(--s3); border-top: 1px solid var(--border); align-items: start;
-}
+.level { margin-top: var(--s7); scroll-margin-top: calc(var(--header-h) + 16px); }
+.level h2 { margin: 0; }
+.level h2 span { margin-left: 8px; color: var(--muted); font-weight: 600; }
+.level > .tiny { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; overflow-wrap: anywhere; }
+.school { margin-top: 22px; }
+.school h3 { margin: 0 0 10px; font-size: 1.125rem; }
+.table { padding: 4px 22px; overflow: visible; }
+.tr { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1.15fr) 5.5rem; gap: var(--s4); align-items: start; padding: 15px 0; border-top: 1px solid var(--border); }
 .tr:first-child { border-top: 0; }
-.th { font-size: 0.75rem; color: var(--muted); padding-block: var(--s2); }
+.th { padding-block: 12px; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
 .name { display: grid; gap: 2px; min-width: 0; }
-.en { font-style: italic; }
+.name b { font-weight: 600; line-height: 1.45; }
 .covers, .note, .warn { overflow-wrap: anywhere; }
 .warn { color: var(--warning); }
-.money { display: grid; gap: 2px; font: 600 0.95rem var(--font-mono); color: var(--navy); }
-.money small { display: block; font: 400 0.75rem var(--font); color: var(--muted); }
-.basis {
-  display: inline-block; padding: 0 var(--s2); border-radius: 999px;
-  font-size: 0.8rem; font-weight: 600; border: 1px solid currentColor; white-space: nowrap;
-}
-.basis--full_course { color: var(--warning); }
-.basis--per_year { color: var(--blue); }
-
-.general h2 { font-size: 1.05rem; margin: 0 0 var(--s2); }
-.general ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s1); }
+.money { display: grid; gap: 4px; font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.money small { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
+.meter { display: block; height: 9px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-3); }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--chart-3); }
+.general { margin-top: var(--s6); }
+.general ul { display: grid; gap: 5px; margin: 8px 0 0; padding-left: 18px; color: var(--on-block); }
 
 /* On a phone each row becomes a small card, with the fee labels written out. */
-@media (max-width: 640px) {
+@media (max-width: 700px) {
+  .art { width: 96px; height: 90px; }
   .th { display: none; }
-  .tr { grid-template-columns: 1fr 1fr; }
+  .table { padding: 2px 16px; }
+  .tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px var(--s3); }
+  .th + .tr { border-top: 0; }
   .name { grid-column: 1 / -1; }
-  .tr > [data-label]::before {
-    content: attr(data-label); display: block;
-    font: 400 0.7rem var(--font); color: var(--muted);
-  }
+  .tr > [data-label]::before { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 400; content: attr(data-label); }
+  .tr > [data-label]:last-child { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--s2); }
 }
-.fee-planner-link { margin-top: var(--s2); font-weight: 600; }
 </style>

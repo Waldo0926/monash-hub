@@ -16,6 +16,7 @@ import {
   KEY_DATE_TEXT, checkedOnLabel, dayNumber, keyDateCategory, keyDateLabel, keyDateRange,
   type KeyDate, type KeyDateCategory, type KeyDateLang, type KeyDates
 } from '~/utils/keyDates'
+import { keyDateShort, weekdayName } from '~/utils/keyDates'
 import { buildKeyDatesIcs } from '~/utils/calendarIcs'
 
 const config = useRuntimeConfig()
@@ -86,6 +87,29 @@ function when(item: KeyDate): string {
 // The next academic date gets the same emphasis the card gives it.
 const nextAcademic = computed(() => data.value?.items.find(i => i.kind !== 'holiday') ?? null)
 
+const hero = computed(() => {
+  const item = nextAcademic.value
+  if (!item || !data.value) return null
+  const days = dayNumber(item.date) - dayNumber(data.value.today)
+  const label = keyDateShort(item, lang.value)
+  const zh = lang.value === 'zh'
+  return {
+    days,
+    underway: days <= 0,
+    title: zh ? `下一个：${label}` : `Next: ${label}`,
+    note: [
+      keyDateRange(item, lang.value, data.value.today),
+      item.end ? null : weekdayName(item.date, zh ? 'zh' : 'en'),
+      keyDateLabel(item, lang.value).sub
+    ].filter(Boolean).join(zh ? '，' : ', ')
+  }
+})
+
+/** The tile colour repeats the category, which the filter above names. */
+const TILE: Partial<Record<KeyDateCategory, string>> = {
+  semester: 'sky', enrol_fees: 'peach', exams: 'lime', grad_me: 'pink'
+}
+
 const months = computed(() => {
   const groups: { key: string; heading: string; rows: any[] }[] = []
   for (const item of data.value?.items ?? []) {
@@ -102,7 +126,9 @@ const months = computed(() => {
     group.rows.push({
       item,
       ...keyDateLabel(item, lang.value),
-      range: keyDateRange(item, lang.value, data.value?.today),
+      note: item.end ? keyDateRange(item, lang.value, data.value?.today) : weekdayName(item.date, lang.value === 'zh' ? 'zh' : 'en'),
+      day: Number(item.date.slice(8)),
+      tile: TILE[keyDateCategory(item.kind)] ?? 'plain',
       when: when(item),
       next: item === nextAcademic.value
     })
@@ -139,83 +165,86 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 <template>
   <div class="container dates-page">
     <header class="head">
-      <h1>{{ t.pageTitle }}</h1>
-      <p class="lead">{{ t.pageLead }}</p>
-    </header>
-
-    <div class="controls">
-      <div class="seg" role="group" :aria-label="t.switcher">
-        <button
-          v-for="option in options"
-          :key="option"
-          type="button"
-          :aria-pressed="campus === option"
-          @click="campus = option"
-        >
-          {{ t.campus[option] }}
+      <div>
+        <h1 class="page-h1 rise">{{ t.pageTitle }}</h1>
+        <p class="lead rise" style="--i: 1">{{ lang === 'zh' ? '从Monash官方日期页面读取，按月份排好' : 'Read from the official Monash date pages, month by month.' }}</p>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" :aria-label="t.switcher">
+          <button v-for="option in options" :key="option" type="button" :aria-pressed="campus === option" @click="campus = option">
+            {{ t.campus[option] }}
+          </button>
+        </div>
+        <button type="button" class="chip-link" :disabled="!data?.items?.length" @click="exportCalendar">
+          <PlanIcon name="download" />{{ lang === 'zh' ? '导出日历' : 'Download calendar' }}
         </button>
       </div>
-      <label class="toggle small">
-        <input v-model="showHolidays" type="checkbox">
-        {{ t.showHolidays }}
-      </label>
-      <button
-        type="button"
-        class="calendar-download"
-        :disabled="!data?.items?.length"
-        @click="exportCalendar"
-      >
-        {{ lang === 'zh' ? '导出日历（.ics）' : 'Download calendar (.ics)' }}
-      </button>
-    </div>
-    <div class="filter-chips" role="tablist">
+    </header>
+
+    <section v-if="hero" class="blk blk--lime blk--hero next rise" style="--i: 2">
+      <h2 class="blk-title">{{ hero.title }}</h2>
+      <p class="count">
+        <b v-if="hero.underway" class="fig">{{ t.underway }}</b>
+        <template v-else><b class="fig fig--xl">{{ hero.days }}</b> <b class="unit">{{ lang === 'zh' ? '天' : hero.days === 1 ? 'day' : 'days' }}</b></template>
+      </p>
+      <p class="blk-note">{{ hero.note }}</p>
+      <ArtCalendar class="art" />
+    </section>
+
+    <div class="chips chips--slide filters" role="group" :aria-label="lang === 'zh' ? '分类' : 'Category'">
       <button
         v-for="cat in categoryTabs"
         :key="cat.key"
         type="button"
-        class="fchip"
-        :class="{ on: activeCategory === cat.key }"
+        class="chip-link"
+        :aria-pressed="activeCategory === cat.key"
         @click="activeCategory = cat.key"
       >
-        {{ cat.label }}
+        <i v-if="cat.key !== 'all'" class="dot" :class="`tile--${TILE[cat.key] ?? 'plain'}`" />{{ cat.label }}
       </button>
     </div>
-    <div class="filter-chips filter-chips--sub">
+    <div class="chips chips--slide filters" role="group" :aria-label="lang === 'zh' ? '学期' : 'Teaching period'">
       <button
         v-for="p in periodTabs"
         :key="p.key"
         type="button"
-        class="fchip"
-        :class="{ on: activePeriod === p.key }"
+        class="chip-link"
+        :aria-pressed="activePeriod === p.key"
         @click="activePeriod = p.key"
       >
         {{ p.label }}
       </button>
     </div>
-    <p class="periods small muted">
-      {{ t.periodsLabel }}{{ t.periods[campus] }}
-      <template v-if="data?.items?.length"> · {{ t.count(shown) }}</template>
-    </p>
+    <div class="line">
+      <p class="small muted">
+        {{ t.periodsLabel }}{{ t.periods[campus] }}<template v-if="data?.items?.length">{{ lang === 'zh' ? '，' : ', ' }}{{ t.count(shown) }}</template>
+      </p>
+      <label class="toggle small">
+        <input v-model="showHolidays" type="checkbox">
+        {{ t.showHolidays }}
+      </label>
+    </div>
 
     <div v-if="status === 'pending' && !data" class="loading">
       <Skeleton :lines="6" height="44px" />
     </div>
     <EmptyState v-else-if="error || !months.length" :title="t.empty" />
     <div v-else class="months">
-      <section v-for="group in months" :key="group.key" class="month" :aria-label="group.heading">
+      <section v-for="group in months" :key="group.key" class="blk blk--plain month" :aria-label="group.heading">
         <h2>{{ group.heading }}</h2>
-        <ol class="list">
+        <ol class="rows">
           <li
             v-for="row in group.rows"
             :key="`${row.item.date}-${row.item.kind}-${row.item.period}-${row.item.name}`"
-            :class="{ next: row.next, holiday: row.item.kind === 'holiday' }"
           >
-            <span class="d mono">{{ row.range }}</span>
-            <span class="what">
-              {{ row.main }}
-              <small v-if="row.sub">{{ row.sub }}</small>
-            </span>
-            <span class="when">{{ row.when }}</span>
+            <div class="row">
+              <span class="tile" :class="`tile--${row.tile}`" aria-hidden="true">{{ row.day }}<template v-if="lang === 'zh'">日</template></span>
+              <span class="grow">
+                <b :class="{ plain: row.item.kind === 'holiday' }">{{ row.main }}</b>
+                <small>{{ row.note }}<template v-if="row.sub">{{ lang === 'zh' ? '，' : ', ' }}{{ row.sub }}</template></small>
+              </span>
+              <span class="when" :class="{ soon: row.next }">{{ row.when }}</span>
+            </div>
           </li>
         </ol>
       </section>
@@ -226,105 +255,62 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
       <p>{{ lang === 'zh' ? '导出的日历都是全天事件，避免时区换算出错，具体截止时刻写在事件说明里。导出的是当前列表，以后官网改了日期不会自动同步' : 'Calendar events use all-day markers to avoid timezone mistakes; source times appear in event descriptions. This is a one-time snapshot, not an auto-updating subscription.' }}</p>
       <p v-if="sources.length">
         {{ t.source }}{{ lang === 'zh' ? '：' : ': ' }}<template v-for="(s, i) in sources" :key="s.url">
-          <a :href="s.url" rel="noopener external" target="_blank">{{ s.title }} ↗</a><template v-if="i < sources.length - 1"> · </template>
+          <a :href="s.url" rel="noopener external" target="_blank">{{ s.title }} ↗</a><template v-if="i < sources.length - 1">{{ lang === 'zh' ? '、' : ', ' }}</template>
         </template>
-        <template v-if="checkedOn"> · {{ t.checked }} {{ checkedOn }}</template>
+        <template v-if="checkedOn">{{ lang === 'zh' ? '，' : ', ' }}{{ t.checked }} {{ checkedOn }}</template>
       </p>
     </footer>
   </div>
 </template>
 
 <style scoped>
-.dates-page { max-width: var(--container); padding-block: var(--s6) var(--s8); }
-.head h1 { margin: 0 0 var(--s3); }
-.lead { max-width: 56ch; margin: 0 0 var(--s5); color: var(--muted); }
+.dates-page { padding-block: var(--s6) var(--s8); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: 22px; }
+.head .lead { margin: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
+.seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.chip-link:disabled { opacity: 0.5; cursor: default; }
 
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
-.seg { display: inline-flex; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
-.seg button {
-  min-height: 36px;
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-.seg button[aria-pressed='true'] { background: var(--ink); color: var(--text-inverse); }
+.next { min-height: 190px; margin-bottom: 18px; padding-right: 190px; }
+.count { margin: 12px 0 6px; }
+.unit { font-size: 1.5rem; }
+.art { position: absolute; top: 50%; right: 26px; width: 140px; height: 140px; margin-top: -70px; }
+
+.filters { margin-top: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 4px; }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); margin: 8px 0 14px; }
+.line p { margin: 0; }
 .toggle { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; cursor: pointer; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--brand); }
-.calendar-download { padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font: inherit; cursor: pointer; min-height: 44px; }
-.calendar-download:disabled { opacity: .5; cursor: not-allowed; }
-.periods { margin: var(--s2) 0 var(--s5); }
-.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s3); }
-.filter-chips--sub { margin-top: var(--s2); }
-.fchip {
-  padding: 5px 13px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-.fchip:hover { border-color: var(--brand); color: var(--brand); }
-.fchip.on { border-color: var(--ink); background: var(--ink); color: var(--text-inverse); font-weight: 500; }
-
+.toggle input { width: 20px; height: 20px; accent-color: var(--brand); }
 .loading { display: grid; gap: var(--s2); }
 
-.months {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s5);
-  align-items: start;
-}
-.month {
-  padding: var(--s5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.month h2 {
-  margin: 0 0 var(--s3);
-  font-family: var(--font);
-  font-size: 1rem;
-  font-weight: 600;
-}
-.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
-.list li {
-  display: grid;
-  grid-template-columns: 9em minmax(0, 1fr) auto;
-  gap: var(--s4);
-  align-items: baseline;
-  padding: 12px var(--s2);
-  border-bottom: 1px solid var(--border);
-}
-.d { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.what small { display: block; color: var(--muted-2); font-size: 0.8rem; }
-.when { color: var(--muted-2); font-size: 0.8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.list li.holiday .what { color: var(--muted); }
-/* The next academic date: a tinted row and bold label, not colour alone. */
-.list li.next { background: var(--blue-50); }
-.list li.next .what { font-weight: 600; }
-.list li.next .when { color: var(--soon); font-weight: 500; }
+/* Two columns that fill up month by month, so a short month leaves no hole. */
+.months { columns: 2; column-gap: 14px; }
+.month { margin-bottom: 14px; break-inside: avoid; }
+.month h2 { margin-bottom: 4px; font-size: 1.125rem; }
+.rows > li > .row { padding: 11px 0; }
+.rows b { display: block; font-weight: 600; line-height: 1.45; }
+.rows b.plain { font-weight: 400; }
+.rows small { display: block; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.tile { display: grid; flex: none; place-items: center; width: 58px; height: 46px; border-radius: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile--plain { background: var(--surface-3); }
+.tile--sky { background: var(--sky); }
+.tile--peach { background: var(--peach); }
+.tile--lime { background: var(--lime); }
+.tile--pink { background: var(--pink); }
+.when { flex: none; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.when.soon { padding: 3px 11px; border-radius: var(--radius-pill); background: var(--pill-ok-bg); color: var(--pill-ok); font-weight: 700; }
 
-.foot { margin-top: var(--s7); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.foot { margin-top: var(--s5); }
 .foot p { margin: 0 0 var(--s2); }
-.foot a { color: inherit; border-bottom: 1px solid var(--border-strong); }
-.foot a:hover { color: var(--text); text-decoration: none; }
 
-@media (max-width: 960px) {
-  .months { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .month { padding: var(--s4); }
-  .list li { grid-template-columns: 1fr auto; row-gap: 2px; padding-inline: var(--s1); }
-  .d { grid-column: 1; }
-  .when { grid-column: 2; grid-row: 1; }
-  .what { grid-column: 1 / -1; }
+@media (max-width: 860px) { .months { columns: 1; } }
+@media (max-width: 700px) {
+  .dates-page { padding-block: var(--s5) var(--s7); }
+  .next { min-height: 0; padding-right: 124px; }
+  .art { right: 12px; width: 104px; height: 104px; margin-top: -60px; }
+  .rows > li > .row { gap: 12px; }
 }
 </style>
