@@ -60,8 +60,8 @@ const themeLabel = computed(() => resolvedTheme.value === 'dark'
 
 <template>
   <header class="header">
-    <div class="inner">
-      <NuxtLink to="/" class="brand">
+    <div class="inner" :class="{ 'inner--user': user }">
+      <NuxtLink to="/" class="brand" aria-label="Monash Hub">
         <AppLogo :size="30" tone="onLight" />
         <span>Monash Hub</span>
       </NuxtLink>
@@ -266,6 +266,9 @@ const themeLabel = computed(() => resolvedTheme.value === 'dark'
   .utility { gap: 5px; }
   .sign-out { display: none; }
 }
+/* A narrow phone has no room for the name, and less once the bell and account are there. */
+@media (max-width: 460px) { .inner--user .brand > span:last-child { display: none; } }
+@media (max-width: 375px) { .brand > span:last-child { display: none; } }
 @media (max-width: 400px) {
   .brand { gap: 7px; margin-right: 0; font-size: 0.9375rem; }
   .util { min-width: 40px; padding: 0 10px; }

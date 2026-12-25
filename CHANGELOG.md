@@ -12,6 +12,7 @@ All notable changes to Monash Hub are documented here.
 - Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。
 - Read Malaysia orientation weeks from the campus calendar only. The shared summary page gave 18 to 26 February 2027, and the campus calendar says 22 to 26 February. / 马来西亚迎新周只读校区校历。原先取自澳洲汇总页的 2027 年 2 月 18 日至 26 日有误，校区校历为 2 月 22 日至 26 日。
 - CI accepts one Pillow advisory (GHSA-rr9w-vmjp-9cg9) until 13.1.0 is out, and fails if the affected ImageMath module is ever used. / CI 暂时接受一条 Pillow 公告，等 13.1.0 发布后移除。代码一旦用到受影响的 ImageMath，CI 会失败。
+- Fixed the phone header for signed-in readers: with the bell and the account button it was about 20px wider than a 390px screen, so the page moved sideways. A 360px phone had the same problem before signing in. The logo stays and the name next to it is hidden there. / 修复手机上登录后的顶部栏：多了通知和头像两个按钮后，比 390px 的屏幕宽约 20px，页面会左右晃。360px 的手机没登录时也会。现在放不下时只留 logo，不显示旁边的名字。
 
 ## 2026-12-20: parents living-cost table, mobile parents entry and MDAC post
 
