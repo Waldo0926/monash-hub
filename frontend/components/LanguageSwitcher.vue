@@ -39,12 +39,13 @@ function onChange(event: Event) {
 
 <template>
   <div class="switcher">
-    <PlanIcon name="globe" class="globe" />
     <label class="visually-hidden" for="language-switcher">{{ $t('nav.language') }}</label>
+    <!-- The pill shows one or two letters; the select lies over it unseen, so a
+         tap anywhere opens the platform's own list. -->
+    <span class="short" aria-hidden="true">{{ locale === 'zh' ? '中' : 'EN' }}</span>
     <select
       id="language-switcher"
       ref="selectEl"
-      class="select"
       :value="locale"
       @change="onChange"
     >
@@ -52,45 +53,26 @@ function onChange(event: Event) {
         {{ option.label }}
       </option>
     </select>
-    <PlanIcon name="chevron-down" :size="14" class="caret" />
   </div>
 </template>
 
 <style scoped>
-/* No box of its own: it sits in the header's account tray, so it only needs a
-   globe in front and a caret behind. Both icons ignore the pointer, so a click
-   anywhere on the row still opens the native picker. */
-.switcher { position: relative; display: flex; align-items: center; color: var(--text); }
-.globe, .caret { position: absolute; pointer-events: none; }
-.globe { left: 10px; color: var(--muted); }
-.caret { right: 8px; color: var(--muted); }
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  height: 32px;
-  padding: 0 26px 0 32px;
-  border: 0;
+.switcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
-  background: transparent;
-  background-image: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s var(--ease-out);
+  background: var(--surface-2);
+  color: var(--on-block);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
-.select::-ms-expand { display: none; }
-.select::picker-icon { display: none; }
-/* The popup list is drawn by the platform, so its options get readable
-   colours of their own rather than inheriting whatever the header uses. */
-.select option { background: var(--surface); color: var(--text); }
-.select:hover { background: var(--hover-tint); }
-.select:focus-visible { outline-offset: 0; border-radius: var(--radius-pill); }
-@media (max-width: 560px) {
-  .globe { display: none; }
-  .caret { right: 5px; }
-  .select { height: 30px; padding: 0 20px 0 8px; }
-}
+.switcher:hover { background: var(--surface-3); color: var(--text); }
+.switcher:has(select:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+select { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; cursor: pointer; }
+option { background: var(--surface); color: var(--text); }
+@media (max-width: 400px) { .switcher { width: 40px; } }
 </style>

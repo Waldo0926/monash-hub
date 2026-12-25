@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Phones keep the four most-used destinations thumb-reachable. Everything in
-// the desktop header is also available from the fifth "More" destination, so
-// shrinking the header never makes a section disappear.
+/**
+ * The phone tab bar: four places people go most, and a sheet with every tool.
+ * From 701px up the header shows the tools itself and this is not drawn.
+ */
 const { $t } = useNuxtApp()
-const { cnReadonly } = useSiteMode()
-const { locale } = useLocale()
+const { pick } = useSiteTools()
 const route = useRoute()
 
 const menuOpen = ref(false)
@@ -12,24 +12,17 @@ const menuButton = ref<HTMLButtonElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
 let previousBodyOverflow = ''
 
-const primaryItems = computed(() => [
-  { to: '/', label: $t('nav.home'), icon: 'home', badge: 0 },
-  { to: '/search', label: $t('nav.search'), icon: 'search', badge: 0 },
-  { to: '/mamo', label: $t('nav.mamo'), icon: 'pin', badge: 0 },
-  { to: '/parents', label: locale.value === 'zh' ? $t('nav.parents') : 'Parents', icon: 'heart', badge: 0 }
+const tabs = computed(() => [
+  { to: '/', label: $t('nav.home'), icon: 'home' },
+  { to: '/search', label: $t('nav.search'), icon: 'search' },
+  ...pick('mamo'),
+  { ...pick('parents')[0]!, label: $t('nav.tab.parents') }
 ])
-
-const sectionNavigation = useSectionNavigation()
-const sectionItems = computed(() => [
-  { to: '/parents', label: $t('nav.parents'), icon: 'heart' },
-  ...sectionNavigation.value
-])
-
-const sectionActive = computed(() => sectionItems.value.some(item =>
-  item.to !== '/mamo' &&
-  item.to !== '/parents' &&
-  (route.path === item.to || route.path.startsWith(`${item.to}/`))
-))
+const active = computed(() => {
+  const at = tabs.value.findIndex(tab => (tab.to === '/' ? route.path === '/' : isUnder(route.path, tab.to)))
+  // Every other page was reached through a tool, so the tools tab is lit.
+  return at < 0 ? tabs.value.length : at
+})
 
 function closeMenu(restoreFocus = true) {
   if (!menuOpen.value) return
@@ -37,7 +30,7 @@ function closeMenu(restoreFocus = true) {
   if (restoreFocus) nextTick(() => menuButton.value?.focus())
 }
 
-watch(menuOpen, async (open) => {
+watch(menuOpen, async open => {
   if (!import.meta.client) return
   if (open) {
     previousBodyOverflow = document.body.style.overflow
@@ -48,74 +41,55 @@ watch(menuOpen, async (open) => {
     document.body.style.overflow = previousBodyOverflow
   }
 })
-
 watch(() => route.fullPath, () => closeMenu(false))
+
+const OPEN_TOOLS = 'monashhub:open-tools'
+const openMenu = () => { menuOpen.value = true }
+onMounted(() => window.addEventListener(OPEN_TOOLS, openMenu))
 onBeforeUnmount(() => {
-  if (import.meta.client) document.body.style.overflow = previousBodyOverflow
+  if (!import.meta.client) return
+  window.removeEventListener(OPEN_TOOLS, openMenu)
+  document.body.style.overflow = previousBodyOverflow
 })
 </script>
 
 <template>
-  <nav class="mobile-nav" :class="{ 'mobile-nav--readonly': cnReadonly }" :aria-label="$t('nav.mainLabel')">
-    <NuxtLink v-for="item in primaryItems" :key="item.to" :to="item.to" class="item">
-      <span class="icon" aria-hidden="true">
-        <PlanIcon :name="item.icon" :size="20" />
-        <span v-if="item.badge > 0" class="dot">{{ item.badge > 99 ? '99+' : item.badge }}</span>
-      </span>
-      <span class="label">{{ item.label }}</span>
+  <nav class="mobile-nav" :aria-label="$t('nav.mainLabel')">
+    <span class="lit" aria-hidden="true" :style="{ transform: `translateX(${active * 100}%)` }" />
+    <NuxtLink
+      v-for="(tab, i) in tabs"
+      :key="tab.to"
+      :to="tab.to"
+      class="tab press"
+      :class="{ on: active === i }"
+    >
+      <PlanIcon :name="tab.icon" :size="21" />
+      <span>{{ tab.label }}</span>
     </NuxtLink>
     <button
       ref="menuButton"
       type="button"
-      class="item more-button"
-      :class="{ active: sectionActive }"
+      class="tab press"
+      :class="{ on: active === tabs.length }"
       :aria-expanded="menuOpen"
-      aria-controls="mobile-section-menu"
+      aria-controls="tools-sheet"
       @click="menuOpen = true"
     >
-      <span class="icon" aria-hidden="true"><PlanIcon name="grid" :size="20" /></span>
-      <span class="label">{{ $t('nav.more') }}</span>
+      <PlanIcon name="grid" :size="21" />
+      <span>{{ $t('nav.tab.tools') }}</span>
     </button>
   </nav>
 
   <Teleport to="body">
-    <div
-      v-if="menuOpen"
-      class="menu-layer"
-      role="presentation"
-      @click.self="closeMenu()"
-      @keydown.esc.prevent="closeMenu()"
-    >
-      <section
-        id="mobile-section-menu"
-        class="section-menu"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mobile-section-menu-title"
-      >
-        <header class="menu-header">
-          <h2 id="mobile-section-menu-title">{{ $t('nav.allSections') }}</h2>
-          <button
-            ref="closeButton"
-            type="button"
-            class="close-button"
-            :aria-label="$t('nav.closeMenu')"
-            @click="closeMenu()"
-          >
-            ×
+    <div v-if="menuOpen" class="layer" role="presentation" @click.self="closeMenu()" @keydown.esc.prevent="closeMenu()">
+      <section id="tools-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="tools-sheet-title">
+        <header>
+          <h2 id="tools-sheet-title">{{ $t('tools.all') }}</h2>
+          <button ref="closeButton" type="button" class="close press" :aria-label="$t('nav.closeMenu')" @click="closeMenu()">
+            <PlanIcon name="close" :size="20" />
           </button>
         </header>
-        <div class="section-grid">
-          <NuxtLink
-            v-for="item in sectionItems"
-            :key="item.to"
-            :to="item.to"
-            class="section-link"
-          >
-            <span class="section-icon" aria-hidden="true"><PlanIcon :name="item.icon" :size="18" /></span>
-            <span>{{ item.label }}</span>
-          </NuxtLink>
-        </div>
+        <ToolGroups />
       </section>
     </div>
   </Teleport>
@@ -123,137 +97,94 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .mobile-nav { display: none; }
-.menu-layer { display: none; }
 
-@media (max-width: 1180px) {
+@media (max-width: 700px) {
   .mobile-nav {
     position: fixed;
-    inset: auto 0 0 0;
+    right: 0;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 0;
     z-index: 30;
-    display: grid;
-    /* minmax(0, 1fr), not 1fr: a long label in any language must not make
-       the bar wider than the screen it is fixed to. */
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .item {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 3px;
-    min-width: 0;
-    min-height: 56px;
-    padding: var(--s2) 2px;
-    color: var(--muted);
-    font: inherit;
-    font-size: var(--text-xs);
-    line-height: 1.15;
-    text-align: center;
-  }
-  .item:hover { text-decoration: none; }
-  .item.router-link-exact-active,
-  .item.active { color: var(--blue-700); }
-  .more-button { border: 0; background: transparent; cursor: pointer; }
-  .label {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .icon { position: relative; display: grid; place-items: center; }
-  .dot {
-    position: absolute;
-    top: -6px;
-    left: 12px;
-    min-width: 16px;
-    padding: 0 3px;
+    display: flex;
+    width: min(calc(100% - 28px), 420px);
+    height: 66px;
+    margin-inline: auto;
+    padding: 6px;
     border-radius: var(--radius-pill);
-    background: var(--danger);
-    color: var(--on-brand);
-    font-size: 0.65rem;
-    font-weight: 700;
-    line-height: 16px;
+    background: var(--glass);
+    box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
-
-  .menu-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    display: flex;
-    align-items: flex-end;
-    padding: var(--s3) var(--s3) calc(64px + env(safe-area-inset-bottom));
-    background: rgba(15, 23, 42, 0.46);
+  .lit {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 5);
+    border-radius: var(--radius-pill);
+    background: var(--lime-solid);
+    transition: transform 0.28s var(--ease-card);
   }
-  .section-menu {
-    width: min(100%, 560px);
-    max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
-    margin: 0 auto;
-    overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    padding: var(--s4);
-  }
-  .menu-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3);
-    margin-bottom: var(--s3);
-  }
-  .menu-header h2 { margin: 0; font-size: 1.1rem; }
-  .close-button {
+  .tab {
+    position: relative;
     display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 1.6rem;
-    line-height: 1;
+    flex: 1 1 0;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--on-block);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
     cursor: pointer;
   }
-  .section-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s2);
-  }
-  .section-link {
-    display: flex;
-    align-items: center;
-    gap: var(--s3);
-    min-width: 0;
-    min-height: 58px;
-    padding: var(--s3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-weight: 650;
-  }
-  .section-link:hover { text-decoration: none; background: var(--surface-2); }
-  .section-link.router-link-active {
-    border-color: var(--blue);
-    background: var(--blue-50);
-    color: var(--blue-700);
-  }
-  .section-icon {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    flex: none;
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    color: var(--blue-700);
-    font-size: 1rem;
-    font-weight: 800;
-  }
+  .tab:hover { text-decoration: none; }
+  .tab.on { color: var(--on-lime-solid); }
 }
 
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+}
+.sheet {
+  width: min(100%, 760px);
+  max-height: 86dvh;
+  padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+}
+.sheet header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s3); }
+.sheet h2 { margin: 0; }
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+@media (min-width: 701px) {
+  .layer { align-items: center; }
+  .sheet { padding-bottom: 24px; border-radius: 28px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { animation: rise 0.28s var(--ease-card); }
+}
 </style>

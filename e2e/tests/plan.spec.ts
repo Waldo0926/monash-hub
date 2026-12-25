@@ -1,5 +1,6 @@
 // The course map: units dropped into semesters and checked against the Handbook.
 import { expect, test, type Page } from '@playwright/test'
+import { words } from './words'
 
 /** Opens the add-unit dialog on a slot, picks one unit and closes it again. */
 async function addUnit(page: Page, slot: string, code: string) {
@@ -30,14 +31,14 @@ test('a unit placed before its prerequisite is flagged until the order is fixed'
 
   await addUnit(page, '第一学期, 2026', 'FIT2004')
   await expect(card(page, 'FIT2004')).toContainText('需要先修完 FIT1008')
-  await expect(verdict).toHaveText(/有问题：1 处/)
+  await expect(verdict).toHaveText(words('有问题：1 处'))
 
   await addUnit(page, '第二学期, 2026', 'FIT1008')
   // FIT1008 is there now, but after FIT2004, so it still does not count.
   await expect(card(page, 'FIT2004')).toContainText('需要先修完 FIT1008')
 
   await card(page, 'FIT2004').getByLabel('移到… FIT2004').selectOption({ label: '第一学期, 2027' })
-  await expect(verdict).toHaveText(/没有问题/)
+  await expect(verdict).toHaveText(words('没有问题'))
   await expect(card(page, 'FIT2004')).not.toContainText('需要先修完')
 })
 
@@ -68,7 +69,7 @@ test('an empty plan says what to do first, and the problem count leads to the un
   await addUnit(page, '第一学期, 2026', 'FIT2004')
   await expect(steps).toHaveCount(0)
 
-  await page.getByRole('button', { name: /有问题：1 处/ }).click()
+  await page.getByRole('button', { name: words('有问题：1 处') }).click()
   await expect(card(page, 'FIT2004').getByRole('link', { name: 'FIT2004', exact: true })).toBeFocused()
 })
 
