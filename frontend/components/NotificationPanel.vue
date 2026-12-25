@@ -74,11 +74,11 @@ function messageFor(item: any) {
 </script>
 
 <template>
-  <section v-if="user && (full || items.length || loading)" class="panel card">
+  <section v-if="user && (full || items.length || loading)" class="panel blk blk--plain">
     <div class="head">
       <h2>
         {{ $t('notifications.title') }}
-        <span v-if="unread > 0" class="count tiny">{{ $t('notifications.unread', { count: unread }) }}</span>
+        <span v-if="unread > 0" class="pill pill--warn">{{ $t('notifications.unread', { count: unread }) }}</span>
       </h2>
       <button v-if="unread > 0" class="btn btn--ghost btn--small" @click="markAllRead">
         {{ $t('notifications.markAllRead') }}
@@ -92,6 +92,7 @@ function messageFor(item: any) {
     <ul v-else-if="items.length" class="list">
       <li v-for="item in items" :key="item.id" :class="{ unread: !item.is_read }">
         <button class="item" @click="open(item)">
+          <span class="dot" aria-hidden="true" />
           <span class="message">{{ messageFor(item) }}</span>
           <span class="title small">{{ item.post_title }}</span>
           <span v-if="item.excerpt" class="excerpt tiny muted">{{ item.excerpt }}</span>
@@ -110,30 +111,18 @@ function messageFor(item: any) {
 </template>
 
 <style scoped>
-.panel { padding: var(--s5); }
-.head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.head h2 { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); font-size: 1.05rem; }
-.count { color: var(--blue-700); font-weight: 600; }
-.list { list-style: none; margin: 0; padding: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: 8px; }
+.head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: var(--text-block); }
+.list { margin: 0; padding: 0; list-style: none; }
 .list li + li { border-top: 1px solid var(--border); }
-.item {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  min-height: 44px;
-  padding: var(--s3) var(--s3) var(--s3) var(--s4);
-  border: 0;
-  border-left: 3px solid transparent;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.item:hover { background: var(--surface-2); }
-.unread .item { border-left-color: var(--blue); }
-.unread .message { font-weight: 600; }
-.title { color: var(--text); }
+.item { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 12px; width: 100%; min-height: 56px; padding: 14px 4px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.item > * { grid-column: 2; }
+.item > .dot { grid-column: 1; align-self: center; width: 9px; height: 9px; border-radius: 50%; }
+.item:hover .title { color: var(--brand); }
+.unread .dot { background: var(--art-orange); }
+.unread .message { font-weight: 700; }
 .excerpt { display: block; }
-.empty { margin: 0; }
-.more { display: inline-block; margin-top: var(--s3); }
+.empty { margin: 0; line-height: 1.7; }
+.more { display: inline-flex; align-items: center; min-height: 44px; }
+.bad-text { color: var(--danger); }
 </style>

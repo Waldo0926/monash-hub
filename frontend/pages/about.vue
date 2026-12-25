@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { COMPANY_INFO } from '~/data/company'
+import { NuxtLink } from '#components'
+import { COMPANY_EMAIL_BUSINESS, COMPANY_EMAIL_TECH, COMPANY_INFO } from '~/data/company'
 import { MAMO_ACCOUNT } from '~/data/mamo'
 
 const { locale } = useLocale()
@@ -10,6 +11,21 @@ const c = computed(() => COMPANY_INFO[locale.value === 'zh' ? 'zh' : 'en'])
 const visibleScopes = computed(() =>
   c.value.scopeItems.filter(item => !item.requiresConsulting || showConsulting.value)
 )
+
+// Icon and colour of each part of the site, in the order company.ts lists them.
+const SCOPE_ICONS: Record<string, [string, string]> = {
+  '/units': ['book', 'butter'],
+  '/plan': ['columns', 'sky'],
+  '/parents': ['heart', 'peach'],
+  '/exchange': ['repeat', 'lime'],
+  '/mamo': ['bookmark', 'pink']
+}
+const scopeLook = (to?: string) => SCOPE_ICONS[to || ''] ?? ['page', 'sky']
+
+const qrs = computed(() => [
+  { src: '/img/mamo/qr-wechat.png', alt: $t('mamo.groupQrAlt'), title: $t('mamo.groupTitle'), label: $t('mamo.wechatIdLabel'), value: MAMO_ACCOUNT.wechatId },
+  { src: '/img/mamo/qr-official-account.png', alt: $t('mamo.accountQrAlt'), title: $t('mamo.accountTitle'), label: $t('mamo.accountNameLabel'), value: MAMO_ACCOUNT.name }
+])
 
 useSeoMeta({
   title: () => c.value.metaTitle,
@@ -33,103 +49,81 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 <template>
   <div class="container about-page">
-    <header class="about-hero">
-      <div class="hero-copy">
-        <h1>{{ c.title }}</h1>
-        <p class="lead">{{ c.lead }}</p>
-        <div class="intro-box">
-          <h2>{{ c.introTitle }}</h2>
-          <p v-for="para in c.introParagraphs" :key="para" class="small muted para">{{ para }}</p>
-        </div>
-      </div>
+    <h1 class="page-h1">{{ c.title }}</h1>
+    <p class="lead">{{ c.lead }}</p>
 
-      <section class="card entity-card" aria-labelledby="entity-title">
-        <h2 id="entity-title">{{ c.entityTitle }}</h2>
-        <dl class="entity-list">
+    <div class="pair">
+      <section class="blk blk--sky blk--hero" aria-labelledby="intro-title">
+        <h2 id="intro-title" class="h-block">{{ c.introTitle }}</h2>
+        <p v-for="para in c.introParagraphs" :key="para">{{ para }}</p>
+      </section>
+      <section class="blk blk--plain blk--hero" aria-labelledby="entity-title">
+        <h2 id="entity-title" class="h-block">{{ c.entityTitle }}</h2>
+        <dl>
           <div v-for="row in c.entityRows" :key="row.label" class="entity-row">
-            <dt class="tiny muted">{{ row.label }}</dt>
-            <dd class="small">{{ row.value }}</dd>
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
           </div>
         </dl>
       </section>
-    </header>
+    </div>
 
-    <section class="block" aria-labelledby="scope-title">
-      <h2 id="scope-title" class="section-heading">{{ c.scopeTitle }}</h2>
-      <div class="scope-grid" :class="{ 'scope-grid--even': visibleScopes.length === 4 }">
-        <article v-for="item in visibleScopes" :key="item.name" class="card scope-item">
-          <h3>{{ item.name }}</h3>
-          <p class="small muted">{{ item.desc }}</p>
-          <NuxtLink v-if="item.to" :to="item.to" class="scope-link small">
-            {{ item.linkText }} →
-          </NuxtLink>
-        </article>
+    <section aria-labelledby="scope-title">
+      <div class="sec-line"><h2 id="scope-title">{{ c.scopeTitle }}</h2></div>
+      <div class="scopes">
+        <component
+          :is="item.to ? NuxtLink : 'div'"
+          v-for="item in visibleScopes"
+          :key="item.name"
+          :to="item.to"
+          class="row-card scope"
+        >
+          <span class="ico" :class="`ico--${scopeLook(item.to)[1]}`"><PlanIcon :name="scopeLook(item.to)[0]!" :size="22" /></span>
+          <span class="grow">
+            <b>{{ item.name }}</b>
+            <small>{{ item.desc }}</small>
+            <span v-if="item.to" class="go">{{ item.linkText }}</span>
+          </span>
+          <PlanIcon v-if="item.to" name="chevron" :size="18" />
+        </component>
       </div>
     </section>
 
-    <div class="block compliance-grid">
-      <section class="card panel" aria-labelledby="disclaimer-title">
-        <h2 id="disclaimer-title">{{ c.disclaimerTitle }}</h2>
-        <ul class="small disclaimer-list">
-          <li v-for="item in c.disclaimerItems" :key="item">{{ item }}</li>
-        </ul>
+    <div class="pair low">
+      <section class="blk blk--butter blk--hero" aria-labelledby="disclaimer-title">
+        <h2 id="disclaimer-title" class="h-block">{{ c.disclaimerTitle }}</h2>
+        <p v-for="item in c.disclaimerItems" :key="item">{{ item }}</p>
       </section>
-
-      <section class="card panel" aria-labelledby="isolation-title">
-        <h2 id="isolation-title">{{ c.isolationTitle }}</h2>
-        <p class="small muted">{{ c.isolationLead }}</p>
-        <ul class="small isolation-grid">
+      <section class="blk blk--lime blk--hero" aria-labelledby="isolation-title">
+        <h2 id="isolation-title" class="h-block">{{ c.isolationTitle }}</h2>
+        <p>{{ c.isolationLead }}</p>
+        <ul class="off">
           <li v-for="item in c.isolationItems" :key="item">{{ item }}</li>
         </ul>
       </section>
     </div>
 
-    <section class="card panel contact-section" aria-labelledby="about-contact-title">
-      <div class="contact-head">
-        <h2 id="about-contact-title">{{ c.contactTitle }}</h2>
-        <p class="small muted">{{ c.contactLead }}</p>
-      </div>
-      <div class="contact-grid">
-        <div class="qr-card">
-          <img src="/img/mamo/qr-wechat.png" :alt="$t('mamo.groupQrAlt')" class="qr" width="112" height="112" loading="lazy">
-          <div class="small">
-            <p class="qr-label">{{ $t('mamo.groupTitle') }}</p>
-            <p class="id">
-              <span class="muted">{{ $t('mamo.wechatIdLabel') }}</span>
-              <span class="mono">{{ MAMO_ACCOUNT.wechatId }}</span>
-              <button type="button" class="copy" @click="copyText(MAMO_ACCOUNT.wechatId)">
-                {{ copied === MAMO_ACCOUNT.wechatId ? $t('mamo.copied') : $t('mamo.copy') }}
-              </button>
-            </p>
+    <section aria-labelledby="about-contact-title">
+      <div class="sec-line"><h2 id="about-contact-title">{{ c.contactTitle }}</h2></div>
+      <p class="lead">{{ c.contactLead }}</p>
+      <div class="contacts">
+        <div v-for="q in qrs" :key="q.value" class="blk blk--plain qr-card">
+          <img :src="q.src" :alt="q.alt" class="qr" width="104" height="104" loading="lazy">
+          <div>
+            <b>{{ q.title }}</b>
+            <p class="blk-note">{{ q.label }}</p>
+            <p class="value">{{ q.value }}</p>
+            <button type="button" class="btn btn--ghost btn--small" @click="copyText(q.value)">
+              {{ copied === q.value ? $t('mamo.copied') : $t('mamo.copy') }}
+            </button>
           </div>
         </div>
-
-        <div class="qr-card">
-          <img src="/img/mamo/qr-official-account.png" :alt="$t('mamo.accountQrAlt')" class="qr" width="112" height="112" loading="lazy">
-          <div class="small">
-            <p class="qr-label">{{ $t('mamo.accountTitle') }}</p>
-            <p class="id">
-              <span class="muted">{{ $t('mamo.accountNameLabel') }}</span>
-              <span>{{ MAMO_ACCOUNT.name }}</span>
-              <button type="button" class="copy" @click="copyText(MAMO_ACCOUNT.name)">
-                {{ copied === MAMO_ACCOUNT.name ? $t('mamo.copied') : $t('mamo.copy') }}
-              </button>
-            </p>
-          </div>
-        </div>
-
-        <div class="email-card small">
-          <div class="email-item">
-            <span class="tiny muted">{{ c.emailBusinessLabel }}</span>
-            <a href="mailto:XCTadmissions@outlook.com" class="mono">XCTadmissions@outlook.com</a>
-          </div>
-          <div class="email-item">
-            <span class="tiny muted">{{ c.emailTechLabel }}</span>
-            <a href="mailto:wensx0926@gmail.com" class="mono">wensx0926@gmail.com</a>
-          </div>
-          <div class="email-links">
-            <NuxtLink v-if="showConsulting" to="/exchange">{{ $t('nav.exchange') }} →</NuxtLink>
-            <NuxtLink to="/privacy">{{ $t('footer.privacy') }} →</NuxtLink>
+        <div class="blk blk--plain mails">
+          <p><span class="blk-note">{{ c.emailBusinessLabel }}</span><a :href="`mailto:${COMPANY_EMAIL_BUSINESS}`">{{ COMPANY_EMAIL_BUSINESS }}</a></p>
+          <p><span class="blk-note">{{ c.emailTechLabel }}</span><a :href="`mailto:${COMPANY_EMAIL_TECH}`">{{ COMPANY_EMAIL_TECH }}</a></p>
+          <div class="chips">
+            <NuxtLink v-if="showConsulting" to="/exchange" class="chip-link">{{ $t('nav.exchange') }}</NuxtLink>
+            <NuxtLink to="/privacy" class="chip-link">{{ $t('footer.privacy') }}</NuxtLink>
           </div>
         </div>
       </div>
@@ -140,156 +134,38 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 <style scoped>
 .about-page { padding-bottom: var(--s7); }
+.about-page p { line-height: 1.75; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.low { margin-top: 14px; }
+.h-block { margin: 0 0 12px; font-size: var(--text-block); }
+.pair p { margin: 0 0 12px; }
+.pair p:last-child { margin-bottom: 0; }
+dl { margin: 0; }
+.entity-row { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: var(--s3); padding: 11px 0; border-bottom: 1px solid var(--border); }
+.entity-row:last-child { padding-bottom: 0; border-bottom: 0; }
+dt { color: var(--on-block); font-size: var(--text-sm); line-height: 1.7; }
+dd { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
 
-.about-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: var(--s6);
-  align-items: start;
-  padding: var(--s6);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--blue-50), var(--surface) 74%);
-  margin-bottom: var(--s6);
-}
-.hero-copy h1 { margin: 0 0 var(--s3); }
-.lead { margin: 0 0 var(--s5); color: var(--muted); line-height: 1.7; }
-.intro-box { padding-top: var(--s4); border-top: 1px solid var(--border); }
-.intro-box h2 { margin: 0 0 var(--s2); font-size: 1.08rem; }
-.para { margin: 0 0 var(--s3); line-height: 1.7; }
-.para:last-child { margin-bottom: 0; }
+.scopes { display: grid; gap: 10px; }
+.scope { padding: 16px 18px; }
+.scope small { margin-top: 2px; line-height: 1.6; }
+.go { display: block; margin-top: 4px; color: var(--brand); font-size: var(--text-sm); font-weight: 600; }
 
-.entity-card { padding: var(--s5); }
-.entity-card h2 { margin: 0 0 var(--s3); font-size: 1.15rem; }
-.entity-list { margin: 0; display: grid; }
-.entity-row {
-  display: grid;
-  grid-template-columns: 9.5em minmax(0, 1fr);
-  gap: var(--s3);
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  align-items: baseline;
-}
-.entity-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.entity-row dt { margin: 0; font-weight: 600; }
-.entity-row dd { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.off { display: grid; gap: 8px; margin: 0; padding-left: 1.2em; line-height: 1.65; }
 
-.block { margin-bottom: var(--s6); }
-.section-heading { margin: 0 0 var(--s4); }
+.contacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.qr-card { display: flex; align-items: center; gap: 16px; }
+.qr { flex: none; padding: 5px; border-radius: 16px; background: var(--qr-bg); }
+.qr-card p { margin: 0; }
+.qr-card .value { margin-bottom: 8px; font-weight: 700; user-select: all; }
+.mails { display: grid; align-content: center; gap: 12px; }
+.mails p { display: grid; margin: 0; }
+.mails a:not(.chip-link) { font-weight: 600; overflow-wrap: anywhere; }
 
-.scope-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--s4);
-}
-.scope-item {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  padding: var(--s5);
-  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out), transform 0.16s var(--ease-out);
-}
-.scope-grid:not(.scope-grid--even) .scope-item:nth-child(4),
-.scope-grid:not(.scope-grid--even) .scope-item:nth-child(5),
-.scope-grid--even .scope-item {
-  grid-column: span 3;
-}
-.scope-item:hover {
-  border-color: var(--brand);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
-}
-.scope-item h3 { margin: 0; font-size: 1.02rem; }
-.scope-item p { margin: 0; line-height: 1.65; }
-.scope-link { margin-top: auto; padding-top: var(--s2); color: var(--brand-700); font-weight: 600; }
-
-.compliance-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4);
-}
-.panel { padding: var(--s5); }
-.panel h2 { margin: 0 0 var(--s3); font-size: 1.15rem; }
-
-.disclaimer-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--s3);
-}
-.disclaimer-list li {
-  padding-bottom: var(--s3);
-  border-bottom: 1px solid var(--border);
-  line-height: 1.7;
-}
-.disclaimer-list li:last-child { padding-bottom: 0; border-bottom: 0; }
-
-.isolation-grid {
-  margin: var(--s3) 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
-}
-.isolation-grid li {
-  padding: var(--s3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  line-height: 1.55;
-}
-
-.contact-section { margin-bottom: 0; }
-.contact-head { margin-bottom: var(--s4); }
-.contact-head p { margin: 0; }
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s4);
-}
-.qr-card, .email-card {
-  padding: var(--s4);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-.qr-card { display: flex; gap: var(--s3); align-items: center; }
-.qr { border-radius: 8px; padding: 4px; background: var(--qr-bg); flex: none; }
-.qr-label { margin: 0 0 var(--s1); font-weight: 600; }
-.id { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin: 0; }
-.copy {
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-.email-card { display: flex; flex-direction: column; justify-content: center; gap: var(--s3); }
-.email-item { display: grid; gap: 2px; }
-.email-item a { font-weight: 600; overflow-wrap: anywhere; }
-.email-links { display: flex; flex-wrap: wrap; gap: var(--s4); padding-top: var(--s2); border-top: 1px solid var(--border); font-weight: 600; }
-
-@media (max-width: 1020px) {
-  .about-hero, .compliance-grid, .contact-grid { grid-template-columns: 1fr; }
-  .scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scope-item,
-  .scope-grid:not(.scope-grid--even) .scope-item:nth-child(4),
-  .scope-grid:not(.scope-grid--even) .scope-item:nth-child(5),
-  .scope-grid--even .scope-item {
-    grid-column: span 1;
-  }
-  .scope-grid:not(.scope-grid--even) .scope-item:last-child { grid-column: 1 / -1; }
-}
-@media (max-width: 640px) {
-  .about-hero { padding: var(--s4); }
-  .entity-row { grid-template-columns: 1fr; gap: 4px; }
-  .scope-grid, .isolation-grid { grid-template-columns: 1fr; }
-  .scope-grid:not(.scope-grid--even) .scope-item:last-child { grid-column: auto; }
+@media (max-width: 1020px) { .contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mails { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .contacts { grid-template-columns: minmax(0, 1fr); }
+  .entity-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 </style>

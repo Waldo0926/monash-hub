@@ -66,16 +66,13 @@ const kind = computed(() => {
 
 <style scoped>
 .notice {
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--badge-community);
-  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  border-radius: var(--radius);
   background: var(--badge-community-bg);
 }
 /* Stale is a different claim from translated, so it is a different colour and
    it also says so in words - colour is never the only signal. */
 .notice--stale {
-  border-left-color: var(--warning);
   background: var(--warning-bg);
 }
 .notice p { margin: 0; }

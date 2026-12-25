@@ -101,14 +101,14 @@ useSeoMeta({ title: () => $t('auth.metaForgot'), robots: 'noindex' })
 </script>
 
 <template>
-  <div class="container narrow">
-    <div v-if="done" class="card section">
+  <AuthCard>
+    <div v-if="done" class="inner">
       <h1>{{ $t('auth.forgotTitle') }}</h1>
       <p class="notice">{{ $t('auth.resetDone') }}</p>
       <NuxtLink to="/community" class="btn">{{ $t('auth.goToCommunity') }}</NuxtLink>
     </div>
 
-    <div v-else class="card section">
+    <div v-else class="inner">
       <h1>{{ $t('auth.forgotTitle') }}</h1>
       <p class="small muted">{{ $t('auth.forgotLead') }}</p>
 
@@ -194,21 +194,24 @@ useSeoMeta({ title: () => $t('auth.metaForgot'), robots: 'noindex' })
         </button>
       </form>
 
-      <p class="small"><NuxtLink to="/login">{{ $t('auth.backToSignIn') }}</NuxtLink></p>
+      <p class="small links"><NuxtLink to="/login">{{ $t('auth.backToSignIn') }}</NuxtLink></p>
     </div>
-  </div>
+  </AuthCard>
 </template>
 
 <style scoped>
-.narrow { max-width: 480px; }
-.section { padding: var(--s5); }
-.form { display: grid; gap: var(--s4); margin: var(--s5) 0; }
-.field-row { display: grid; gap: var(--s1); }
+.inner h1 { margin: 0 0 8px; font-size: 1.875rem; }
+.form { display: grid; gap: 16px; margin: 20px 0 14px; }
+.form > .btn { width: 100%; }
+.field-row { display: grid; gap: 6px; }
+.field-row label { color: var(--text); font-size: var(--text-sm); font-weight: 600; }
 .field-row p { margin: 0; }
 .code-row { display: flex; gap: var(--s2); }
-.code-row .field { flex: 1; }
+.code-row .field { flex: 1; min-width: 0; }
+.code-row .btn { flex: none; }
 .bad { border-color: var(--danger); }
 .bad-text { color: var(--danger); }
 .notice { color: var(--success); }
-.spam-hint { margin-top: calc(-1 * var(--s1)); }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4); margin: 0; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

@@ -61,17 +61,17 @@ useSeoMeta({ title: () => $t('moderation.title'), robots: 'noindex' })
 </script>
 
 <template>
-  <div class="container narrow page">
+  <div class="container narrow">
     <h1>{{ $t('moderation.title') }}</h1>
 
-    <div v-if="loading" class="card section"><Skeleton :lines="4" /></div>
+    <div v-if="loading" class="blk blk--plain"><Skeleton :lines="4" /></div>
 
     <EmptyState v-else-if="!user?.is_admin" :title="$t('moderation.onlyModerators')" :hint="$t('moderation.onlyHint')" />
 
     <template v-else>
-      <div class="tabs">
+      <div class="chips">
         <button v-for="key in (['open', 'resolved', 'dismissed'] as const)" :key="key"
-                class="tab" :class="{ 'tab--on': status === key }" type="button" @click="status = key">
+                class="chip-link" :aria-pressed="status === key" type="button" @click="status = key">
           {{ $t(`moderation.status.${key}`) }}
         </button>
       </div>
@@ -80,7 +80,7 @@ useSeoMeta({ title: () => $t('moderation.title'), robots: 'noindex' })
 
       <EmptyState v-if="!queue?.results?.length" :title="$t('moderation.empty')" :hint="$t('moderation.emptyHint')" />
 
-      <article v-for="item in queue?.results || []" :key="item.id" class="card section report">
+      <article v-for="item in queue?.results || []" :key="item.id" class="blk blk--plain report">
         <p class="tiny muted meta">
           <span class="reason">{{ $t(`community.reportReason.${item.reason}`) }}</span>
           · {{ $t(`moderation.kind.${item.target_type}`) }}
@@ -118,22 +118,17 @@ useSeoMeta({ title: () => $t('moderation.title'), robots: 'noindex' })
 </template>
 
 <style scoped>
-.narrow { max-width: 860px; }
-.page { display: grid; gap: var(--s4); padding: var(--s5) var(--s4) var(--s7); }
-.section { padding: var(--s5); }
-.tabs { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.tab {
-  padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer;
-}
-.tab--on { background: var(--blue); border-color: var(--blue); color: var(--on-brand); }
-.report { display: grid; gap: var(--s2); }
+.narrow { display: grid; gap: 14px; max-width: 900px; padding-block: 8px 40px; }
+.narrow > * { min-width: 0; }
+h1 { margin: 0; }
+.report { display: grid; gap: 10px; }
 .meta, .detail { margin: 0; }
-.reason { font-weight: 600; color: var(--danger); }
-.target { padding: var(--s3); border-radius: var(--radius-sm); background: var(--surface-2); }
+.reason { color: var(--danger); font-weight: 700; }
+.target { padding: 16px; border-radius: var(--radius); background: var(--surface-2); }
 .target p { margin: var(--s1) 0 0; }
 .excerpt { white-space: pre-line; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-brand); }
+.actions .btn { min-height: 44px; }
+.btn--danger { background: var(--danger); color: var(--on-brand); }
 .bad-text { color: var(--danger); }
 </style>

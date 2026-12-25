@@ -52,15 +52,13 @@ const scope = computed(() =>
 .chip--all { background: var(--campus-all-bg); color: var(--campus-all); }
 
 .notice {
-  border: 1px solid var(--border);
-  border-left-width: 4px;
-  border-radius: var(--radius-sm);
-  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  padding: 14px 18px;
   margin-bottom: var(--s4);
 }
-.notice--australia { border-left-color: var(--campus-au-accent); background: var(--campus-au-surface); }
-.notice--malaysia { border-left-color: var(--campus-my-accent); background: var(--campus-my-surface); }
-.notice--all { border-left-color: var(--blue); background: var(--campus-all-surface); }
+.notice--australia { background: var(--campus-au-surface); }
+.notice--malaysia { background: var(--campus-my-surface); }
+.notice--all { background: var(--campus-all-surface); }
 .label { margin: 0 0 var(--s1); font-weight: 700; font-size: var(--text-sm); }
 .small { margin: 0; }
 </style>

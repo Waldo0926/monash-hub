@@ -16,21 +16,24 @@ useHead({
   <!-- Inside the layout, so a wrong link still lands on a page with the
        header and the search box rather than a bare card. -->
   <NuxtLayout>
-    <div class="container narrow">
-      <div class="card section">
-        <h1>{{ is404 ? $t('error.pageMissing') : $t('error.pageBroken') }}</h1>
-        <p class="muted">{{ is404 ? $t('error.pageMissingHint') : $t('error.genericHint') }}</p>
-        <div class="actions">
-          <NuxtLink to="/" class="btn">{{ $t('error.goHome') }}</NuxtLink>
-          <NuxtLink to="/search" class="btn btn--ghost">{{ $t('search.title') }}</NuxtLink>
-        </div>
+    <div class="container lost">
+      <RollNumber v-if="is404" value="404" class="fig fig--xl" />
+      <h1>{{ is404 ? $t('error.pageMissing') : $t('error.pageBroken') }}</h1>
+      <p class="lead">{{ is404 ? $t('error.pageMissingHint') : $t('error.genericHint') }}</p>
+      <SearchInput v-if="is404" class="find" @submit="v => clearError({ redirect: v ? `/search?q=${encodeURIComponent(v)}` : '/search' })" />
+      <div class="chips">
+        <NuxtLink to="/" class="btn">{{ $t('error.goHome') }}</NuxtLink>
+        <NuxtLink to="/search" class="btn btn--ghost">{{ $t('search.title') }}</NuxtLink>
+        <NuxtLink to="/units" class="btn btn--ghost">{{ $t('nav.units') }}</NuxtLink>
+        <NuxtLink to="/dates" class="btn btn--ghost">{{ $t('tools.dates') }}</NuxtLink>
       </div>
     </div>
   </NuxtLayout>
 </template>
 
 <style scoped>
-.narrow { max-width: 620px; margin-top: var(--s7); }
-.section { padding: var(--s6); text-align: center; }
-.actions { display: flex; gap: var(--s3); justify-content: center; flex-wrap: wrap; }
+.lost { max-width: 640px; padding-block: 48px 72px; text-align: center; }
+.lost h1 { margin: 14px 0 10px; }
+.find { margin-bottom: 18px; }
+.chips { justify-content: center; }
 </style>

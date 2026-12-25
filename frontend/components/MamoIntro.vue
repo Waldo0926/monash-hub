@@ -51,10 +51,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 </script>
 
 <template>
-  <section class="mamo-intro" aria-labelledby="mamo-intro-title">
+  <section class="mamo-intro blk blk--pink blk--hero" aria-labelledby="mamo-intro-title">
     <div class="about">
       <div class="title-row">
-        <img src="/mamo-avatar.jpg" alt="" width="34" height="34" class="avatar">
+        <img src="/mamo-avatar.jpg" alt="" width="52" height="52" class="avatar">
         <h2 id="mamo-intro-title">{{ t('home.mamo.title') }}</h2>
       </div>
       <p class="body">{{ t(parents ? 'home.mamo.bodyParents' : 'home.mamo.body') }}</p>
@@ -80,8 +80,8 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </ul>
 
       <div class="actions">
-        <NuxtLink to="/mamo" class="btn">{{ t('home.mamo.open') }}</NuxtLink>
-        <NuxtLink to="/mamo#follow" class="ask small">{{ t('home.mamo.ask') }} →</NuxtLink>
+        <NuxtLink to="/mamo" class="btn veil">{{ t('home.mamo.open') }}</NuxtLink>
+        <NuxtLink to="/mamo#follow" class="btn veil">{{ t('home.mamo.ask') }}</NuxtLink>
       </div>
       <p v-if="!cnReadonly" class="ask-here small">
         <button type="button" @click="askHere">{{ t('home.mamo.askHere') }}</button>
@@ -105,7 +105,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         <h3 class="follow-title">{{ t('mamo.accountTitle') }}</h3>
         <p class="name">
           <span class="value">{{ MAMO_ACCOUNT.name }}</span>
-          <button type="button" class="copy" @click="copyName">
+          <button type="button" class="btn btn--ink copy" @click="copyName">
             {{ copied ? t('mamo.copied') : t('mamo.copy') }}
           </button>
         </p>
@@ -118,130 +118,41 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 </template>
 
 <style scoped>
-/* A band of its own rather than one more tile: light blue on the left for what
-   the account is, a white panel on the right for following it. */
-.mamo-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-  gap: var(--s6);
-  align-items: center;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  margin: 0 0 var(--s3);
-}
-.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
-h2 {
-  margin: 0;
-  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-.body { max-width: 38em; margin: 0 0 var(--s4); color: var(--muted); font-size: var(--text-body); }
-
-.recent-title {
-  margin: 0 0 var(--s2);
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.recent { margin: 0 0 var(--s4); padding: 0; list-style: none; border-top: 1px solid var(--border); }
-.recent li { border-bottom: 1px solid var(--border); }
-.recent a, .recent li > span {
-  display: grid;
-  grid-template-columns: 3.6em minmax(0, 1fr);
-  gap: var(--s3);
-  align-items: baseline;
-  padding: 9px 0;
-  color: inherit;
-}
+.mamo-intro { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: center; }
+.title-row { display: flex; align-items: center; gap: 14px; margin: 0 0 var(--s3); }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.body { margin: 0 0 var(--s4); }
+.recent-title { margin: 0 0 var(--s1); font-size: var(--text-sm); font-weight: 600; }
+.recent { margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.recent a, .recent li > span { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: var(--s3); align-items: center; min-height: 44px; color: var(--text); }
 .recent a:hover { text-decoration: none; }
-.recent a:hover .post-title { color: var(--brand); }
-.date { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.post-title {
-  font-size: var(--text-sm);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+.recent a:hover .post-title { text-decoration: underline; text-underline-offset: 3px; }
+.date { color: var(--on-block); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.post-title { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.veil, .veil:hover { background: var(--veil); color: var(--text); }
+.ask-here { margin: var(--s2) 0 0; }
+.ask-here button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--on-block); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
-.ask { color: var(--brand); font-weight: 500; }
-.ask-here { margin: var(--s3) 0 0; color: var(--muted); }
-.ask-here button {
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--border-strong);
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.ask-here button:hover { color: var(--brand); border-color: var(--brand); }
-
-/* Separated by a clean rule instead of a bordered box nested inside a box. */
-.follow {
-  display: grid;
-  justify-items: center;
-  gap: var(--s3);
-  padding: var(--s2) 0 var(--s2) var(--s6);
-  border-left: 1px solid var(--border);
-  text-align: center;
-}
-.qr-link { display: block; line-height: 0; border-radius: var(--radius-sm); }
-.qr {
-  width: 152px;
-  height: 152px;
-  padding: var(--s2);
-  border-radius: var(--radius-sm);
-  background: var(--qr-bg);
-}
+.follow { display: grid; justify-items: center; gap: var(--s3); padding: 18px; border-radius: var(--radius); background: var(--veil); text-align: center; }
+.qr-link { display: block; padding: 6px; border-radius: 16px; background: var(--qr-bg); line-height: 0; }
+.qr { width: 140px; height: 140px; }
 .follow-text p { margin: 0; }
-.follow-title { margin: 0 0 var(--s1); font-family: var(--font); font-size: var(--text-sm); font-weight: 600; }
-.name { display: flex; justify-content: center; align-items: baseline; gap: var(--s2); margin-bottom: var(--s2) !important; }
-.value { font-weight: 600; user-select: all; }
-.copy {
-  min-height: 32px;
-  padding: 0 var(--s3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--blue-700);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-}
-.copy:hover { background: var(--surface-2); }
+.follow-title { margin: 0 0 var(--s1); font-size: var(--text-sm); }
+.follow-text .name { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); margin-bottom: var(--s2); }
+.value { font-weight: 700; user-select: all; }
+.hint { color: var(--on-block); }
 .hint:lang(ko), .body:lang(ko) { word-break: keep-all; }
 .hint--touch { display: none; }
-
 /* Touch screens get the long-press hint instead of "scan with WeChat". */
 @media (hover: none) and (pointer: coarse) {
   .hint--desktop { display: none; }
   .hint--touch { display: block; }
 }
-
 @media (max-width: 860px) {
-  .mamo-intro { grid-template-columns: 1fr; gap: var(--s5); }
-  .follow { padding: var(--s4) 0 0; border-left: 0; border-top: 1px solid var(--border); }
-}
-@media (max-width: 560px) {
-  .follow {
-    grid-template-columns: 112px minmax(0, 1fr);
-    justify-items: start;
-    align-items: start;
-    text-align: left;
-  }
-  .qr { width: 112px; height: 112px; padding: var(--s1); }
-  .name { justify-content: flex-start; }
+  .mamo-intro { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .follow { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; }
+  .follow-text .name { justify-content: flex-start; }
+  .qr { width: 104px; height: 104px; }
 }
 </style>

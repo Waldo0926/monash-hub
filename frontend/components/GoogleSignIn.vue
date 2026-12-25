@@ -63,9 +63,9 @@ function go() {
      and never on an arbitrary background. White it is. */
   background: #fff;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: #1f1f1f;
-  font: inherit; font-weight: 500;
+  font: inherit; font-weight: 600;
   cursor: pointer;
 }
 .gbtn:hover:not(:disabled) { background: var(--surface-2); }

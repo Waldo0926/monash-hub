@@ -46,13 +46,13 @@ useSeoMeta({ title: () => $t('auth.metaSignIn'), robots: 'noindex' })
 </script>
 
 <template>
-  <div class="container narrow">
-    <div v-if="user" class="card section">
+  <AuthCard>
+    <div v-if="user" class="inner">
       <h1>{{ $t('auth.signedInAs', { nickname: user.nickname }) }}</h1>
       <NuxtLink to="/community" class="btn">{{ $t('auth.goToCommunity') }}</NuxtLink>
     </div>
 
-    <div v-else class="card section">
+    <div v-else class="inner">
       <h1>{{ $t('auth.signInTitle') }}</h1>
       <p class="small muted">{{ $t('auth.lead') }}</p>
 
@@ -82,16 +82,18 @@ useSeoMeta({ title: () => $t('auth.metaSignIn'), robots: 'noindex' })
         <NuxtLink to="/forgot-password">{{ $t('auth.forgot') }}</NuxtLink>
       </p>
     </div>
-  </div>
+  </AuthCard>
 </template>
 
 <style scoped>
-.google-row { margin-top: var(--s4); }
+.inner h1 { margin: 0 0 8px; font-size: 1.875rem; }
+.google-row { margin-top: 18px; }
+.form { display: grid; gap: 16px; margin: 20px 0 14px; }
+.form > .btn { width: 100%; }
+.field-row { display: grid; gap: 6px; }
+.field-row label { color: var(--text); font-size: var(--text-sm); font-weight: 600; }
+.field-row p { margin: 0; }
 .bad-text { color: var(--danger); }
-.narrow { max-width: 480px; }
-.section { padding: var(--s5); }
-.form { display: grid; gap: var(--s4); margin: var(--s5) 0; }
-.field-row { display: grid; gap: var(--s1); }
-.bad-text { color: var(--danger); }
-.links { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4); margin: 0; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

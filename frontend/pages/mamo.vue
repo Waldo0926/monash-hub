@@ -138,7 +138,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 <template>
   <div class="container mamo">
     <section class="hero">
-      <div class="hero-main">
+      <div class="blk blk--sky blk--hero hero-main">
         <div class="identity">
           <img
             v-if="!avatarMissing"
@@ -152,29 +152,30 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
           <div v-else class="avatar" aria-hidden="true">马莫</div>
           <div>
             <h1>{{ MAMO_ACCOUNT.name }}</h1>
-            <p class="small muted tagline">{{ MAMO_ACCOUNT.region }} · {{ $t('mamo.tagline') }}</p>
+            <p class="blk-note">{{ $t('mamo.tagline') }}</p>
           </div>
         </div>
         <p class="about">{{ MAMO_ACCOUNT.about }}</p>
-        <ul class="stats small">
-          <li><strong>{{ MAMO_POSTS.length }}</strong> {{ $t('mamo.postCount') }}</li>
+        <ul class="stats">
+          <li><RollNumber :value="MAMO_POSTS.length" /> {{ $t('mamo.postCount') }}</li>
+          <li>{{ MAMO_ACCOUNT.region }}</li>
           <li>{{ $t('mamo.channel') }}：{{ MAMO_ACCOUNT.channel }}</li>
           <li v-if="lastUpdated">{{ $t('mamo.updated') }} <span class="mono">{{ lastUpdated }}</span></li>
         </ul>
       </div>
 
       <!-- The footer links here with #follow. -->
-      <aside id="follow" class="follow card" :aria-label="$t('mamo.followHeading')">
+      <aside id="follow" class="follow blk blk--plain" :aria-label="$t('mamo.followHeading')">
         <h2 class="follow-heading">{{ $t('mamo.followHeading') }}</h2>
         <div v-for="c in contacts" :key="c.value" class="follow-row">
-          <img :src="c.qr" :alt="c.qrAlt" class="qr" width="112" height="112" loading="lazy">
+          <img :src="c.qr" :alt="c.qrAlt" class="qr" width="104" height="104" loading="lazy">
           <div class="follow-text">
             <h3 class="follow-title">{{ c.title }}</h3>
-            <p class="tiny muted">{{ c.hint }}</p>
+            <p class="blk-note">{{ c.hint }}</p>
             <p class="id small">
               <span class="muted">{{ c.label }}</span>
               <span class="value" :class="{ mono: c.mono }">{{ c.value }}</span>
-              <button type="button" class="copy" @click="copy(c.value)">
+              <button type="button" class="copy press" @click="copy(c.value)">
                 {{ copied === c.value ? $t('mamo.copied') : $t('mamo.copy') }}
               </button>
             </p>
@@ -188,50 +189,23 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
     </section>
 
     <!-- Paid consulting services; controlled independently via showConsulting. -->
-    <NuxtLink v-if="showConsulting" to="/exchange" class="card exchange-cta">
+    <NuxtLink v-if="showConsulting" to="/exchange" class="blk blk--butter exchange-cta">
       <div class="exchange-cta-copy">
-        <span class="tiny muted">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
-        <strong>{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、转专业与转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
-        <span class="small muted">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、转专业与转澳洲校区规划' : 'Preference order, course mapping, credit assessment & appeals, internal transfer' }}</span>
+        <span class="pill pill--veil">{{ locale === 'zh' ? '一对一付费咨询' : 'One-to-one paid consulting' }}</span>
+        <strong class="blk-title">{{ locale === 'zh' ? '国际交换规划、学分减免与申诉、转专业与转澳' : 'Exchange, credit exemption & appeals, campus transfer' }}</strong>
+        <span class="blk-note">{{ locale === 'zh' ? '志愿顺序、课程匹配、学分减免初评与申诉、转专业与转澳洲校区规划' : 'Preference order, course mapping, credit assessment & appeals, internal transfer' }}</span>
       </div>
-      <span class="exchange-cta-action small">{{ locale === 'zh' ? '查看套餐与流程 →' : 'View packages & process →' }}</span>
+      <span class="btn btn--ink">{{ locale === 'zh' ? '查看套餐与流程' : 'View packages & process' }}</span>
     </NuxtLink>
 
-    <section class="block os-tools" aria-labelledby="os-tools-heading">
-      <div class="list-head">
-        <div>
-          <h2 id="os-tools-heading" class="block-heading">{{ openSourceTools.heading }}</h2>
-          <p class="small muted os-tools-sub">{{ openSourceTools.sub }}</p>
-        </div>
-        <a
-          :href="openSourceTools.allUrl"
-          target="_blank"
-          rel="noopener external"
-          class="os-tools-all small"
-        >{{ openSourceTools.allLabel }}&#8288; ↗</a>
-      </div>
-      <ul class="os-tools-grid">
-        <li v-for="tool in openSourceTools.items" :key="tool.url">
-          <a :href="tool.url" target="_blank" rel="noopener external" class="card os-tool-card">
-            <div class="os-tool-top">
-              <strong>{{ tool.name }}</strong>
-              <span class="topic tiny">{{ tool.tag }}</span>
-            </div>
-            <p class="tiny muted os-tool-desc">{{ tool.desc }}</p>
-            <span class="read tiny">{{ locale === 'zh' ? '查看使用指南' : 'Read guide' }} ↗</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section v-if="latest" class="block">
-      <h2 class="block-heading">{{ $t('mamo.latest') }}</h2>
+    <section v-if="latest">
+      <div class="sec-line"><h2>{{ $t('mamo.latest') }}</h2></div>
       <component
         :is="latest.url ? 'a' : 'div'"
         :href="latest.url || undefined"
         :target="latest.url ? '_blank' : undefined"
         :rel="latest.url ? 'noopener noreferrer' : undefined"
-        class="featured card"
+        class="featured blk blk--plain" :class="{ press: latest.url }"
       >
         <div class="cover cover--featured">
           <img
@@ -248,8 +222,8 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         </div>
         <div class="featured-body">
           <p class="post-meta tiny">
-            <span class="badge badge--new">{{ $t('mamo.new') }}</span>
-            <span class="topic">{{ $t(`mamo.topic.${latest.topic}`) }}</span>
+            <span class="pill pill--warn">{{ $t('mamo.new') }}</span>
+            <span class="pill">{{ $t(`mamo.topic.${latest.topic}`) }}</span>
             <span class="mono muted">{{ latest.date }}</span>
           </p>
           <h3 class="featured-title">{{ latest.title }}</h3>
@@ -260,65 +234,53 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
       </component>
     </section>
 
-    <section class="block">
-      <div class="list-head">
-        <h2 class="block-heading">{{ $t('mamo.articlesHeading') }}</h2>
-        <div class="chips" role="group" :aria-label="$t('mamo.filterLabel')">
-          <button
-            type="button"
-            class="chip"
-            :aria-pressed="activeTopic === 'all'"
-            @click="activeTopic = 'all'"
-          >
-            {{ $t('mamo.allTopics') }} <span class="count">{{ MAMO_POSTS.length }}</span>
-          </button>
-          <button
-            v-for="t in topics"
-            :key="t"
-            type="button"
-            class="chip"
-            :aria-pressed="activeTopic === t"
-            @click="activeTopic = t"
-          >
-            {{ $t(`mamo.topic.${t}`) }} <span class="count">{{ topicCount(t) }}</span>
-          </button>
-        </div>
+    <section>
+      <div class="sec-line">
+        <h2>{{ $t('mamo.articlesHeading') }}</h2>
+      </div>
+      <div class="chips chips--slide" role="group" :aria-label="$t('mamo.filterLabel')">
+        <button type="button" class="chip-link" :aria-pressed="activeTopic === 'all'" @click="activeTopic = 'all'">
+          {{ $t('mamo.allTopics') }} <span class="count">{{ MAMO_POSTS.length }}</span>
+        </button>
+        <button
+          v-for="t in topics"
+          :key="t"
+          type="button"
+          class="chip-link"
+          :aria-pressed="activeTopic === t"
+          @click="activeTopic = t"
+        >
+          {{ $t(`mamo.topic.${t}`) }} <span class="count">{{ topicCount(t) }}</span>
+        </button>
       </div>
 
-      <ul class="grid">
+      <ul class="g g--3 posts">
         <li v-for="post in listed" :key="post.title">
-          <component
-            :is="post.url ? 'a' : 'div'"
-            :href="post.url || undefined"
-            :target="post.url ? '_blank' : undefined"
-            :rel="post.url ? 'noopener noreferrer' : undefined"
-            class="post card"
-          >
-            <div class="cover">
-              <img
-                v-if="hasCover(post)"
-                :src="post.cover"
-                alt=""
-                width="720"
-                height="306"
-                loading="lazy"
-                @error="coverFailed(post)"
-              >
-              <div v-else class="cover-tile" aria-hidden="true">
-                <span>{{ $t(`mamo.topic.${post.topic}`) }}</span>
-              </div>
+          <MamoPostCard :post="post" full />
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="os-tools-heading">
+      <div class="sec-line">
+        <h2 id="os-tools-heading">{{ openSourceTools.heading }}</h2>
+        <a
+          :href="openSourceTools.allUrl"
+          target="_blank"
+          rel="noopener external"
+        >{{ openSourceTools.allLabel }}&#8288; ↗</a>
+      </div>
+      <p class="lead">{{ openSourceTools.sub }}</p>
+      <ul class="g g--4 tools">
+        <li v-for="tool in openSourceTools.items" :key="tool.url">
+          <a :href="tool.url" target="_blank" rel="noopener external" class="blk tool">
+            <div class="tool-top">
+              <strong class="blk-title">{{ tool.name }}</strong>
+              <span class="pill pill--veil">{{ tool.tag }}</span>
             </div>
-            <div class="post-body">
-              <p class="post-meta tiny">
-                <span class="topic">{{ $t(`mamo.topic.${post.topic}`) }}</span>
-                <span class="mono muted">{{ post.date }}</span>
-              </p>
-              <h3 class="post-title">{{ post.title }}</h3>
-              <p v-if="post.summary" class="tiny muted summary">{{ post.summary }}</p>
-              <span v-if="post.url" class="read tiny">{{ $t('mamo.openInWeChat') }} ↗</span>
-              <span v-else class="tiny muted missing">{{ $t('mamo.noLink') }}</span>
-            </div>
-          </component>
+            <p class="blk-note">{{ tool.desc }}</p>
+            <span class="read">{{ locale === 'zh' ? '查看使用指南' : 'Read guide' }} ↗</span>
+          </a>
         </li>
       </ul>
     </section>
@@ -327,289 +289,62 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 <style scoped>
 .mamo { padding-bottom: var(--s7); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; }
+.hero-main { display: flex; flex-direction: column; }
+.identity { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.identity h1 { margin: 0 0 2px; }
+.avatar { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--navy); color: var(--text-inverse); font-weight: 700; }
+.avatar--image { object-fit: cover; }
+.about { margin: 0 0 20px; line-height: 1.75; }
+.stats { display: flex; flex-wrap: wrap; gap: var(--s2); margin: auto 0 0; padding: 0; list-style: none; }
+.stats li { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--veil); font-size: var(--text-sm); font-weight: 600; }
 
-/* --- hero ---------------------------------------------------------------- */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: var(--s5);
-  align-items: center;
-  padding: var(--s6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--blue-50), var(--surface) 70%);
-}
-.identity { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s4); }
-.identity h1 { margin: 0; }
-.tagline { margin: var(--s1) 0 0; }
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 72px; height: 72px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: var(--navy);
-  color: var(--text-inverse);
-  font-size: 0.95rem;
-  font-weight: 700;
-  box-shadow: 0 0 0 4px var(--surface), var(--shadow);
-}
-.avatar--image { object-fit: cover; background: var(--surface); }
-.about { max-width: var(--measure); margin-bottom: var(--s4); }
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stats li {
-  padding: var(--s1) var(--s3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--muted);
-}
-.stats strong { color: var(--text); }
-
-.follow {
-  padding: var(--s5);
-  scroll-margin-top: calc(var(--header-h, 64px) + var(--s4));
-}
-.follow-heading { margin-bottom: var(--s3); font-size: 1.05rem; }
-.follow-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s4);
-  padding: var(--s4) 0;
-  border-top: 1px solid var(--border);
-}
+.follow { scroll-margin-top: calc(var(--header-h) + var(--s4)); }
+.follow-heading { font-size: var(--text-block); }
+.follow-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
 .follow-row p { margin: 0; }
-.qr {
-  flex: none;
-  width: 112px;
-  height: 112px;
-  padding: var(--s1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
+.qr { flex: none; width: 104px; height: 104px; padding: 5px; border-radius: 16px; background: var(--qr-bg); }
 .follow-text { min-width: 0; }
-.follow-title { margin: 0 0 var(--s1); font-size: 0.95rem; }
-.id { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); margin-top: var(--s2) !important; }
-.value { font-weight: 600; user-select: all; }
-.copy {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue-700);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.copy:hover { text-decoration: underline; }
-.note { margin: var(--s3) 0 0; padding-top: var(--s3); border-top: 1px solid var(--border); }
+.follow-title { margin: 0 0 2px; font-size: 1rem; }
+.follow-text .id { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); }
+.value { font-weight: 700; user-select: all; }
+.copy { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.note { margin: 14px 0 0; }
 
-/* --- sections ------------------------------------------------------------ */
-.block { margin-top: var(--s7); }
-.block-heading { margin-bottom: var(--s4); }
-.list-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
-}
-.list-head .block-heading { margin: 0; }
+.exchange-cta { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 14px; }
+.exchange-cta-copy { display: grid; justify-items: start; gap: 6px; }
+.exchange-cta .btn { flex: none; }
 
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.chip {
-  min-height: 36px;
-  padding: 0 var(--s3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-.chip:hover { background: var(--surface-2); }
-.chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--text-inverse); }
-.chip .count { margin-left: var(--s1); opacity: 0.65; font-variant-numeric: tabular-nums; }
-
-/* --- covers -------------------------------------------------------------- */
-/* WeChat covers are 2.35:1. Keeping that ratio means the title text most
-   covers have on them is not cropped off. */
-.cover {
-  aspect-ratio: 2.35 / 1;
-  overflow: hidden;
-  background: var(--surface-2);
-}
+.featured { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding: 0; }
+.cover { aspect-ratio: 2.35; }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cover-tile {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  background: linear-gradient(135deg, var(--navy), var(--brand));
-  color: var(--text-inverse);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
-/* --- featured post ------------------------------------------------------- */
-.featured {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  overflow: hidden;
-  color: inherit;
-}
-a.featured:hover { text-decoration: none; border-color: var(--border-strong); box-shadow: var(--shadow); }
-.cover--featured { aspect-ratio: auto; min-height: 100%; }
-.cover--featured img { aspect-ratio: 2.35 / 1; }
-.featured-body { display: flex; flex-direction: column; justify-content: center; padding: var(--s5); }
-.featured-title {
-  margin: var(--s2) 0 var(--s3);
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
-  line-height: 1.4;
-}
-
-/* --- post grid ----------------------------------------------------------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--s4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.post {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  color: inherit;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
-}
-a.post:hover { text-decoration: none; border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
-.post-body { display: flex; flex-direction: column; flex: 1; padding: var(--s4); }
-.post-title {
-  margin: var(--s2) 0;
-  font-size: 0.98rem;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.summary {
-  margin-bottom: var(--s3);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* --- shared bits --------------------------------------------------------- */
+.cover-tile { display: grid; place-items: center; height: 100%; background: var(--pink); font-size: var(--text-block); font-weight: 700; }
+.featured-body { display: flex; flex-direction: column; justify-content: center; padding: 22px 26px; }
 .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0; }
-.topic {
-  padding: 1px var(--s2);
-  border-radius: var(--radius-pill);
-  background: var(--blue-50);
-  color: var(--blue-700);
-  font-weight: 600;
-}
-.badge--new {
-  padding: 1px var(--s2);
-  border-radius: var(--radius-pill);
-  background: var(--warning-bg);
-  color: var(--soon);
-  font-weight: 700;
-}
-.read { margin-top: auto; color: var(--blue-700); font-weight: 600; }
-.featured .read { margin-top: var(--s2); }
-.missing { margin-top: auto; font-style: italic; }
+.featured-title { margin: 12px 0 8px; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.45; }
+.featured-body p { margin-bottom: var(--s2); }
+.read { color: var(--brand); font-size: var(--text-sm); font-weight: 600; }
+.count { opacity: 0.7; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.posts { margin: 18px 0 0; padding: 0; gap: 26px 18px; list-style: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .post { transition: none; }
-  a.post:hover { transform: none; }
-}
+.tools { margin: 0; padding: 0; list-style: none; }
+.tool { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.tool-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); }
+.tool .read { margin-top: auto; }
+.tools li:nth-child(1) .tool { background: var(--lime); }
+.tools li:nth-child(2) .tool { background: var(--butter); }
+.tools li:nth-child(3) .tool { background: var(--sky); }
+.tools li:nth-child(4) .tool { background: var(--pink); }
+.tool .read { color: var(--text); }
 
-@media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; padding: var(--s5); }
-  .featured { grid-template-columns: 1fr; }
-  .cover--featured { aspect-ratio: 2.35 / 1; min-height: 0; }
-}
-@media (max-width: 480px) {
-  .hero { padding: var(--s4); }
-  .follow { padding: var(--s4); }
-  .qr { width: 92px; height: 92px; }
-  .identity { gap: var(--s3); }
-  .avatar { width: 56px; height: 56px; }
-}
-
-.exchange-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s4);
-  padding: var(--s4) var(--s5);
-  margin: var(--s5) 0;
-  background: linear-gradient(135deg, var(--surface), var(--blue-50));
-  border-color: var(--blue-100);
-  color: var(--text);
-  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
-}
-.exchange-cta-copy { display: flex; flex-direction: column; gap: 3px; }
-.exchange-cta-action { flex: none; color: var(--brand-700); font-weight: 600; white-space: nowrap; }
-.exchange-cta:hover { text-decoration: none; border-color: var(--brand); box-shadow: var(--shadow-sm); }
-
-.os-tools { margin-top: var(--s6); }
-.os-tools-sub { margin: var(--s1) 0 0; }
-.os-tools-all { color: var(--brand); font-weight: 600; white-space: nowrap; }
-.os-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.os-tool-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  height: 100%;
-  padding: var(--s4) var(--s5);
-  color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-.os-tool-card:hover {
-  text-decoration: none;
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
-}
-.os-tool-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-}
-.os-tool-top strong { font-size: 1rem; color: var(--text); }
-.os-tool-desc { margin: 0; line-height: 1.55; }
-@media (max-width: 1040px) {
-  .os-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 680px) {
-  .exchange-cta { flex-direction: column; align-items: flex-start; }
-  .os-tools-grid { grid-template-columns: 1fr; }
+@media (max-width: 1020px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .featured { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .hero { gap: 10px; }
+  .avatar { width: 60px; height: 60px; }
+  .exchange-cta { flex-direction: column; align-items: stretch; }
+  .featured-body { padding: 16px 17px 18px; }
+  .posts { gap: 24px; }
+  .tools { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
