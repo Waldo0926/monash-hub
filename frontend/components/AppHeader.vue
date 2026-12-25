@@ -250,11 +250,9 @@ const themeLabel = computed(() => resolvedTheme.value === 'dark'
 .me:hover { text-decoration: none; }
 .me img { width: 100%; height: 100%; object-fit: cover; }
 
-/* English labels are longer, so the words beside the icons go first. */
-@media (max-width: 1320px) { .util-text { display: none; } }
-@media (max-width: 1240px) { .nav-link { padding: 0 8px; } }
+@media (max-width: 1320px) { .util { padding: 0 11px; } .nav-link { padding: 0 8px; } }
 /* Two rows from here: the tools keep a row of their own rather than hiding. */
-@media (max-width: 1120px) {
+@media (max-width: 1240px) {
   .inner { flex-wrap: wrap; padding-top: 8px; }
   .nav { order: 3; justify-content: space-between; width: calc(100% + 10px); margin-left: -10px; padding: 3px 0 6px; }
   .nav-link { padding: 0 10px; }
@@ -264,7 +262,7 @@ const themeLabel = computed(() => resolvedTheme.value === 'dark'
 }
 @media (max-width: 700px) {
   .inner { flex-wrap: nowrap; padding-top: 0; }
-  .nav { display: none; }
+  .nav, .util-text { display: none; }
   .utility { gap: 5px; }
   .sign-out { display: none; }
 }
