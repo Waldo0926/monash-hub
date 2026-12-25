@@ -117,7 +117,22 @@ function curve(x1: number, y1: number, x2: number, y2: number): string {
   return `M ${x1} ${y1} C ${x1 + span} ${y1}, ${x2 - span} ${y2}, ${x2} ${y2}`
 }
 
-export function layoutTree(nodes: TreeNode[], edges: TreeEdge[]): Layout {
+/** The same line from top to bottom. */
+function drop(x1: number, y1: number, x2: number, y2: number): string {
+  const span = Math.max(24, (y2 - y1) * 0.5)
+  return `M ${x1} ${y1} C ${x1} ${y1 + span}, ${x2} ${y2 - span}, ${x2} ${y2}`
+}
+
+/** Vertical layouts: the gap between siblings and between layers. */
+const V_GAP_X = 16
+const V_GAP_Y = 64
+
+/**
+ * `vertical` runs the layers from top to bottom instead of left to right. A
+ * phone screen is taller than it is wide, and four layers side by side only fit
+ * there at a size nobody can read.
+ */
+export function layoutTree(nodes: TreeNode[], edges: TreeEdge[], vertical = false): Layout {
   if (!nodes.length) return { nodes: [], edges: [], width: 0, height: 0 }
 
   const known = new Set(nodes.map((n) => n.unit_code))
@@ -132,7 +147,9 @@ export function layoutTree(nodes: TreeNode[], edges: TreeEdge[]): Layout {
 
   const depths = [...layers.keys()].sort((a, b) => a - b)
   const tallest = Math.max(...depths.map((d) => layers.get(d)!.length))
+  const across = CARD_W + V_GAP_X
   const height = tallest * ROW_H
+  const breadth = tallest * across
   const placed = new Map<string, PlacedNode>()
   const byCode = new Map(nodes.map((n) => [n.unit_code, n]))
 
@@ -142,11 +159,17 @@ export function layoutTree(nodes: TreeNode[], edges: TreeEdge[]): Layout {
     // prerequisites sits beside the middle of the graph rather than its top.
     const top = (height - order.length * ROW_H) / 2
     order.forEach((code, row) => {
-      placed.set(code, {
-        ...byCode.get(code)!,
-        x: column * COL_W,
-        y: top + row * ROW_H
-      })
+      placed.set(code, vertical
+        ? {
+            ...byCode.get(code)!,
+            x: (breadth - order.length * across) / 2 + row * across,
+            y: column * (CARD_H + V_GAP_Y)
+          }
+        : {
+            ...byCode.get(code)!,
+            x: column * COL_W,
+            y: top + row * ROW_H
+          })
     })
   })
 
@@ -157,10 +180,12 @@ export function layoutTree(nodes: TreeNode[], edges: TreeEdge[]): Layout {
       const to = placed.get(edge.target)!
       return {
         ...edge,
-        path: curve(from.x + CARD_W, from.y + CARD_H / 2, to.x, to.y + CARD_H / 2)
+        path: vertical
+          ? drop(from.x + CARD_W / 2, from.y + CARD_H, to.x + CARD_W / 2, to.y)
+          : curve(from.x + CARD_W, from.y + CARD_H / 2, to.x, to.y + CARD_H / 2)
       }
     }),
-    width: depths.length * COL_W - COL_GAP,
-    height
+    width: vertical ? breadth - V_GAP_X : depths.length * COL_W - COL_GAP,
+    height: vertical ? depths.length * (CARD_H + V_GAP_Y) - V_GAP_Y : height
   }
 }

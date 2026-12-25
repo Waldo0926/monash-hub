@@ -88,21 +88,40 @@ useSeoMeta({
 
 <template>
   <div class="container graduation-page">
-    <header class="intro">
-      <p><NuxtLink to="/plan">{{ zh ? '返回学位规划' : 'Back to degree planner' }}</NuxtLink></p>
-      <h1>{{ zh ? '毕业准备清单' : 'Graduation preparation checklist' }}</h1>
-      <p class="muted">{{ zh ? '帮你整理可能遗漏的课程和行政事项。所有勾选只在当前页面有效，不代表学校批准毕业' : 'Review possible study-plan conflicts and administrative tasks. Your ticks stay on this page and are not proof of university clearance.' }}</p>
-    </header>
-    <div class="graduation-grid">
-      <div class="graduation-main">
-        <section class="card graduation-section">
-          <h2>{{ zh ? '现有学位计划' : 'Your study plan' }}</h2>
-          <p>{{ plan.name || (zh ? '未命名计划' : 'Untitled plan') }} · {{ plan.courseCode || (zh ? '未选择学位' : 'No degree selected') }} · {{ campusName(plan.campus) }} · {{ plan.entries.length }}{{ zh ? '门课' : ' units' }}</p>
+    <NuxtLink to="/plan" class="link-btn back"><PlanIcon name="chevron" :size="15" />{{ $t('plan.title') }}</NuxtLink>
+    <h1 class="page-h1 rise">{{ zh ? '毕业准备清单' : 'Graduation checklist' }}</h1>
+    <p class="lead rise" style="--i: 1">{{ zh ? '整理可能漏掉的事，最后以学院审核为准' : 'A reminder of what to check. Only your faculty can confirm that you are cleared to graduate.' }}</p>
+
+    <div class="g g--side">
+      <section class="blk blk--plain rise" style="--i: 2">
+        <h2 class="blk-title">{{ zh ? '需要自己确认的事项' : 'Things to confirm yourself' }}</h2>
+        <ul class="checks">
+          <li v-for="item in checks" :key="item.id">
+            <label class="check">
+              <input type="checkbox" :checked="steps.includes(item.id)" @change="toggle(item.id, ($event.target as HTMLInputElement).checked)">
+              <span class="box"><PlanIcon name="check" :size="18" /></span>
+              <span class="what">{{ zh ? item.zh : item.en }}</span>
+            </label>
+          </li>
+        </ul>
+        <p class="small muted">{{ zh ? '每个人的要求不一样，所以不会自动勾选。勾选只在当前页面有效' : 'Requirements differ by course, campus and starting year, so nothing is ticked for you. Ticks stay on this page only.' }}</p>
+      </section>
+
+      <div class="g">
+        <section class="blk blk--lime done rise" style="--i: 3">
+          <PlanRing :value="steps.length / checks.length" :size="180" :stroke="20">
+            <span class="fig fig--md"><RollNumber :value="steps.length" /><small> / {{ checks.length }}</small></span>
+          </PlanRing>
+          <span class="blk-title">{{ zh ? '确认好的事' : 'Confirmed so far' }}</span>
+        </section>
+        <section class="blk blk--butter section rise" style="--i: 4">
+          <h2 class="blk-title">{{ zh ? '检查我的排课' : 'Check my plan' }}</h2>
+          <p>{{ plan.name || (zh ? '未命名计划' : 'Untitled plan') }}{{ zh ? '，' : ', ' }}{{ plan.courseCode || (zh ? '未选择学位' : 'No degree selected') }}{{ zh ? '，' : ', ' }}{{ campusName(plan.campus) }}{{ zh ? '，' : ', ' }}{{ plan.entries.length }}{{ zh ? '门课' : ' units' }}</p>
           <!-- With nothing planned there is nothing to check, so the way forward is the button. -->
-          <NuxtLink v-if="!plan.entries.length" to="/plan" class="btn">{{ zh ? '先去学位规划添加课程' : 'Add units to your plan first' }} →</NuxtLink>
+          <NuxtLink v-if="!plan.entries.length" to="/plan" class="btn btn--ink">{{ zh ? '先去学位规划添加课程' : 'Add units to your plan first' }}</NuxtLink>
           <template v-else>
             <p class="small muted">{{ zh ? '点击后会将课程代码、年份、学期和校区临时发送至Monash Hub的计划检查接口，服务端不保存你的计划' : 'Clicking the check button sends unit codes, years, periods and campus to the plan-check API temporarily; the server does not save your plan.' }}</p>
-            <button type="button" class="check-button" :disabled="checking" @click="checkPlan">
+            <button type="button" class="btn btn--ink" :disabled="checking" @click="checkPlan">
               {{ checking ? (zh ? '检查中…' : 'Checking…') : (zh ? '检查课程安排' : 'Check planned units') }}
             </button>
           </template>
@@ -113,7 +132,7 @@ useSeoMeta({
               <p>{{ zh ? `有${findings.length}项需要核对` : `${findings.length} findings need review` }}</p>
               <ul class="findings">
                 <li v-for="(issue, i) in findings" :key="i">
-                  <strong>{{ issue.unit_code }} · {{ issue.year }}</strong>
+                  <strong>{{ issue.unit_code }}, {{ issue.year }}</strong>
                   <span>{{ issueText(issue.kind) }}</span>
                   <span class="severity">{{ severityText(issue.severity) }}</span>
                 </li>
@@ -122,8 +141,8 @@ useSeoMeta({
             </template>
           </template>
         </section>
-        <section v-if="report && plan.courseCode" class="card graduation-section">
-          <h2>{{ zh ? '可能遗漏的学位要求' : 'Possible course requirement gaps' }}</h2>
+        <section v-if="report && plan.courseCode" class="blk blk--plain section">
+          <h2 class="blk-title">{{ zh ? '可能遗漏的学位要求' : 'Possible course requirement gaps' }}</h2>
           <p v-if="degreeUnavailable" class="small muted">
             {{ zh ? '没有找到入学年份对应的学位Handbook，无法核对完整课程结构。请查看当年的官方Course Map' : 'The Handbook for your commencement-year degree could not be loaded. Check the applicable official course map.' }}
           </p>
@@ -147,13 +166,6 @@ useSeoMeta({
           </template>
         </section>
       </div>
-      <section class="card graduation-section graduation-checks">
-        <h2>{{ zh ? '需要自己确认的事项' : 'Things to confirm yourself' }}</h2>
-        <div v-for="item in checks" :key="item.id" class="check-item">
-          <label><input type="checkbox" :checked="steps.includes(item.id)" @change="toggle(item.id, ($event.target as HTMLInputElement).checked)"> {{ zh ? item.zh : item.en }}</label>
-        </div>
-        <p class="small muted">{{ zh ? '这些事项随学校政策、校区、学位和入学年份变化，不能自动勾选' : 'Requirements vary by course, campus and commencement year, so none of these are automatically marked complete.' }}</p>
-      </section>
     </div>
     <footer class="graduation-footer">
       <p>{{ zh ? '最终以Monash Handbook、学院审核、成绩单和学校毕业部门通知为准' : 'Only Monash Handbook requirements, faculty review, your transcript and graduation services can confirm eligibility.' }}</p>
@@ -163,27 +175,32 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.graduation-page { max-width: var(--container); margin-inline: auto; }
-.intro { margin-bottom: var(--s5); }
-.graduation-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: var(--s5);
-  align-items: start;
+.graduation-page { padding-top: var(--s4); }
+.back { gap: 4px; min-height: 44px; }
+.back :deep(svg) { transform: rotate(180deg); }
+.checks { margin: 8px 0 14px; padding: 0; list-style: none; }
+.checks li + li { border-top: 1px solid var(--border); }
+.check { position: relative; display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 10px 0; cursor: pointer; }
+.check input { position: absolute; width: 30px; height: 30px; margin: 0; opacity: 0; cursor: pointer; }
+.box {
+  display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 10px;
+  background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--border-strong); color: transparent;
+  transition: background-color 0.16s var(--ease-out), transform var(--t-press) var(--ease-card);
 }
-.graduation-main { display: grid; gap: var(--s4); }
-.graduation-section { padding: var(--s5); margin-bottom: var(--s4); }
-.graduation-main .graduation-section { margin-bottom: 0; }
-.graduation-section h2 { font-size: 1.2rem; margin-bottom: var(--s4); }
-.check-button { padding: 10px 18px; min-height: 44px; border-radius: 8px; border: 0; color: var(--text-inverse); background: var(--ink); cursor: pointer; }
-.check-button:disabled { opacity: .55; }
-.check-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
-.check-item input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
-.findings { list-style: none; margin: 12px 0; padding: 0; }
-.findings li { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.severity { font-size: .8rem; color: var(--muted); }
-.graduation-footer { font-size: .9rem; margin: var(--s5) 0 var(--s6); }
-@media (max-width: 920px) {
-  .graduation-grid { grid-template-columns: 1fr; }
-}
+.check:active .box { transform: scale(0.9); }
+.check input:checked + .box { background: var(--lime-deep); box-shadow: none; color: var(--on-lime-deep); }
+.check input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 3px; }
+.what { font-weight: 600; line-height: 1.5; }
+.done { text-align: center; }
+.done :deep(.ring) { margin: 0 auto 10px; }
+.done :deep(.fill), .done :deep(.fill--done) { stroke: var(--lime-ink); }
+.fig small { font-size: 1.125rem; }
+.section p { margin: 8px 0 12px; color: var(--on-block); font-size: var(--text-sm); }
+.section p:last-child { margin-bottom: 0; }
+.findings { margin: 10px 0; padding: 0; list-style: none; }
+.findings li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--border); font-size: var(--text-sm); }
+.severity { color: var(--on-block); }
+.graduation-footer { margin: var(--s5) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.graduation-footer p { margin: 0 0 4px; }
+.graduation-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

@@ -50,11 +50,11 @@ const offset = computed(() => {
 .ring { position: relative; flex: none; }
 svg { display: block; transform: rotate(-90deg); }
 circle { fill: none; }
-.track { stroke: var(--surface-2); }
+.track { stroke: var(--track); }
 .fill {
   stroke: var(--brand);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s ease;
+  transition: stroke-dashoffset 0.5s var(--ease-card);
 }
 .fill--done { stroke: var(--success); }
 .centre {

@@ -277,6 +277,14 @@ const gradeMix = computed(() => {
     .map(code => ({ code, n: counts.get(code)!, share: counts.get(code)! / counted.value.length }))
 })
 
+/** One bar per counted unit that has a mark. A bar and its row light up together. */
+const lit = ref<number | null>(null)
+const bars = computed(() =>
+  counted.value
+    .filter(e => typeof e.mark === 'number')
+    .map(e => ({ id: e.id, mark: e.mark as number, code: e.unitCode?.trim().toUpperCase() || '' }))
+)
+
 function gradeOf(entry: MarkEntry): string | null {
   return reference.value ? resolveGrade(entry, reference.value) : null
 }
@@ -396,40 +404,78 @@ useSeoMeta({
   <div class="page">
     <header class="intro">
       <div class="intro-text">
-        <h1>{{ $t('marks.title') }}</h1>
-        <p class="lede">{{ $t('marks.lede') }}</p>
+        <h1 class="page-h1 rise">{{ $t('marks.title') }}</h1>
+        <p class="lead lede rise" style="--i: 1">{{ $t('marks.lede') }}</p>
       </div>
       <div class="tools">
         <button
-          class="tool tool--primary"
+          class="btn btn--ink btn--small"
           type="button"
           :aria-expanded="showImport"
           @click="showImport = !showImport"
         ><PlanIcon name="upload" />{{ $t('marks.import') }}</button>
-        <button class="tool tool--danger" type="button" :disabled="!entries.length" @click="clearAll">
+        <button class="chip-link tool--danger" type="button" :disabled="!entries.length" @click="clearAll">
           <PlanIcon name="trash" />{{ $t('marks.clear') }}
         </button>
       </div>
     </header>
 
     <div class="split">
-      <section class="board" :aria-label="$t('marks.yourUnits')">
+      <div class="main">
+        <section ref="summaryEl" class="blk blk--peach blk--hero sum rise" style="--i: 2">
+          <div class="sum-top">
+            <h2 class="blk-title">{{ $t('marks.mine') }}</h2>
+            <div class="segmented" role="radiogroup" :aria-label="$t('marks.scale')">
+              <button
+                v-for="option in [MALAYSIA, AUSTRALIA]"
+                :key="option"
+                type="button"
+                role="radio"
+                class="seg"
+                :class="{ 'seg--on': scale === option }"
+                :aria-checked="scale === option"
+                @click="scale = option"
+              >{{ option === MALAYSIA ? $t('marks.scaleMalaysia') : $t('marks.scaleAustralia') }}</button>
+            </div>
+          </div>
+          <div class="sum-figs">
+            <p class="sum-wam">
+              <RollNumber v-if="wamValue !== null" class="fig fig--xl" :value="fmt(wamValue, 3)" />
+              <span v-else class="fig fig--xl">—</span>
+              <span v-if="wamGrade" class="pill pill--veil">{{ wamGrade }} {{ reference?.grade_names[wamGrade] }}</span>
+            </p>
+            <p class="sum-gpa">
+              <span class="blk-note">{{ gpaLabel }}</span>
+              <RollNumber v-if="gpaValue !== null" class="fig fig--md" :value="fmt(gpaValue, 3)" />
+              <span v-else class="fig fig--md">—</span>
+            </p>
+          </div>
+
+          <ul v-if="bars.length" class="bars" :class="{ 'bars--many': bars.length > 8 }" :aria-label="$t('marks.barsLabel')">
+            <li v-for="(bar, i) in bars" :key="bar.id" :class="{ on: lit === bar.id, off: lit !== null && lit !== bar.id }" @mouseenter="lit = bar.id" @mouseleave="lit = null">
+              <b>{{ bar.mark }}</b>
+              <span class="bar"><i class="grow-y" :style="{ '--i': i, height: `${Math.max(3, bar.mark)}%` }" /></span>
+              <small>{{ bar.code }}</small>
+            </li>
+          </ul>
+          <p v-else class="blk-note">{{ $t('marks.wamHow') }}</p>
+
+          <div v-if="gradeMix.length" class="mix">
+            <div class="mix-bar" aria-hidden="true">
+              <span v-for="g in gradeMix" :key="g.code" class="grow-x" :class="`seg-${toneOf(g.code)}`" :style="{ flexGrow: g.n }" />
+            </div>
+            <ul class="mix-legend" :aria-label="$t('marks.gradeMix')">
+              <li v-for="g in gradeMix" :key="g.code"><span class="dot" :class="`seg-${toneOf(g.code)}`" />{{ g.code }} <b>{{ g.n }}</b></li>
+            </ul>
+          </div>
+          <p v-if="uncounted" class="sum-warn"><PlanIcon name="alert" :size="15" />{{ $t('marks.notCountedNote', { n: uncounted }) }}</p>
+        </section>
+
+      <section class="blk blk--plain board" :aria-label="$t('marks.yourUnits')">
         <div class="board-head">
           <div>
-            <h2 class="board-title">{{ $t('marks.yourUnits') }}</h2>
-            <p class="board-meta">{{ $t('marks.unitsMeta', { n: entries.length, cp: countedPoints }) }}</p>
-          </div>
-          <div class="segmented" role="radiogroup" :aria-label="$t('marks.scale')">
-            <button
-              v-for="option in [MALAYSIA, AUSTRALIA]"
-              :key="option"
-              type="button"
-              role="radio"
-              class="seg"
-              :class="{ 'seg--on': scale === option }"
-              :aria-checked="scale === option"
-              @click="scale = option"
-            >{{ option === MALAYSIA ? $t('marks.scaleMalaysia') : $t('marks.scaleAustralia') }}</button>
+            <h2 class="blk-title">{{ $t('marks.yourUnits') }}</h2>
+            <p class="blk-note">{{ $t('marks.unitsMeta', { n: entries.length, cp: countedPoints }) }}</p>
           </div>
         </div>
 
@@ -502,7 +548,9 @@ useSeoMeta({
               v-for="entry in group.entries"
               :key="entry.id"
               class="row"
-              :class="{ 'row--off': !countedIds.has(entry.id) }"
+              :class="{ 'row--off': !countedIds.has(entry.id), 'row--lit': lit === entry.id }"
+              @mouseenter="lit = entry.id"
+              @mouseleave="lit = null"
             >
               <label class="grade" :title="entry.grade ? '' : $t('marks.gradeAuto')">
                 <span class="chip" :class="[`chip--${toneOf(chipOf(entry))}`, { 'chip--manual': !!entry.grade }]">
@@ -588,65 +636,17 @@ useSeoMeta({
           </button>
         </form>
       </section>
+      </div>
 
       <aside class="side">
-        <section ref="summaryEl" class="panel panel--summary">
-          <h2 class="panel-title">{{ $t('plan.summary') }}</h2>
-          <PlanRing :value="wamValue === null ? null : wamValue / 100" :size="176">
-            <span class="ring-big">{{ fmt(wamValue, 3) }}</span>
-            <span class="ring-small">WAM</span>
-          </PlanRing>
-          <p v-if="wamGrade" class="ring-grade">
-            <span class="chip" :class="`chip--${toneOf(wamGrade)}`">{{ wamGrade }}</span>
-            {{ reference?.grade_names[wamGrade] }}
-          </p>
-          <p v-else class="panel-note">{{ $t('marks.wamHow') }}</p>
-
-          <dl class="stats">
-            <div>
-              <dt>{{ gpaLabel }}</dt>
-              <dd>{{ fmt(gpaValue, 3) }}<small v-if="gpaValue !== null"> / 4</small></dd>
-            </div>
-            <div>
-              <dt>{{ $t('marks.counted') }}</dt>
-              <dd>{{ counted.length }}</dd>
-            </div>
-            <div>
-              <dt>{{ $t('courses.creditPoints') }}</dt>
-              <dd>{{ countedPoints }}</dd>
-            </div>
-          </dl>
-
-          <div v-if="gradeMix.length" class="mix">
-            <p class="mix-title">{{ $t('marks.gradeMix') }}</p>
-            <div class="mix-bar">
-              <span
-                v-for="g in gradeMix"
-                :key="g.code"
-                class="mix-seg"
-                :class="`seg-${toneOf(g.code)}`"
-                :style="{ width: `${g.share * 100}%` }"
-              />
-            </div>
-            <ul class="mix-legend">
-              <li v-for="g in gradeMix" :key="g.code">
-                <span class="dot" :class="`seg-${toneOf(g.code)}`" />{{ g.code }} <b>{{ g.n }}</b>
-              </li>
-            </ul>
-          </div>
-
-          <p v-if="uncounted" class="panel-warn">
-            <PlanIcon name="alert" :size="14" />{{ $t('marks.notCountedNote', { n: uncounted }) }}
-          </p>
-        </section>
-
-        <section class="panel">
-          <h2 class="panel-title">{{ $t('marks.projection') }}</h2>
-          <p class="panel-help">{{ $t('marks.projectionHelp') }}</p>
+        <section class="blk blk--lime rise" style="--i: 3">
+          <h2 class="blk-title">{{ $t('marks.projection') }}</h2>
+          <p class="blk-note">{{ $t('marks.projectionHelp') }}</p>
           <div class="projection">
             <label class="ctl ctl--wide">
               <span class="ctl-label">{{ $t('marks.targetWam') }}</span>
               <input v-model.number="target" class="ctl-input" type="number" min="0" max="100" inputmode="decimal">
+              <input v-model.number="target" class="slider" type="range" min="50" max="90" step="1" :aria-label="$t('marks.targetWam')">
             </label>
             <label class="ctl">
               <span class="ctl-label">{{ $t('marks.plannedFirstYear') }}</span>
@@ -664,8 +664,8 @@ useSeoMeta({
 
           <div v-if="needed !== null && needed > 0 && needed <= 100" class="verdict">
             <p class="verdict-num">
-              {{ fmt(needed, 1) }}
-              <span v-if="neededGrade" class="chip" :class="`chip--${toneOf(neededGrade)}`">{{ neededGrade }}</span>
+              <RollNumber class="fig fig--md" :value="fmt(needed, 1)" />
+              <span v-if="neededGrade" class="pill pill--veil">{{ neededGrade }}</span>
             </p>
             <p class="verdict-text">{{ $t('marks.needEach', { need: fmt(needed, 1), target }) }}</p>
           </div>
@@ -676,7 +676,7 @@ useSeoMeta({
           <p v-else class="verdict-line verdict-line--good">{{ $t('marks.needSecured', { target }) }}</p>
         </section>
 
-        <section class="panel panel--quiet">
+        <section class="blk panel--quiet">
           <PlanIcon name="lock" :size="15" />
           <p>{{ $t('marks.privacy') }}</p>
         </section>
@@ -684,10 +684,10 @@ useSeoMeta({
     </div>
 
     <section class="rules">
-      <h2>{{ $t('marks.rules') }}</h2>
+      <div class="sec-line"><h2>{{ $t('marks.rules') }}</h2></div>
       <div class="rules-grid">
-        <div class="panel">
-          <h3 class="panel-title">{{ $t('marks.rulesGrades') }}</h3>
+        <div class="blk blk--plain">
+          <h3 class="blk-title">{{ $t('marks.rulesGrades') }}</h3>
           <table class="grades">
             <thead>
               <tr>
@@ -711,11 +711,11 @@ useSeoMeta({
           </table>
         </div>
 
-        <div class="panel">
-          <h3 class="panel-title">{{ $t('marks.rulesWeights') }}</h3>
+        <div class="blk blk--plain">
+          <h3 class="blk-title">{{ $t('marks.rulesWeights') }}</h3>
           <p class="small">{{ $t('marks.rulesWeightsBody') }}</p>
 
-          <h3 class="panel-title panel-title--gap">{{ $t('marks.rulesGotchas') }}</h3>
+          <h3 class="blk-title gap">{{ $t('marks.rulesGotchas') }}</h3>
           <ul class="gotchas small">
             <li>{{ $t('marks.gotchaFail') }}</li>
             <li>{{ $t('marks.gotchaWithdrawn') }}</li>
@@ -745,142 +745,110 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.page { max-width: 1280px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
-
-/* --- heading and tools ------------------------------------------------------- */
-
-.intro {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: var(--s4); margin-bottom: var(--s4);
-}
-.intro-text { min-width: 0; flex: 1 1 420px; }
-.intro h1 { margin: 0 0 var(--s1); }
-.lede { color: var(--muted); margin: 0; max-width: var(--measure-lede); font-size: 0.95rem; }
-
+.page { max-width: 1280px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
+.intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: 22px; }
+.intro-text { min-width: 0; }
+.intro .lede { margin: 0; }
 .tools { display: flex; gap: var(--s2); }
-.tool {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm);
-  font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; white-space: nowrap;
-}
-.tool:hover:not(:disabled) { background: var(--surface-2); }
-.tool:disabled { color: var(--muted-2); cursor: default; box-shadow: none; }
-.tool--primary { background: var(--ink); border-color: var(--ink); color: var(--text-inverse); }
-.tool--primary:hover:not(:disabled) { background: var(--ink-700); }
-.tool--danger { color: var(--muted); }
-.tool--danger:hover:not(:disabled) { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+.tools .btn { min-height: 44px; }
+.chip-link:disabled { color: var(--muted-2); cursor: default; }
+.chip-link:disabled:hover { background: var(--surface-2); }
+.tool--danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-bg); }
 
-.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s4); align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+.main, .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
-/* --- the board ----------------------------------------------------------------- */
+/* --- totals --------------------------------------------------------------------- */
 
-.board {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  box-shadow: var(--shadow); overflow: hidden;
-}
-.board-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: var(--s3); padding: var(--s4) var(--s5);
-}
-.board-title { margin: 0; font: 600 1.15rem var(--font); }
-.board-meta { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
-
+.sum-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
 /* Two campuses, so two buttons side by side rather than a drop-down that hides
    the other choice. */
-.segmented {
-  display: inline-flex; padding: 3px; gap: 2px;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-pill);
-}
+.segmented { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--veil); }
 .seg {
-  min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--radius-pill);
-  background: none; color: var(--muted); font: inherit; font-size: 0.84rem; font-weight: 500;
-  cursor: pointer; white-space: nowrap;
+  min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: none;
+  color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer;
 }
 .seg:hover { color: var(--text); }
-.seg--on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(12, 27, 42, 0.12); }
+.seg--on { background: var(--ink); color: var(--text-inverse); }
+.seg--on:hover { color: var(--text-inverse); }
 
-.import {
-  display: grid; gap: var(--s3); padding: var(--s4) var(--s5);
-  background: var(--surface-2); border-top: 1px solid var(--border);
-}
+.sum-figs { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); margin: var(--s3) 0 var(--s4); }
+.sum-figs p { margin: 0; }
+.sum-wam { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; }
+.sum-wam .pill { margin-bottom: 6px; }
+.sum-gpa { display: grid; justify-items: end; gap: 2px; }
+
+.bars { display: flex; gap: 12px; height: 170px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; max-width: 150px; transition: opacity 0.16s var(--ease-out); }
+.bars li.off { opacity: 0.45; }
+.bars b { font-size: var(--text-sm); line-height: 1.6; }
+.bars small { color: var(--on-block); font-size: var(--text-xs); line-height: 1.8; }
+.bar { display: flex; flex: 1; align-items: flex-end; width: 100%; min-height: 0; }
+.bar i { display: block; width: 100%; border-radius: 11px; background: var(--peach-ink); }
+.bars--many { gap: 5px; }
+.bars--many small { display: none; }
+.bars--many .bar i { border-radius: 7px; }
+
+.mix { margin-top: var(--s4); }
+.mix-bar { display: flex; gap: 3px; height: 12px; overflow: hidden; border-radius: var(--radius-pill); }
+.mix-bar span { flex: 1 1 0; background: var(--tone); }
+.mix-legend { display: flex; flex-wrap: wrap; gap: 4px var(--s4); margin: 10px 0 0; padding: 0; list-style: none; color: var(--on-block); font-size: var(--text-sm); }
+.mix-legend b { color: var(--text); }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--tone); }
+.sum-warn { display: flex; align-items: center; gap: 6px; margin: var(--s3) 0 0; font-size: var(--text-sm); font-weight: 600; }
+.sum-warn :deep(svg) { flex: none; }
+
+/* --- the units ------------------------------------------------------------------- */
+
+.board { overflow: visible; }
+.board-head { margin-bottom: var(--s3); }
+.import { display: grid; gap: var(--s3); margin-bottom: var(--s4); padding: 18px; border-radius: 20px; background: var(--surface-2); }
 .import-head { display: flex; align-items: center; justify-content: space-between; }
-.import h3 { margin: 0; font: 600 0.95rem var(--font); }
-.import-help { margin: 0; font-size: 0.84rem; color: var(--muted); }
+.import h3 { font-size: var(--text-body); }
+.import-help { margin: 0; color: var(--on-block); font-size: var(--text-sm); }
 .paste-box {
-  width: 100%; padding: var(--s3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--text); font: 0.85rem/1.5 var(--font-mono); resize: vertical;
+  width: 100%; padding: var(--s3); border: 1px solid var(--border-strong); border-radius: 14px;
+  background: var(--surface); color: var(--text); font: 1rem/1.5 var(--font-mono); resize: vertical;
 }
-.paste-box:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); }
 .import-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.import-actions .btn { min-height: 44px; }
 .import-actions .btn:disabled { opacity: 0.45; cursor: default; }
 /* The file input is the button; the real control is unusable and every browser
    styles it differently. */
 .file { position: relative; overflow: hidden; cursor: pointer; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-.notes { display: grid; gap: var(--s2); padding: 0 var(--s5) var(--s3); }
-.import + .notes { padding-top: var(--s3); }
-.banner {
-  display: flex; align-items: center; gap: var(--s2); margin: 0;
-  padding: var(--s2) var(--s3); border-radius: var(--radius-sm); font-size: 0.84rem;
-}
+.notes { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.banner { display: flex; align-items: center; gap: var(--s2); margin: 0; padding: 10px 14px; border-radius: 14px; font-size: var(--text-sm); }
 .banner :deep(svg) { flex: none; }
 .banner--warn { background: var(--warning-bg); color: var(--warning); }
 .banner--bad { background: var(--danger-bg); color: var(--danger); }
-.banner--info { background: var(--blue-50); color: var(--brand-700); }
-.banner--quiet { justify-content: space-between; background: var(--surface-2); color: var(--muted); }
-.link-btn {
-  display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0;
-  color: var(--brand); font: inherit; font-weight: 600; cursor: pointer;
-}
-
-/* --- the rows ------------------------------------------------------------------- */
+.banner--info { background: var(--sky); color: var(--sky-ink); }
+.banner--quiet { justify-content: space-between; background: var(--surface-2); color: var(--on-block); }
+.link-btn { gap: 5px; font-weight: 600; }
 
 /* One grid for the header and every row, so the columns line up without a
    <table> and the row can still turn into a card on a phone. */
-.cols, .row {
-  display: grid; align-items: center; gap: var(--s3);
-  grid-template-columns: 48px minmax(0, 1fr) 92px 72px 64px 28px;
-}
-.cols {
-  align-items: end; padding: var(--s2) var(--s5); border-top: 1px solid var(--border);
-  font-size: var(--text-xs); font-weight: 600; color: var(--muted);
-}
+.cols, .row { display: grid; align-items: center; gap: var(--s3); grid-template-columns: 54px minmax(0, 1fr) 96px 76px 68px 44px; }
+.cols { padding: 0 0 6px; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.group-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s3); padding: 9px 14px; border-radius: 14px; background: var(--surface-2); font-size: var(--text-sm); }
+.group-name { font-size: var(--text-sm); }
+.group-weight { color: var(--on-block); }
+.group-avg { margin-left: auto; font-weight: 700; }
+.rows > .row { padding: 10px 0; border-radius: 0; transition: background-color 0.16s var(--ease-out); }
+.row--lit { background: var(--surface-2); }
 
-.group-bar {
-  display: flex; align-items: baseline; gap: var(--s3);
-  padding: 10px var(--s5); background: var(--surface-2);
-  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-}
-.group-name { margin: 0; font: 600 0.88rem var(--font); }
-.group-weight { font-size: 0.78rem; color: var(--muted); }
-.group-avg { margin-left: auto; font: 500 0.8rem var(--font-mono); color: var(--text); }
-
-.rows { list-style: none; margin: 0; padding: 0; }
-.row { padding: 10px var(--s5); transition: background 0.12s; }
-.row + .row { border-top: 1px solid var(--border); }
-.row:hover, .row:focus-within { background: var(--surface-2); }
-
-.grade { position: relative; display: inline-flex; cursor: pointer; }
-.grade select {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px;
-}
+.grade { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.grade select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .chip {
-  display: inline-grid; place-items: center; min-width: 40px; height: 28px; padding: 0 8px;
-  border-radius: 7px; font: 700 0.8rem var(--font-mono); letter-spacing: 0.02em;
-  color: var(--tone, var(--muted)); background: var(--tone-bg, var(--surface-2));
+  position: relative; display: inline-grid; place-items: center; min-width: 46px; height: 32px; padding: 0 9px; border-radius: var(--radius-pill);
+  background: var(--tone-bg, var(--surface-2)); color: var(--tone, var(--muted)); font-size: var(--text-sm); font-weight: 700;
 }
-.ring-grade .chip, .verdict .chip, .grades .chip { min-width: 34px; height: 24px; font-size: 0.74rem; }
-.grade .chip { position: relative; transition: box-shadow 0.12s; }
 .grade:hover .chip, .grade:focus-within .chip { box-shadow: 0 0 0 2px var(--border-strong); }
 /* A grade picked by hand rather than worked out from the mark gets a corner
    dot, so a WN typed in last year is not mistaken for a calculated one. */
-.chip--manual::after {
-  content: ''; position: absolute; top: -3px; right: -3px;
-  width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--muted)); border: 2px solid var(--surface);
-}
-.chip--none { background: none; border: 1.5px dashed var(--border-strong); color: var(--muted-2); }
+.chip--manual::after { position: absolute; top: -3px; right: -1px; width: 11px; height: 11px; border: 2px solid var(--surface); border-radius: 50%; background: var(--tone, var(--muted)); content: ''; }
+.chip--none { background: none; box-shadow: inset 0 0 0 1.5px var(--border-strong); }
 
 .chip--hd, .seg-hd { --tone: var(--part-3); --tone-bg: var(--part-3-bg); }
 .chip--d, .seg-d { --tone: var(--part-1); --tone-bg: var(--part-1-bg); }
@@ -892,248 +860,95 @@ useSeoMeta({
 
 .unit { min-width: 0; }
 /* Looks like text until it is touched, the way the plan name does. */
-.code-input {
-  width: 100%; max-width: 160px; margin-left: -7px; padding: 2px 6px;
-  border: 1px solid transparent; border-radius: 6px; background: none;
-  font: 600 0.95rem var(--font-mono); color: var(--text); text-transform: uppercase;
-}
-.code-input:hover { border-color: var(--border); }
-.code-input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); background: var(--surface); }
-.unit-title {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  margin: 1px 0 0; font-size: 0.78rem; line-height: 1.35; color: var(--muted);
-}
+.code-input { width: 100%; max-width: 170px; margin-left: -9px; padding: 4px 9px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 700 1rem var(--font); }
+.code-input:hover, .code-input:focus { background: var(--surface-3); }
+.unit-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.4; }
 .unit-title:empty { display: none; }
-.tag {
-  padding: 0 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;
-  background: var(--warning-bg); color: var(--warning);
-}
+.tag { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--pill-warn-bg); color: var(--pill-warn); font-size: var(--text-xs); font-weight: 600; }
 
 .num { display: block; }
 .num-label { display: none; }
-.num input {
-  width: 100%; height: 36px; padding: 0 10px;
-  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
-  color: var(--text); font: 500 0.92rem var(--font-mono); text-align: right;
-  -moz-appearance: textfield;
+.num input, .composer input, .ctl-input {
+  width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 13px; background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums;
 }
+.num input { text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .num input::-webkit-outer-spin-button, .num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.num input:hover { border-color: var(--border-strong); }
-.num input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); }
-.num--mark input { font-weight: 700; font-size: 1rem; border-color: var(--border-strong); }
-.row--off .chip { opacity: 0.8; }
+.num input:hover, .row--lit .num input { background: var(--surface-3); }
+.num--mark input { font-weight: 700; }
 
-.mini {
-  display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px;
-  background: none; color: var(--muted-2); cursor: pointer;
-}
-.mini:hover { background: var(--surface-2); color: var(--text); }
-.mini--remove:hover { color: var(--danger); background: var(--danger-bg); }
-@media (hover: hover) {
-  .mini--remove { opacity: 0; transition: opacity 0.12s; }
-  .row:hover .mini--remove, .row:focus-within .mini--remove { opacity: 1; }
-}
+.mini { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.mini:hover { background: var(--surface-3); color: var(--text); }
+.mini--remove:hover { background: var(--danger-bg); color: var(--danger); }
 
-.empty {
-  display: grid; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s5) var(--s5);
-  border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.9rem;
-}
-.empty p { margin: 0; max-width: 34em; }
-.empty .btn { display: inline-flex; gap: 6px; align-items: center; }
-
-/* The add line: the one place a new unit comes from. */
-.composer {
-  display: flex; align-items: center; gap: var(--s2);
-  padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--border);
-}
-.composer-icon { color: var(--muted-2); }
-.composer input {
-  height: 40px; padding: 0 var(--s3); min-width: 0;
-  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm); background: none;
-  color: var(--text); font: 500 0.92rem var(--font-mono);
-}
-.composer input:focus { border-style: solid; border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); background: var(--surface); }
-.composer-code { flex: 1 1 auto; max-width: 300px; text-transform: uppercase; }
-.composer-code::placeholder { text-transform: none; font-family: var(--font); }
-.composer-mark { width: 92px; text-align: right; -moz-appearance: textfield; }
-.composer-mark::-webkit-outer-spin-button, .composer-mark::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.composer .btn { display: inline-flex; align-items: center; gap: 6px; }
+.empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s6) var(--s4); color: var(--muted); text-align: center; }
+.empty p { margin: 0; }
+.composer { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: var(--s2); margin-top: var(--s3); }
+.composer-icon { display: none; }
+.composer .btn { min-height: 44px; }
 .composer .btn:disabled { opacity: 0.45; cursor: default; }
 
-/* --- side panel ------------------------------------------------------------------- */
+/* --- the projection ------------------------------------------------------------------ */
 
-.side {
-  display: grid; gap: var(--s3); position: sticky; top: calc(var(--header-h) + var(--s3));
-  max-height: calc(100vh - var(--header-h) - var(--s5) - 64px);
-  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
-}
-.panel {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: var(--s4) var(--s5); box-shadow: var(--shadow-sm);
-}
-.panel-title {
-  margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
-  color: var(--muted);
-}
-.panel-title--gap { margin-top: var(--s5); }
-.panel-help { margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: 0.78rem; line-height: 1.45; color: var(--muted); }
-.panel--summary { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.panel--summary .panel-title { align-self: flex-start; }
-.ring-big { font: 700 2.1rem var(--font); line-height: 1; letter-spacing: -0.02em; color: var(--text); }
-.ring-small { margin-top: 6px; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
-.ring-grade {
-  display: inline-flex; align-items: center; gap: var(--s2); margin: var(--s3) 0 0;
-  font-size: 0.88rem; font-weight: 500;
-}
-.panel-note { margin: var(--s3) 0 0; font-size: 0.8rem; color: var(--muted); }
+.projection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s2); margin-top: var(--s4); }
+.ctl { display: grid; align-content: end; gap: 5px; min-width: 0; }
+.ctl--wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; }
+.ctl--wide .slider { grid-column: 1 / -1; }
+.ctl-label { color: var(--on-block); font-size: var(--text-sm); font-weight: 600; }
+.ctl-input { background: var(--veil); font-weight: 700; text-align: center; }
+.slider { width: 100%; height: 32px; margin: 0; accent-color: var(--lime-ink); cursor: pointer; }
+.verdict { margin-top: var(--s4); }
+.verdict-num { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.verdict-text, .verdict-line { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.verdict-line { margin-top: var(--s4); padding: 12px 14px; border-radius: 14px; background: var(--veil); }
+.panel--quiet { display: flex; gap: var(--s2); align-items: flex-start; padding: 16px 18px; color: var(--on-block); }
+.panel--quiet p { margin: 0; font-size: var(--text-xs); line-height: 1.55; }
+.panel--quiet :deep(svg) { flex: none; margin-top: 3px; }
 
-.stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); width: 100%;
-  margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--border);
-}
-.stats div { padding: 0 4px; }
-.stats div + div { border-left: 1px solid var(--border); }
-.stats dt { font-size: 0.7rem; color: var(--muted); }
-.stats dd { margin: 2px 0 0; font-size: 1.2rem; font-weight: 700; color: var(--text); }
-.stats dd small { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+/* --- how it is worked out -------------------------------------------------------------- */
 
-.mix { width: 100%; margin-top: var(--s4); text-align: left; }
-.mix-title { margin: 0 0 6px; font-size: 0.7rem; color: var(--muted); }
-.mix-bar {
-  display: flex; gap: 2px; height: 8px; border-radius: var(--radius-pill); overflow: hidden;
-  background: var(--surface-2);
-}
-.mix-seg { display: block; height: 100%; background: var(--tone); transition: width 0.4s ease; }
-.mix-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; padding: 0; font-size: 0.76rem; color: var(--muted); }
-.mix-legend li { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); }
-.mix-legend b { color: var(--text); font-weight: 600; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
-
-.panel-warn {
-  display: flex; gap: 6px; align-items: flex-start; width: 100%; margin: var(--s3) 0 0;
-  padding: var(--s2) var(--s3); border-radius: var(--radius-sm); text-align: left;
-  background: var(--warning-bg); color: var(--warning); font-size: 0.78rem; line-height: 1.45;
-}
-.panel-warn :deep(svg) { margin-top: 2px; }
-
-.projection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); align-items: end; }
-.ctl { display: grid; gap: 4px; min-width: 0; }
-.ctl--wide { grid-column: 1 / -1; }
-.ctl-label { font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
-.ctl-input {
-  width: 100%; min-width: 0; height: 38px; padding: 0 var(--s3);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--text); font: 500 0.92rem var(--font-mono);
-}
-.ctl-input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); }
-
-.verdict {
-  margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
-  background: var(--blue-50);
-}
-.verdict-num {
-  display: flex; align-items: center; gap: var(--s2); margin: 0;
-  font: 700 1.9rem var(--font); line-height: 1.1; letter-spacing: -0.02em; color: var(--text);
-}
-.verdict-text { margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
-.verdict-line {
-  margin: var(--s4) 0 0; padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
-  background: var(--surface-2); color: var(--muted); font-size: 0.84rem; line-height: 1.45;
-}
-.verdict-line--warn { background: var(--warning-bg); color: var(--warning); }
-.verdict-line--good { background: var(--success-bg); color: var(--success); }
-
-.panel--quiet {
-  display: flex; gap: var(--s2); align-items: flex-start; background: var(--surface-2);
-  box-shadow: none; color: var(--muted);
-}
-.panel--quiet p { margin: 0; font-size: 0.76rem; line-height: 1.5; }
-.panel--quiet :deep(svg) { margin-top: 2px; }
-
-/* --- how it is worked out ---------------------------------------------------------- */
-
-.rules { margin-top: var(--s7); }
-.rules h2 { margin: 0 0 var(--s4); }
-.rules-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
-.grades { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-.grades th {
-  padding: 0 0 var(--s2); text-align: left; font-size: 0.7rem; font-weight: 600; color: var(--muted);
-  border-bottom: 1px solid var(--border);
-}
-.grades td { padding: 7px 0; border-bottom: 1px solid var(--border); }
+.rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.grades { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: var(--text-sm); }
+.grades th, .grades td { padding: 9px 4px; border-bottom: 1px solid var(--border); text-align: left; }
 .grades tr:last-child td { border-bottom: 0; }
-.grades td:first-child { display: flex; align-items: center; gap: var(--s2); }
-.numcol { text-align: right !important; font-family: var(--font-mono); padding-left: var(--s3) !important; }
-td.numcol { white-space: nowrap; }
-th.numcol { font-family: var(--font); }
-.on-scale { font-weight: 700; color: var(--text); }
-.gotchas { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--text); }
-.links { display: flex; flex-wrap: wrap; gap: 6px var(--s4); margin: var(--s4) 0 0; }
-.small { font-size: 0.86rem; line-height: 1.55; }
+.grades th { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.grades .numcol { text-align: right; font-variant-numeric: tabular-nums; }
+.grades .chip { min-width: 42px; height: 26px; margin-right: 6px; font-size: var(--text-xs); }
+.on-scale { font-weight: 700; }
+.gap { margin-top: var(--s4); }
+.gotchas { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 18px; }
+.rules .small { font-size: var(--text-sm); }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 10px 0 0; }
+.links a { display: inline-flex; align-items: center; min-height: 40px; }
 
-.dock { display: none; }
+/* The numbers stay in view while a long list is being filled in. */
+.dock {
+  position: fixed; right: 12px; bottom: calc(var(--tabbar-h) + 12px); left: 12px; z-index: 30;
+  display: flex; justify-content: space-around; max-width: 460px; margin: 0 auto; padding: 10px 14px; border-radius: 20px;
+  background: var(--peach); box-shadow: var(--shadow); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.dock small { margin-right: 6px; color: var(--on-block); font-size: var(--text-xs); font-weight: 600; }
 
-/* --- narrower screens ----------------------------------------------------------------- */
-
-@media (max-width: 1100px) {
+@media (max-width: 1020px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .side { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .panel--quiet { grid-column: 1 / -1; }
-  /* The summary is now below the list, so the numbers ride along at the
-     bottom of the screen while the list is being filled in. */
-  .dock {
-    position: fixed; left: var(--s3); right: var(--s3); bottom: calc(var(--tabbar-h) + var(--s2) + env(safe-area-inset-bottom));
-    z-index: 20; display: flex; justify-content: space-around; gap: var(--s3);
-    padding: 10px var(--s4); border-radius: 14px;
-    background: var(--ink); color: var(--text-inverse); box-shadow: 0 10px 30px -10px rgba(12, 27, 42, 0.5);
-  }
-  .dock span { display: grid; text-align: center; font: 700 1.05rem var(--font-mono); }
-  .dock small { font: 500 0.66rem var(--font); letter-spacing: 0.06em; opacity: 0.7; }
-  .page { padding-bottom: calc(var(--s7) + 64px); }
 }
-/* --tabbar-h already counts the safe area. */
-@media (max-width: 700px) {
-  .dock { bottom: calc(var(--tabbar-h) + var(--s2)); }
-}
-
 @media (max-width: 760px) {
-  .page { padding: var(--s4) var(--s4) calc(var(--s7) + 64px); }
-  .tools { width: 100%; }
-  .tool { flex: 1; justify-content: center; }
-  .board { margin: 0 calc(-1 * var(--s2)); }
-  .board-head, .import, .composer { padding-left: var(--s4); padding-right: var(--s4); }
-  .notes { padding: 0 var(--s4) var(--s3); }
-  .segmented { width: 100%; }
-  .seg { flex: 1; padding: 0 8px; }
-  .cols { display: none; }
-  .group-bar { padding: 10px var(--s4); }
-  /* Each unit becomes a small card: the grade, code and title on top, and the
-     three numbers in a row of their own with their names above them. */
-  .row {
-    grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 28px;
-    grid-template-areas: "grade unit unit unit remove" ". mark credit level .";
-    row-gap: var(--s2); padding: var(--s3) var(--s4);
-  }
-  .grade { grid-area: grade; }
-  .unit { grid-area: unit; }
-  .num--mark { grid-area: mark; }
-  .row > .num:nth-child(4) { grid-area: credit; }
-  .row > .num:nth-child(5) { grid-area: level; }
-  .mini--remove { grid-area: remove; align-self: start; }
-  .num-label { display: block; margin-bottom: 2px; font-size: 0.68rem; color: var(--muted); }
-  .num input { height: 40px; font-size: 16px; text-align: left; }
-  .code-input { font-size: 16px; }
-  .composer { flex-wrap: wrap; }
-  .composer-icon { display: none; }
-  .composer-code { flex: 1 1 100%; max-width: none; font-size: 16px; }
-  .composer-mark { flex: 1; width: auto; font-size: 16px; }
-  .composer .btn { min-height: 40px; }
-  .side { grid-template-columns: minmax(0, 1fr); }
-  .ctl-input { font-size: 16px; }
+  .page { padding: var(--s5) var(--s4) var(--s7); }
   .rules-grid { grid-template-columns: minmax(0, 1fr); }
-  .rules .panel { padding: var(--s4); }
-  .grades { font-size: 0.8rem; }
-  .grades td:first-child { gap: 6px; }
-  .rules { margin-top: var(--s6); }
+  .sum-gpa { justify-items: start; }
+  .grades { table-layout: fixed; }
+  .grades th:first-child { width: 36%; }
+  .grades th:nth-child(2) { width: 15%; }
+  .bars { gap: 8px; height: 150px; }
+  .bars--many { gap: 3px; }
+  .bars--many b { font-size: 0.6875rem; }
+  .cols { display: none; }
+  .rows > .row { grid-template-columns: 54px repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 14px 0; }
+  .unit { grid-column: 1 / 4; grid-row: 1; }
+  .mini--remove { grid-column: 4; grid-row: 1; justify-self: end; }
+  .grade { grid-column: 1; grid-row: 2; align-self: end; }
+  .num-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: var(--text-xs); }
+  .composer { grid-template-columns: minmax(0, 1fr) 84px; }
+  .composer .btn { grid-column: 1 / -1; }
 }
 </style>

@@ -17,6 +17,7 @@ import { toCsv } from '~/utils/csv'
 import { degreeCandidates, firstOpenSlot } from '~/utils/planCandidates'
 import { handbookYearFor } from '~/composables/useHandbookYear'
 import { DEFAULT_PERIODS, MAX_YEARS, OPTIONAL_PERIODS, type PlanEntry } from '~/composables/usePlan'
+import { unitTone } from '~/utils/unitTone'
 import { encodePlan, findPlanCode } from '~/utils/planCode'
 import { loadCommencementRules, type CommencementRules } from '~/utils/commencementRules'
 
@@ -824,57 +825,42 @@ useSeoMeta({ title: () => $t('plan.title') })
   <div class="page">
     <header class="intro">
       <div class="intro-text">
-        <h1>{{ $t('plan.title') }}</h1>
-        <p class="lede">{{ $t('plan.lede') }}</p>
-        <p><NuxtLink to="/graduation-checklist">{{ locale === 'zh' ? '毕业准备清单' : 'Graduation checklist' }} →</NuxtLink></p>
+        <h1 class="page-h1 rise">{{ $t('plan.title') }}</h1>
+        <p class="lead lede rise" style="--i: 1">{{ $t('plan.lede') }}</p>
       </div>
 
       <div class="tools" role="toolbar" :aria-label="$t('plan.tools')">
-        <div class="tool-group">
-          <button
-            class="tool tool--icon"
-            type="button"
-            :disabled="!canUndo"
-            :title="$t('plan.undo')"
-            :aria-label="$t('plan.undo')"
-            @click="undo"
-          ><PlanIcon name="undo" /></button>
-          <button
-            class="tool tool--icon"
-            type="button"
-            :disabled="!canRedo"
-            :title="$t('plan.redo')"
-            :aria-label="$t('plan.redo')"
-            @click="redo"
-          ><PlanIcon name="redo" /></button>
-        </div>
-        <div class="tool-group">
-          <details ref="moreMenu" class="more">
-            <summary class="tool">{{ $t('plan.more') }}<PlanIcon name="chevron-down" :size="14" /></summary>
-            <div class="more-list">
-              <button class="tool" type="button" @click="fromMenu(downloadCsv)()">
-                <PlanIcon name="download" />CSV
-              </button>
-              <button class="tool" type="button" @click="fromMenu(download)()">
-                <PlanIcon name="download" />{{ $t('plan.export') }}
-              </button>
-              <label class="tool file">
-                <PlanIcon name="upload" />{{ $t('plan.import') }}
-                <input type="file" accept="application/json" @change="fromMenu(upload)($event)" />
-              </label>
-              <button class="tool" type="button" @click="fromMenu(copyCode)()">
-                <PlanIcon name="copy" />{{ $t('plan.copyCode') }}
-              </button>
-              <button class="tool" type="button" @click="fromMenu(openPaste)()">
-                <PlanIcon name="page" />{{ $t('plan.pasteCode') }}
-              </button>
-              <button class="tool" type="button" @click="fromMenu(print)()">
-                <PlanIcon name="print" />{{ $t('plan.print') }}
-              </button>
-            </div>
-          </details>
-        </div>
-        <button class="tool tool--danger" type="button" @click="confirmReset">
+        <button class="chip-link" type="button" :disabled="!canUndo" @click="undo">
+          <PlanIcon name="undo" />{{ $t('plan.undo') }}
+        </button>
+        <button class="chip-link" type="button" :disabled="!canRedo" @click="redo">
+          <PlanIcon name="redo" />{{ $t('plan.redo') }}
+        </button>
+        <details ref="moreMenu" class="more">
+          <summary class="chip-link">{{ $t('plan.more') }}<PlanIcon name="chevron-down" :size="14" /></summary>
+          <div class="more-list">
+            <button class="tool" type="button" @click="fromMenu(downloadCsv)()">
+              <PlanIcon name="download" />CSV
+            </button>
+            <button class="tool" type="button" @click="fromMenu(download)()">
+              <PlanIcon name="download" />{{ $t('plan.export') }}
+            </button>
+            <label class="tool file">
+              <PlanIcon name="upload" />{{ $t('plan.import') }}
+              <input type="file" accept="application/json" @change="fromMenu(upload)($event)" />
+            </label>
+            <button class="tool" type="button" @click="fromMenu(copyCode)()">
+              <PlanIcon name="copy" />{{ $t('plan.copyCode') }}
+            </button>
+            <button class="tool" type="button" @click="fromMenu(openPaste)()">
+              <PlanIcon name="page" />{{ $t('plan.pasteCode') }}
+            </button>
+            <button class="tool" type="button" @click="fromMenu(print)()">
+              <PlanIcon name="print" />{{ $t('plan.print') }}
+            </button>
+          </div>
+        </details>
+        <button class="chip-link tool--danger" type="button" @click="confirmReset">
           <PlanIcon name="trash" />{{ $t('plan.reset') }}
         </button>
       </div>
@@ -896,8 +882,8 @@ useSeoMeta({ title: () => $t('plan.title') })
         spellcheck="false"
       />
       <div class="paste-actions">
-        <button class="btn" type="submit" :disabled="!pasteText.trim()">{{ $t('plan.codeImport') }}</button>
-        <button class="tool" type="button" @click="pasting = false">{{ $t('plan.codeCancel') }}</button>
+        <button class="btn btn--ink" type="submit" :disabled="!pasteText.trim()">{{ $t('plan.codeImport') }}</button>
+        <button class="chip-link" type="button" @click="pasting = false">{{ $t('plan.codeCancel') }}</button>
       </div>
     </form>
 
@@ -977,7 +963,7 @@ useSeoMeta({ title: () => $t('plan.title') })
         </div>
 
         <p v-if="courseLoading" class="small muted" role="status">{{ locale === 'zh' ? '正在核对入学年份的学位资料…' : 'Checking commencement-year degree information…' }}</p>
-        <CommencementRulesNotice v-if="courseEvidence" :evidence="courseEvidence" :show-structure="false" />
+        <CommencementRulesNotice v-if="courseEvidence && !course" :evidence="courseEvidence" :show-structure="false" />
 
         <!-- An empty plan opens with what to do first, in order. It goes as
              soon as the first unit is on the map. -->
@@ -1000,7 +986,7 @@ useSeoMeta({ title: () => $t('plan.title') })
         </ol>
 
         <article v-for="(year, yearIndex) in yearsList" :key="year" class="year">
-          <header class="year-bar">
+          <header class="year-head">
             <h2 class="year-name">
               {{ $t('plan.yearNth', { n: yearIndex + 1 }) }}
               <span class="year-num">{{ year }}</span>
@@ -1012,10 +998,9 @@ useSeoMeta({ title: () => $t('plan.title') })
               v-if="yearsList.length > 1"
               class="bar-btn"
               type="button"
-              :title="$t('plan.removeYear')"
               :aria-label="`${$t('plan.removeYear')} ${year}`"
               @click="removeYear(year)"
-            ><PlanIcon name="trash" :size="15" /></button>
+            ><PlanIcon name="trash" :size="15" />{{ $t('plan.removeYear') }}</button>
           </header>
 
           <div
@@ -1050,7 +1035,7 @@ useSeoMeta({ title: () => $t('plan.title') })
                 :title="$t('plan.hidePeriod', { period: shortPeriod(period) })"
                 :aria-label="$t('plan.hidePeriod', { period: shortPeriod(period) })"
                 @click="hidePeriod(period)"
-              ><PlanIcon name="close" :size="12" /></button>
+              >{{ $t('plan.hideRow') }}</button>
               <button
                 v-if="!placeholders(year, period)"
                 class="term-add"
@@ -1066,6 +1051,7 @@ useSeoMeta({ title: () => $t('plan.title') })
                 :key="entry.unit_code"
                 class="ucard"
                 :class="[
+                  `ucard--${unitTone(entry.unit_code)}`,
                   cardState(entry) && `ucard--${cardState(entry)}`,
                   partFor(entry.unit_code) && `tone-${partFor(entry.unit_code).tone}`,
                   { 'ucard--dragging': dragging === entry }
@@ -1167,6 +1153,8 @@ useSeoMeta({ title: () => $t('plan.title') })
           <PlanIcon name="plus" />{{ $t('plan.addYear') }}
         </button>
 
+        <CommencementRulesNotice v-if="courseEvidence && course" :evidence="courseEvidence" :show-structure="false" />
+
         <p class="board-foot">
           <span class="hint">{{ $t('plan.dragHint') }}</span>
           <span v-if="savedLabel" class="saved"><PlanIcon name="check" :size="13" />{{ savedLabel }}</span>
@@ -1174,21 +1162,21 @@ useSeoMeta({ title: () => $t('plan.title') })
       </section>
 
       <aside class="side">
-        <section class="panel panel--progress">
-          <h2 class="panel-title">{{ $t('plan.summary') }}</h2>
-          <PlanRing :value="ringValue">
+        <section class="blk blk--sky panel--progress rise">
+          <h2 class="blk-title">{{ course?.title || $t('plan.summary') }}</h2>
+          <PlanRing :value="ringValue" :size="200" :stroke="22">
             <template v-if="requiredPoints">
-              <span class="ring-big">{{ percent }}<small>%</small></span>
+              <span class="fig fig--md"><RollNumber :value="percent" /><small>%</small></span>
               <span class="ring-small">{{ plannedPoints }} / {{ requiredPoints }} {{ $t('courses.creditPoints') }}</span>
             </template>
             <template v-else>
-              <span class="ring-big">{{ plannedPoints }}</span>
+              <span class="fig fig--md"><RollNumber :value="plannedPoints" /></span>
               <span class="ring-small">{{ $t('courses.creditPoints') }}</span>
             </template>
           </PlanRing>
           <p v-if="!requiredPoints && !plan.courseCode" class="panel-note">{{ $t('plan.pickDegree') }}</p>
           <p v-else-if="!requiredPoints" class="panel-note">{{ locale === 'zh' ? '入学年份学位要求尚未核实，暂不计算学位完成比例。' : 'Commencement-year degree requirements are unverified; degree completion is not calculated.' }}</p>
-          <p v-else-if="course?.title" class="panel-note">{{ course.course_code }} {{ course.title }}</p>
+          <p v-else-if="course?.title" class="panel-note">{{ course.course_code }}, {{ courseHandbook }} Handbook</p>
 
           <dl class="stats">
             <div>
@@ -1207,8 +1195,8 @@ useSeoMeta({ title: () => $t('plan.title') })
           <p v-if="checkError" class="tiny bad-text" role="alert">{{ checkError }}</p>
         </section>
 
-        <section v-if="progress.length" class="panel">
-          <h2 class="panel-title">{{ $t('plan.progress') }}</h2>
+        <section v-if="progress.length" class="blk blk--plain">
+          <h2 class="blk-title">{{ $t('plan.progress') }}</h2>
           <ul class="parts">
             <li v-for="row in progress" :key="row.title" :class="`tone-${row.tone}`">
               <!-- A part that is not full yet is a button: it opens the add-unit
@@ -1229,7 +1217,7 @@ useSeoMeta({ title: () => $t('plan.title') })
               </component>
               <div class="part-bar">
                 <span
-                  class="part-fill"
+                  class="part-fill grow-x"
                   :style="{ width: `${row.required ? Math.min(100, (row.planned / row.required) * 100) : 0}%` }"
                 />
               </div>
@@ -1246,12 +1234,27 @@ useSeoMeta({ title: () => $t('plan.title') })
           </ul>
         </section>
 
-        <section class="panel panel--quiet">
+        <section class="blk panel--quiet">
           <PlanIcon name="lock" :size="15" />
           <p>{{ $t('plan.privacy') }}</p>
         </section>
       </aside>
     </div>
+
+    <nav class="g g--3 next" :aria-label="$t('plan.nextSteps')">
+      <NuxtLink to="/tree" class="row-card">
+        <span class="ico ico--lime"><PlanIcon name="tree" :size="22" /></span>
+        <span class="grow"><b>{{ $t('nav.tree') }}</b><small>{{ $t('plan.next.tree') }}</small></span>
+      </NuxtLink>
+      <NuxtLink to="/electives" class="row-card">
+        <span class="ico ico--pink"><PlanIcon name="search" :size="22" /></span>
+        <span class="grow"><b>{{ $t('nav.electives') }}</b><small>{{ $t('plan.next.electives') }}</small></span>
+      </NuxtLink>
+      <NuxtLink to="/graduation-checklist" class="row-card">
+        <span class="ico ico--butter"><PlanIcon name="check" :size="22" /></span>
+        <span class="grow"><b>{{ $t('grad.title') }}</b><small>{{ $t('plan.next.grad') }}</small></span>
+      </NuxtLink>
+    </nav>
 
     <UnitPicker
       v-if="picking"
@@ -1272,435 +1275,295 @@ useSeoMeta({ title: () => $t('plan.title') })
 </template>
 
 <style scoped>
-.page { max-width: 1400px; margin: 0 auto; padding: var(--s5) var(--s5) var(--s7); }
+.page { max-width: 1280px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
 
 /* --- heading and toolbar --------------------------------------------------- */
 
 .intro {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: var(--s4); margin-bottom: var(--s4);
+  gap: var(--s3) var(--s5); margin-bottom: 22px;
 }
-.intro-text { min-width: 0; flex: 1 1 420px; }
-.intro h1 { margin: 0 0 var(--s1); }
-.lede { color: var(--muted); margin: 0; max-width: var(--measure-lede); font-size: 0.95rem; }
-
+.intro-text { min-width: 0; }
+.intro .lede { margin: 0; }
 .tools { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-.tool-group {
-  display: inline-flex; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); padding: 2px; box-shadow: var(--shadow-sm);
-}
+.chip-link:disabled { color: var(--muted-2); cursor: default; }
+.chip-link:disabled:hover { background: var(--surface-2); }
+.tool--danger:hover { color: var(--danger); background: var(--danger-bg); }
 .tool {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 0 10px; border: 0; border-radius: 6px;
-  background: none; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 500;
-  cursor: pointer; white-space: nowrap;
+  display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 12px; background: none; color: var(--text);
+  font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; white-space: nowrap; cursor: pointer;
 }
-.tool:hover:not(:disabled) { background: var(--surface-2); }
-.tool:disabled { color: var(--muted-2); cursor: default; }
-.tool--icon { padding: 0 8px; }
-.tool--danger {
-  border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm);
-  min-height: 40px; color: var(--muted);
-}
-.tool--danger:hover { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg) !important; }
+.tool:hover { background: var(--surface-2); }
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .more { position: relative; }
 .more > summary { list-style: none; }
 .more > summary::-webkit-details-marker { display: none; }
-.more[open] > summary { background: var(--surface-2); }
+.more[open] > summary { background: var(--surface-3); }
 .more-list {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20;
-  display: grid; min-width: 150px; padding: 4px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 190px; padding: 6px;
+  border-radius: 18px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 1px var(--border);
 }
-.more-list .tool { justify-content: flex-start; width: 100%; }
 
-.banner { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border-radius: var(--radius-sm); font-size: 0.85rem; }
+.banner { margin: 0 0 var(--s3); padding: 12px var(--s4); border-radius: 16px; font-size: var(--text-sm); }
 .banner--bad { background: var(--danger-bg); color: var(--danger); }
 .banner--ok { background: var(--success-bg); color: var(--success); }
 
-.paste {
-  display: grid; gap: var(--s2); margin: 0 0 var(--s4); padding: var(--s3) var(--s4);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-}
-.paste-label { font-size: 0.85rem; font-weight: 600; }
+.paste { display: grid; gap: var(--s3); margin: 0 0 var(--s4); padding: 20px; border-radius: var(--radius-block); background: var(--surface-2); }
+.paste-label { font-weight: 700; }
 .paste-box {
-  width: 100%; resize: vertical; padding: var(--s2) var(--s3); font: inherit; font-size: 0.85rem;
-  font-family: var(--font-mono); line-height: 1.5; color: var(--text); background: var(--bg);
-  border: 1px solid var(--border); border-radius: var(--radius-sm); word-break: break-all;
+  width: 100%; resize: vertical; padding: var(--s3); border: 1px solid var(--border-strong); border-radius: 14px;
+  background: var(--surface); color: var(--text); font: 1rem/1.5 var(--font-mono); word-break: break-all;
 }
-.paste-box:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .paste-actions { display: flex; gap: var(--s2); align-items: center; }
 
-.split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s4); align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
 
-/* --- the board --------------------------------------------------------------- */
+/* --- the plan's own settings ------------------------------------------------- */
 
-.board {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  box-shadow: var(--shadow); overflow: hidden;
-}
-
-.board-head {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: var(--s3); padding: var(--s4) var(--s5);
-}
-.plan-title { display: flex; align-items: center; gap: var(--s3); flex-basis: 100%; min-width: 0; }
+.board-head { display: grid; gap: var(--s4); margin-bottom: var(--s5); padding: 20px 22px; border-radius: var(--radius-block); box-shadow: inset 0 0 0 1px var(--border); background: var(--surface); }
+.plan-title { display: flex; align-items: center; gap: var(--s2) var(--s4); min-width: 0; }
 /* The name is an input that looks like a heading until you touch it. */
 .plan-name {
-  flex: 1; min-width: 0; margin-left: -8px; padding: 2px 8px;
-  border: 1px solid transparent; border-radius: 6px; background: none;
-  font: 600 1.15rem var(--font); color: var(--text);
+  flex: 1; min-width: 0; min-height: 44px; margin-left: -10px; padding: 0 10px;
+  border: 0; border-radius: 12px; background: none;
+  font: 700 1.25rem var(--font); color: var(--text);
 }
-.plan-name::placeholder { color: var(--text); }
-.plan-name:hover { border-color: var(--border); }
-.plan-name:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--blue-50); }
-.plan-all { flex: none; font-size: 0.82rem; font-weight: 500; }
-.local {
-  display: inline-flex; flex: none; align-items: center; gap: 4px;
-  color: var(--muted); font-size: 0.78rem; white-space: nowrap;
-}
+.plan-name::placeholder { color: var(--text); opacity: 1; }
+.plan-name:hover, .plan-name:focus { background: var(--surface-2); }
+.plan-all { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); font-weight: 600; }
+.local { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 /* Named tracks plus min-width: 0. The degree <select> holds 200 long titles,
    which gives it a max-content width in the thousands of pixels; without the
-   minmax(0, ...) that width decides the layout instead of the screen.
-   Each control is a label over a 40px input; the rows are fixed so a note
-   under the degree (a third row of that control alone) cannot push the others
-   about, and the verdict pill sits in the input row like one of them. */
-.settings {
-  display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 96px auto;
-  gap: var(--s3); flex: 1 1 560px; min-width: 0; align-items: start;
-}
-.ctl { display: grid; grid-template-rows: auto 40px; align-content: start; gap: 4px; min-width: 0; }
-.ctl-label {
-  font-size: var(--text-xs); font-weight: 600;
-  color: var(--muted);
-}
+   minmax(0, ...) that width decides the layout instead of the screen. */
+.settings { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) 104px auto; gap: var(--s3); min-width: 0; align-items: start; }
+.ctl { display: grid; grid-template-rows: auto 46px; align-content: start; gap: 5px; min-width: 0; }
+.ctl-label { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
 .ctl-input {
-  width: 100%; min-width: 0; height: 40px; padding: 0 var(--s3);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background-color: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem;
+  width: 100%; min-width: 0; height: 46px; padding: 0 14px;
+  border: 0; border-radius: 14px; background-color: var(--surface-2); color: var(--text); font: inherit; font-size: 1rem;
 }
 select.ctl-input {
-  appearance: none; -webkit-appearance: none; -moz-appearance: none; padding-right: 32px;
-  text-overflow: ellipsis;
+  appearance: none; -webkit-appearance: none; padding-right: 34px; text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2356667a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center;
+  background-repeat: no-repeat; background-position: right 13px center;
 }
-select.ctl-input::-ms-expand { display: none; }
-select.ctl-input::picker-icon { display: none; }
-.ctl-input:hover { border-color: var(--muted-2); }
-.ctl-note { color: var(--muted-2); font-size: 0.74rem; }
+.ctl-input:hover { background-color: var(--surface-3); }
+.ctl-note { color: var(--muted); font-size: var(--text-xs); }
 
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; margin: 0;
-  min-height: 32px; padding: 0 12px; border-radius: var(--radius-pill);
-  font-size: 0.82rem; font-weight: 600; white-space: nowrap;
-  border: 1px solid var(--border); color: var(--muted); background: var(--surface-2);
-}
-.pill--ok { color: var(--success); background: var(--success-bg); border-color: var(--success-border); }
-.pill--error, .pill--failed { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
-.pill--warn { color: var(--warning); background: var(--warning-bg); border-color: var(--warning-border); }
-.pill-wrap { display: flex; align-items: center; height: 40px; margin: 0; }
-.pill--jump { font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.pill { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 34px; padding: 0 14px; font-size: var(--text-sm); }
+.pill--ok { color: var(--pill-ok); background: var(--pill-ok-bg); }
+.pill--error, .pill--failed { color: var(--danger); background: var(--danger-bg); }
+.pill--warn { color: var(--pill-warn); background: var(--pill-warn-bg); }
+.pill-wrap { display: flex; align-items: center; min-height: 46px; margin: 0; }
+.pill--jump { min-height: 44px; border: 0; font-family: inherit; cursor: pointer; }
 .pill--jump:hover { text-decoration: underline; }
 
 .start {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3);
-  margin: 0; padding: var(--s4) var(--s5); list-style: none;
-  background: var(--blue-50); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4);
+  margin: 0 0 var(--s5); padding: 20px 22px; list-style: none; border-radius: var(--radius-block); background: var(--butter);
 }
-.start li { display: flex; gap: var(--s3); align-items: flex-start; font-size: 0.86rem; line-height: 1.55; }
+.start li { display: flex; gap: var(--s3); align-items: flex-start; font-size: var(--text-sm); line-height: 1.55; }
 .start-n {
-  display: grid; flex: none; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--brand); color: var(--text-inverse);
-  font-size: 0.78rem; font-weight: 600;
+  display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--ink); color: var(--text-inverse); font-size: var(--text-xs); font-weight: 700;
 }
 .start-text:lang(ko) { word-break: keep-all; }
-.start-link {
-  padding: 0; border: 0; background: none; color: var(--brand-700);
-  font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
-}
+.start-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
-.periods {
-  display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center;
-  padding: var(--s3) var(--s5); background: var(--surface-2); border-top: 1px solid var(--border);
-}
-.periods-label { font-size: 0.8rem; color: var(--muted); }
-.chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 36px;
-  border: 1px dashed var(--border-strong); background: var(--surface); color: var(--text);
-  border-radius: var(--radius-pill); padding: 4px 12px 4px 10px; font: inherit;
-  font-size: 0.8rem; cursor: pointer;
-}
-.chip:hover { border-color: var(--brand); color: var(--brand); background: var(--blue-50); }
+/* --- years and semesters ------------------------------------------------------- */
 
-/* One dark bar per year. It is the only dark block on the page, which is the
-   point: it is what the eye uses to find "third year" in a long plan. */
-.year-bar {
-  display: flex; align-items: center; gap: var(--s3);
-  padding: 10px var(--s5); background: var(--ink); color: var(--text-inverse);
-}
-.year-name {
-  margin: 0; font-family: var(--font); font-size: var(--text-sm); font-weight: 600;
-  color: inherit;
-}
-.year-num { margin-left: 6px; font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; opacity: 0.6; }
-.year-points { margin-left: auto; font-size: 0.78rem; opacity: 0.7; }
+.year + .year { margin-top: var(--s6); }
+.year { display: grid; gap: 14px; }
+.year-head { display: flex; align-items: center; gap: var(--s3); min-height: 44px; margin-bottom: -4px; }
+.year-name { margin: 0; font-size: 1.25rem; }
+.year-num { margin-left: 4px; color: var(--muted); font-weight: 600; }
+.year-points { color: var(--muted); font-size: var(--text-sm); }
 .bar-btn {
-  display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: -6px;
-  border: 0; border-radius: 6px; background: none; color: inherit; opacity: 0.6; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-left: auto; padding: 0 var(--s2);
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--text-xs); font-weight: 600; cursor: pointer;
 }
-.year-points + .bar-btn { margin-left: 0; }
-.year-name + .bar-btn { margin-left: auto; }
-.bar-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+.bar-btn:hover { color: var(--danger); }
 
-.term {
-  display: grid; grid-template-columns: 156px minmax(0, 1fr);
-  border-top: 1px solid var(--border); transition: background 0.12s;
+.term { padding: 16px 18px 18px; border-radius: var(--radius-block); background: var(--surface-2); transition: background-color 0.16s var(--ease-out); }
+.term--target { background: var(--sky); box-shadow: inset 0 0 0 2px var(--brand); }
+.term-label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-height: 32px; margin-bottom: var(--s3); }
+.term-name { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.term-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); }
+.term-meta { margin: 0 0 0 auto; color: var(--on-block); font-size: var(--text-sm); }
+.term-add, .term-hide {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0; padding: 0 4px;
+  border: 0; background: none; color: var(--brand); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
 }
-.year-bar + .term { border-top: 0; }
-.term--target { background: var(--blue-50); box-shadow: inset 0 0 0 2px var(--brand); }
+.term-hide { color: var(--muted); }
+.term-add:hover, .term-hide:hover { text-decoration: underline; }
 
-.term-label {
-  padding: var(--s4) var(--s4) var(--s4) var(--s5);
-  border-right: 1px solid var(--border); background: var(--surface-2);
-}
-.term-name {
-  display: flex; align-items: center; gap: 6px;
-  margin: 0; font-family: var(--font); font-size: 0.88rem; font-weight: 600;
-}
-.term-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
-.term-meta { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
-.term-add {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: var(--s2);
-  padding: 3px 8px 3px 6px; border: 1px dashed var(--border-strong); border-radius: 6px;
-  background: var(--surface); color: var(--muted); font: inherit; font-size: 0.74rem; cursor: pointer;
-}
-.term-add:hover { border-color: var(--brand); color: var(--brand); }
-.term-hide {
-  display: inline-grid; place-items: center; width: 28px; height: 28px; margin: var(--s2) var(--s1) 0 0;
-  border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--muted); cursor: pointer;
-  vertical-align: middle;
-}
-.term-hide:hover { border-color: var(--danger); color: var(--danger); }
-
-.cards {
-  list-style: none; margin: 0; padding: var(--s3);
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-}
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 
 /* --- unit cards ---------------------------------------------------------------
- * The colour stripe says which part of the degree the unit counts towards,
- * matching the bars in the side panel. The letter in the corner says the same
- * thing in text, so the colour is never the only signal. */
+ * The colour is the year level, as on the unit list. The letter in the corner
+ * names the part of the degree the unit counts towards. */
 
 .ucard {
-  --tone: var(--border-strong);
-  --tone-bg: var(--surface-2);
-  position: relative; display: flex; flex-direction: column;
-  min-height: 104px; padding: 10px 10px 10px 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm); cursor: grab;
-  transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 122px; padding: 13px 14px 11px;
+  border-radius: 18px; background: var(--peach); cursor: grab;
+  transition: transform var(--t-press) var(--ease-card), opacity 0.16s var(--ease-out);
 }
-.ucard::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--tone);
-}
-.ucard:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+.ucard--lime { background: var(--lime); }
+.ucard--sky { background: var(--sky); }
+.ucard--pink { background: var(--pink); }
+.ucard--butter { background: var(--butter); }
 .ucard:active { cursor: grabbing; }
 .ucard--dragging { opacity: 0.45; }
-.ucard--error { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }
-.ucard--warn { border-color: var(--warning-border); }
+.ucard--error { box-shadow: inset 0 0 0 2px var(--danger); }
+.ucard--warn { box-shadow: inset 0 0 0 2px var(--warning); }
 
-.ucard-top { display: flex; align-items: center; gap: 4px; }
-.ucard-code {
-  font: 600 0.86rem var(--font-mono); letter-spacing: 0.01em; color: var(--navy);
-  text-decoration: none;
-}
-.ucard-code:hover { color: var(--brand); text-decoration: underline; }
-.ucard-tools { margin-left: auto; display: inline-flex; gap: 0; margin-right: -4px; }
-.mini {
-  position: relative; display: inline-grid; place-items: center;
-  width: 26px; height: 26px; border: 0; border-radius: 6px; background: none;
-  color: var(--muted-2); cursor: pointer; text-decoration: none;
-}
-.mini:hover, .mini:focus-within { background: var(--surface-2); color: var(--text); }
-.mini--remove:hover { color: var(--danger); background: var(--danger-bg); }
-/* The move menu is a real <select> laid over the icon, so the browser draws
-   the list - a native picker on a phone, a keyboard-usable one on a laptop. */
-.mini--select select {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
-  font-size: 16px;
-}
-/* On a mouse, the tools only show for the card under the pointer, so a full
-   grid reads as units rather than as forty little buttons. */
-@media (hover: hover) {
-  .ucard-tools { opacity: 0; transition: opacity 0.12s; }
-  .ucard:hover .ucard-tools, .ucard:focus-within .ucard-tools { opacity: 1; }
-}
-
-.ucard-title {
-  margin: 2px 0 0; font-size: 0.78rem; line-height: 1.35; color: var(--muted);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.ucard-issues { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.ucard-top { display: flex; align-items: flex-start; }
+.ucard-code { display: inline-block; margin: -6px 0; padding: 6px 0; color: var(--text); font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.ucard-code:hover { text-decoration: underline; }
+.ucard-title { margin: 2px 0 0; color: var(--on-block); font-size: var(--text-xs); line-height: 1.4; }
+.ucard-issues { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
 .ucard-issues li {
-  display: flex; gap: 5px; align-items: flex-start;
-  padding: 5px 7px; border-radius: 6px; font-size: 0.72rem; line-height: 1.35;
-  background: var(--danger-bg); color: var(--danger);
+  display: flex; gap: 5px; align-items: flex-start; padding: 6px 8px; border-radius: 10px;
+  background: var(--surface); color: var(--danger); font-size: var(--text-xs); font-weight: 600; line-height: 1.4;
 }
-.ucard-issues li :deep(svg) { margin-top: 2px; }
-.ucard--warn .ucard-issues li { background: var(--warning-bg); color: var(--warning); }
-.ucard-foot { display: flex; align-items: center; gap: var(--s2); margin-top: auto; padding-top: 8px; }
-.ucard-cp { font-size: 0.72rem; color: var(--muted); }
-.ucard-part {
-  margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 4px; text-align: center;
-  font-size: 0.7rem; font-weight: 700; color: var(--tone); background: var(--tone-bg);
+.ucard-issues li :deep(svg) { flex: none; margin-top: 3px; }
+.ucard--warn .ucard-issues li { color: var(--warning); }
+.ucard-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; }
+.ucard-cp { color: var(--on-block); font-size: var(--text-xs); }
+.ucard-part { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--veil); font-size: var(--text-xs); font-weight: 700; }
+.ucard-part::before { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); content: ''; }
+
+.ucard-tools { display: inline-flex; margin: -9px -10px -9px auto; }
+.mini {
+  position: relative; display: inline-grid; place-items: center; width: 32px; height: 40px;
+  border: 0; border-radius: 10px; background: none; color: var(--on-block); cursor: pointer;
+}
+.mini:hover, .mini:focus-within { background: var(--veil); color: var(--text); }
+.mini--remove:hover { color: var(--danger); }
+/* The move menu is a real <select> laid over the icon, so the browser draws
+   the list: a native picker on a phone, a keyboard-usable one on a laptop. */
+.mini--select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+/* With a mouse the tree and move tools show for the card under the pointer.
+   Remove stays, so nobody has to find out it is there. */
+@media (hover: hover) {
+  .ucard-tools .mini:not(.mini--remove) { opacity: 0; transition: opacity 0.12s; }
+  .ucard:hover .mini:not(.mini--remove), .ucard:focus-within .mini:not(.mini--remove) { opacity: 1; }
 }
 
 .slot-li { display: flex; }
 .slot {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 104px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
-  background: none; color: var(--muted); font: inherit; cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  min-height: 122px; border: 1.5px dashed var(--border-strong); border-radius: 18px; background: none;
+  color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), transform var(--t-press) var(--ease-card);
 }
-.slot-li--extra .slot { border-color: var(--border); color: var(--muted-2); }
-.slot:hover, .slot-li--extra .slot:hover { border-color: var(--brand); color: var(--brand); background: var(--blue-50); }
-.slot-text { font-size: 0.78rem; font-weight: 500; }
+.slot-li--extra .slot { color: var(--muted-2); }
+.slot:hover { background: var(--surface); color: var(--brand); }
+.slot:active { transform: scale(0.975); }
+
+.periods { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.periods-label { color: var(--muted); font-size: var(--text-sm); }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 14px;
+  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-pill); background: none;
+  color: var(--on-block); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+}
+.chip:hover { background: var(--surface-2); color: var(--brand); }
 
 .add-year {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  width: calc(100% - 2 * var(--s5)); margin: var(--s4) var(--s5) 0; min-height: 48px;
-  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
-  background: none; color: var(--muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 56px; margin-top: var(--s5);
+  border: 1.5px dashed var(--border-strong); border-radius: 18px; background: none; color: var(--on-block);
+  font: inherit; font-weight: 600; cursor: pointer;
 }
-.add-year:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--blue-50); }
+.add-year:hover:not(:disabled) { background: var(--surface-2); color: var(--brand); }
 .add-year:disabled { opacity: 0.5; cursor: default; }
 
-.board-foot {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2);
-  margin: 0; padding: var(--s3) var(--s5) var(--s4); font-size: 0.76rem; color: var(--muted-2);
-}
+.board-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); margin: var(--s4) 0 0; color: var(--muted); font-size: var(--text-xs); }
 .saved { display: inline-flex; align-items: center; gap: 4px; color: var(--success); }
 @media (hover: none) {
-  .hint { visibility: hidden; }
+  .hint { display: none; }
   /* The unit page links to the tree already; on a phone the card keeps only
      the two tools that change the plan. */
   .ucard-tools .mini:first-child { display: none; }
+  .mini { width: 44px; height: 44px; }
 }
 
 /* --- part colours -------------------------------------------------------------- */
 
-.tone-1 { --tone: var(--part-1); --tone-bg: var(--part-1-bg); }
-.tone-2 { --tone: var(--part-2); --tone-bg: var(--part-2-bg); }
-.tone-3 { --tone: var(--part-3); --tone-bg: var(--part-3-bg); }
-.tone-4 { --tone: var(--part-4); --tone-bg: var(--part-4-bg); }
-.tone-5 { --tone: var(--part-5); --tone-bg: var(--part-5-bg); }
-.tone-6 { --tone: var(--part-6); --tone-bg: var(--part-6-bg); }
+.tone-1 { --tone: var(--part-1); }
+.tone-2 { --tone: var(--part-2); }
+.tone-3 { --tone: var(--part-3); }
+.tone-4 { --tone: var(--part-4); }
+.tone-5 { --tone: var(--part-5); }
+.tone-6 { --tone: var(--part-6); }
 
-/* --- side panel ----------------------------------------------------------------- */
+/* --- totals --------------------------------------------------------------------- */
 
-.side {
-  display: grid; gap: var(--s3); position: sticky; top: calc(var(--header-h) + var(--s3));
-  max-height: calc(100vh - var(--header-h) - var(--s5) - 64px);
-  overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
-}
-.panel {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: var(--s4) var(--s5); box-shadow: var(--shadow-sm);
-}
-.panel-title {
-  margin: 0 0 var(--s3); font-family: var(--font); font-size: var(--text-xs); font-weight: 600;
-  color: var(--muted);
-}
-.panel--progress { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.panel--progress .panel-title { align-self: flex-start; }
-.ring-big { font-size: 2.2rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); }
-.ring-big small { font-size: 1rem; font-weight: 600; margin-left: 1px; color: var(--muted); }
-.ring-small { margin-top: 6px; font-size: 0.76rem; color: var(--muted); }
-.panel-note { margin: var(--s3) 0 0; font-size: 0.8rem; color: var(--muted); text-wrap: balance; }
-
-.stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); width: 100%;
-  margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--border);
-}
-.stats div + div { border-left: 1px solid var(--border); }
-.stats dt { font-size: 0.7rem; color: var(--muted); }
-.stats dd { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.panel--progress { text-align: center; }
+.panel--progress :deep(.ring) { margin: 14px auto 6px; }
+.fig small { font-size: 1.125rem; }
+.ring-small { margin-top: 4px; color: var(--on-block); font-size: var(--text-sm); }
+.panel-note { margin: var(--s2) 0 0; color: var(--on-block); font-size: var(--text-sm); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: var(--s4) 0 0; }
+.stats div { padding: 9px 4px; border-radius: 14px; background: var(--veil); }
+.stats dt { color: var(--on-block); font-size: var(--text-xs); }
+.stats dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .stat--bad dd { color: var(--danger); }
 .stat--warn dd { color: var(--warning); }
 .bad-text { margin: var(--s2) 0 0; color: var(--danger); }
 
-.parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.part-line { display: flex; gap: var(--s2); align-items: center; margin-bottom: 6px; }
-button.part-line {
-  width: calc(100% + var(--s3)); margin: 0 calc(var(--s3) * -0.5) 6px; padding: 3px calc(var(--s3) / 2);
-  border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
-}
-button.part-line:hover, button.part-line:focus-visible { background: var(--tone-bg); }
-.part-go { flex: none; font-size: 0.72rem; color: var(--tone); font-weight: 600; white-space: nowrap; }
-.part-tag {
-  flex: none; min-width: 20px; padding: 1px 5px; border-radius: 4px; text-align: center;
-  font-size: 0.7rem; font-weight: 700; color: var(--tone); background: var(--tone-bg);
-}
-.part-name { flex: 1; min-width: 0; font-size: 0.82rem; line-height: 1.3; }
-.part-num { font: 500 0.76rem var(--font-mono); color: var(--muted); white-space: nowrap; }
-.part-bar { height: 6px; background: var(--surface-2); border-radius: var(--radius-pill); overflow: hidden; }
-.part-fill { display: block; height: 100%; background: var(--tone); border-radius: inherit; transition: width 0.4s ease; }
-.part-note { margin: 4px 0 0; font-size: 0.74rem; color: var(--muted); }
+.parts { display: grid; gap: var(--s3); margin: 12px 0 0; padding: 0; list-style: none; }
+.part-line { display: flex; flex-wrap: wrap; gap: 2px var(--s2); align-items: baseline; margin-bottom: 6px; }
+button.part-line { width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.part-line:hover .part-name { text-decoration: underline; }
+.part-tag { flex: none; min-width: 16px; color: var(--tone); font-size: var(--text-sm); font-weight: 700; }
+.part-name { flex: 1; min-width: 0; font-size: var(--text-sm); line-height: 1.4; }
+.part-num { font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+.part-go { flex-basis: 100%; padding-left: 24px; color: var(--brand); font-size: var(--text-xs); font-weight: 600; }
+.part-bar { height: 9px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.part-fill { display: block; height: 100%; border-radius: inherit; background: var(--tone); }
+.part-note { margin: 5px 0 0; color: var(--muted); font-size: var(--text-xs); }
 
-.panel--quiet {
-  display: flex; gap: var(--s2); align-items: flex-start; background: var(--surface-2);
-  box-shadow: none; color: var(--muted);
-}
-.panel--quiet p { margin: 0; font-size: 0.76rem; line-height: 1.5; }
-.panel--quiet :deep(svg) { margin-top: 2px; }
+.panel--quiet { display: flex; gap: var(--s2); align-items: flex-start; padding: 16px 18px; color: var(--on-block); }
+.panel--quiet p { margin: 0; font-size: var(--text-xs); line-height: 1.55; }
+.panel--quiet :deep(svg) { flex: none; margin-top: 3px; }
+
+.next { margin-top: var(--s6); }
 
 /* --- narrower screens ------------------------------------------------------------ */
 
-@media (max-width: 1180px) {
+@media (max-width: 1100px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .side { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .panel--quiet { grid-column: 1 / -1; }
+  .g--3.next { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
 @media (max-width: 760px) {
-  .page { padding: var(--s4) var(--s4) var(--s6); }
-  /* With the occasional tools in "More" the rest fit on one row, and the row
-     must not scroll: a scrolling row would clip the menu that opens from it. */
-  .tools { width: 100%; }
-  .tool-group, .tool--danger { flex: none; }
-  .tool--danger { margin-left: auto; }
-  .board { border-radius: var(--radius); margin: 0 calc(-1 * var(--s2)); }
-  .board-head { padding: var(--s4); }
-  .settings { grid-template-columns: minmax(0, 1fr) 96px; flex-basis: 100%; }
+  .page { padding: var(--s5) var(--s4) var(--s7); }
+  .g--3.next, .side { grid-template-columns: minmax(0, 1fr); }
+  .board-head { padding: 16px; }
+  .settings { grid-template-columns: minmax(0, 1fr) 104px; }
   .ctl--wide { grid-column: 1 / -1; grid-row: 1; }
   /* The pill has a row of its own here and needs no label over it. */
   .ctl--verdict { grid-column: 1 / -1; grid-template-rows: none; }
   .ctl--verdict .ctl-label { display: none; }
-  .ctl--verdict .pill-wrap { height: auto; }
-  .periods { padding: var(--s3) var(--s4); }
-  .plan-title { flex-wrap: wrap; row-gap: var(--s1); }
-  .start { grid-template-columns: minmax(0, 1fr); padding: var(--s4); }
-  .year-bar { padding: 10px var(--s4); }
-  .term { grid-template-columns: minmax(0, 1fr); }
-  .term-label {
-    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2);
-    padding: 10px var(--s4) 0; border-right: 0; background: none;
-  }
-  .term-meta { margin: 0 0 0 auto; }
-  .term-add { margin-top: 0; }
-  .term-hide { margin: 0; order: 3; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--s2) var(--s4) var(--s4); gap: var(--s2); }
+  .plan-title { flex-wrap: wrap; }
+  .plan-name { flex-basis: 100%; }
+  .start { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .term { padding: 14px 12px 12px; border-radius: 22px; }
+  .term-label { padding: 0 4px; margin-bottom: 8px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .slot-li--extra { display: none; }
-  .slot, .ucard { min-height: 92px; }
-  .add-year { width: calc(100% - 2 * var(--s4)); margin: var(--s4) var(--s4) 0; }
-  .board-foot { padding: var(--s3) var(--s4) var(--s4); }
-  .side { grid-template-columns: minmax(0, 1fr); }
+  .ucard { min-height: 0; }
+  .slot { flex-direction: row; min-height: 50px; }
+}
+@media (max-width: 420px) {
+  .tools { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 6px; }
+  .tools > .chip-link, .more > .chip-link { padding: 0 12px; }
+  .more-list { right: -80px; }
 }
 
 /* --- print ----------------------------------------------------------------------
@@ -1709,17 +1572,15 @@ button.part-line:hover, button.part-line:focus-visible { background: var(--tone-
  * from its own heading. */
 @media print {
   .page { max-width: none; padding: 0; }
-  .tools, .periods, .slot-li, .add-year, .board-foot, .ucard-tools, .term-add, .term-hide, .panel--quiet, .lede, .start, .local { display: none !important; }
+  .tools, .periods, .slot-li, .add-year, .board-foot, .ucard-tools, .term-add, .term-hide, .bar-btn, .panel--quiet, .lede, .start, .local, .next, .plan-all { display: none !important; }
   .split { grid-template-columns: minmax(0, 1fr); }
-  .board, .panel { box-shadow: none; border-color: #c9d2dc; }
-  .board-head { padding: 8px 12px; }
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .board-head { padding: 0; box-shadow: none; }
   .ctl { grid-template-rows: none; }
-  .ctl-input { border: 0; padding: 0; height: auto; background-image: none; }
-  .plan-all { display: none; }
+  .ctl-input { height: auto; padding: 0; background-image: none; background-color: transparent; }
   .year { break-inside: avoid; }
-  .year-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .ucard, .ucard::before, .ucard-part, .part-fill, .part-tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ucard, .term, .blk, .ucard-part::before, .part-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .ucard { min-height: 0; break-inside: avoid; }
-  .side { position: static; max-height: none; overflow: visible; padding-right: 0; grid-template-columns: 1fr 2fr; break-inside: avoid; }
+  .side { grid-template-columns: 1fr 2fr; break-inside: avoid; }
 }
 </style>
