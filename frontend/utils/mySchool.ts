@@ -32,7 +32,8 @@ export interface MoodleCourse {
   id: string
   code: string
   name: string
-  missed: boolean
+  /** Parts that could not be read. Version 1.2.0 of the extension and older only say `missed`. */
+  lost: ('work' | 'marks')[]
   work: { id: string; name: string; due: number | null; submitted: boolean; grade: string | null }[]
   marks: { name: string; grade: string; range: string; weight: string }[]
 }
@@ -127,7 +128,7 @@ export function readMoodle(raw: any, zone: string): MoodleCourse[] {
     id: str(c?.id),
     code: /[A-Z]{3}\d{4}/.exec(`${str(c?.name)} ${str(c?.short)}`)?.[0] ?? '',
     name: str(c?.name),
-    missed: c?.missed === true,
+    lost: (['work', 'marks'] as const).filter(x => c?.missed === true || arr(c?.lost).includes(x)),
     work: arr(c?.work).map(w => {
       const grade = str(w?.grade)
       return {

@@ -49,7 +49,7 @@ const DAYS: Record<SchoolSystem, number> = { allocate: 7, moodle: 7, wes: 30 }
 const age = (system: SchoolSystem) => Math.floor((now.value - (reads.value[system]?.at ?? 0)) / 86_400_000)
 const needs = computed(() => SCHOOL_SYSTEMS.filter(system => {
   const got = reads.value[system]
-  return !got?.at || got.failed || got.missed?.length || age(system) > DAYS[system]
+  return !got?.at || got.failed || got.missed?.length || (system === 'moodle' && missed.value) || age(system) > DAYS[system]
 }))
 const connected = computed(() => SCHOOL_SYSTEMS.filter(system => !needs.value.includes(system)))
 function signIn(system: SchoolSystem) {
@@ -113,7 +113,8 @@ function taskPill(t: (typeof tasks.value)[number]): { text: string; kind: string
   if (t.kind === 'due' && reads.value.moodle?.at) return { text: $t(t.at < now.value ? 'school.late' : 'school.todo'), kind: 'warn' }
   return t.exam ? { text: $t('school.test'), kind: 'warn' } : null
 }
-const missed = computed(() => courses.value.filter(c => c.missed).map(c => c.code || c.name).join(', '))
+const missed = computed(() => courses.value.filter(c => c.lost.length)
+  .map(c => $t('school.lost', { code: c.code || c.name, what: c.lost.map(x => $t(`school.lost_${x}`)).join($t('school.and')) })).join(', '))
 const marked = computed(() => courses.value.map(c => ({ ...c, marks: c.marks.filter(m => m.grade && m.grade !== '-') })).filter(c => c.marks.length))
 
 // --- results ------------------------------------------------------------------

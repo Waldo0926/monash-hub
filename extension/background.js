@@ -40,6 +40,7 @@ async function fromSchool(system, msg, tab, url) {
   const here = !!ask && ask.tab === tab.id && (system !== 'allocate' || (/\/odd[/-]/.test(url) ? 1 : 0) === ask.years[0] % 2)
   if (msg.what === 'wanted' || !here) return here
   const old = (await chrome.storage.local.get(system))[system]
+  if (system === 'moodle' && msg.what === 'done') keepLost(old?.data?.courses, msg.data.courses)
   const saved = system === 'allocate' ? withYear(old, ask.years[0], msg)
     // A failed read keeps what was there
     : msg.what === 'done' ? { at: Date.now(), data: msg.data } : { at: 0, ...old, failed: true }
@@ -78,6 +79,14 @@ function withYear(old, year, msg) {
 async function goToSchool(system, tab, hub, years = system === 'allocate' ? allocateYears() : undefined) {
   await chrome.storage.session.set({ [system]: { at: Date.now(), tab, hub, years } })
   await chrome.tabs.update(tab, { url: HOMES[system](years?.[0]) })
+}
+
+/** Assignments or marks that could not be read this time stay as they were. */
+function keepLost(old = [], courses) {
+  for (const c of courses) {
+    const last = old.find(x => x.id === c.id)
+    for (const part of last ? c.lost : []) c[part] = last[part]
+  }
 }
 
 /** The reader's answer on consent.html. Nothing is read before a yes. */

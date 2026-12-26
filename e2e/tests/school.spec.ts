@@ -75,8 +75,10 @@ test.describe('with the extension', () => {
           activitiesDays: [`${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`], start_time: '22:00', duration: '60', location: 'Room_9', staff: 'Teacher B' } }
       } })}</script>`)
       if (url.hostname === 'my-timetable.monash.edu') return html(url.pathname.includes('/rest/') ? '{}' : '<script>fetch(location.pathname + "rest/student/0/details")</script>')
-      if (url.pathname.endsWith('/service.php')) return json([{ data: { courses: [{ id: 7, fullname: 'FIT1008 Intro' }] } }])
+      if (url.pathname.endsWith('/service.php')) return json([{ data: { courses: [{ id: 7, fullname: 'FIT1008 Intro' }, { id: 8, fullname: 'FIT1047 Hidden marks' }] } }])
+      if (url.pathname.startsWith('/mod/assign') && url.searchParams.get('id') === '8') return html('')
       if (url.pathname.startsWith('/mod/assign')) return html('<table class="generaltable"><tbody><tr><td>1<td><a href="?id=9">Essay</a><td>Friday, 1 January 2100, 11:55 PM<td>No submission<td>-</tr></table>')
+      if (url.pathname.startsWith('/grade') && url.searchParams.get('id') === '8') return route.fulfill({ status: 404, contentType: 'text/html', body: '<div class="errorbox">No marks</div>' })
       if (url.pathname.startsWith('/grade')) return html('<table class="user-grade"><tr><th class="column-itemname">Quiz<td class="column-grade">8.00</table>')
       if (url.hostname === 'learning.monash.edu') return html('<script>var M = {"sesskey":"abc"}</script>')
       return html(`<title>Web Enrolment System</title>
@@ -138,6 +140,7 @@ test.describe('with the extension', () => {
     await expect(page.locator('body')).not.toContainText('HIDDEN')
     await card('Moodle').click()
     await expect(page.locator('.side')).toContainText('FIT1008 Essay')
+    // A unit that hides its marks is not an unread one
     await expect(page.locator('.progress')).toHaveCount(0)
 
     // The home page then shows it in place of the usual hints
