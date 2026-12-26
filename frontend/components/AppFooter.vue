@@ -89,7 +89,7 @@ onMounted(() => { standalone.value = isStandalone() })
   color: var(--on-block);
   font-size: var(--text-sm);
 }
-.cols { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr); gap: var(--s5) var(--s6); }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-size: 1.0625rem; font-weight: 700; }
 .brand:hover { text-decoration: none; }
 .about p { max-width: 27em; margin: var(--s3) 0 0; line-height: 1.7; }
@@ -117,6 +117,7 @@ onMounted(() => { standalone.value = isStandalone() })
 
 @media (max-width: 760px) {
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .col:last-child { grid-column: 1 / -1; }
   .about { grid-column: 1 / -1; }
   .systems b { width: 100%; }
 }

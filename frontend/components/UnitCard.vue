@@ -60,11 +60,10 @@ function onQuickAdd() {
       <span v-if="moreItems" class="item">{{ $t('units.more', { count: moreItems }) }}</span>
     </p>
     <p class="where" :title="everyOffering || undefined">
-      <template v-if="campuses">{{ campuses }}</template>
-      <template v-else>{{ $t('units.noOfferings') }}</template>
-      <span class="sep">{{ unit.credit_points }} {{ $t('units.creditPoints') }}</span>
-      <span v-if="unit.level" class="sep">{{ $term('level', unit.level) }}</span>
-      <span v-if="showSourceBadge" class="sep">Handbook {{ unit.academic_year }}</span>
+      <span>{{ campuses || $t('units.noOfferings') }}</span>
+      <span>{{ unit.credit_points }} {{ $t('units.creditPoints') }}</span>
+      <span v-if="unit.level">{{ $term('level', unit.level) }}</span>
+      <span v-if="showSourceBadge">Handbook {{ unit.academic_year }}</span>
     </p>
     <div class="foot">
       <UnitDots :offerings="unit.offerings" class="on-block" />
@@ -95,7 +94,11 @@ function onQuickAdd() {
 .rating strong { color: var(--text); }
 .assessments { display: flex; flex-wrap: wrap; gap: 0 10px; }
 .assessments b { margin-left: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
-.where .sep::before { content: '·'; margin: 0 5px; }
+/* Every part starts with a dot in a 15px gutter, and the gutter is cut off at
+   the edge. A part that moves to the next line leaves no dot behind. */
+.unit .where { display: flex; flex-wrap: wrap; margin-left: -15px; clip-path: inset(0 0 0 15px); }
+.where span { padding-left: 15px; }
+.where span::before { content: '·'; display: inline-block; width: 15px; margin-left: -15px; text-align: center; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; }
 .on-block :deep(i:not(.on)) { background: var(--veil); color: var(--on-block); }
 .plan-btn {

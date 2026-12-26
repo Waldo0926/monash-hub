@@ -40,6 +40,7 @@ import {
 } from '~/utils/marks'
 
 const { $t } = useNuxtApp()
+const { locale } = useLocale()
 const { cnReadonly } = useSiteMode()
 
 const { data: reference } = await useApiFetch<MarksReference>('/v1/marks/reference')
@@ -378,6 +379,9 @@ const gradeRows = computed(() => {
   }))
 })
 
+/** "GPA (Australia)" as two lines, so the column stays narrow. */
+const headParts = (label: string) => label.split(/\s*(?=[(（])/)
+
 function fmt(value: number | null, digits = 2): string {
   return value === null || Number.isNaN(value) ? '—' : value.toFixed(digits)
 }
@@ -695,15 +699,17 @@ useSeoMeta({
               <tr>
                 <th scope="col">{{ $t('marks.colGrade') }}</th>
                 <th scope="col" class="numcol">{{ $t('marks.colMark') }}</th>
-                <th scope="col" class="numcol">{{ $t('marks.colGpaAu') }}</th>
-                <th scope="col" class="numcol">{{ $t('marks.colGpaMy') }}</th>
+                <th scope="col" class="numcol"><span v-for="part in headParts($t('marks.colGpaAu'))" :key="part">{{ part }}</span></th>
+                <th scope="col" class="numcol"><span v-for="part in headParts($t('marks.colGpaMy'))" :key="part">{{ part }}</span></th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in gradeRows" :key="row.code">
                 <td>
-                  <span class="chip" :class="`chip--${toneOf(row.code)}`">{{ row.code }}</span>
-                  {{ row.name }}
+                  <span class="grade-name">
+                    <span class="chip" :class="`chip--${toneOf(row.code)}`">{{ row.code }}</span>
+                    <span>{{ row.name }}</span>
+                  </span>
                 </td>
                 <td class="numcol">{{ row.floor === undefined ? '' : `${row.floor}+` }}</td>
                 <td class="numcol" :class="{ 'on-scale': scale === AUSTRALIA }">{{ row.au?.toFixed(2) }}</td>
@@ -724,7 +730,7 @@ useSeoMeta({
             <li>{{ $t('marks.gotchaLevel') }}</li>
             <li>{{ $t('marks.gotchaRounding') }}</li>
             <li v-if="reference">
-              {{ $t('marks.gotchaExcluded', { codes: reference.excluded_grades.join(', ') }) }}
+              {{ $t('marks.gotchaExcluded', { codes: reference.excluded_grades.join(locale === 'zh' ? '、' : ', ') }) }}
             </li>
           </ul>
 
@@ -911,11 +917,13 @@ useSeoMeta({
 
 .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .grades { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: var(--text-sm); }
-.grades th, .grades td { padding: 9px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+.grades th, .grades td { padding: 9px 4px; vertical-align: middle; border-bottom: 1px solid var(--border); text-align: left; }
 .grades tr:last-child td { border-bottom: 0; }
 .grades th { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
 .grades .numcol { text-align: right; font-variant-numeric: tabular-nums; }
-.grades .chip { min-width: 42px; height: 26px; margin-right: 6px; font-size: var(--text-xs); }
+.grades th span { display: block; white-space: nowrap; }
+.grade-name { display: flex; align-items: center; gap: 8px; }
+.grades .chip { flex: none; min-width: 42px; height: 26px; font-size: var(--text-xs); }
 .on-scale { font-weight: 700; }
 .gap { margin-top: var(--s4); }
 .gotchas { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 18px; }
@@ -938,9 +946,7 @@ useSeoMeta({
   .page { padding: var(--s5) var(--s4) var(--s7); }
   .rules-grid { grid-template-columns: minmax(0, 1fr); }
   .sum-gpa { justify-items: start; }
-  .grades { table-layout: fixed; }
-  .grades th:first-child { width: 36%; }
-  .grades th:nth-child(2) { width: 15%; }
+  .grades th, .grades td { padding-inline: 3px; }
   .bars { gap: 8px; height: 150px; }
   .bars--many { gap: 3px; }
   .bars--many b { font-size: 0.6875rem; }

@@ -19,7 +19,7 @@ export const ABOUT = {
   facts: [
     { label: '建校', value: '1998 年' },
     { label: '在校学生', value: '约 13,800 人' },
-    { label: '学生来自', value: '91 个国家和地区' },
+    { label: '学生来自', value: '91 个国家地区' },
     { label: '海外合作大学', value: '140 所' }
   ]
 }

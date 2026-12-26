@@ -675,9 +675,26 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
+/* The margin beside the page is narrower than the pill here, so it becomes a
+   small round button and covers less of what is under it. */
+@media (max-width: 1360px) {
+  .ask-fab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+}
+
 /* A phone gets the whole screen, or the answer has no room. */
 @media (max-width: 700px) {
-  .ask-fab { right: 14px; bottom: calc(var(--tabbar-h) + 10px); min-height: 48px; }
+  /* In one row with the tab bar, which leaves this space free. */
+  .ask-fab { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 66px; height: 66px; }
   .assistant { inset: 0; }
   .panel {
     width: 100%;
@@ -691,9 +708,9 @@ onBeforeUnmount(() => {
 
 <style>
 /* The calculator's summary bar (pages/marks.vue) sits in the same corner on a
-   narrow screen, so the button moves above it while the bar shows. */
-@media (max-width: 760px) {
-  body:has(.dock) .ask-fab { bottom: calc(var(--tabbar-h) + 70px); }
+   narrow window without the tab bar, so the button moves above it then. */
+@media (min-width: 701px) and (max-width: 760px) {
+  body:has(.dock) .ask-fab { bottom: 82px; }
 }
 @media print {
   .ask-fab { display: none; }

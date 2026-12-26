@@ -119,7 +119,7 @@ const awayCount = computed(() => rows.value.filter((r) => !r.offered_at_campus).
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
 .tags { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
 .tag {
-  padding: 1px 8px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; line-height: 1.7;
+  padding: 1px 8px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; line-height: 1.7; white-space: nowrap;
   background: var(--surface-2); color: var(--on-block);
 }
 .tag--coreq { background: var(--blue-50); color: var(--blue-700); }
@@ -134,5 +134,8 @@ const awayCount = computed(() => rows.value.filter((r) => !r.offered_at_campus).
 @media (max-width: 600px) {
   .row { grid-template-columns: 72px minmax(0, 1fr) auto; }
   .title { white-space: normal; }
+  .row--away { row-gap: 2px; }
+  .row--away .title { grid-column: 2 / -1; }
+  .row--away .tags { grid-column: 2 / -1; justify-content: flex-start; }
 }
 </style>
