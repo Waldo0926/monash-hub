@@ -17,7 +17,7 @@ import secrets
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -182,8 +182,10 @@ def my_activity(
 ) -> dict:
     """What you have written, and what you saved.
 
-    Hidden posts are included: they are yours, you can see them, and a post that
-    vanishes without explanation is worse than one shown as hidden.
+    Your own hidden posts are included: they are yours, you can see them, and a
+    post that vanishes without explanation is worse than one shown as hidden.
+    Somebody else's is not: a question its author took down stayed listed, title
+    and all, for everyone who had answered it, and led to a 404.
     """
     limit = max(1, min(limit, 50))
     loader = selectinload(CommunityPost.post_tags).selectinload(PostTag.tag)
@@ -212,6 +214,8 @@ def my_activity(
     answered = db.scalars(
         select(CommunityPost)
         .join(answered_at, answered_at.c.post_id == CommunityPost.id)
+        .where(or_(CommunityPost.is_hidden.is_(False),
+                   and_(CommunityPost.author_id == user.id, CommunityPost.deleted_at.is_(None))))
         .options(loader)
         .order_by(answered_at.c.answered_at.desc())
         .limit(limit)
