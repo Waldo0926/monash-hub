@@ -49,7 +49,7 @@ the main database, so it only changes when the sync runs:
 
 ```bash
 deployment/sync-cn-public-data.sh      # from a machine with ssh to both servers
-DST_PROXY_JUMP=j1900-main deployment/sync-cn-public-data.sh  # when reaching CN via jump host
+DST_PROXY_JUMP=<jump-host> deployment/sync-cn-public-data.sh  # when reaching CN via jump host
 ```
 
 The sync copies a whitelist of public tables (units, degrees, official pages,
@@ -80,7 +80,7 @@ otherwise the mini program shows a different Handbook year from the website.
 
 ## 怎么保持数据最新
 
-国内服务器不抓取任何页面，数据都是从海外数据库同步过来的，只有跑同步脚本时才会更新。每周 Handbook 和官网刷新之后跑一次；改了 FAQ 或翻译的部署之后也要跑，因为这些内容存在数据库里，只更新代码不会生效。若需经跳板机连广州主机，可设置 `DST_PROXY_JUMP=j1900-main`
+国内服务器不抓取任何页面，数据都是从海外数据库同步过来的，只有跑同步脚本时才会更新。每周 Handbook 和官网刷新之后跑一次；改了 FAQ 或翻译的部署之后也要跑，因为这些内容存在数据库里，只更新代码不会生效。若需经跳板机连国内目标主机，可设置 `DST_PROXY_JUMP=<jump-host>`
 
 两边必须在同一个数据库迁移版本。脚本现在会先比对两边的 `alembic_version`，不一致就停下，所以先把同一个提交部署到两台服务器，再同步
 

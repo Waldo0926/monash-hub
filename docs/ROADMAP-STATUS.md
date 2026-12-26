@@ -22,7 +22,7 @@ have working first versions.**
 | 5 · Knowledge Expansion | Not started | Driven by real search queries, not by crawling more |
 | 6 · Monetise | Not started | Needs real traffic first |
 | 7 · Intelligence | Not started | Deliberately last. See AGENTS.md |
-| 8 · Mini Program | Not started | Reuses the same API |
+| 8 · Mini Program | In progress | Active companion WeChat Mini Program (`Waldo0926/monashhub-mini`) reusing the mainland read-only API (`mumguide.cn` / `/api/v1/public/*`) |
 
 ## Definition of done: MVP acceptance
 
@@ -63,7 +63,7 @@ have working first versions.**
 
 ## Explicitly not now
 
-Advertising, sponsorship, an app, WeChat mini program, credit matching, and a
+Advertising, sponsorship, native mobile apps, credit matching, and a
 language model inside the product. The only models in use are the translation
 engines in `crawler/translate/` (Argos offline, or an LLM API for changed
 pages), and neither ever answers a reader directly. Each of the rest has a stage; none of them is this one.
