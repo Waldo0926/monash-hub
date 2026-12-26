@@ -241,7 +241,10 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
               <span class="tile" :class="`tile--${row.tile}`" aria-hidden="true">{{ row.day }}<template v-if="lang === 'zh'">日</template></span>
               <span class="grow">
                 <b :class="{ plain: row.item.kind === 'holiday' }">{{ row.main }}</b>
-                <small>{{ row.note }}<template v-if="row.sub">{{ lang === 'zh' ? '，' : ', ' }}{{ row.sub }}</template></small>
+                <small>
+                  <span class="part">{{ row.note }}{{ row.sub ? (lang === 'zh' ? '，' : ', ') : '' }}</span>
+                  <span v-if="row.sub" class="part">{{ row.sub }}</span>
+                </small>
               </span>
               <span class="when" :class="{ soon: row.next }">{{ row.when }}</span>
             </div>
@@ -293,6 +296,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.siteUrl}/dates` }] }
 .rows > li > .row { padding: 11px 0; }
 .rows b { display: block; font-weight: 600; line-height: 1.45; }
 .rows b.plain { font-weight: 400; }
+.rows .part { display: inline-block; }
 .rows small { display: block; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
 .tile { display: grid; flex: none; place-items: center; width: 58px; height: 46px; border-radius: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tile--plain { background: var(--surface-3); }

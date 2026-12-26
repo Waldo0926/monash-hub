@@ -811,7 +811,7 @@ useHead({
               :key="l.item"
               :class="{ 'living-total': idx === LIVING.items.length - 1 }"
             >
-              <th scope="row">{{ l.item }}</th>
+              <th scope="row"><span v-for="part in l.item.split(/(?=（)/)" :key="part" class="whole">{{ part }}</span></th>
               <td>{{ l.amount }}</td>
             </tr>
           </tbody>
@@ -996,7 +996,8 @@ h3 + p + .ranks li { background: var(--sky); }
 .fee-table tr.fee-school th { padding-top: var(--s5); color: var(--brand); font-weight: 700; }
 .fee-toggle { width: 100%; margin: 0 0 var(--s4); }
 .living-table th[scope='row'] { width: 38%; }
-.living-table td { line-height: 1.6; font-variant-numeric: tabular-nums; }
+.living-table .whole { display: inline-block; }
+.living-table td { overflow-wrap: anywhere; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .living-table tr.living-total th, .living-table tr.living-total td { border-bottom: 0; background: var(--butter); font-weight: 700; }
 .living-table tr.living-total th { padding-left: 14px; border-radius: 12px 0 0 12px; }
 .living-table tr.living-total td { padding-right: 14px; border-radius: 0 12px 12px 0; }
@@ -1094,8 +1095,9 @@ h3 + p + .ranks li { background: var(--sky); }
   .match-list { max-height: 380px; }
   .fee-table .wide-only { display: none; }
   .compare th[scope='row'] { white-space: normal; }
-  .living-table th[scope='row'] { width: 42%; }
-  .budget-grid { grid-template-columns: minmax(0, 1fr); }
+  .living-table th { white-space: normal; }
+  .living-table th[scope='row'] { width: 42%; padding-right: 6px; }
+  .budget-grid, .more { grid-template-columns: minmax(0, 1fr); }
   h3 + p + .ranks { grid-template-columns: minmax(0, 1fr); }
   .ranks b, .facts b { font-size: 1.1875rem; }
   .entry-jump { margin-inline: -17px; padding-inline: 17px; }

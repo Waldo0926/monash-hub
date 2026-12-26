@@ -39,6 +39,8 @@ h1, h2 {
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* No single word left over on the last line. */
+p, li, dd, small, b, .blk-note { text-wrap-style: pretty; }
 h1 { font-size: var(--text-title); line-height: 1.15; }
 h2 { font-size: var(--text-heading); }
 h3 { font-size: var(--text-body); }

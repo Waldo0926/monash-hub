@@ -27,5 +27,8 @@ test('the ask button does not cover the phone tab bar', async ({ page }) => {
   const bar = page.locator('.mobile-nav')
   test.skip(!(await bar.isVisible()), 'only phones have the tab bar')
   const fab = (await button(page).boundingBox())!
-  expect(fab.y + fab.height).toBeLessThanOrEqual((await bar.boundingBox())!.y)
+  // They share one row: the bar ends before the button starts.
+  const row = (await bar.boundingBox())!
+  expect(row.x + row.width).toBeLessThanOrEqual(fab.x)
+  expect(fab.x + fab.width).toBeLessThanOrEqual(page.viewportSize()!.width)
 })

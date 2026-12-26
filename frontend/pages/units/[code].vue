@@ -638,7 +638,7 @@ useHead(() => ({
               <span class="fig fig--md">{{ unlocks ? unlockList.length : '…' }}<small class="fig-unit"> {{ locale === 'zh' ? '门' : (unlockList.length === 1 ? 'unit' : 'units') }}</small></span>
               <span class="blk-note">{{
                 unlockList.length
-                  ? `${joinList(unlockList.slice(0, 2).map((n: any) => n.unit_code), locale)}${unlockList.length > 2 ? (locale === 'zh' ? ' 等' : ' and more') : ''}`
+                  ? `${joinList(unlockList.slice(0, 2).map((n: any) => n.unit_code), locale)}${unlockList.length > 2 ? (locale === 'zh' ? '\u00a0等' : ' and more') : ''}`
                   : (locale === 'zh' ? '没有课把它列为先修' : 'No unit lists it as a prerequisite')
               }}</span>
             </NuxtLink>

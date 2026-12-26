@@ -207,7 +207,7 @@ useSeoMeta({ title, description: () => $t('fees.lede') })
 .planner { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); color: var(--text); }
 .planner .grow { display: grid; justify-items: start; gap: 6px; }
 .planner .btn { margin-top: 10px; }
-.big { font-size: var(--text-h2, 1.5rem); line-height: 1.3; }
+.big { text-wrap-style: balance; font-size: var(--text-h2, 1.5rem); line-height: 1.3; }
 .art { flex: none; width: 150px; height: 130px; }
 
 .find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 22px 0 14px; }
