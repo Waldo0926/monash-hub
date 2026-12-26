@@ -13,7 +13,7 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-24'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-27'))
 const CONTACT = 'wensx0926@gmail.com'
 const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
@@ -110,8 +110,18 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <ul>
           <li>只向Google请求openid、email和profile，用来读取你的邮箱、邮箱是否已验证，以及显示名称</li>
           <li>邮箱用来找到或创建你的账号；显示名称只在第一次登录时用来生成昵称，之后可以自己改</li>
-          <li>不读取你的Gmail、云端硬盘、联系人或其他Google数据，也不保存Google的访问令牌</li>
+          <li>登录网站时不读取你的Gmail、云端硬盘、联系人或其他Google数据，也不保存Google的访问令牌</li>
           <li>登录过程中会设置一个10分钟有效的cookie，用来确认回调来自发起登录的同一个浏览器，登录结束即删除</li>
+        </ul>
+
+        <h2 id="app-mail">马莫百科App里的学校邮箱</h2>
+        <ul>
+          <li>这个功能只在安卓App里有，连不连由你决定。在Google的页面上授权，只请求gmail.readonly，只能读邮件，不能发信、删信或修改</li>
+          <li>只用来在App里显示你的收件箱和邮件文字。邮件从Google直接到你的手机，不经过我们的服务器，看完不保存</li>
+          <li>手机里只记下你连接的邮箱地址，授权由手机上的Google Play服务保管</li>
+          <li>邮件内容不会给任何人看，不放进提问，不用于广告，也不用来训练AI</li>
+          <li>在App里点「断开」会取消授权并删除这条记录，也可以在<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google账号的连接页面</a>取消</li>
+          <li>App使用从Google接口得到的信息时，遵守<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>，包括Limited Use的要求</li>
         </ul>
 
         <h2>你发布的内容</h2>
@@ -180,8 +190,18 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <ul>
           <li>Only the openid, email and profile scopes are requested, to read your email address, whether Google has verified it, and your display name.</li>
           <li>The email address finds or creates your account. The display name is used once, to suggest a nickname you can change later.</li>
-          <li>Nothing else from your Google account is read (no Gmail, Drive or contacts), and no Google access token is kept.</li>
+          <li>Signing in to the website reads nothing else from your Google account (no Gmail, Drive or contacts), and no Google access token is kept.</li>
           <li>A cookie lasting at most ten minutes confirms that the sign-in finishes in the browser that started it, and is deleted when it does.</li>
+        </ul>
+
+        <h2 id="app-mail">School mail in the 马莫百科 app</h2>
+        <ul>
+          <li>Only the Android app has this, and connecting is up to you. You give access on Google's own page. The app asks for gmail.readonly only, so it can read mail but not send, delete or change it.</li>
+          <li>It is used only to show your inbox and the text of a message in the app. Mail goes from Google straight to your phone, never through our server, and is not saved after you read it.</li>
+          <li>The phone remembers only which address you connected. Google Play services on the phone looks after the access itself.</li>
+          <li>Nobody else gets to read your mail. It is not sent to the Ask feature, not used for ads and not used to train AI.</li>
+          <li>Disconnecting in the app cancels the access and deletes that record. You can also cancel it on <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">your Google Account's connections page</a>.</li>
+          <li>The app's use of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
         </ul>
 
         <h2>What you post</h2>

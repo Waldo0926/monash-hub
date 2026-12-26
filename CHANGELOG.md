@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- The privacy page has a section on school mail in the 马莫百科 app: read only, shown on the phone, never sent to our server, and how to cancel. / 隐私政策加了马莫百科 App 里学校邮箱的一段：只读，只在手机上显示，不经过我们的服务器，以及怎么取消。
 - Monash systems on the home page and in the footer now include the public class timetables for Malaysia and Australia, where anyone can look up a unit's class times and rooms without signing in. The links open the current week, or the current month on a phone. / 首页和页脚的常用系统加上马莫课室课表和澳莫课室课表，不用登录就能按课程查上课时间和课室。电脑上打开当前这一周，手机上打开当前这个月。
 - The floating Ask button is back in the bottom right corner of every page and stays there while the page scrolls. Since the redesign Ask was only in the header, where few readers noticed it. The header button stays. The mainland site has neither, because it cannot answer questions. / 右下角的悬浮「提问」按钮回来了，每一页都有，页面滚动时一直在。改版后提问只放在顶部，很多同学没注意到。顶部的按钮保留。国内站不能提问，所以两个都不显示。
 - `/school` has a new layout. The next class, the next deadline, exams and WAM, GPA, CGPA come first. Results use the full width, grouped by year, with whole unit names. What was read shrinks to one line. / `/school` 重新排版：下一节课、最近的作业、考试和 WAM、GPA、CGPA 放在最上面。成绩占整行，按年份分组，课名显示全。读取状态缩成一行。
