@@ -32,6 +32,7 @@
   --hover-tint: rgba(12, 27, 42, 0.06);
   --scrim: rgba(12, 27, 42, 0.46);
   --qr-bg: #ffffff;
+  --qr-text: #0c1b2a;
 
   /* Footer */
   --footer-bg: var(--surface-2);
@@ -239,6 +240,7 @@
   --hover-tint: rgba(238, 244, 250, 0.08);
   --scrim: rgba(4, 9, 15, 0.72);
   --qr-bg: #ffffff;
+  --qr-text: #0c1b2a;
 
   --text: #eef4fa;
   --muted: #9eb2c7;
@@ -354,6 +356,7 @@
     --hover-tint: rgba(238, 244, 250, 0.08);
     --scrim: rgba(4, 9, 15, 0.72);
     --qr-bg: #ffffff;
+    --qr-text: #0c1b2a;
 
     --text: #eef4fa;
     --muted: #9eb2c7;

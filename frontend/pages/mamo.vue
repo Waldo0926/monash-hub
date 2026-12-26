@@ -86,52 +86,6 @@ async function copy(text: string) {
     copied.value = null
   }
 }
-const openSourceTools = computed(() => {
-  const isZh = locale.value === 'zh'
-  return {
-    heading: isZh ? 'Monash免费开源工具' : 'Monash Open-Source Tools',
-    sub: isZh
-      ? '由@Waldo0926开源维护，文档站覆盖Windows、macOS、手机端与ChatGPT配置'
-      : 'Built and maintained by @Waldo0926 with bilingual guides for Windows, macOS, mobile and ChatGPT',
-    allLabel: isZh ? '打开完整文档站（docs.sxwen.com）' : 'Open full docs (docs.sxwen.com)',
-    allUrl: isZh ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/',
-    items: [
-      {
-        name: 'Study Kit',
-        tag: isZh ? 'AI学习助手' : 'AI Study Kit',
-        desc: isZh
-          ? '让AI读你自己的Moodle、Ed与OnTrack，查截止日期、作业与评语，贴一句话即可让AI自动安装'
-          : 'Let Claude or ChatGPT read your Moodle, Ed and OnTrack deadlines, posts and submissions locally',
-        url: isZh ? 'https://docs.sxwen.com/zh-cn/study-kit/' : 'https://docs.sxwen.com/study-kit/'
-      },
-      {
-        name: isZh ? '签到助手' : 'Attendance Helper',
-        tag: isZh ? 'Chrome扩展' : 'Chrome Extension',
-        desc: isZh
-          ? '自动识别课堂签到码，确认后再提交，已上架Chrome商店并提供离线zip安装包'
-          : 'Finds attendance codes and submits only classes you confirm, on Chrome Web Store and offline zip',
-        url: isZh ? 'https://docs.sxwen.com/zh-cn/attendance/' : 'https://docs.sxwen.com/attendance/'
-      },
-      {
-        name: 'Ed Web',
-        tag: isZh ? '论坛阅读器' : 'Ed Reader',
-        desc: isZh
-          ? '在浏览器中更清爽地阅读和搜索Ed课程论坛，适合复习季快速翻找老师答疑'
-          : 'A cleaner browser interface for reading and searching Ed discussion threads',
-        url: isZh ? 'https://docs.sxwen.com/zh-cn/ed-web/' : 'https://docs.sxwen.com/ed-web/'
-      },
-      {
-        name: isZh ? '公众号问答机器人' : 'WeChat Q&A Bot',
-        tag: isZh ? '微信内直达' : 'In WeChat',
-        desc: isZh
-          ? '在「马莫百科」公众号发消息即可问选课、签证与政策，附官方出处链接'
-          : 'Ask policy, visa and enrolment questions directly inside the 马莫百科 WeChat account',
-        url: isZh ? 'https://docs.sxwen.com/zh-cn/wechat-bot/' : 'https://docs.sxwen.com/wechat-bot/'
-      }
-    ]
-  }
-})
-
 onBeforeUnmount(() => clearTimeout(copiedTimer))
 </script>
 
@@ -263,26 +217,11 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 
     <section aria-labelledby="os-tools-heading">
       <div class="sec-line">
-        <h2 id="os-tools-heading">{{ openSourceTools.heading }}</h2>
-        <a
-          :href="openSourceTools.allUrl"
-          target="_blank"
-          rel="noopener external"
-        >{{ openSourceTools.allLabel }}&#8288; ↗</a>
+        <h2 id="os-tools-heading">{{ locale === 'zh' ? 'Monash免费开源工具' : 'Monash open-source tools' }}</h2>
+        <NuxtLink to="/tools">{{ $t('tools.intro') }}</NuxtLink>
       </div>
-      <p class="lead">{{ openSourceTools.sub }}</p>
-      <ul class="g g--4 tools">
-        <li v-for="tool in openSourceTools.items" :key="tool.url">
-          <a :href="tool.url" target="_blank" rel="noopener external" class="blk tool">
-            <div class="tool-top">
-              <strong class="blk-title">{{ tool.name }}</strong>
-              <span class="pill pill--veil">{{ tool.tag }}</span>
-            </div>
-            <p class="blk-note">{{ tool.desc }}</p>
-            <span class="read">{{ locale === 'zh' ? '查看使用指南' : 'Read guide' }} ↗</span>
-          </a>
-        </li>
-      </ul>
+      <p class="lead">{{ locale === 'zh' ? '由@Waldo0926开源维护，点开看每个工具能做什么、怎么安装' : 'Built and maintained by @Waldo0926. Open one to see what it does and how to install it' }}</p>
+      <ToolCards />
     </section>
   </div>
 </template>
@@ -327,16 +266,6 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 .count { opacity: 0.7; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .posts { margin: 18px 0 0; padding: 0; gap: 26px 18px; list-style: none; }
 
-.tools { margin: 0; padding: 0; list-style: none; }
-.tool { display: flex; flex-direction: column; gap: 10px; height: 100%; }
-.tool-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); }
-.tool .read { margin-top: auto; }
-.tools li:nth-child(1) .tool { background: var(--lime); }
-.tools li:nth-child(2) .tool { background: var(--butter); }
-.tools li:nth-child(3) .tool { background: var(--sky); }
-.tools li:nth-child(4) .tool { background: var(--pink); }
-.tool .read { color: var(--text); }
-
 @media (max-width: 1020px) { .hero { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) { .featured { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
@@ -345,6 +274,5 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
   .exchange-cta { flex-direction: column; align-items: stretch; }
   .featured-body { padding: 16px 17px 18px; }
   .posts { gap: 24px; }
-  .tools { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

@@ -3,6 +3,8 @@
  * Global Cmd/Ctrl + K command palette for jumping straight to a unit, degree,
  * official guide or planning tool from any page.
  */
+import { STUDY_TOOLS } from '~/data/studyTools'
+
 const OPEN_EVENT = 'monashhub:open-command-palette'
 
 const { $t } = useNuxtApp()
@@ -44,6 +46,10 @@ const quickPages = computed<PaletteItem[]>(() => {
     { id: 'p-parents', to: '/parents', title: $t('nav.parents'), meta: zh.value ? '给中国家长的马莫校区介绍' : 'Overview for parents (Chinese)', icon: 'heart' },
     { id: 'p-about', to: '/about', title: $t('nav.about'), meta: zh.value ? '星创途（厦门）教育咨询有限公司介绍、经营范围与合规声明' : 'Operator info, scope and platform notice', icon: 'building' }
   ]
+  for (const tool of STUDY_TOOLS) {
+    const lang = zh.value ? 'zh' : 'en'
+    list.push({ id: `p-${tool.slug}`, to: `/tools/${tool.slug}`, title: tool.name[lang], meta: tool.summary[lang], icon: tool.icon })
+  }
   if (!cnReadonly.value) {
     list.push({ id: 'p-community', to: '/community', title: $t('nav.community'), meta: zh.value ? '同学提问与真实选课经验' : 'Student discussions', icon: 'chat' })
   }

@@ -60,6 +60,11 @@ export function getStaticSitemapPaths(opts: SiteModePolicyOptions): string[] {
     '/parents',
     '/electives',
     '/about',
+    '/tools',
+    '/tools/study-kit',
+    '/tools/attendance',
+    '/tools/ed-web',
+    '/tools/wechat-bot',
     '/privacy'
   ]
 }

@@ -5,6 +5,8 @@
  * here, so a page added once shows up everywhere. China read-only mode leaves
  * the community out, and the consulting page follows its own switch.
  */
+import { STUDY_TOOLS } from '~/data/studyTools'
+
 export type Tint = 'lime' | 'sky' | 'peach' | 'pink' | 'butter'
 
 export interface NavTool {
@@ -17,11 +19,14 @@ export interface NavTool {
 export interface ToolGroup {
   title: string
   tint: Tint
+  /** Takes a whole row of the menu, with a link to the page about the group. */
+  more?: { to: string; label: string }
   items: NavTool[]
 }
 
 export function useSiteTools() {
   const { $t } = useNuxtApp()
+  const { locale } = useLocale()
   const { cnReadonly, showConsulting } = useSiteMode()
 
   const tool = (key: string, to: string, icon: string): NavTool => ({ key, to, icon, label: $t(`tools.${key}`) })
@@ -41,6 +46,7 @@ export function useSiteTools() {
     tool('guides', '/guides', 'page'),
     tool('mamo', '/mamo', 'bookmark'),
     tool('about', '/about', 'building'),
+    ...STUDY_TOOLS.map(item => ({ key: item.slug, to: `/tools/${item.slug}`, icon: item.icon, label: locale.value === 'zh' ? item.name.zh : item.name.en })),
     ...(showConsulting.value ? [{ ...tool('exchange', '/exchange', 'repeat'), ...(cnReadonly.value ? { label: $t('tools.consulting') } : {}) }] : []),
     ...(cnReadonly.value ? [] : [tool('community', '/community', 'chat')])
   ].map(item => [item.key, item])))
@@ -52,7 +58,13 @@ export function useSiteTools() {
     { title: $t('tools.group.study'), tint: 'butter', items: pick('units', 'courses', 'plan', 'tree', 'electives', 'compare') },
     { title: $t('tools.group.marks'), tint: 'pink', items: pick('marks', 'graduation', 'dates') },
     { title: $t('tools.group.costs'), tint: 'peach', items: pick('fees', 'parents', 'exchange') },
-    { title: $t('tools.group.reading'), tint: 'sky', items: pick('guides', 'mamo', 'about', 'community') }
+    { title: $t('tools.group.reading'), tint: 'sky', items: pick('guides', 'mamo', 'about', 'community') },
+    {
+      title: $t('tools.group.free'),
+      tint: 'lime',
+      more: { to: '/tools', label: $t('tools.intro') },
+      items: pick('study-kit', 'attendance', 'ed-web', 'wechat-bot')
+    }
   ])
 
   return { all, groups, pick }
