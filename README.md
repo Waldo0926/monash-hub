@@ -114,6 +114,7 @@ A plan is stored only in your own browser and is never saved to an account. Each
 - Malaysia uses CGPA, which is a different scale, so you can switch between them
 - You can also upload a screenshot of your WES results or paste the text, and have it read into the table
 - Marks are worked out in your browser and never stored on your account. Only the unit codes you type are sent to the API, to look up credit points and level; the marks themselves stay on your device
+- Further down, type a unit code and the marks you have so far to see what the final exam has to bring for each grade, and what your WAM, GPA and CGPA would be after it. Weights come from the Handbook and can be changed
 
 <p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA calculator: three units with marks, grouped by level, WAM and CGPA on the right" width="900" /></p>
 
@@ -124,6 +125,7 @@ A plan is stored only in your own browser and is never saved to an account. Each
 
 - The browser extension in [`extension/`](extension/README.md) reads them after you sign in on the school's own page. It is not in the Chrome store yet
 - Without the extension you can pick a calendar file from Allocate+ or Moodle, and paste WES results into the calculator
+- Exam dates, rooms and seat numbers can be typed in and added to your calendar
 - Everything stays in your browser. Monash Hub never sees your password, and nothing is submitted or changed at the school
 
 ### Compare Handbook years
