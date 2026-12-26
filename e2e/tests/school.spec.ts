@@ -96,6 +96,8 @@ test.describe('with the extension', () => {
     await page.goto(`${HUB}/school`)
     const cards = page.locator('.source, .state')
     await expect(cards).toHaveCount(3)
+    const card = (system: string) => cards.filter({ hasText: system }).getByRole('button')
+    await expect(page.locator('.progress')).toContainText(words('三个都要登录一次'))
 
     // Opening a school page without having asked for it reads nothing
     const own = await context.newPage()
@@ -108,7 +110,7 @@ test.describe('with the extension', () => {
     // On the sign-in page the reader waits
     signedIn = false
     const opened = context.waitForEvent('page')
-    await cards.nth(2).getByRole('button').click()
+    await card('WES').click()
     const wes = await opened
     // The first time, it says what it will read and opens nothing of the school's
     asked.length = 0
@@ -126,14 +128,17 @@ test.describe('with the extension', () => {
     await expect(page.locator('.average')).toContainText('3.670')
     await expect.poll(() => wes.isClosed()).toBe(true)
 
-    await cards.nth(0).getByRole('button').click()
+    // One down, and the page keeps asking for the other two
+    await expect(page.locator('.progress')).toContainText(/1/)
+    await card('Allocate+').click()
     await expect(page.locator('.class', { hasText: 'FIT1008 Applied' })).toContainText('Room 1 · Teacher A')
     // Until March 2027 the site for 2026 is read as well, in the same tab
     if (today < new Date(2027, 3, 1)) await expect(page.locator('.class', { hasText: 'FIT1045 Laboratory' })).toContainText('Room 9 · Teacher B')
     await expect(page.locator('.waiting')).toContainText('Seminar')
     await expect(page.locator('body')).not.toContainText('HIDDEN')
-    await cards.nth(1).getByRole('button').click()
+    await card('Moodle').click()
     await expect(page.locator('.side')).toContainText('FIT1008 Essay')
+    await expect(page.locator('.progress')).toHaveCount(0)
 
     // The home page then shows it in place of the usual hints
     await page.goto(`${HUB}/`)

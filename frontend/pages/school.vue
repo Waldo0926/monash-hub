@@ -41,8 +41,17 @@ function status(system: SchoolSystem): string {
   if (got?.failed) return $t('school.failed')
   if (!got?.at) return $t('school.notRead')
   const time = format(got.at, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  if (age(system) > DAYS[system]) return $t('school.old', { count: age(system) })
   return $t('school.readAt', { time }) + (got.missed?.length ? $t('school.missedYear', { year: got.missed.join(', ') }) : '')
 }
+// An old copy still shows, but may be out of date. Results change once a semester.
+const DAYS: Record<SchoolSystem, number> = { allocate: 7, moodle: 7, wes: 30 }
+const age = (system: SchoolSystem) => Math.floor((now.value - (reads.value[system]?.at ?? 0)) / 86_400_000)
+const needs = computed(() => SCHOOL_SYSTEMS.filter(system => {
+  const got = reads.value[system]
+  return !got?.at || got.failed || got.missed?.length || age(system) > DAYS[system]
+}))
+const connected = computed(() => SCHOOL_SYSTEMS.filter(system => !needs.value.includes(system)))
 function signIn(system: SchoolSystem) {
   note.value = $t('school.opening', { system: NAMES[system] })
   read(system)
@@ -157,26 +166,32 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
     <h1 class="page-h1">{{ $t('school.title') }}</h1>
     <p class="lead">{{ $t('school.lede') }}</p>
 
-    <ul v-if="ready && installed && anyRead" class="states">
-      <li v-for="system in SCHOOL_SYSTEMS" :key="system" class="state">
-        <b>{{ NAMES[system] }}</b>
-        <span>{{ status(system) }}</span>
-        <button type="button" class="link-btn" @click="signIn(system)">{{ reads[system]?.at ? $t('school.again') : $t('school.signIn') }}</button>
-      </li>
-    </ul>
-
-    <div v-else-if="ready && installed" class="g sources">
-      <section v-for="(system, i) in SCHOOL_SYSTEMS" :key="system" class="blk source rise" :class="`blk--${TINTS[system]}`" :style="{ '--i': i }">
-        <div>
-          <h2>{{ NAMES[system] }}</h2>
-          <p class="blk-note">{{ $t(`school.gives.${system}`) }}</p>
-        </div>
-        <div class="source-foot">
-          <span class="blk-note">{{ status(system) }}</span>
-          <button type="button" class="btn btn--small" @click="signIn(system)">{{ $t('school.signIn') }}</button>
-        </div>
-      </section>
-    </div>
+    <template v-if="ready && installed">
+      <div v-if="needs.length" class="progress">
+        <h2>{{ $t(connected.length ? 'school.progress' : 'school.allThree', { done: connected.length, left: needs.length }) }}</h2>
+        <p>{{ connected.length ? $t('school.nextUp', { system: NAMES[needs[0]!] }) : $t('school.separate') }}</p>
+      </div>
+      <ul v-if="connected.length" class="states">
+        <li v-for="system in connected" :key="system" class="state">
+          <span v-if="needs.length" class="tick" aria-hidden="true">✓</span>
+          <b>{{ NAMES[system] }}</b>
+          <span>{{ status(system) }}</span>
+          <button type="button" class="link-btn" @click="signIn(system)">{{ $t('school.again') }}</button>
+        </li>
+      </ul>
+      <div v-if="needs.length" class="sources" :class="`sources--${needs.length}`">
+        <section v-for="(system, i) in needs" :key="system" class="blk source rise" :class="`blk--${TINTS[system]}`" :style="{ '--i': i }">
+          <div>
+            <h2>{{ NAMES[system] }}</h2>
+            <p class="blk-note">{{ $t(`school.gives.${system}`) }}</p>
+          </div>
+          <div class="source-foot">
+            <span class="blk-note">{{ status(system) }}</span>
+            <button type="button" class="btn btn--ink" @click="signIn(system)">{{ $t(reads[system]?.at ? 'school.signInAgain' : 'school.signInTo', { system: NAMES[system] }) }}</button>
+          </div>
+        </section>
+      </div>
+    </template>
 
     <section v-else class="blk blk--sky how">
       <div>
@@ -201,8 +216,9 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <p v-if="nextClass.place" class="blk-note">{{ nextClass.place }}</p>
         </template>
         <template v-else>
-          <p class="big">{{ $t('school.noneNow') }}</p>
-          <p v-if="official('teaching_start')" class="blk-note">{{ $t('school.starts', { date: dateText(official('teaching_start')) }) }}</p>
+          <p class="big">{{ $t(reads.allocate?.at || classes.length ? 'school.noneNow' : 'school.afterSignIn') }}</p>
+          <button v-if="installed && !reads.allocate?.at && !classes.length" type="button" class="btn btn--ink btn--small" @click="signIn('allocate')">{{ $t('school.signInTo', { system: NAMES.allocate }) }}</button>
+          <p v-else-if="official('teaching_start')" class="blk-note">{{ $t('school.starts', { date: dateText(official('teaching_start')) }) }}</p>
         </template>
       </section>
       <section class="blk blk--peach">
@@ -212,7 +228,10 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <p class="two-lines"><b>{{ nextTask.code }} {{ nextTask.name }}</b></p>
           <p class="blk-note">{{ dateTime(nextTask.at) }}</p>
         </template>
-        <p v-else class="big">{{ $t('school.noneNow') }}</p>
+        <template v-else>
+          <p class="big">{{ $t(reads.moodle?.at || tasks.length ? 'school.noneNow' : 'school.afterSignIn') }}</p>
+          <button v-if="installed && !reads.moodle?.at && !tasks.length" type="button" class="btn btn--ink btn--small" @click="signIn('moodle')">{{ $t('school.signInTo', { system: NAMES.moodle }) }}</button>
+        </template>
       </section>
       <section class="blk blk--butter">
         <h2 class="blk-title">{{ $t('school.exam') }}</h2>
@@ -225,8 +244,12 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <p class="big">{{ left(Date.parse(`${examWeek.date}T00:00:00Z`)) }}</p>
           <p><b>{{ $t('school.examWeek', { period: examPeriod ?? '' }) }}</b></p>
           <p class="blk-note">{{ dateText(examWeek) }}</p>
+          <p v-if="!reads.moodle?.at && !tasks.length" class="blk-note">{{ $t('school.testsLater') }}</p>
         </template>
-        <p v-else class="big">{{ $t('school.noneNow') }}</p>
+        <template v-else>
+          <p class="big">{{ $t('school.noneNow') }}</p>
+          <p v-if="installed && !reads.moodle?.at && !tasks.length" class="blk-note">{{ $t('school.testsLater') }}</p>
+        </template>
       </section>
       <section v-for="(a, i) in wes.averages" :key="a.course" class="blk blk--lime average">
         <h2 class="blk-title">{{ wes.averages.length > 1 ? a.course : $t('school.results') }}</h2>
@@ -236,6 +259,11 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <p v-if="i === 0 && campus === 'malaysia' && cgpa"><span class="big">{{ cgpa }}</span><small>CGPA</small></p>
         </div>
         <button v-if="i === 0" type="button" class="link-btn" @click="toMarks">{{ $t('school.toMarks') }}</button>
+      </section>
+      <section v-if="!wes.averages.length" class="blk blk--lime average">
+        <h2 class="blk-title">{{ $t('school.results') }}</h2>
+        <p class="big">{{ $t(reads.wes?.at ? 'school.noneNow' : 'school.afterSignIn') }}</p>
+        <button v-if="installed && !reads.wes?.at" type="button" class="btn btn--ink btn--small" @click="signIn('wes')">{{ $t('school.signInTo', { system: NAMES.wes }) }}</button>
       </section>
     </div>
 
@@ -348,7 +376,16 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
 
 <style scoped>
 .page { max-width: 1280px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); }
-.sources { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.progress { margin: var(--s4) 0 var(--s2); }
+.progress h2, .progress p { margin: 0; }
+.progress p { color: var(--on-block); }
+.sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: var(--s3); }
+.sources--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sources--1 { grid-template-columns: minmax(0, 1fr); }
+.sources--1 .source { min-height: 0; }
+.tick { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); font-weight: 700; }
+.state .tick { color: var(--ink); }
+.top .btn { min-height: 44px; margin-top: 8px; }
 .source { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4); min-height: 150px; }
 .source-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
 .source-foot .btn { min-height: 44px; }
@@ -426,7 +463,7 @@ summary span { margin-left: 6px; color: var(--muted); font-size: var(--text-sm);
   .states { display: grid; }
   .state .link-btn { margin-left: auto; }
   .page { padding: var(--s5) 16px var(--s7); }
-  .sources { grid-template-columns: minmax(0, 1fr); }
+  .sources, .sources--2 { grid-template-columns: minmax(0, 1fr); }
   .source { min-height: 0; }
 }
 @media (max-width: 480px) {
