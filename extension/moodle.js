@@ -7,11 +7,27 @@ readPage(async () => {
   if (!key || document.querySelector('input[type=password]')) return null
 
   const idOf = a => /[?&]id=(\d+)/.exec(a?.getAttribute('href') ?? '')?.[1] ?? ''
-  const page = async path => {
+  const load = async path => {
     const res = await fetch(path, { credentials: 'same-origin' })
     const at = new URL(res.url)
-    if (!res.ok || at.origin !== location.origin || /^\/(login|auth)/.test(at.pathname)) throw new Error('page')
-    return new DOMParser().parseFromString(await res.text(), 'text/html')
+    if (at.origin !== location.origin || /^\/(login|auth)/.test(at.pathname)) throw new Error('login')
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
+    // A unit that hides its marks answers with a 404 message page, and one the
+    // student is not enrolled in goes elsewhere. Neither has anything to read.
+    if (res.status === 404 && doc.querySelector('.errorbox, [data-rel="fatalerror"]')) return null
+    if (!res.ok) throw new Error('page')
+    return at.pathname === path.split('?')[0] ? doc : null
+  }
+  // The site is slow or fails now and then, so try twice more
+  const page = async path => {
+    for (let n = 1; ; n += 1) {
+      try {
+        return await load(path)
+      } catch (e) {
+        if (n === 3) throw e
+      }
+      await new Promise(done => setTimeout(done, n * 700))
+    }
   }
 
   const method = 'core_course_get_enrolled_courses_by_timeline_classification'
@@ -26,16 +42,20 @@ readPage(async () => {
 
   const courses = []
   for (const c of answer.data.courses) {
-    const course = { id: String(c.id), name: String(c.fullname), short: String(c.shortname || ''), work: [], marks: [], missed: false }
+    const course = { id: String(c.id), name: String(c.fullname), short: String(c.shortname || ''), work: [], marks: [], lost: [] }
     try {
       const list = await page(`/mod/assign/index.php?id=${course.id}`)
-      for (const row of list.querySelectorAll('table.generaltable tbody tr')) {
+      for (const row of list?.querySelectorAll('table.generaltable tbody tr') ?? []) {
         const td = row.querySelectorAll('td')
         if (td.length < 5) continue
         course.work.push({ id: idOf(td[1].querySelector('a')), name: text(td[1]), due: text(td[2]), status: text(td[3]), grade: text(td[4]) })
       }
+    } catch {
+      course.lost.push('work')
+    }
+    try {
       const report = await page(`/grade/report/user/index.php?id=${course.id}`)
-      for (const row of report.querySelectorAll('table.user-grade tr')) {
+      for (const row of report?.querySelectorAll('table.user-grade tr') ?? []) {
         const head = row.querySelector('th.column-itemname')
         const grade = row.querySelector('td.column-grade')
         if (!head || !grade) continue
@@ -47,7 +67,7 @@ readPage(async () => {
         })
       }
     } catch {
-      course.missed = true
+      course.lost.push('marks')
     }
     courses.push(course)
   }

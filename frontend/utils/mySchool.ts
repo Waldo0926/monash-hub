@@ -17,6 +17,8 @@ export interface RawRead {
   at: number
   data?: unknown
   failed?: boolean
+  /** Allocate+ is one site per year. These years could not be read. */
+  missed?: string[]
 }
 export type RawReads = Partial<Record<SchoolSystem, RawRead>>
 
@@ -30,7 +32,8 @@ export interface MoodleCourse {
   id: string
   code: string
   name: string
-  missed: boolean
+  /** Parts that could not be read. Version 1.2.0 of the extension and older only say `missed`. */
+  lost: ('work' | 'marks')[]
   work: { id: string; name: string; due: number | null; submitted: boolean; grade: string | null }[]
   marks: { name: string; grade: string; range: string; weight: string }[]
 }
@@ -73,7 +76,7 @@ const onDate = (list: unknown, day: string) => [
   )
 ].join(', ')
 
-export function readAllocate(raw: any, zone: string): AllocateData {
+export function readAllocate(raw: any, zone: string, now = Date.now()): AllocateData {
   const classes = arr(raw?.classes).flatMap(p => {
     const time = /^(\d{1,2}):(\d\d)/.exec(str(p?.start))
     if (!time) return []
@@ -94,10 +97,17 @@ export function readAllocate(raw: any, zone: string): AllocateData {
       }]
     })
   })
+  const running = (code: string) => !classes.some(c => c.code === code) || classes.some(c => c.code === code && c.end > now)
+  // Two years are read around New Year, and the same class can be on both sites
+  const once = new Map(classes.map(c => [`${c.code}@${c.type}@${c.start}@${c.end}`, c]))
+  const units = new Map(arr(raw?.units).map(u => [str(u?.code), { code: str(u?.code), name: str(u?.name) }]))
   return {
-    units: arr(raw?.units).map(u => ({ code: str(u?.code), name: str(u?.name) })).filter(u => u.code),
-    classes: classes.sort((a, b) => a.start - b.start),
-    waiting: arr(raw?.waiting).map(w => ({ code: str(w?.code), type: str(w?.type), closed: w?.closed === true }))
+    units: [...units.values()].filter(u => u.code),
+    classes: [...once.values()].sort((a, b) => a.start - b.start),
+    // A unit whose classes are all over is not waiting for anything
+    waiting: arr(raw?.waiting)
+      .map(w => ({ code: str(w?.code), type: str(w?.type), closed: w?.closed === true }))
+      .filter(w => running(w.code))
   }
 }
 
@@ -118,7 +128,7 @@ export function readMoodle(raw: any, zone: string): MoodleCourse[] {
     id: str(c?.id),
     code: /[A-Z]{3}\d{4}/.exec(`${str(c?.name)} ${str(c?.short)}`)?.[0] ?? '',
     name: str(c?.name),
-    missed: c?.missed === true,
+    lost: (['work', 'marks'] as const).filter(x => c?.missed === true || arr(c?.lost).includes(x)),
     work: arr(c?.work).map(w => {
       const grade = str(w?.grade)
       return {

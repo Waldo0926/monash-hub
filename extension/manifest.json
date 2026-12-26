@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_name__",
   "short_name": "__MSG_short__",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "__MSG_about__",
   "homepage_url": "https://monashhub.secureview.tech/school",
   "minimum_chrome_version": "111",
@@ -32,6 +32,24 @@
         "common.js",
         "allocate.js"
       ]
+    },
+    {
+      "matches": [
+        "https://my-timetable.monash.edu/even/student*"
+      ],
+      "js": [
+        "common.js",
+        "allocate-old.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://my-timetable.monash.edu/even/student*"
+      ],
+      "js": [
+        "allocate-page.js"
+      ],
+      "world": "MAIN"
     },
     {
       "matches": [
