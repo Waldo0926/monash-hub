@@ -369,7 +369,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
         </div>
         <div class="g systems">
           <a v-for="s in systems" :key="s.url" :href="s.url" class="row-card" target="_blank" rel="noopener external">
-            <span class="grow"><b>{{ s.name }}</b><small v-if="s.hint">{{ mine(s.name) || (zh ? s.hint.zh : s.hint.en) }}</small></span>
+            <span class="grow"><b>{{ s.label ? (zh ? s.label.zh : s.label.en) : s.name }}</b><small v-if="s.hint">{{ mine(s.name) || (zh ? s.hint.zh : s.hint.en) }}</small></span>
             <PlanIcon name="external" :size="17" />
           </a>
         </div>
