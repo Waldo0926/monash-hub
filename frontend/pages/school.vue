@@ -8,6 +8,7 @@
  * this page reaches the server (composables/useSchool.ts).
  */
 import { SCHOOL_EXTENSION_URL } from '~/data/schoolExtension'
+import { type KeyDates, keyDateLabel, keyDateRange } from '~/utils/keyDates'
 import type { MarkEntry } from '~/utils/marks'
 import { SCHOOL_SYSTEMS, type SchoolSystem, dayOf, weekOf, wesToMarks } from '~/utils/mySchool'
 
@@ -38,7 +39,7 @@ const dateTime = (at: number) => format(at, { month: 'short', day: 'numeric', we
 function status(system: SchoolSystem): string {
   const got = reads.value[system]
   if (got?.failed) return $t('school.failed')
-  return got?.at ? $t('school.readAt', { time: dateTime(got.at) }) : $t('school.notRead')
+  return got?.at ? $t('school.readAt', { time: format(got.at, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) }) : $t('school.notRead')
 }
 function signIn(system: SchoolSystem) {
   note.value = $t('school.opening', { system: NAMES[system] })
@@ -81,6 +82,10 @@ function goNext() {
   const monday = (at: number) => Date.parse(`${weekOf(at, zone.value)[0]}T12:00:00Z`)
   step.value = Math.round((monday(nextClass.value.start) - monday(now.value)) / (7 * DAY))
 }
+// Between semesters and on weekends the page opens on the week that has classes
+watch([classes, ready], () => {
+  if (ready.value && step.value === 0 && weekEmpty.value) goNext()
+}, { flush: 'post' })
 
 // --- assignments --------------------------------------------------------------
 const showPast = ref(false)
@@ -102,8 +107,13 @@ const marked = computed(() => courses.value.map(c => ({ ...c, marks: c.marks.fil
 
 // --- results ------------------------------------------------------------------
 const cgpa = useWesCgpa(wes)
-const results = computed(() => [...wes.value.units].reverse())
-function resultText(u: (typeof results.value)[number]): string {
+// By year like in the app, the latest first. Exempted units have no year of their own.
+const years = computed(() => {
+  const taken = [...wes.value.units].reverse().filter(u => u.state !== 'exempt')
+  return [...new Set(taken.map(u => u.year))].sort().reverse().map(year => ({ year, units: taken.filter(u => u.year === year) }))
+})
+const exempt = computed(() => wes.value.units.filter(u => u.state === 'exempt'))
+function resultText(u: (typeof exempt.value)[number]): string {
   if (u.state === 'exempt') return $t('school.exempt')
   if (u.state === 'now') return $t('school.now')
   return [u.mark, u.grade].filter(x => x !== null && x !== '').join(' ')
@@ -117,6 +127,24 @@ function toMarks() {
   void navigateTo('/marks')
 }
 
+// --- the first look -------------------------------------------------------------
+const anyRead = computed(() => SCHOOL_SYSTEMS.some(system => reads.value[system]?.at))
+const { data: dates } = useLocalisedApiFetch<KeyDates>(() => `/v1/key-dates?campus=${campus.value}&limit=80`, { watch: [campus], server: false, lazy: true })
+const official = (kind: string) => {
+  const list = (dates.value?.items ?? []).filter(x => x.kind === kind)
+  // The October intake has its own dates, most readers are not in it
+  return list.find(x => !x.period?.startsWith('OCT')) ?? list[0]
+}
+const dateText = (x: ReturnType<typeof official>) => (x ? keyDateRange(x, locale.value === 'zh' ? 'zh' : 'en', dates.value?.today) : '')
+const nextTask = computed(() => tasks.value.find(t => t.kind === 'due' && t.state === 'open' && t.at > now.value))
+const nextTest = computed(() => tasks.value.find(t => t.exam && t.state === 'open' && t.at > now.value))
+const examWeek = computed(() => official('exams'))
+const examPeriod = computed(() => (examWeek.value ? keyDateLabel(examWeek.value, locale.value === 'zh' ? 'zh' : 'en').sub : ''))
+function left(at: number): string {
+  const hours = Math.floor((at - now.value) / 3_600_000)
+  return hours < 48 ? $t('school.inHours', { count: Math.max(1, hours) }) : $t('school.inDays', { count: Math.floor(hours / 24) })
+}
+
 const anything = computed(() => installed.value || files.value.classes.length > 0 || files.value.tasks.length > 0)
 
 useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.metaDescription') })
@@ -127,7 +155,15 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
     <h1 class="page-h1">{{ $t('school.title') }}</h1>
     <p class="lead">{{ $t('school.lede') }}</p>
 
-    <div v-if="ready && installed" class="g sources">
+    <ul v-if="ready && installed && anyRead" class="states">
+      <li v-for="system in SCHOOL_SYSTEMS" :key="system" class="state">
+        <b>{{ NAMES[system] }}</b>
+        <span>{{ status(system) }}</span>
+        <button type="button" class="link-btn" @click="signIn(system)">{{ reads[system]?.at ? $t('school.again') : $t('school.signIn') }}</button>
+      </li>
+    </ul>
+
+    <div v-else-if="ready && installed" class="g sources">
       <section v-for="(system, i) in SCHOOL_SYSTEMS" :key="system" class="blk source rise" :class="`blk--${TINTS[system]}`" :style="{ '--i': i }">
         <div>
           <h2>{{ NAMES[system] }}</h2>
@@ -135,9 +171,7 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
         </div>
         <div class="source-foot">
           <span class="blk-note">{{ status(system) }}</span>
-          <button type="button" class="btn btn--small" :class="{ again: reads[system]?.at }" @click="signIn(system)">
-            {{ reads[system]?.at ? $t('school.again') : $t('school.signIn') }}
-          </button>
+          <button type="button" class="btn btn--small" @click="signIn(system)">{{ $t('school.signIn') }}</button>
         </div>
       </section>
     </div>
@@ -155,7 +189,55 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
 
     <p class="note" role="status">{{ note }}</p>
 
-    <div v-if="ready && anything" class="split">
+    <div v-if="ready && anything && (anyRead || classes.length || tasks.length)" class="top">
+      <section class="blk blk--sky">
+        <h2 class="blk-title">{{ $t('school.nextClass') }}</h2>
+        <template v-if="nextClass">
+          <p class="big">{{ clock(nextClass.start) }}</p>
+          <p><b>{{ nextClass.code || nextClass.name }} {{ nextClass.type }}</b></p>
+          <p class="blk-note">{{ format(nextClass.start, { month: 'short', day: 'numeric', weekday: 'short' }) }}</p>
+          <p v-if="nextClass.place" class="blk-note">{{ nextClass.place }}</p>
+        </template>
+        <template v-else>
+          <p class="big">{{ $t('school.noneNow') }}</p>
+          <p v-if="official('teaching_start')" class="blk-note">{{ $t('school.starts', { date: dateText(official('teaching_start')) }) }}</p>
+        </template>
+      </section>
+      <section class="blk blk--peach">
+        <h2 class="blk-title">{{ $t('school.nextDue') }}</h2>
+        <template v-if="nextTask">
+          <p class="big">{{ left(nextTask.at) }}</p>
+          <p class="two-lines"><b>{{ nextTask.code }} {{ nextTask.name }}</b></p>
+          <p class="blk-note">{{ dateTime(nextTask.at) }}</p>
+        </template>
+        <p v-else class="big">{{ $t('school.noneNow') }}</p>
+      </section>
+      <section class="blk blk--butter">
+        <h2 class="blk-title">{{ $t('school.exam') }}</h2>
+        <template v-if="nextTest">
+          <p class="big">{{ left(nextTest.at) }}</p>
+          <p class="two-lines"><b>{{ nextTest.code }} {{ nextTest.name }}</b></p>
+          <p class="blk-note">{{ dateTime(nextTest.at) }}</p>
+        </template>
+        <template v-else-if="examWeek">
+          <p class="big">{{ left(Date.parse(`${examWeek.date}T00:00:00Z`)) }}</p>
+          <p><b>{{ $t('school.examWeek', { period: examPeriod ?? '' }) }}</b></p>
+          <p class="blk-note">{{ dateText(examWeek) }}</p>
+        </template>
+        <p v-else class="big">{{ $t('school.noneNow') }}</p>
+      </section>
+      <section v-for="(a, i) in wes.averages" :key="a.course" class="blk blk--lime average">
+        <h2 class="blk-title">{{ wes.averages.length > 1 ? a.course : $t('school.results') }}</h2>
+        <div class="figs">
+          <p v-if="a.wam"><span class="big">{{ a.wam }}</span><small>WAM</small></p>
+          <p v-if="a.gpa"><span class="big">{{ a.gpa }}</span><small>GPA</small></p>
+          <p v-if="i === 0 && campus === 'malaysia' && cgpa"><span class="big">{{ cgpa }}</span><small>CGPA</small></p>
+        </div>
+        <button v-if="i === 0" type="button" class="link-btn" @click="toMarks">{{ $t('school.toMarks') }}</button>
+      </section>
+    </div>
+
+    <div v-if="ready && anything" class="split" :class="{ single: !showWeek || !showTasks, few: !hasClasses }">
       <section v-if="showWeek" class="blk blk--plain main">
         <div class="head">
           <h2>{{ step ? $t('school.weekFrom', { date: format(week[0]!.at, { month: 'short', day: 'numeric' }) }) : $t('school.week') }}</h2>
@@ -192,52 +274,51 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
         </div>
       </section>
 
-      <div class="side">
-        <section v-if="showTasks" class="blk blk--plain">
-          <h2>{{ $t('school.due') }}</h2>
-          <p v-if="missed" class="empty">{{ $t('school.missed', { codes: missed }) }}</p>
-          <p v-if="!shownTasks.length" class="empty">{{ $t('school.noDue') }}</p>
-          <ul v-else class="rows">
-            <li v-for="t in shownTasks" :key="t.id">
-              <div class="row">
-                <span class="grow"><b>{{ t.code }} {{ t.name }}</b><small>{{ dateTime(t.at) }}</small></span>
-                <span v-if="taskPill(t)" class="pill" :class="`pill--${taskPill(t)!.kind}`">{{ taskPill(t)!.text }}</span>
-              </div>
-            </li>
-          </ul>
-          <button v-if="past.length" type="button" class="link-btn" :aria-expanded="showPast" @click="showPast = !showPast">{{ showPast ? $t('school.hidePast') : $t('school.showPast') }}</button>
-        </section>
-
-        <section v-if="results.length" class="blk blk--butter">
-          <h2>{{ $t('school.results') }}</h2>
-          <div v-for="(a, i) in wes.averages" :key="a.course" class="average">
-            <p v-if="wes.averages.length > 1" class="blk-note">{{ a.course }}</p>
-            <div class="figs">
-              <p v-if="a.wam"><span class="fig fig--md">{{ a.wam }}</span><small>WAM</small></p>
-              <p v-if="a.gpa"><span class="fig fig--md">{{ a.gpa }}</span><small>GPA</small></p>
-              <p v-if="i === 0 && campus === 'malaysia' && cgpa"><span class="fig fig--md">{{ cgpa }}</span><small>CGPA</small></p>
+      <section v-if="showTasks" class="blk blk--plain side">
+        <h2>{{ $t('school.due') }}</h2>
+        <p v-if="missed" class="empty">{{ $t('school.missed', { codes: missed }) }}</p>
+        <p v-if="!shownTasks.length" class="empty">{{ $t('school.noDue') }}</p>
+        <ul v-else class="rows">
+          <li v-for="t in shownTasks" :key="t.id">
+            <div class="row">
+              <span class="grow"><b>{{ t.code }} {{ t.name }}</b><small>{{ dateTime(t.at) }}</small></span>
+              <span v-if="taskPill(t)" class="pill" :class="`pill--${taskPill(t)!.kind}`">{{ taskPill(t)!.text }}</span>
             </div>
-          </div>
-          <ul class="results">
-            <li v-for="(u, i) in results" :key="i"><b>{{ u.code }}</b><span>{{ u.title }}</span><b>{{ resultText(u) }}</b></li>
-          </ul>
-          <button type="button" class="btn btn--small btn--ink" @click="toMarks">{{ $t('school.toMarks') }}</button>
-        </section>
-
-        <section v-if="marked.length" class="blk blk--plain">
-          <h2>{{ $t('school.moodleMarks') }}</h2>
-          <details v-for="c in marked" :key="c.id">
-            <summary>{{ c.code || c.name }}</summary>
-            <ul class="results results--plain">
-              <li v-for="(m, i) in c.marks" :key="i"><span>{{ m.name }}</span><b>{{ m.grade }}</b></li>
-            </ul>
-          </details>
-        </section>
-      </div>
+          </li>
+        </ul>
+        <button v-if="past.length" type="button" class="link-btn" :aria-expanded="showPast" @click="showPast = !showPast">{{ showPast ? $t('school.hidePast') : $t('school.showPast') }}</button>
+      </section>
     </div>
 
-    <section class="manual">
-      <h2>{{ $t('school.manual') }}</h2>
+    <section v-if="years.length || exempt.length" class="blk blk--plain wide">
+      <h2>{{ $t('school.results') }}</h2>
+      <details v-for="(y, i) in years" :key="y.year" :open="i < 2">
+        <summary>{{ $t('school.year', { year: y.year }) }} <span>{{ $t('school.nUnits', { count: y.units.length }) }}</span></summary>
+        <ul class="results">
+          <li v-for="(u, n) in y.units" :key="n"><b>{{ u.code }}</b><span>{{ u.title }}</span><b>{{ resultText(u) }}</b></li>
+        </ul>
+      </details>
+      <details v-if="exempt.length">
+        <summary>{{ $t('school.exempt') }} <span>{{ $t('school.nUnits', { count: exempt.length }) }}</span></summary>
+        <ul class="results">
+          <li v-for="(u, n) in exempt" :key="n"><b>{{ u.code }}</b><span>{{ u.title }}</span></li>
+        </ul>
+      </details>
+    </section>
+
+    <section v-if="marked.length" class="blk blk--plain wide">
+      <h2>{{ $t('school.moodleMarks') }}</h2>
+      <details v-for="c in marked" :key="c.id">
+        <summary>{{ c.code || c.name }} <span>{{ $t('school.nMarks', { count: c.marks.length }) }}</span></summary>
+        <ul class="results results--plain">
+          <li v-for="(m, i) in c.marks" :key="i"><span>{{ m.name }}</span><b>{{ m.grade }}</b></li>
+        </ul>
+      </details>
+    </section>
+
+    <component :is="anyRead ? 'details' : 'section'" class="manual">
+      <summary v-if="anyRead">{{ $t('school.manual') }}</summary>
+      <h2 v-else>{{ $t('school.manual') }}</h2>
       <div class="g g--2 g--stack">
         <div class="blk manual-card">
           <p>{{ $t('school.fileHelp') }}</p>
@@ -256,7 +337,7 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <NuxtLink to="/marks?paste=1" class="btn btn--ink">{{ $t('school.pasteMarks') }}</NuxtLink>
         </div>
       </div>
-    </section>
+    </component>
 
     <p class="small muted">{{ $t('school.privacy') }}</p>
     <button v-if="ready && anything" type="button" class="btn btn--ghost btn--small" @click="clearAll">{{ $t('school.forget') }}</button>
@@ -269,16 +350,26 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
 .source { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4); min-height: 150px; }
 .source-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
 .source-foot .btn { min-height: 44px; }
-.source-foot .again { background: var(--veil); color: var(--text); }
+
+.states { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin: 0; padding: 0; list-style: none; }
+.state { display: flex; align-items: center; gap: 0 10px; }
+.state span { color: var(--muted); font-size: var(--text-sm); }
+
+.top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 14px; margin-bottom: 22px; }
+.top .blk { min-height: 168px; }
+.top p { margin: 0; }
+.big { display: block; margin: 6px 0 4px; font-size: 1.75rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.two-lines { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .steps { display: grid; gap: 10px; margin: var(--s4) 0; padding: 0; list-style: none; counter-reset: step; }
 .steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; counter-increment: step; }
 .steps li::before { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--veil); font-weight: 700; content: counter(step); }
 .soon { margin: 0; font-weight: 600; }
 .note { min-height: 1.6em; margin: var(--s3) 0; color: var(--on-block); font-size: var(--text-sm); }
 
-.split { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; margin-bottom: 22px; }
-.main { flex: 2 1 540px; min-width: 0; }
-.side { display: grid; flex: 1 1 340px; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.split.single { grid-template-columns: minmax(0, 1fr); }
+.split.few:not(.single) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.wide { margin-bottom: 14px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
 .turn { display: flex; gap: var(--s2); }
 .empty { margin: var(--s3) 0 0; color: var(--on-block); }
@@ -303,15 +394,16 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
 .rows small { color: var(--muted); font-size: var(--text-sm); }
 .link-btn { min-height: 44px; }
 
-.figs { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: var(--s2) 0 var(--s3); }
+.figs { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .figs p { margin: 0; }
 .figs small { display: block; color: var(--on-block); font-size: var(--text-sm); }
-.results { margin: 0 0 var(--s4); padding: 0; list-style: none; }
-.results li { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: var(--s2) var(--s3); padding: 8px 0; border-bottom: 1px solid var(--veil); }
-.results span { overflow: hidden; color: var(--on-block); font-size: var(--text-sm); line-height: 1.8; text-overflow: ellipsis; white-space: nowrap; }
-.results--plain li { grid-template-columns: minmax(0, 1fr) auto; border-color: var(--border); }
-.results--plain span { white-space: normal; }
-summary { display: flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 600; cursor: pointer; }
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0 0 var(--s3); padding: 0; list-style: none; }
+.results li { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: var(--s2) var(--s3); padding: 8px 0; border-bottom: 1px solid var(--border); }
+.results span { color: var(--on-block); font-size: var(--text-sm); line-height: 1.8; overflow-wrap: anywhere; }
+.results--plain li { grid-template-columns: minmax(0, 1fr) auto; }
+summary { min-height: 44px; color: var(--brand); font-weight: 600; line-height: 44px; cursor: pointer; }
+.wide summary { color: var(--text); font-weight: 700; }
+summary span { margin-left: 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 
 .manual { margin: 0 0 22px; }
 .manual-card { display: grid; gap: var(--s3); align-content: start; justify-items: start; }
@@ -321,7 +413,16 @@ summary { display: flex; align-items: center; min-height: 44px; color: var(--bra
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .file:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
 
+@media (max-width: 1100px) {
+  .top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .top .average { grid-column: 1 / -1; min-height: 0; }
+}
 @media (max-width: 700px) {
+  .top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top > :first-child { grid-column: 1 / -1; min-height: 0; }
+  .split, .split.few:not(.single), .results { grid-template-columns: minmax(0, 1fr); }
+  .states { display: grid; }
+  .state .link-btn { margin-left: auto; }
   .page { padding: var(--s5) 16px var(--s7); }
   .sources { grid-template-columns: minmax(0, 1fr); }
   .source { min-height: 0; }

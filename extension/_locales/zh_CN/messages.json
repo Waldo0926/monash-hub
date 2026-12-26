@@ -1,0 +1,50 @@
+{
+  "name": {
+    "message": "马莫百科学习同步，给 Monash 学生用（非官方）"
+  },
+  "short": {
+    "message": "马莫百科学习同步"
+  },
+  "about": {
+    "message": "把自己的课表、作业和成绩放在一页看。只读取，资料留在你的浏览器里。学生自己做的，不是学校出品。"
+  },
+  "open": {
+    "message": "打开我的页面"
+  },
+  "title": {
+    "message": "读取之前，请先看一下"
+  },
+  "lead": {
+    "message": "你登录学校网站以后，扩展会读取下面这些内容，显示在 Monash Hub 上。"
+  },
+  "classes": {
+    "message": "Allocate+：选的课、上课时间、教室和老师"
+  },
+  "work": {
+    "message": "Moodle：课程、作业、截止时间、交没交，还有分数"
+  },
+  "results": {
+    "message": "WES：每门课的成绩、WAM 和 GPA"
+  },
+  "keep": {
+    "message": "资料存在这个浏览器里，只在 monashhub.secureview.tech 上显示给你看，不会发到我们的服务器，也不会给别人。"
+  },
+  "never": {
+    "message": "扩展不读你的密码，也不会替你交作业、签到或改选课。"
+  },
+  "clear": {
+    "message": "在那一页点清空，或者删掉扩展，资料就都没了。"
+  },
+  "unofficial": {
+    "message": "由学生制作，和 Monash University 没有关系，也没有得到学校认可。"
+  },
+  "agree": {
+    "message": "同意，去登录"
+  },
+  "no": {
+    "message": "先不用"
+  },
+  "policy": {
+    "message": "隐私政策"
+  }
+}

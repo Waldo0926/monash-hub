@@ -145,6 +145,16 @@ useSeoMeta({ title: () => $t('privacy.title') })
           <li>网站不使用广告或第三方统计追踪</li>
         </ul>
 
+        <h2 id="extension">浏览器扩展（马莫百科学习同步）</h2>
+        <ul>
+          <li>读什么：Allocate+里选的课、上课时间、教室和老师；Moodle里的课程、作业、截止时间、提交状态和分数；WES里每门课的成绩、WAM和GPA</li>
+          <li>什么时候读：你看过说明并同意，再点登录以后才读，只读那一次打开的学校网页</li>
+          <li>用来做什么：只用来在“我的Monash”和首页显示给你自己看</li>
+          <li>存在哪里：存在你的浏览器里，直到你点清空或删掉扩展。不会发到我们的服务器，也不会给任何人</li>
+          <li>不读也不保存学校密码。读取时会用到学校网页自己的临时会话标识，只发回给学校，不保存</li>
+        </ul>
+        <p>扩展对用户数据的使用遵守Chrome应用商店的用户数据政策，包括其中的有限使用要求（Limited Use）</p>
+
         <h2>我们不会做的事</h2>
         <p>不出售、不出租你的个人信息，也不用于广告</p>
 
@@ -200,10 +210,20 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <ul>
           <li>Your signed-in session token is kept in the browser's localStorage and cleared when you sign out.</li>
           <li>Study plans are kept only in your browser. Checking a plan sends it to the server, which does not store it.</li>
-          <li>Classes, assignments and marks under My Monash stay in your browser and are never sent to the server. A calendar file is kept in localStorage, and what the browser extension reads is kept in the extension's own storage. Both can be cleared on that page.</li>
+          <li>Classes, assignments and marks under My study stay in your browser and are never sent to the server. A calendar file is kept in localStorage, and what the browser extension reads is kept in the extension's own storage. Both can be cleared on that page.</li>
           <li>Your interface language is kept in a cookie called mh_locale.</li>
           <li>The site uses no advertising or third-party analytics trackers.</li>
         </ul>
+
+        <h2 id="extension">Browser extension (Mamo study sync)</h2>
+        <ul>
+          <li>What it reads: units, class times, rooms and teachers on Allocate+; units, assignments, due dates, submission status and marks on Moodle; unit results, WAM and GPA on WES.</li>
+          <li>When: only after you have read what it does, agreed, and pressed Sign in, and only on the school page opened by that press.</li>
+          <li>What for: only to show it to you on My study and the home page.</li>
+          <li>Where it is kept: in your browser, until you clear it on that page or remove the extension. It is not sent to our server and not shared with anyone.</li>
+          <li>It does not read or keep your school password. While reading, it uses the school page's own temporary session value, which goes back to the school only and is not kept.</li>
+        </ul>
+        <p>The extension's use of user data complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 
         <h2>What we do not do</h2>
         <p>Your personal information is not sold, rented or used for advertising.</p>

@@ -1,18 +1,63 @@
 {
   "manifest_version": 3,
-  "name": "Monash Hub: my classes, assignments and marks",
-  "version": "1.0.0",
-  "description": "Reads your own classes, assignments and marks in your browser and shows them on Monash Hub. Read only, nothing leaves your browser.",
-  "icons": { "128": "icons/128.png" },
-  "permissions": ["storage"],
-  "background": { "service_worker": "background.js" },
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "short_name": "__MSG_short__",
+  "version": "1.1.0",
+  "description": "__MSG_about__",
+  "homepage_url": "https://monashhub.secureview.tech/school",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "__MSG_open__"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://my-timetable.monash.edu/odd-student/*", "https://my-timetable.monash.edu/even-student/*"],
-      "js": ["common.js", "allocate.js"]
+      "matches": [
+        "https://my-timetable.monash.edu/odd-student/*",
+        "https://my-timetable.monash.edu/even-student/*"
+      ],
+      "js": [
+        "common.js",
+        "allocate.js"
+      ]
     },
-    { "matches": ["https://learning.monash.edu/my/*"], "js": ["common.js", "moodle.js"] },
-    { "matches": ["https://my.monash.edu/wes/exam/results/*"], "js": ["common.js", "wes.js"] },
-    { "matches": ["https://monashhub.secureview.tech/*"], "js": ["bridge.js"] }
+    {
+      "matches": [
+        "https://learning.monash.edu/my/*"
+      ],
+      "js": [
+        "common.js",
+        "moodle.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://my.monash.edu/wes/exam/results/*"
+      ],
+      "js": [
+        "common.js",
+        "wes.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://monashhub.secureview.tech/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
   ]
 }
