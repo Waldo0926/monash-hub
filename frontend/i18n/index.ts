@@ -38,9 +38,9 @@ export const DEFAULT_LOCALE: LocaleCode = 'en'
 type Messages = Record<string, string>
 
 const en: Messages = {
-  'tools.school': 'My school',
+  'tools.school': 'My Monash',
   'school.metaDescription': 'Your Monash classes, assignments and marks on one page. Read in your own browser, never sent to our server.',
-  'school.title': 'My school',
+  'school.title': 'My Monash',
   'school.nextClass': 'Next class',
   'school.nextDue': 'Next due',
   'school.toSync': 'Show mine here',
@@ -1399,9 +1399,9 @@ const en: Messages = {
 }
 
 const zh: Messages = {
-  'tools.school': '我的学校',
+  'tools.school': '我的Monash',
   'school.metaDescription': '把Monash的课表、作业和成绩放在一页看。只在你自己的浏览器里读，不会发到我们的服务器',
-  'school.title': '我的学校',
+  'school.title': '我的Monash',
   'school.nextClass': '下一节课',
   'school.nextDue': '最近要交',
   'school.toSync': '在这里看我的',

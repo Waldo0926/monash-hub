@@ -140,7 +140,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <ul>
           <li>登录状态（会话令牌）保存在浏览器的localStorage里，退出登录即清除</li>
           <li>选课计划只保存在你的浏览器里；检查计划时会发给服务器核对，但不保存</li>
-          <li>“我的学校”里的课表、作业和成绩只保存在你的浏览器里，不会发到服务器。日历文件存在localStorage，浏览器扩展读到的内容存在扩展自己的空间，两样都可以在那一页清空</li>
+          <li>“我的Monash”里的课表、作业和成绩只保存在你的浏览器里，不会发到服务器。日历文件存在localStorage，浏览器扩展读到的内容存在扩展自己的空间，两样都可以在那一页清空</li>
           <li>界面语言保存在一个名为mh_locale的cookie里</li>
           <li>网站不使用广告或第三方统计追踪</li>
         </ul>
@@ -200,7 +200,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <ul>
           <li>Your signed-in session token is kept in the browser's localStorage and cleared when you sign out.</li>
           <li>Study plans are kept only in your browser. Checking a plan sends it to the server, which does not store it.</li>
-          <li>Classes, assignments and marks under My school stay in your browser and are never sent to the server. A calendar file is kept in localStorage, and what the browser extension reads is kept in the extension's own storage. Both can be cleared on that page.</li>
+          <li>Classes, assignments and marks under My Monash stay in your browser and are never sent to the server. A calendar file is kept in localStorage, and what the browser extension reads is kept in the extension's own storage. Both can be cleared on that page.</li>
           <li>Your interface language is kept in a cookie called mh_locale.</li>
           <li>The site uses no advertising or third-party analytics trackers.</li>
         </ul>

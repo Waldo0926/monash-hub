@@ -109,6 +109,8 @@ test.describe('with the extension', () => {
     await wes.reload().catch(() => {})
     await expect(page.locator('.results').first()).toContainText('FIT1045')
     await expect(page.locator('.average')).toContainText('70.000')
+    // WES has no CGPA, a D is 3.67 on the Malaysian scale
+    await expect(page.locator('.average')).toContainText('3.670')
     await expect.poll(() => wes.isClosed()).toBe(true)
 
     await cards.nth(0).getByRole('button').click()
