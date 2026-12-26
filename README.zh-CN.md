@@ -118,6 +118,14 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 <p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：三门课按年级分组，右侧显示 WAM 和 CGPA" width="900" /></p>
 
+### 看自己的课、作业和成绩
+
+`/school` 把 Allocate+ 的一周课表、Moodle 的作业和 WES 的成绩放在同一页，首页会显示下一节课和最近要交的作业。
+
+- [`extension/`](extension/README.md) 里的浏览器扩展在你登录学校自己的页面后读取，目前还没有上架 Chrome 商店
+- 不装扩展也可以选 Allocate+ 或 Moodle 的日历文件，再把 WES 成绩贴进计算器
+- 资料只留在你的浏览器里。Monash Hub 拿不到你的密码，也不会在学校系统里提交或改动任何东西
+
 ### 对照 Handbook 年份
 
 `/units/compare` 对照两个明确收录的课程单元版本，保留各自原文和核对时间；修改选项后，旧结果仍显示原来的年份，直到再次比较。缺失字段和旧索引中的空集合显示无法比较；只有保留了源结构证据，才认定该集合明确为空。单元年份不能代替你入学年份的学位要求，后者仍在[课程图](https://monashhub.secureview.tech/plan)中读取。详见[比较说明](docs/HANDBOOK-COMPARISON.zh-CN.md)。

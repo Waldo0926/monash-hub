@@ -58,6 +58,8 @@ function isBlank(entry: MarkEntry): boolean {
 }
 
 onMounted(() => {
+  // /school links straight to the paste box
+  if (useRoute().query.paste) showImport.value = true
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
     if (saved?.entries?.length) {

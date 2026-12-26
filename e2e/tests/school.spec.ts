@@ -1,0 +1,128 @@
+// The reader's own classes, assignments and marks. The school's pages here are
+// made up, and so is every name, room and mark on them.
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { type BrowserContext, chromium, expect, test } from '@playwright/test'
+import { words } from './words'
+
+const HUB = 'https://monashhub.secureview.tech'
+const two = (n: number) => String(n).padStart(2, '0')
+const inDays = (n: number) => new Date(Date.now() + n * 86_400_000)
+const today = inDays(0)
+
+const ICS = [
+  'BEGIN:VCALENDAR', 'PRODID:-//Moodle Pty Ltd//NONSGML Moodle Version 2024//EN',
+  'BEGIN:VEVENT', 'UID:1@example', 'SUMMARY:Report 1 is due', 'CATEGORIES:FIT1008_S1',
+  `DTSTART:${inDays(3).toISOString().slice(0, 10).replace(/-/g, '')}T120000Z`, 'END:VEVENT', 'END:VCALENDAR'
+].join('\r\n')
+
+test('a calendar file adds assignments, and clearing removes them', async ({ page }) => {
+  await page.goto('/school')
+  await page.waitForLoadState('networkidle')
+  await page.setInputFiles('input[type=file]', { name: 'a.ics', mimeType: 'text/calendar', buffer: Buffer.from(ICS) })
+  await expect(page.locator('.side')).toContainText('FIT1008 Report 1')
+  await page.reload()
+  await expect(page.locator('.side')).toContainText('FIT1008 Report 1')
+  await page.goto('/')
+  await expect(page.locator('a[href="/school"]', { hasText: 'Report 1' })).toBeVisible()
+  await page.goto('/school')
+  await page.getByRole('button', { name: words('清空这个浏览器里的资料') }).click()
+  await expect(page.locator('.side')).toHaveCount(0)
+})
+
+test.describe('with the extension', () => {
+  test.skip(({ isMobile }) => isMobile, 'phones cannot install it')
+  let context: BrowserContext
+  let signedIn = false
+  const asked: string[] = []
+
+  test.beforeAll(async ({}, info) => {
+    const extension = resolve(import.meta.dirname, '../../extension')
+    context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'mh-')), {
+      channel: 'chromium',
+      executablePath: process.env.CHROMIUM || undefined,
+      locale: 'zh-CN',
+      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]
+    })
+    const local = info.project.use.baseURL!
+    await context.route('**/*', async route => {
+      const url = new URL(route.request().url())
+      if (url.origin === HUB) return route.fulfill({ response: await route.fetch({ url: local + url.pathname + url.search }) })
+      if (!url.hostname.endsWith('.monash.edu')) return route.continue()
+      asked.push(`${url.hostname}${url.pathname}`)
+      const html = (body: string) => route.fulfill({ contentType: 'text/html; charset=utf-8', body })
+      const json = (data: unknown) => route.fulfill({ json: data })
+      if (!signedIn) return html('<title>Login</title><input type="password">')
+      if (url.pathname.endsWith('/enrolments')) return json({ data: { data: [{ unitCode: 'FIT1008', semester: 'S1' }] } })
+      if (url.pathname.endsWith('/dashboard')) {
+        const part = {
+          id: 'p1', unitCode: 'FIT1008', activityType: 'Applied', dates: [`${two(today.getDate())}/${two(today.getMonth() + 1)}/${today.getFullYear()}`],
+          startTime: '23:00', duration: 60, timezone: 'Asia/Kuala_Lumpur',
+          locations: [{ description: 'Room_1', dates: [] }], staffs: [{ displayName: 'Teacher A', dates: [] }]
+        }
+        return json({ data: [{ unitCode: 'FIT1008', semester: 'S1', description: 'INTRO', actGroups: [
+          { activityGroupCode: 'Applied', status: 'ON', activities: [{ allocated: true, parts: [part] }, { allocated: false, parts: [{ ...part, id: 'p2', unitCode: 'HIDDEN' }] }] },
+          { activityGroupCode: 'Seminar', status: 'OFF', activities: [{ allocated: false, parts: [] }] }
+        ] }] })
+      }
+      if (url.hostname === 'my-timetable.monash.edu') return html(url.pathname.includes('/rest/') ? '{}' : '<script>fetch(location.pathname + "rest/student/0/details")</script>')
+      if (url.pathname.endsWith('/service.php')) return json([{ data: { courses: [{ id: 7, fullname: 'FIT1008 Intro' }] } }])
+      if (url.pathname.startsWith('/mod/assign')) return html('<table class="generaltable"><tbody><tr><td>1<td><a href="?id=9">Essay</a><td>Friday, 1 January 2100, 11:55 PM<td>No submission<td>-</tr></table>')
+      if (url.pathname.startsWith('/grade')) return html('<table class="user-grade"><tr><th class="column-itemname">Quiz<td class="column-grade">8.00</table>')
+      if (url.hostname === 'learning.monash.edu') return html('<script>var M = {"sesskey":"abc"}</script>')
+      return html(`<title>Web Enrolment System</title>
+        <table><tr><th>Year<th>Unit code<th>Unit title<th>Period<th>CP<th>Mark<th>Grade
+        <tr><td>2026<td>FIT1045<td>ALGORITHMS<td>1<td>6<td>70<td>D<tr><td>2027<td>FIT1008<td>INTRO<td>1<td>6<td colspan="2">INCOMPLETE</table>
+        <table><tr><th>Course<th>GPA<th>WAM<tr><td>BACHELOR<td>3.000<td>70.000</table>`)
+    })
+  })
+  test.afterAll(async () => {
+    // Pictures on the home page may still be loading when the test ends
+    await context?.unrouteAll({ behavior: 'ignoreErrors' })
+    await context?.close()
+  })
+
+  test('reads after sign-in, and only then', async () => {
+    const page = await context.newPage()
+    await page.goto(`${HUB}/school`)
+    const cards = page.locator('.source')
+    await expect(cards).toHaveCount(3)
+
+    // Opening a school page without having asked for it reads nothing
+    const own = await context.newPage()
+    signedIn = true
+    await own.goto('https://my.monash.edu/wes/exam/results/')
+    await own.waitForTimeout(800)
+    await own.close()
+    await expect(page.locator('.results')).toHaveCount(0)
+
+    // On the sign-in page the reader waits
+    signedIn = false
+    const opened = context.waitForEvent('page')
+    await cards.nth(2).getByRole('button').click()
+    const wes = await opened
+    await wes.waitForURL('**/wes/**')
+    await wes.waitForTimeout(800)
+    await expect(page.locator('.results')).toHaveCount(0)
+    signedIn = true
+    await wes.reload().catch(() => {})
+    await expect(page.locator('.results').first()).toContainText('FIT1045')
+    await expect(page.locator('.average')).toContainText('70.000')
+    await expect.poll(() => wes.isClosed()).toBe(true)
+
+    await cards.nth(0).getByRole('button').click()
+    await expect(page.locator('.class')).toContainText('FIT1008 Applied')
+    await expect(page.locator('.class')).toContainText('Room 1 · Teacher A')
+    await expect(page.locator('.waiting')).toContainText('Seminar')
+    await expect(page.locator('body')).not.toContainText('HIDDEN')
+    await cards.nth(1).getByRole('button').click()
+    await expect(page.locator('.side')).toContainText('FIT1008 Essay')
+
+    // The home page then shows it in place of the usual hints
+    await page.goto(`${HUB}/`)
+    await expect(page.locator('a.row-card', { hasText: 'WES' })).toContainText('WAM 70.000')
+    await expect(page.locator('a.row-card', { hasText: 'Moodle' })).toContainText('1')
+    expect(asked.some(path => path.includes('enrolment_form'))).toBe(false)
+  })
+})

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Monash Hub: my classes, assignments and marks",
+  "version": "1.0.0",
+  "description": "Reads your own classes, assignments and marks in your browser and shows them on Monash Hub. Read only, nothing leaves your browser.",
+  "icons": { "128": "icons/128.png" },
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://my-timetable.monash.edu/odd-student/*", "https://my-timetable.monash.edu/even-student/*"],
+      "js": ["common.js", "allocate.js"]
+    },
+    { "matches": ["https://learning.monash.edu/my/*"], "js": ["common.js", "moodle.js"] },
+    { "matches": ["https://my.monash.edu/wes/exam/results/*"], "js": ["common.js", "wes.js"] },
+    { "matches": ["https://monashhub.secureview.tech/*"], "js": ["bridge.js"] }
+  ]
+}

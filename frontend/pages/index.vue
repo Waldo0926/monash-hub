@@ -165,6 +165,24 @@ const openTools = () => window.dispatchEvent(new Event('monashhub:open-tools'))
 
 const posts = MAMO_POSTS.slice(0, 3)
 
+// --- the reader's own data, once /school has some ---------------------------
+const zone = computed(() => (campus.value === 'australia' ? 'Australia/Melbourne' : 'Asia/Kuala_Lumpur'))
+const { reads, wes, classes, tasks } = useSchool(zone)
+const openedAt = ref(0)
+onMounted(() => { openedAt.value = Date.now() })
+const when = (at: number) => new Intl.DateTimeFormat(zh.value ? 'zh-CN' : 'en-GB', {
+  timeZone: zone.value, month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+}).format(at)
+const nextClass = computed(() => classes.value.find(item => item.end > openedAt.value))
+const todo = computed(() => tasks.value.filter(item => item.kind === 'due' && item.state === 'open' && item.at > openedAt.value))
+/** What one of the three systems says about the reader, in place of its usual hint. */
+function mine(name: string): string {
+  if (name === 'WES') return wes.value.averages[0]?.wam ? `WAM ${wes.value.averages[0].wam}` : ''
+  if (name === 'Allocate+') return nextClass.value ? $t('school.nClass', { what: `${nextClass.value.code} ${when(nextClass.value.start)}` }) : ''
+  if (name === 'Moodle' && reads.value.moodle?.at) return todo.value.length ? $t('school.nTodo', { count: todo.value.length }) : $t('school.allDone')
+  return ''
+}
+
 const systems = computed(() =>
   campus.value === 'malaysia' ? MONASH_SYSTEMS : MONASH_SYSTEMS.filter(s => s.appliesTo === 'all')
 )
@@ -251,10 +269,12 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
             {{ term.text }}
           </button>
         </p>
-        <HomeMine class="mine" />
+        <HomeMine class="mine" :results="wes.averages[0]" />
       </div>
       <KeyDatesCard v-model:campus="campus" :data="dates" class="hero-dates" />
     </section>
+
+    <HomeSchool class="school" :next="nextClass" :due="todo[0]" :when="when" />
 
     <nav class="g g--4 tiles" :aria-label="$t('nav.tools')">
       <NuxtLink v-for="(tool, i) in tiles" :key="tool.to" :to="tool.to" class="row-card rise" :style="{ '--i': i }">
@@ -344,10 +364,11 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
         <div class="sec-line">
           <h2 id="systems-title">{{ $t('home.systems') }}</h2>
           <span>{{ c.systemsNote }}</span>
+          <NuxtLink v-if="!cnReadonly" to="/school">{{ $t('school.toSync') }}</NuxtLink>
         </div>
         <div class="g systems">
           <a v-for="s in systems" :key="s.url" :href="s.url" class="row-card" target="_blank" rel="noopener external">
-            <span class="grow"><b>{{ s.name }}</b><small v-if="s.hint">{{ zh ? s.hint.zh : s.hint.en }}</small></span>
+            <span class="grow"><b>{{ s.name }}</b><small v-if="s.hint">{{ mine(s.name) || (zh ? s.hint.zh : s.hint.en) }}</small></span>
             <PlanIcon name="external" :size="17" />
           </a>
         </div>
@@ -416,7 +437,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .often { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 14px 0 22px; }
 .often > span { margin-right: 2px; color: var(--muted); font-size: var(--text-sm); }
 .mine { margin-top: auto; }
-.tiles { margin-top: 20px; }
+.tiles, .school { margin-top: 20px; }
 .notifications { margin-top: var(--s6); }
 
 .free-links { display: flex; gap: var(--s4); }
@@ -471,7 +492,7 @@ html[lang='en'] .exam { width: 124px; }
   .mine { order: 2; margin-top: 0; }
   .often { flex-wrap: nowrap; margin: 12px -16px 14px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
   .often > * { flex: none; }
-  .tiles { margin-top: 10px; }
+  .tiles, .school { margin-top: 10px; }
   .free { grid-template-columns: minmax(0, 1fr); }
   .free-tool { min-height: 0; }
   .free-tool:not(.free-tool--big) .free-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }

@@ -8,6 +8,9 @@
  */
 import { MALAYSIA, applyGpa, applyWam, countable, type MarkEntry, type MarksReference } from '~/utils/marks'
 
+/** What WES itself says, from /school. Used while the calculator is empty. */
+const props = defineProps<{ results?: { wam: string; gpa: string } }>()
+
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 const { plan } = usePlan()
@@ -48,6 +51,8 @@ async function loadMarks() {
     // Unreadable marks or no network: the card stays an invitation.
   }
 }
+const shownWam = computed(() => (wam.value !== null ? wam.value.toFixed(1) : props.results?.wam ? Number(props.results.wam).toFixed(1) : null))
+const shownGpa = computed(() => (gpa.value !== null ? gpa.value.toFixed(2) : wam.value === null && props.results?.gpa ? Number(props.results.gpa).toFixed(2) : null))
 const bars = computed(() => entries.value.slice(-6).map(entry => Math.min(1, Math.max(0.12, ((entry.mark ?? 0) - 40) / 60))))
 
 onMounted(() => {
@@ -79,13 +84,13 @@ const ring = computed(() => (required.value && credits.value ? Math.min(100, (cr
         <circle v-if="ring" class="done" cx="61" cy="61" r="50" pathLength="100" :stroke-dasharray="`${ring} 100`" transform="rotate(-90 61 61)" />
       </svg>
     </NuxtLink>
-    <NuxtLink to="/marks" class="blk blk--peach mini rise" style="--i: 2">
+    <NuxtLink :to="wam === null && shownWam ? '/school' : '/marks'" class="blk blk--peach mini rise" style="--i: 2">
       <span class="blk-title">{{ zh ? '我的WAM' : 'My WAM' }}</span>
       <span class="figure">
-        <RollNumber v-if="wam !== null" :value="wam.toFixed(1)" class="fig" />
+        <RollNumber v-if="shownWam" :value="shownWam" class="fig" />
         <b v-else class="start">{{ zh ? '算一下' : 'Work it out' }}</b>
       </span>
-      <span class="blk-note">{{ gpa !== null ? `GPA ${gpa.toFixed(2)}` : zh ? '输成绩就能看' : 'Type in your marks' }}</span>
+      <span class="blk-note">{{ shownGpa ? `GPA ${shownGpa}` : zh ? '输成绩就能看' : 'Type in your marks' }}</span>
       <span class="bars" aria-hidden="true">
         <i v-for="(bar, i) in bars.length ? bars : [0.5, 0.75, 0.6, 0.9]" :key="i" class="grow-y" :class="{ faint: !bars.length }" :style="{ height: `${bar * 100}%`, '--i': i }" />
       </span>
