@@ -11,6 +11,7 @@ const everyday = computed(() => pick('units', 'plan', 'marks', 'dates'))
 const more = computed(() => [
   ...pick('mamo'),
   { to: '/mamo#follow', label: $t('mamo.accountTitle') },
+  { to: '/tools', label: $t('tools.group.free') },
   ...pick('exchange', 'about'),
   { to: '/privacy', label: $t('footer.privacy') }
 ])

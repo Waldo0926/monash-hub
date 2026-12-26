@@ -6,8 +6,11 @@ const route = useRoute()
 
 <template>
   <div class="groups">
-    <section v-for="group in groups" :key="group.title">
-      <h3>{{ group.title }}</h3>
+    <section v-for="group in groups" :key="group.title" :class="{ wide: group.more }">
+      <h3>
+        {{ group.title }}
+        <NuxtLink v-if="group.more" :to="group.more.to">{{ group.more.label }}</NuxtLink>
+      </h3>
       <NuxtLink
         v-for="tool in group.items"
         :key="tool.to"
@@ -23,7 +26,7 @@ const route = useRoute()
 </template>
 
 <style scoped>
-.groups { display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: 6px 14px; }
+.groups { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 14px; }
 h3 { margin: 0; padding: 4px 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
 .tool {
   display: flex;
@@ -38,6 +41,10 @@ h3 { margin: 0; padding: 4px 6px; color: var(--muted); font-size: var(--text-sm)
   white-space: nowrap;
 }
 .tool:hover, .tool.on { background: var(--surface-2); text-decoration: none; }
+/* Lines up with the four columns above it. */
+.wide { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border); }
+.wide h3 { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--s3); }
+.wide h3 a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
 @media (max-width: 760px) {
   .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s2); }
 }

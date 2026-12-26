@@ -156,6 +156,10 @@ Community content is student experience, not Monash University policy.
 
 An index of the articles from the 马莫百科 WeChat account: searchable, grouped by topic, and linked back to the original post. Like the community, it is a student's write-up rather than official policy.
 
+### Free study tools
+
+`/tools` introduces the four tools documented on [docs.sxwen.com](https://docs.sxwen.com): Study Kit, Attendance Helper, Ed Web and the WeChat Q&A bot. Each has its own page with what it does, sample questions, screenshots, setup steps and where your data stays. The text is in `frontend/data/studyTools.ts` and follows the docs site.
+
 ## How to use it
 
 1. Search from the home page with a unit code, keyword or question, or pick one of the nine entries under the search box.

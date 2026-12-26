@@ -13,6 +13,7 @@
  * at each campus, Business at Malaysia is ACW/MKW and at Clayton ACC/MKC, so
  * one list could not be right for both.
  */
+import { STUDY_TOOLS, docsUrl } from '~/data/studyTools'
 import { MAMO_POSTS } from '~/data/mamo'
 import { MONASH_SYSTEMS } from '~/data/systems'
 import type { KeyDates } from '~/utils/keyDates'
@@ -151,7 +152,15 @@ const tiles = computed(() => [
   ...pick('courses', 'units', 'electives', 'plan').map(tool => ({ ...tool, tint: 'butter' })),
   ...pick('dates', 'guides', 'marks', 'mamo').map(tool => ({ ...tool, tint: 'pink' }))
 ])
-const moreTools = computed(() => pick('tree', 'graduation', 'compare', 'exchange', 'fees', cnReadonly.value ? 'about' : 'community'))
+const moreTools = computed(() => [
+  ...pick('tree', 'compare').map(tool => ({ ...tool, tint: 'butter' })),
+  ...pick('graduation').map(tool => ({ ...tool, tint: 'pink' })),
+  ...pick('fees', 'exchange').map(tool => ({ ...tool, tint: 'peach' })),
+  ...pick(cnReadonly.value ? 'about' : 'community').map(tool => ({ ...tool, tint: 'sky' }))
+])
+const kitQuestions = computed(() => zh.value
+  ? ['这周我有什么要交的？', '回归分析在讲义第几页？', '作业2怎么评分？']
+  : ['What is due this week?', 'Which page covers regression?', 'How is Assignment 2 marked?'])
 const openTools = () => window.dispatchEvent(new Event('monashhub:open-tools'))
 
 const posts = MAMO_POSTS.slice(0, 3)
@@ -159,20 +168,6 @@ const posts = MAMO_POSTS.slice(0, 3)
 const systems = computed(() =>
   campus.value === 'malaysia' ? MONASH_SYSTEMS : MONASH_SYSTEMS.filter(s => s.appliesTo === 'all')
 )
-
-const freeTools = computed(() => {
-  const base = zh.value ? 'https://docs.sxwen.com/zh-cn/' : 'https://docs.sxwen.com/'
-  return {
-    title: zh.value ? '免费学习工具' : 'Free study tools',
-    url: base,
-    items: [
-      { name: 'Study Kit', hint: zh.value ? 'AI读Moodle、Ed与截止日期' : 'Reads Moodle, Ed and deadlines', url: `${base}study-kit/` },
-      { name: zh.value ? '签到助手' : 'Attendance Helper', hint: zh.value ? '识别签到码，确认后再提交' : 'Finds the code, you confirm', url: `${base}attendance/` },
-      { name: 'Ed Web', hint: zh.value ? '清爽浏览和搜索Ed答疑帖' : 'A cleaner way to read Ed', url: `${base}ed-web/` },
-      { name: zh.value ? '公众号问答' : 'WeChat Q&A bot', hint: zh.value ? '发消息查政策和签证' : 'Policy and visa answers', url: `${base}wechat-bot/` }
-    ]
-  }
-})
 
 // The mainland site says who runs it and what the paid services are.
 const operatorCards = computed(() => [
@@ -268,14 +263,44 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
       </NuxtLink>
     </nav>
 
+    <section aria-labelledby="free-tools-title">
+      <div class="sec-line">
+        <h2 id="free-tools-title">{{ $t('tools.group.free') }}</h2>
+        <span class="free-links">
+          <NuxtLink to="/tools">{{ $t('tools.intro') }}</NuxtLink>
+          <a :href="docsUrl('', zh)" target="_blank" rel="noopener external">docs.sxwen.com</a>
+        </span>
+      </div>
+      <div class="g free">
+        <NuxtLink
+          v-for="(tool, i) in STUDY_TOOLS"
+          :key="tool.slug"
+          :to="`/tools/${tool.slug}`"
+          class="blk free-tool rise"
+          :class="[`blk--${tool.tint}`, { 'free-tool--big': !i }]"
+          :style="{ '--i': i }"
+        >
+          <span class="free-text">
+            <span class="ico free-ico"><PlanIcon :name="tool.icon" :size="22" /></span>
+            <b>{{ zh ? tool.name.zh : tool.name.en }}</b>
+            <span class="blk-note">{{ zh ? tool.hint.zh : tool.hint.en }}</span>
+          </span>
+          <span v-if="!i" class="bubbles" aria-hidden="true">
+            <span v-for="(line, n) in kitQuestions" :key="line" class="pop" :style="{ animationDelay: `${0.3 + n * 0.14}s` }">{{ line }}</span>
+          </span>
+        </NuxtLink>
+      </div>
+    </section>
+
     <section aria-labelledby="more-title">
       <div class="sec-line">
         <h2 id="more-title">{{ $t('tools.more') }}</h2>
         <button type="button" class="link-btn" @click="openTools">{{ $t('tools.all') }}</button>
       </div>
-      <div class="chips">
-        <NuxtLink v-for="tool in moreTools" :key="tool.to" :to="tool.to" class="chip-link">
-          <PlanIcon :name="tool.icon" :size="17" />{{ tool.label }}
+      <div class="g g--3 g--pair">
+        <NuxtLink v-for="tool in moreTools" :key="tool.to" :to="tool.to" class="row-card">
+          <span class="ico" :class="`ico--${tool.tint}`"><PlanIcon :name="tool.icon" :size="22" /></span>
+          <span class="grow"><b>{{ tool.label }}</b><small>{{ $t(`tools.hint.${tool.key}`) }}</small></span>
         </NuxtLink>
       </div>
     </section>
@@ -328,19 +353,6 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
         </div>
       </section>
     </div>
-
-    <section aria-labelledby="free-tools-title">
-      <div class="sec-line">
-        <h2 id="free-tools-title">{{ freeTools.title }}</h2>
-        <a :href="freeTools.url" target="_blank" rel="noopener external">docs.sxwen.com</a>
-      </div>
-      <div class="g g--4">
-        <a v-for="t in freeTools.items" :key="t.url" :href="t.url" class="blk tool" target="_blank" rel="noopener external">
-          <b class="blk-title">{{ t.name }}</b>
-          <span class="blk-note">{{ t.hint }}</span>
-        </a>
-      </div>
-    </section>
 
     <section v-if="cnReadonly" aria-labelledby="operator-title">
       <div class="sec-line">
@@ -407,6 +419,19 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 .tiles { margin-top: 20px; }
 .notifications { margin-top: var(--s6); }
 
+.free-links { display: flex; gap: var(--s4); }
+.free-links a { display: inline-flex; align-items: center; min-height: 32px; }
+.free { grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); }
+.free-tool { display: flex; min-height: 184px; }
+.free-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.free-text b { margin-top: auto; padding-top: 14px; font-size: var(--text-block); line-height: 1.4; }
+.free-ico { background: var(--veil); color: var(--text); }
+.free-tool--big { gap: var(--s4); }
+.free-tool--big b { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); }
+.bubbles { display: flex; flex: none; flex-direction: column; align-items: flex-end; justify-content: center; gap: 9px; }
+.bubbles > span { padding: 9px 15px; border-radius: 18px 18px 5px 18px; background: var(--ink); color: var(--text-inverse); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.bubbles > span:nth-child(2) { margin-right: 22px; background: var(--surface); color: var(--text); }
+
 .parents { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); margin-top: var(--s5); }
 .parents .btn { margin-top: var(--s4); }
 .parents h2 { margin-bottom: 6px; }
@@ -430,6 +455,9 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
 html[lang='en'] .exam { width: 124px; }
 
 @media (max-width: 960px) {
+  .free { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .free-tool { min-height: 156px; }
+  .free-tool--big { grid-column: 1 / -1; }
   .unit small { display: none; }
   .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -444,6 +472,14 @@ html[lang='en'] .exam { width: 124px; }
   .often { flex-wrap: nowrap; margin: 12px -16px 14px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
   .often > * { flex: none; }
   .tiles { margin-top: 10px; }
+  .free { grid-template-columns: minmax(0, 1fr); }
+  .free-tool { min-height: 0; }
+  .free-tool:not(.free-tool--big) .free-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
+  .free-tool:not(.free-tool--big) .ico { grid-row: 1 / 3; }
+  .free-tool:not(.free-tool--big) b { margin: 0; padding: 0; }
+  .free-tool--big { flex-direction: column; }
+  .bubbles { align-items: flex-start; }
+  .bubbles > span:nth-child(2) { margin: 0 0 0 22px; }
   .house { display: none; }
   .posts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .code { width: 84px; }
