@@ -11,9 +11,11 @@ Shows a student's own classes, assignments and marks on [/school](https://monash
 
 | Site | Page | What is read |
 | --- | --- | --- |
-| Allocate+ | dashboard | units, allocated classes with room and teacher, groups not allocated yet |
+| Allocate+ | the pages for this year and, from October to March, the year next to it | units, allocated classes with room and teacher, groups not allocated yet |
 | Moodle | assignment list and grade report of running units | assignments, due dates, whether handed in, marks |
 | WES | results page | marks, grades, WAM and GPA |
+
+Allocate+ is [two sites that take turns by year](https://www.monash.edu/students/admin/timetables/allocate/login). Classes of the October and November intakes and of Summer semester A stay on the old year's site until February, so around New Year the same tab opens one site after the other. The site for 2026 is an older version: `allocate-old.js` reads it, with `allocate-page.js` inside the page because the timetable is in a variable there. Both can go once 2026 is no longer read, after March 2027.
 
 ## Limits kept on purpose
 

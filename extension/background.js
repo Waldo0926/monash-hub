@@ -3,10 +3,28 @@
 const HUB = 'https://monashhub.secureview.tech'
 const SYSTEMS = { 'my-timetable.monash.edu': 'allocate', 'learning.monash.edu': 'moodle', 'my.monash.edu': 'wes' }
 const HOMES = {
-  // Allocate+ has two addresses that take turns by year. December already shows the next one.
-  allocate: (now = new Date()) => `https://my-timetable.monash.edu/${(now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)) % 2 ? 'odd' : 'even'}-student/`,
+  allocate: year => allocateHome(year),
   moodle: () => 'https://learning.monash.edu/my/',
   wes: () => 'https://my.monash.edu/wes/exam/results/'
+}
+
+/**
+ * Allocate+ is two sites that take turns by year, linked from
+ * https://www.monash.edu/students/admin/timetables/allocate/login
+ * The one for 2026 still runs the old version, under another address.
+ */
+const allocateHome = year => {
+  const turn = year % 2 ? 'odd' : 'even'
+  return `https://my-timetable.monash.edu/${year < 2027 ? `${turn}/student` : `${turn}-student/`}`
+}
+/**
+ * Around New Year both sites matter: the October or November intake and Summer
+ * semester A stay on the old year's site while the next year is being allocated.
+ */
+function allocateYears(now = new Date()) {
+  const year = now.getFullYear()
+  if (now.getMonth() >= 9) return [year, year + 1]
+  return now.getMonth() < 3 ? [year, year - 1] : [year]
 }
 /** How long a press on "Sign in" counts. Signing in with a code takes a while. */
 const PATIENCE = 20 * 60_000
@@ -16,25 +34,50 @@ const wanted = async system => {
   return ask && Date.now() - ask.at < PATIENCE ? ask : null
 }
 
-async function fromSchool(system, msg, tab) {
+async function fromSchool(system, msg, tab, url) {
   const ask = await wanted(system)
-  if (msg.what === 'wanted' || !ask) return !!ask && ask.tab === tab.id
-  if (ask.tab !== tab.id) return false
+  // The page may still be the year that was just finished
+  const here = !!ask && ask.tab === tab.id && (system !== 'allocate' || (/\/odd[/-]/.test(url) ? 1 : 0) === ask.years[0] % 2)
+  if (msg.what === 'wanted' || !here) return here
   const old = (await chrome.storage.local.get(system))[system]
-  // A failed read keeps what was there
-  await chrome.storage.local.set({ [system]: msg.what === 'done' ? { at: Date.now(), data: msg.data } : { at: 0, ...old, failed: true } })
+  const saved = system === 'allocate' ? withYear(old, ask.years[0], msg)
+    // A failed read keeps what was there
+    : msg.what === 'done' ? { at: Date.now(), data: msg.data } : { at: 0, ...old, failed: true }
+  await chrome.storage.local.set({ [system]: saved })
+  const left = ask.years?.slice(1) ?? []
+  if (left.length) {
+    await goToSchool(system, tab.id, ask.hub, left)
+    return true
+  }
   await chrome.storage.session.remove(system)
   try {
     await chrome.tabs.update(ask.hub, { active: true })
-    if (msg.what === 'done') await chrome.tabs.remove(tab.id)
+    if (!saved.failed) await chrome.tabs.remove(tab.id)
   } catch { /* the reader closed one of the tabs */ }
   return true
 }
 
+/** Each year is kept on its own, so one that cannot be read does not wipe the other. */
+function withYear(old, year, msg) {
+  const years = { ...old?.years }
+  for (const y of Object.keys(years)) if (!allocateYears().includes(Number(y))) delete years[y]
+  years[year] = msg.what === 'done' ? { at: Date.now(), data: msg.data } : { at: 0, ...years[year], failed: true }
+  const all = Object.values(years)
+  const join = key => all.flatMap(y => y.data?.[key] ?? [])
+  const missed = Object.keys(years).filter(y => years[y].failed)
+  return {
+    at: Math.max(...all.map(y => y.at)),
+    data: { units: join('units'), classes: join('classes'), waiting: join('waiting') },
+    years,
+    missed,
+    failed: missed.length === all.length
+  }
+}
+
 // The page is opened only once the request is on record, or it would ask too early
-async function goToSchool(system, tab, hub) {
-  await chrome.storage.session.set({ [system]: { at: Date.now(), tab, hub } })
-  await chrome.tabs.update(tab, { url: HOMES[system]() })
+async function goToSchool(system, tab, hub, years = system === 'allocate' ? allocateYears() : undefined) {
+  await chrome.storage.session.set({ [system]: { at: Date.now(), tab, hub, years } })
+  await chrome.tabs.update(tab, { url: HOMES[system](years?.[0]) })
 }
 
 /** The reader's answer on consent.html. Nothing is read before a yes. */
@@ -61,7 +104,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const { origin, hostname, pathname } = new URL(sender.url)
   // A school page can only bring data, and only Monash Hub can take it out
   const answer = msg.from === 'school' && SYSTEMS[hostname]
-    ? fromSchool(SYSTEMS[hostname], msg, sender.tab)
+    ? fromSchool(SYSTEMS[hostname], msg, sender.tab, sender.url)
     : msg.from === 'hub' && origin === HUB ? fromHub(msg, sender.tab)
       : origin === location.origin && pathname === '/consent.html' ? fromConsent(msg, sender.tab) : Promise.resolve(null)
   answer.then(reply, () => reply(null))

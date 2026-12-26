@@ -59,7 +59,7 @@ test.describe('with the extension', () => {
       if (url.pathname.endsWith('/enrolments')) return json({ data: { data: [{ unitCode: 'FIT1008', semester: 'S1' }] } })
       if (url.pathname.endsWith('/dashboard')) {
         const part = {
-          id: 'p1', unitCode: 'FIT1008', activityType: 'Applied', dates: [`${two(today.getDate())}/${two(today.getMonth() + 1)}/${today.getFullYear()}`],
+          id: 'p1', unitCode: 'FIT1008', activityType: 'Applied', dates: [today, inDays(7)].map(d => `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`),
           startTime: '23:00', duration: 60, timezone: 'Asia/Kuala_Lumpur',
           locations: [{ description: 'Room_1', dates: [] }], staffs: [{ displayName: 'Teacher A', dates: [] }]
         }
@@ -68,6 +68,12 @@ test.describe('with the extension', () => {
           { activityGroupCode: 'Seminar', status: 'OFF', activities: [{ allocated: false, parts: [] }] }
         ] }] })
       }
+      // The site for 2026 is the old version, with everything in a variable of the page
+      if (url.pathname === '/even/student') return html(`<script>var data = ${JSON.stringify({ student: {
+        student_enrolment: { FIT1045_MA_NOV12: { callista_code: 'FIT1045', description: 'ALGORITHMS', groups: {} } },
+        allocated: { a: { subject_code: 'FIT1045_MA_NOV12', activity_group_code: 'Laboratory', activity_code: '01', activityType: 'Laboratory',
+          activitiesDays: [`${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`], start_time: '22:00', duration: '60', location: 'Room_9', staff: 'Teacher B' } }
+      } })}</script>`)
       if (url.hostname === 'my-timetable.monash.edu') return html(url.pathname.includes('/rest/') ? '{}' : '<script>fetch(location.pathname + "rest/student/0/details")</script>')
       if (url.pathname.endsWith('/service.php')) return json([{ data: { courses: [{ id: 7, fullname: 'FIT1008 Intro' }] } }])
       if (url.pathname.startsWith('/mod/assign')) return html('<table class="generaltable"><tbody><tr><td>1<td><a href="?id=9">Essay</a><td>Friday, 1 January 2100, 11:55 PM<td>No submission<td>-</tr></table>')
@@ -121,8 +127,9 @@ test.describe('with the extension', () => {
     await expect.poll(() => wes.isClosed()).toBe(true)
 
     await cards.nth(0).getByRole('button').click()
-    await expect(page.locator('.class')).toContainText('FIT1008 Applied')
-    await expect(page.locator('.class')).toContainText('Room 1 · Teacher A')
+    await expect(page.locator('.class', { hasText: 'FIT1008 Applied' })).toContainText('Room 1 · Teacher A')
+    // Until March 2027 the site for 2026 is read as well, in the same tab
+    if (today < new Date(2027, 3, 1)) await expect(page.locator('.class', { hasText: 'FIT1045 Laboratory' })).toContainText('Room 9 · Teacher B')
     await expect(page.locator('.waiting')).toContainText('Seminar')
     await expect(page.locator('body')).not.toContainText('HIDDEN')
     await cards.nth(1).getByRole('button').click()

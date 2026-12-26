@@ -39,7 +39,9 @@ const dateTime = (at: number) => format(at, { month: 'short', day: 'numeric', we
 function status(system: SchoolSystem): string {
   const got = reads.value[system]
   if (got?.failed) return $t('school.failed')
-  return got?.at ? $t('school.readAt', { time: format(got.at, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) }) : $t('school.notRead')
+  if (!got?.at) return $t('school.notRead')
+  const time = format(got.at, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return $t('school.readAt', { time }) + (got.missed?.length ? $t('school.missedYear', { year: got.missed.join(', ') }) : '')
 }
 function signIn(system: SchoolSystem) {
   note.value = $t('school.opening', { system: NAMES[system] })
