@@ -51,6 +51,24 @@ function fold(line: string): string {
   return chunks.join('\r\n')
 }
 
+/** One exam with a reminder a day and an hour before. Exams have no fixed length, so no end is given. */
+export function buildExamIcs(exam: { id: string; at: number; place: string; note: string }, title: string, stamp = new Date()): string {
+  const utc = (at: Date) => at.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const alarm = (before: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(title), 'TRIGGER:-' + before, 'END:VALARM']
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Monash Hub//My exams//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + id(exam.id) + '-exam@monashhub.secureview.tech',
+    'DTSTAMP:' + utc(stamp),
+    'DTSTART:' + utc(new Date(exam.at)),
+    'SUMMARY:' + icsEscape(title),
+    ...(exam.place ? ['LOCATION:' + icsEscape(exam.place)] : []),
+    ...(exam.note ? ['DESCRIPTION:' + icsEscape(exam.note)] : []),
+    ...alarm('P1D'), ...alarm('PT1H'),
+    'END:VEVENT', 'END:VCALENDAR'
+  ].map(fold).join('\r\n') + '\r\n'
+}
+
 export function buildKeyDatesIcs(data: KeyDates, language: KeyDateLang, includeHolidays = true, stamp = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Monash Hub//Unofficial Key Dates//EN',

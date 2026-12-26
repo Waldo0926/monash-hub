@@ -414,6 +414,7 @@ useSeoMeta({
         <p class="lead lede rise" style="--i: 1">{{ $t('marks.lede') }}</p>
       </div>
       <div class="tools">
+        <a class="chip-link" href="#final"><PlanIcon name="percent" />{{ $t('target.title') }}</a>
         <button
           class="btn btn--ink btn--small"
           type="button"
@@ -680,6 +681,7 @@ useSeoMeta({
             {{ $t('marks.needImpossible', { target, need: fmt(needed, 1) }) }}
           </p>
           <p v-else class="verdict-line verdict-line--good">{{ $t('marks.needSecured', { target }) }}</p>
+          <a class="to-final" href="#final">{{ $t('target.jump') }}</a>
         </section>
 
         <section class="blk panel--quiet">
@@ -688,6 +690,8 @@ useSeoMeta({
         </section>
       </aside>
     </div>
+
+    <TargetMarks v-if="reference" :entries="entries" :reference="reference" :scale="scale" />
 
     <section class="rules">
       <div class="sec-line"><h2>{{ $t('marks.rules') }}</h2></div>
@@ -757,7 +761,7 @@ useSeoMeta({
 .intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: 22px; }
 .intro-text { min-width: 0; }
 .intro .lede { margin: 0; }
-.tools { display: flex; gap: var(--s2); }
+.tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .tools .btn { min-height: 44px; }
 .chip-link:disabled { color: var(--muted-2); cursor: default; }
 .chip-link:disabled:hover { background: var(--surface-2); }
@@ -909,6 +913,7 @@ useSeoMeta({
 .verdict-num { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
 .verdict-text, .verdict-line { margin: 0; font-size: var(--text-sm); font-weight: 600; }
 .verdict-line { margin-top: var(--s4); padding: 12px 14px; border-radius: 14px; background: var(--veil); }
+.to-final { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .panel--quiet { display: flex; gap: var(--s2); align-items: flex-start; padding: 16px 18px; color: var(--on-block); }
 .panel--quiet p { margin: 0; font-size: var(--text-xs); line-height: 1.55; }
 .panel--quiet :deep(svg) { flex: none; margin-top: 3px; }
