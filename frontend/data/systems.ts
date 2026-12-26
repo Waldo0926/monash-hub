@@ -28,17 +28,17 @@ export const MONASH_SYSTEMS: MonashSystem[] = [
   { name: 'Allocate+', url: 'https://my-timetable.monash.edu/', appliesTo: 'all', hint: { zh: '排课表选班', en: 'Class timetable' } },
   { name: 'eExam', url: 'https://eassessment.monash.edu/my/', appliesTo: 'all', hint: { zh: '在线考试', en: 'Online exams' } },
   // Public timetables, no sign-in. Without a date in the address the site opens
-  // the current week by itself, so do not paste a link that has ?date= in it.
+  // the current week by itself (the current month on a phone), so do not paste a link that has ?date= in it.
   {
     name: 'Class Timetable MY',
-    label: { zh: '大马课室课表', en: 'Malaysia rooms' },
+    label: { zh: '马莫课室课表', en: 'Malaysia rooms' },
     url: 'https://classtimetable.monash.edu.my/timetables',
     appliesTo: 'malaysia',
     hint: { zh: '查时间和课室', en: 'Class times by unit' }
   },
   {
     name: 'Class Timetable AU',
-    label: { zh: '澳洲课室课表', en: 'Australia rooms' },
+    label: { zh: '澳莫课室课表', en: 'Australia rooms' },
     url: 'https://classtimetable.monash.edu/timetables',
     appliesTo: 'all',
     hint: { zh: '查时间和课室', en: 'Class times by unit' }
