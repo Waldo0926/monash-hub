@@ -149,7 +149,7 @@ A plan is stored only in your own browser and is never saved to an account. Each
 
 ### Ask a question
 
-Every page except search has an Ask button in the header. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, it shows the account's QR code so the question can be sent there and answered later.
+Every page has an Ask button in the bottom right corner that stays in place while the page scrolls, and another in the header. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, it shows the account's QR code so the question can be sent there and answered later.
 
 ### Join the student community
 

@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- The floating Ask button is back in the bottom right corner of every page and stays there while the page scrolls. Since the redesign Ask was only in the header, where few readers noticed it. The header button stays. The mainland site has neither, because it cannot answer questions. / 右下角的悬浮「提问」按钮回来了，每一页都有，页面滚动时一直在。改版后提问只放在顶部，很多同学没注意到。顶部的按钮保留。国内站不能提问，所以两个都不显示。
 - `/school` has a new layout. The next class, the next deadline, exams and WAM, GPA, CGPA come first. Results use the full width, grouped by year, with whole unit names. What was read shrinks to one line. / `/school` 重新排版：下一节课、最近的作业、考试和 WAM、GPA、CGPA 放在最上面。成绩占整行，按年份分组，课名显示全。读取状态缩成一行。
 - The browser extension is ready for the Chrome Web Store: it says what it will read and asks before the first read, has Chinese and English texts, and a name that is clearly not the university's. The privacy page has its own section on it. / 浏览器扩展准备好上架 Chrome 商店：第一次读取前先说明会读什么，学生同意了才读；有中英文界面，名字也不会让人以为是学校出品。隐私政策里加了单独的一段。
 - The home page and 我的 Monash show GPA and CGPA side by side. WES only gives the GPA on the Australian scale, so the CGPA is worked out in the browser from the unit results with the calculator's own table. The page used to be called 我的学校 (My school). The English name is not My Monash, because my.monash is the university's own portal. / 首页和「我的 Monash」同时显示 GPA 和 CGPA。WES 只给澳洲算法的 GPA，CGPA 用每门课的成绩在浏览器里算，公式和计算器一样。这一页原来叫「我的学校」。

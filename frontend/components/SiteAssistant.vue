@@ -1,6 +1,10 @@
 <script setup lang="ts">
 /**
- * The chat panel behind the 提问 button in the header.
+ * The floating 提问 button and the chat panel it opens.
+ *
+ * The button stays in the bottom right corner of every page while the page
+ * scrolls, because readers did not notice the one in the header. The header
+ * button and links on some pages open the same panel (OPEN_ASSISTANT).
  *
  * It is the same router as the search page (POST /v1/ask), drawn as a
  * conversation so a student can ask from wherever they are without losing the
@@ -271,6 +275,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <button
+    v-show="!open"
+    type="button"
+    class="ask-fab press"
+    :aria-label="$t('assistant.open')"
+    aria-haspopup="dialog"
+    @click="show"
+  >
+    <PlanIcon name="chat" :size="20" />
+    <span>{{ $t('assistant.fab') }}</span>
+  </button>
   <div v-if="open" class="assistant">
     <section
       id="site-assistant"
@@ -463,6 +478,30 @@ onBeforeUnmount(() => {
 .wechat-follow img { flex: none; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
 .wechat-name { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
 
+/* Under the phone tab bar and its tools sheet (30 and 40), so an open sheet
+   or drawer covers it. */
+.ask-fab {
+  position: fixed;
+  right: max(var(--s5), env(safe-area-inset-right));
+  bottom: calc(var(--tabbar-h) + var(--s5));
+  z-index: 29;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 52px;
+  padding: 0 var(--s5) 0 var(--s4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--text-inverse);
+  font: 600 1rem var(--font);
+  white-space: nowrap;
+  box-shadow: 0 10px 28px -8px rgba(12, 27, 42, 0.5);
+  cursor: pointer;
+}
+.ask-fab:hover { background: var(--ink-700); }
+.ask-fab:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+
 /* Above the page and the phone tab bar (z-index 30), below dialogs (50). */
 .assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 42; }
 
@@ -638,6 +677,7 @@ onBeforeUnmount(() => {
 
 /* A phone gets the whole screen, or the answer has no room. */
 @media (max-width: 700px) {
+  .ask-fab { right: 14px; bottom: calc(var(--tabbar-h) + 10px); min-height: 48px; }
   .assistant { inset: 0; }
   .panel {
     width: 100%;
@@ -646,5 +686,16 @@ onBeforeUnmount(() => {
     border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+</style>
+
+<style>
+/* The calculator's summary bar (pages/marks.vue) sits in the same corner on a
+   narrow screen, so the button moves above it while the bar shows. */
+@media (max-width: 760px) {
+  body:has(.dock) .ask-fab { bottom: calc(var(--tabbar-h) + 70px); }
+}
+@media print {
+  .ask-fab { display: none; }
 }
 </style>
