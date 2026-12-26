@@ -118,6 +118,14 @@ A plan is stored only in your own browser and is never saved to an account. Each
 <p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA calculator: three units with marks, grouped by level, WAM and CGPA on the right" width="900" /></p>
 
 
+### See your own classes, assignments and marks
+
+`/school` puts your week from Allocate+, your assignments from Moodle and your results from WES on one page, and the home page shows the next class and the next deadline.
+
+- The browser extension in [`extension/`](extension/README.md) reads them after you sign in on the school's own page. It is not in the Chrome store yet
+- Without the extension you can pick a calendar file from Allocate+ or Moodle, and paste WES results into the calculator
+- Everything stays in your browser. Monash Hub never sees your password, and nothing is submitted or changed at the school
+
 ### Compare Handbook years
 
 `/units/compare` compares two explicit indexed unit editions, links each source and check date, and keeps result years fixed until you run another comparison. Missing fields and legacy empty collections remain unavailable; a collection is explicitly empty only when the parser retained source proof. These unit editions do not replace the degree rules for your commencement year in the [course map](https://monashhub.secureview.tech/plan). See [comparison evidence](docs/HANDBOOK-COMPARISON.md).

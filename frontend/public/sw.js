@@ -42,7 +42,7 @@ const OFFLINE_PAGES = [
   /^\/units(\/[^/]+)?\/?$/,
   /^\/courses(\/aos)?(\/[^/]+)?\/?$/,
   /^\/guides(\/[^/]+)?\/?$/,
-  /^\/(mamo|exchange|plan|plans|tree|marks)\/?$/
+  /^\/(mamo|exchange|plan|plans|tree|marks|school)\/?$/
 ]
 
 /* The API calls those pages make. Reviews, community, auth and search are left out on purpose. */

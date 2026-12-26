@@ -16,7 +16,7 @@ have working first versions.**
 | 1A · Handbook Core | Done | Parser, discovery through the Handbook's own search endpoint, and all 5,228 published 2026 units |
 | 1B · Official Knowledge Seed | Done at seed scale | 82 curated pages plus the student sites' long tail, clean text, hashes, Official Search |
 | 2 · Unified Search + Zero-AI QA | First version | Grouped search, bilingual intent router, answer templates |
-| 2B · Study planning | First version | Degree pages, course map checked against the Handbook, unit tree, WAM/GPA with in-browser OCR, Handbook year picker |
+| 2B · Study planning | First version | Degree pages, course map checked against the Handbook, unit tree, WAM/GPA with in-browser OCR, Handbook year picker, own classes, assignments and marks on `/school` |
 | 3 · Community | First version | Posts, answers, tags, votes, bookmarks, reports, moderation, verified accounts, password recovery, notifications |
 | 4 · Public Beta | In progress | Deployed and public at monashhub.secureview.tech; no promotion yet |
 | 5 · Knowledge Expansion | Not started | Driven by real search queries, not by crawling more |
