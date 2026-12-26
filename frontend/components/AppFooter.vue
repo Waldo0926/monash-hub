@@ -66,7 +66,7 @@ onMounted(() => { standalone.value = isStandalone() })
       <!-- On every page, so nobody has to go back to the home page to find Moodle. -->
       <nav class="systems" :aria-label="$t('home.systems')">
         <b>{{ $t('home.systems') }}</b>
-        <a v-for="system in MONASH_SYSTEMS" :key="system.url" :href="system.url" rel="noopener external" target="_blank">{{ system.name }}</a>
+        <a v-for="system in MONASH_SYSTEMS" :key="system.url" :href="system.url" rel="noopener external" target="_blank">{{ system.label ? (zh ? system.label.zh : system.label.en) : system.name }}</a>
       </nav>
 
       <div class="bottom">

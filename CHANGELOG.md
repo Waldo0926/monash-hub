@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- Monash systems on the home page and in the footer now include the public class timetables for Malaysia and Australia, where anyone can look up a unit's class times and rooms without signing in. The links open the current week, or the current month on a phone. / 首页和页脚的常用系统加上马莫课室课表和澳莫课室课表，不用登录就能按课程查上课时间和课室。电脑上打开当前这一周，手机上打开当前这个月。
 - The floating Ask button is back in the bottom right corner of every page and stays there while the page scrolls. Since the redesign Ask was only in the header, where few readers noticed it. The header button stays. The mainland site has neither, because it cannot answer questions. / 右下角的悬浮「提问」按钮回来了，每一页都有，页面滚动时一直在。改版后提问只放在顶部，很多同学没注意到。顶部的按钮保留。国内站不能提问，所以两个都不显示。
 - `/school` has a new layout. The next class, the next deadline, exams and WAM, GPA, CGPA come first. Results use the full width, grouped by year, with whole unit names. What was read shrinks to one line. / `/school` 重新排版：下一节课、最近的作业、考试和 WAM、GPA、CGPA 放在最上面。成绩占整行，按年份分组，课名显示全。读取状态缩成一行。
 - The browser extension is ready for the Chrome Web Store: it says what it will read and asks before the first read, has Chinese and English texts, and a name that is clearly not the university's. The privacy page has its own section on it. / 浏览器扩展准备好上架 Chrome 商店：第一次读取前先说明会读什么，学生同意了才读；有中英文界面，名字也不会让人以为是学校出品。隐私政策里加了单独的一段。

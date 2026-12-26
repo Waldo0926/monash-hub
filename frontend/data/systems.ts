@@ -9,6 +9,8 @@
  */
 export interface MonashSystem {
   name: string
+  /** For entries whose name is ordinary words, not a product name. */
+  label?: { zh: string; en: string }
   url: string
   /** Matches OfficialPage.applies_to - 'all' or 'malaysia'. */
   appliesTo: 'all' | 'malaysia'
@@ -25,6 +27,22 @@ export const MONASH_SYSTEMS: MonashSystem[] = [
   },
   { name: 'Allocate+', url: 'https://my-timetable.monash.edu/', appliesTo: 'all', hint: { zh: '排课表选班', en: 'Class timetable' } },
   { name: 'eExam', url: 'https://eassessment.monash.edu/my/', appliesTo: 'all', hint: { zh: '在线考试', en: 'Online exams' } },
+  // Public timetables, no sign-in. Without a date in the address the site opens
+  // the current week by itself (the current month on a phone), so do not paste a link that has ?date= in it.
+  {
+    name: 'Class Timetable MY',
+    label: { zh: '马莫课室课表', en: 'Malaysia rooms' },
+    url: 'https://classtimetable.monash.edu.my/timetables',
+    appliesTo: 'malaysia',
+    hint: { zh: '查时间和课室', en: 'Class times by unit' }
+  },
+  {
+    name: 'Class Timetable AU',
+    label: { zh: '澳莫课室课表', en: 'Australia rooms' },
+    url: 'https://classtimetable.monash.edu/timetables',
+    appliesTo: 'all',
+    hint: { zh: '查时间和课室', en: 'Class times by unit' }
+  },
   { name: 'SORS', url: 'https://sors.monash.edu.my/', appliesTo: 'malaysia', hint: { zh: '请假与证明', en: 'Requests & letters' } },
   {
     name: 'Attendance',
