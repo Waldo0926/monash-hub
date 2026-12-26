@@ -9,6 +9,7 @@
  * level), every card has an icon to find it by, and the contents on the
  * right follow the scroll.
  */
+import { assessmentSets, type AssessmentSet } from '~/utils/assessmentSets'
 import { joinList, joinSentences } from '~/utils/prose'
 
 const route = useRoute()
@@ -127,7 +128,6 @@ function periodsAt(where: string | null): string[] {
 }
 
 const periodsHere = computed(() => periodsAt(campus.value))
-const assessmentCount = computed(() => unit.value?.assessments?.length ?? 0)
 
 /** The workload statement's total, when it states one ("144 hours per semester"). */
 const totalHours = computed(() => {
@@ -139,9 +139,29 @@ const totalHours = computed(() => {
 
 const SHADES = ['var(--chart-4)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-1)']
 
+/** One set, or one per semester or campus when the Handbook assesses them apart. */
+const sets = computed(() =>
+  assessmentSets<any>(unit.value?.assessments || [], unit.value?.offerings || [], campus.value))
+const pickedSet = ref('')
+const activeSet = computed(() => sets.value.find(s => s.key === pickedSet.value) ?? sets.value[0]!)
+const assessmentCount = computed(() => activeSet.value.items.length)
+watch([() => unit.value?.unit_code, () => unit.value?.academic_year], () => { pickedSet.value = '' })
+
+/** "第一学期 马来西亚校区、Clayton", the reader's campus first. */
+function setLabel(set: AssessmentSet<any>): string {
+  const periods = new Map<string, string[]>()
+  const mine = [...set.offerings].sort((a, b) => Number(b.campus_raw === campus.value) - Number(a.campus_raw === campus.value))
+  for (const o of mine) {
+    const period = periodLabel(o.short || o.teaching_period_raw, o.teaching_period_raw)
+    periods.set(period, [...(periods.get(period) || []), campusName(o.campus_raw)])
+  }
+  return [...periods].map(([period, campuses]) => `${period} ${joinList(campuses, locale.value)}`)
+    .join(locale.value === 'zh' ? '，' : ', ')
+}
+
 /** The heaviest item gets the darkest blue, so the eye lands on it first. */
 const assessmentRows = computed(() => {
-  const rows = (unit.value?.assessments || []).map((item: any) => {
+  const rows = activeSet.value.items.map((item: any) => {
     const weight = Number(String(item.weight ?? '').replace('%', ''))
     return { ...item, weightNumber: Number.isFinite(weight) && weight > 0 ? weight : null }
   })
@@ -510,6 +530,19 @@ useHead(() => ({
                 {{ locale === 'zh' ? `考核一共 ${assessmentRows.length} 项` : `${assessmentRows.length} ${assessmentRows.length === 1 ? 'item' : 'items'} in all` }}
               </span>
             </div>
+            <div v-if="sets.length > 1" class="sets">
+              <p class="small muted">{{ $t('unit.assessmentSets') }}</p>
+              <div class="chips" role="group" :aria-label="$t('unit.assessment')">
+                <button
+                  v-for="set in sets"
+                  :key="set.key"
+                  type="button"
+                  class="set"
+                  :aria-pressed="set.key === activeSet.key"
+                  @click="pickedSet = set.key; lit = null"
+                >{{ setLabel(set) }}</button>
+              </div>
+            </div>
             <template v-if="assessmentRows.length">
               <div v-if="asBars" class="bars" role="img" :aria-label="$t('unit.weightBar')">
                 <div
@@ -551,7 +584,7 @@ useHead(() => ({
                       <span v-if="row.type">{{ $term('assessmentType', row.type) }}</span>
                       <span v-if="row.hurdle" class="hurdle">{{ $term('hurdle', row.hurdle) }}</span>
                       <span v-if="row.learning_outcomes">{{ $t('unit.learningOutcomesShort') }}: {{ row.learning_outcomes }}</span>
-                      <span v-if="cleanScopeText(row.offering_scope)">{{ cleanScopeText(row.offering_scope) }}</span>
+                      <span v-if="sets.length < 2 && cleanScopeText(row.offering_scope)" class="pre">{{ cleanScopeText(row.offering_scope) }}</span>
                     </p>
                     <p v-if="isDistinctDescription(row)" class="assess-desc small pre link-prose">
                       <template v-for="(part, pi) in linkify(row.description)" :key="pi">
@@ -567,7 +600,7 @@ useHead(() => ({
                       </template>
                     </p>
                   </div>
-                  <span class="assess-weight">{{ row.weightNumber ? `${row.weightNumber}%` : '' }}</span>
+                  <span class="assess-weight">{{ row.weightNumber ? `${row.weightNumber}%` : /^0+%?$/.test(String(row.weight ?? '')) ? '0%' : '' }}</span>
                 </li>
               </ol>
             </template>
@@ -1093,6 +1126,13 @@ useHead(() => ({
 
 /* Assessment ---------------------------------------------------------------------- */
 .verdict { margin-bottom: var(--s3); padding: 12px 16px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.sets { margin: 0 0 18px; }
+.sets p { margin: 0 0 var(--s2); }
+.set {
+  min-height: 40px; padding: 6px 16px; border: 0; border-radius: 20px; background: var(--surface-2);
+  color: var(--text); font: inherit; font-size: var(--text-sm); font-weight: 600; text-align: left; cursor: pointer;
+}
+.set[aria-pressed='true'] { background: var(--text); color: var(--surface); }
 .bars { display: flex; align-items: flex-end; gap: 14px; margin: 0 0 var(--s4); }
 .bar { flex: 1; min-width: 0; text-align: center; transition: opacity 0.18s var(--ease-out); }
 .bar b { display: block; font-size: var(--text-block); font-variant-numeric: tabular-nums; }

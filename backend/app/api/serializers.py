@@ -244,6 +244,9 @@ def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
                 "description": tr.field("assessment_description", a.description),
                 "learning_outcomes": a.learning_outcomes,
                 "offering_scope": tr.string(a.offering_scope),
+                # Untranslated, so a page can match it to the offerings' raw
+                # names and split a unit whose semesters are assessed apart.
+                "offering_scope_raw": a.offering_scope,
             }
             for a in unit.assessments
         ],
