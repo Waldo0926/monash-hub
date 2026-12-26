@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box with nine entries under it, key dates, guides for this part of the semester and the 马莫百科 block" width="900" /></p>
+<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box with eight main tiles under it, the free study tools section, more tools, key dates, and the 马莫百科 block" width="900" /></p>
 
 ## What is Monash Hub?
 
@@ -54,13 +54,13 @@ The current production stack is:
 
 The production request path is Nginx → Nuxt SSR for the web interface and Nginx → FastAPI for `/api/*`, with PostgreSQL on a private Docker network. See [architecture](docs/ARCHITECTURE.md) for the current system design.
 
-## By the numbers (14 December 2026)
+## By the numbers (26 December 2026)
 
 | | |
 | --- | --- |
 | Official pages in the guides | 2,932 active pages listed from both sites' sitemaps, up from 662 |
-| Backend tests | 1,035 test functions, run against a real PostgreSQL in CI |
-| Frontend and browser tests | 127 Vitest tests; 51 Playwright tests at desktop and phone sizes |
+| Backend tests | 1,057 test functions (1,857 pytest cases), run against a real PostgreSQL in CI |
+| Frontend and browser tests | 139 Vitest tests across 30 files; 82 Playwright browser test runs (41 tests at desktop and phone sizes) |
 | Translation model | Zhipu's free `glm-4.5-flash`, chosen after reading three free models against the English over 70 paragraphs (`glm-4-flash` turned conditions around) |
 | Deploys | Every merge to `main`; a smoke check of the live site after each, and the previous version goes back if it fails |
 
@@ -158,11 +158,11 @@ An index of the articles from the 马莫百科 WeChat account: searchable, group
 
 ### Free study tools
 
-`/tools` introduces the four tools documented on [docs.sxwen.com](https://docs.sxwen.com): Study Kit, Attendance Helper, Ed Web and the WeChat Q&A bot. Each has its own page with what it does, sample questions, screenshots, setup steps and where your data stays. The text is in `frontend/data/studyTools.ts` and follows the docs site.
+`/tools` introduces the four tools documented on [docs.sxwen.com](https://docs.sxwen.com): Study Kit, Attendance Helper, Ed Web and the WeChat Q&A bot, and the home page features them directly below the eight main tiles. Each has its own page with what it does, sample questions, screenshots, setup steps and where your data stays. The text is in `frontend/data/studyTools.ts` and follows the docs site.
 
 ## How to use it
 
-1. Search from the home page with a unit code, keyword or question, or pick one of the nine entries under the search box.
+1. Search from the home page with a unit code, keyword or question, or pick one of the eight main tiles under the search box (with the free study tools and more tools sections right below).
 2. Start with official results and open source links for important decisions.
 3. Read results labelled `Community` when you need student experience.
 4. Register with an email address to ask or answer questions.

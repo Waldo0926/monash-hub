@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框和下面的 9 个入口、重要日期、当季指南和马莫百科" width="900" /></p>
+<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框、下方 8 个主入口、免费学习工具区、更多工具、重要日期和马莫百科" width="900" /></p>
 
 ## Monash Hub 是什么？
 
@@ -55,13 +55,13 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 当前生产请求链路为：Nginx → Nuxt SSR 提供网页界面，Nginx → FastAPI 处理 `/api/*` 请求，PostgreSQL 运行在私有 Docker 网络中。完整系统设计见 [架构说明](docs/ARCHITECTURE.md)。
 
-## 一些数字（2026 年 12 月 14 日）
+## 一些数字（2026 年 12 月 26 日）
 
 | | |
 | --- | --- |
 | 官方指南登记的页面 | 2,932 个在役页面，来自两个网站的 sitemap，之前是 662 页 |
-| 后端测试 | 1,035 个测试函数，CI 里连真实 PostgreSQL 跑 |
-| 前端和浏览器测试 | 127 个 Vitest 测试；51 个 Playwright 测试，桌面和手机尺寸都跑 |
+| 后端测试 | 1,057 个测试函数（1,857 个 pytest 用例），CI 里连真实 PostgreSQL 跑 |
+| 前端和浏览器测试 | 139 个 Vitest 测试（30 个测试文件）；82 次 Playwright 浏览器测试（41 个用例覆盖桌面和手机尺寸） |
 | 翻译模型 | 智谱免费的 `glm-4.5-flash`。对照英文读了三个免费模型翻的 70 段后选的（`glm-4-flash` 会把条件句译反） |
 | 部署 | 每次合并到 `main` 自动部署，部署后对线上网站跑冒烟检查，不通过就退回上一版 |
 
@@ -158,11 +158,11 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 ### 免费学习工具
 
-`/tools` 介绍 [docs.sxwen.com](https://docs.sxwen.com/zh-cn/) 上的四个工具：Study Kit、签到助手、Ed Web 和公众号问答。每个工具有自己的页面，写明能做什么、可以怎么问、截图、安装步骤和数据存在哪。文字在 `frontend/data/studyTools.ts`，以文档站为准。
+`/tools` 介绍 [docs.sxwen.com](https://docs.sxwen.com/zh-cn/) 上的四个工具：Study Kit、签到助手、Ed Web 和公众号问答，首页也会在 8 个主入口下方直接展示。每个工具有自己的页面，写明能做什么、可以怎么问、截图、安装步骤和数据存在哪。文字在 `frontend/data/studyTools.ts`，以文档站为准。
 
 ## 如何使用
 
-1. 在首页输入 Unit code、关键词或问题，或者点搜索框下面的 9 个入口之一。
+1. 在首页输入 Unit code、关键词或问题，或者点搜索框下面的 8 个主入口之一（紧接着是免费学习工具区与更多工具）。
 2. 优先查看官方来源的结果；重要事项请打开原始链接确认。
 3. 需要真实学习体验时，再阅读带有 `Community` 标识的讨论。
 4. 需要提问或回答时，用邮箱注册并登录。
