@@ -4,9 +4,10 @@ Shows a student's own classes, assignments and marks on [/school](https://monash
 
 ## What happens
 
-1. The student presses Sign in on `/school`. The extension opens the school's own page in a new tab.
-2. The student signs in there. The password goes to the school only.
-3. Once the page behind the sign-in has loaded, a reader takes the fields below, the tab closes, and the Monash Hub tab comes back.
+1. The student presses Sign in on `/school`. The first time, `consent.html` says what will be read and where it stays, and nothing is read before the student agrees.
+2. The school's own page opens in that tab.
+3. The student signs in there. The password goes to the school only.
+4. Once the page behind the sign-in has loaded, a reader takes the fields below, the tab closes, and the Monash Hub tab comes back.
 
 | Site | Page | What is read |
 | --- | --- | --- |
@@ -29,6 +30,8 @@ Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pic
 `e2e/tests/school.spec.ts` loads the extension in Chromium against made-up school pages.
 
 ## Publish
+
+The name must not look like the university's own. `my.monash` is the official portal, so the store name is 马莫百科学习同步 and says it is unofficial.
 
 1. Raise `version` in `manifest.json`.
 2. From the repository root run `git archive --format=zip -o school-extension.zip HEAD:extension` and upload the file to the Chrome Web Store and Edge Add-ons.

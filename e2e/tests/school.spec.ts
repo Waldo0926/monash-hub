@@ -43,6 +43,8 @@ test.describe('with the extension', () => {
       channel: 'chromium',
       executablePath: process.env.CHROMIUM || undefined,
       locale: 'zh-CN',
+      // The extension's own page follows the browser's language
+      env: { ...process.env, LANGUAGE: 'zh_CN' },
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]
     })
     const local = info.project.use.baseURL!
@@ -86,7 +88,7 @@ test.describe('with the extension', () => {
   test('reads after sign-in, and only then', async () => {
     const page = await context.newPage()
     await page.goto(`${HUB}/school`)
-    const cards = page.locator('.source')
+    const cards = page.locator('.source, .state')
     await expect(cards).toHaveCount(3)
 
     // Opening a school page without having asked for it reads nothing
@@ -102,13 +104,20 @@ test.describe('with the extension', () => {
     const opened = context.waitForEvent('page')
     await cards.nth(2).getByRole('button').click()
     const wes = await opened
+    // The first time, it says what it will read and opens nothing of the school's
+    asked.length = 0
+    await expect(wes.locator('h1')).toHaveText('读取之前，请先看一下')
+    expect(asked).toEqual([])
+    await wes.getByRole('button', { name: '同意，去登录' }).click()
     await wes.waitForURL('**/wes/**')
     await wes.waitForTimeout(800)
     await expect(page.locator('.results')).toHaveCount(0)
     signedIn = true
     await wes.reload().catch(() => {})
-    await expect(page.locator('.results').first()).toContainText('FIT1045')
+    await expect(page.locator('.results').nth(1)).toContainText('FIT1045')
     await expect(page.locator('.average')).toContainText('70.000')
+    // WES has no CGPA, a D is 3.67 on the Malaysian scale
+    await expect(page.locator('.average')).toContainText('3.670')
     await expect.poll(() => wes.isClosed()).toBe(true)
 
     await cards.nth(0).getByRole('button').click()
@@ -124,5 +133,19 @@ test.describe('with the extension', () => {
     await expect(page.locator('a.row-card', { hasText: 'WES' })).toContainText('WAM 70.000')
     await expect(page.locator('a.row-card', { hasText: 'Moodle' })).toContainText('1')
     expect(asked.some(path => path.includes('enrolment_form'))).toBe(false)
+  })
+
+  test('asks again after everything was cleared, and no means no', async () => {
+    const page = await context.newPage()
+    await page.goto(`${HUB}/school`)
+    await page.getByRole('button', { name: words('清空这个浏览器里的资料') }).click()
+    asked.length = 0
+    const opened = context.waitForEvent('page')
+    await page.locator('.source, .state').first().getByRole('button').click()
+    const ask = await opened
+    await ask.getByRole('button', { name: '先不用' }).click()
+    await expect.poll(() => ask.isClosed()).toBe(true)
+    expect(asked).toEqual([])
+    await expect(page.locator('.class')).toHaveCount(0)
   })
 })

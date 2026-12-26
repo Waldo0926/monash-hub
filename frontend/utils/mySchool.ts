@@ -7,7 +7,7 @@
  * one by one and cut to a sane length.
  */
 import { type ClassItem, type TaskItem, wallToUtc } from './icalFeed'
-import type { MarkEntry } from './marks'
+import { MALAYSIA, applyGpa, type MarkEntry, type MarksReference } from './marks'
 
 export type SchoolSystem = 'allocate' | 'moodle' | 'wes'
 export const SCHOOL_SYSTEMS: SchoolSystem[] = ['allocate', 'moodle', 'wes']
@@ -200,6 +200,20 @@ export function wesToMarks(units: WesUnit[], old: MarkEntry[]): MarkEntry[] {
       grade: u.grade || null
     }))
   ]
+}
+
+/**
+ * The Malaysian CGPA, worked out from the unit results with the calculator's
+ * own table. WES shows only the GPA, which is on the Australian scale. `sure` is
+ * false when the same units do not add up to the GPA on WES, so some are missing
+ * or the school left some out.
+ */
+export function wesCgpa(wes: WesData, reference: MarksReference): { value: number; sure: boolean } | null {
+  const entries = wesToMarks(wes.units, [])
+  const value = applyGpa(entries, reference, MALAYSIA)
+  const gpa = applyGpa(entries, reference, 'australia')
+  if (value === null || gpa === null) return null
+  return { value, sure: wes.averages.some(a => /\d/.test(a.gpa) && Math.abs(Number(a.gpa) - gpa) < 0.0015) }
 }
 
 /** `yyyy-mm-dd` of that moment in a time zone, for grouping by day. */

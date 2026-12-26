@@ -8,8 +8,8 @@
  */
 import { MALAYSIA, applyGpa, applyWam, countable, type MarkEntry, type MarksReference } from '~/utils/marks'
 
-/** What WES itself says, from /school. Used while the calculator is empty. */
-const props = defineProps<{ results?: { wam: string; gpa: string } }>()
+/** What WES itself says, from /school. It comes before marks typed in by hand. */
+const props = defineProps<{ results?: { wam: string; gpa: string }; cgpa?: string; malaysia?: boolean }>()
 
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
@@ -39,6 +39,7 @@ async function loadPlan() {
 const entries = ref<MarkEntry[]>([])
 const wam = ref<number | null>(null)
 const gpa = ref<number | null>(null)
+const cgpa = ref<number | null>(null)
 async function loadMarks() {
   try {
     const saved = JSON.parse(localStorage.getItem('mh_marks') || 'null')
@@ -46,13 +47,20 @@ async function loadMarks() {
     const reference = await apiFetch<MarksReference>('/v1/marks/reference')
     entries.value = countable(saved.entries, reference).filter(entry => entry.mark !== null)
     wam.value = applyWam(saved.entries, reference)
-    gpa.value = applyGpa(saved.entries, reference, saved.scale || MALAYSIA)
+    gpa.value = applyGpa(saved.entries, reference, 'australia')
+    cgpa.value = applyGpa(saved.entries, reference, MALAYSIA)
   } catch {
     // Unreadable marks or no network: the card stays an invitation.
   }
 }
-const shownWam = computed(() => (wam.value !== null ? wam.value.toFixed(1) : props.results?.wam ? Number(props.results.wam).toFixed(1) : null))
-const shownGpa = computed(() => (gpa.value !== null ? gpa.value.toFixed(2) : wam.value === null && props.results?.gpa ? Number(props.results.gpa).toFixed(2) : null))
+const official = computed(() => /\d/.test(props.results?.wam ?? ''))
+const shownWam = computed(() => (official.value ? Number(props.results!.wam).toFixed(1) : wam.value === null ? null : wam.value.toFixed(1)))
+// WES gives the GPA on the Australian scale, so the CGPA always has its own line
+const averages = computed(() => {
+  const own = official.value ? /\d/.test(props.results!.gpa) ? Number(props.results!.gpa).toFixed(2) : '' : gpa.value?.toFixed(2)
+  const my = official.value ? props.cgpa?.replace(/\d+\.\d+/, n => Number(n).toFixed(2)) : cgpa.value?.toFixed(2)
+  return [own && `GPA ${own}`, props.malaysia && my && `CGPA ${my}`].filter((x): x is string => !!x)
+})
 const bars = computed(() => entries.value.slice(-6).map(entry => Math.min(1, Math.max(0.12, ((entry.mark ?? 0) - 40) / 60))))
 
 onMounted(() => {
@@ -84,13 +92,13 @@ const ring = computed(() => (required.value && credits.value ? Math.min(100, (cr
         <circle v-if="ring" class="done" cx="61" cy="61" r="50" pathLength="100" :stroke-dasharray="`${ring} 100`" transform="rotate(-90 61 61)" />
       </svg>
     </NuxtLink>
-    <NuxtLink :to="wam === null && shownWam ? '/school' : '/marks'" class="blk blk--peach mini rise" style="--i: 2">
+    <NuxtLink :to="official ? '/school' : '/marks'" class="blk blk--peach mini rise" style="--i: 2">
       <span class="blk-title">{{ zh ? '我的WAM' : 'My WAM' }}</span>
       <span class="figure">
         <RollNumber v-if="shownWam" :value="shownWam" class="fig" />
         <b v-else class="start">{{ zh ? '算一下' : 'Work it out' }}</b>
       </span>
-      <span class="blk-note">{{ shownGpa ? `GPA ${shownGpa}` : zh ? '输成绩就能看' : 'Type in your marks' }}</span>
+      <span class="blk-note"><template v-if="averages.length"><span v-for="x in averages" :key="x" class="average">{{ x }}</span></template><template v-else>{{ zh ? '输成绩就能看' : 'Type in your marks' }}</template></span>
       <span class="bars" aria-hidden="true">
         <i v-for="(bar, i) in bars.length ? bars : [0.5, 0.75, 0.6, 0.9]" :key="i" class="grow-y" :class="{ faint: !bars.length }" :style="{ height: `${bar * 100}%`, '--i': i }" />
       </span>
@@ -106,6 +114,7 @@ const ring = computed(() => (required.value && credits.value ? Math.min(100, (cr
 .ring { position: absolute; right: 16px; bottom: 16px; width: 66px; height: 66px; }
 .ring circle { fill: none; stroke-width: 16; }
 .ring .done { stroke: var(--brand); stroke-linecap: round; transition: stroke-dasharray var(--t-roll) var(--ease-card); }
+.average { display: block; }
 .bars { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: flex-end; gap: 6px; height: 70px; }
 .bars i { width: 12px; border-radius: 5px; background: var(--peach-ink); }
 .bars .faint { background: var(--track); }

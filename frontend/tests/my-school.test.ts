@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { MarksReference } from '../utils/marks'
 import { readClasses, readTasks } from '../utils/icalFeed'
-import { dayOf, mergeTasks, readAllocate, readMoodle, readPageTime, readWes, weekOf, wesToMarks } from '../utils/mySchool'
+import { dayOf, mergeTasks, readAllocate, readMoodle, readPageTime, readWes, weekOf, wesCgpa, wesToMarks } from '../utils/mySchool'
 
 // Every unit, room, name and mark here is made up.
 const MY = 'Asia/Kuala_Lumpur'
@@ -75,6 +76,17 @@ describe('WES', () => {
     const typed = { id: 4, unitCode: 'MAT1830', creditPoints: 6, level: 1, mark: 60, grade: null }
     const got = wesToMarks(readWes(raw).units, [typed, { ...typed, id: 9, unitCode: 'fit1045' }])
     expect(got.map(m => [m.id, m.unitCode, m.mark, m.level])).toEqual([[4, 'MAT1830', 60, 1], [10, 'FIT1045', 70, 1], [11, 'FIT1051', null, 1]])
+  })
+
+  it('works out the CGPA next to the GPA', () => {
+    const reference = {
+      grade_points: { australia: { HD: 4, D: 3, C: 2 }, malaysia: { HD: 4, D: 3.67, C: 2.85 } },
+      grade_bands: [], excluded_grades: ['SFR'], level_weights: { first_year: 0.5, other: 1 }, grade_names: { HD: '', D: '', C: '' }, sources: {}, guides: {}
+    } as unknown as MarksReference
+    const read = (gpa: string) => readWes({ rows: [['2026', 'FIT1045', 'A', '1', '6', '85', 'HD'], ['2026', 'FIT1047', 'B', '1', '6', '75', 'D']], averages: [['BACHELOR', gpa, '80.000']] })
+    expect(wesCgpa(read('3.500'), reference)).toEqual({ value: expect.closeTo(3.835, 5), sure: true })
+    expect(wesCgpa(read('3.200'), reference)?.sure).toBe(false)
+    expect(wesCgpa(readWes({}), reference)).toBeNull()
   })
 })
 
