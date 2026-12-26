@@ -101,6 +101,7 @@ const missed = computed(() => courses.value.filter(c => c.missed).map(c => c.cod
 const marked = computed(() => courses.value.map(c => ({ ...c, marks: c.marks.filter(m => m.grade && m.grade !== '-') })).filter(c => c.marks.length))
 
 // --- results ------------------------------------------------------------------
+const cgpa = useWesCgpa(wes)
 const results = computed(() => [...wes.value.units].reverse())
 function resultText(u: (typeof results.value)[number]): string {
   if (u.state === 'exempt') return $t('school.exempt')
@@ -209,11 +210,12 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
 
         <section v-if="results.length" class="blk blk--butter">
           <h2>{{ $t('school.results') }}</h2>
-          <div v-for="a in wes.averages" :key="a.course" class="average">
+          <div v-for="(a, i) in wes.averages" :key="a.course" class="average">
             <p v-if="wes.averages.length > 1" class="blk-note">{{ a.course }}</p>
             <div class="figs">
               <p v-if="a.wam"><span class="fig fig--md">{{ a.wam }}</span><small>WAM</small></p>
               <p v-if="a.gpa"><span class="fig fig--md">{{ a.gpa }}</span><small>GPA</small></p>
+              <p v-if="i === 0 && campus === 'malaysia' && cgpa"><span class="fig fig--md">{{ cgpa }}</span><small>CGPA</small></p>
             </div>
           </div>
           <ul class="results">

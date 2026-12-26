@@ -168,6 +168,7 @@ const posts = MAMO_POSTS.slice(0, 3)
 // --- the reader's own data, once /school has some ---------------------------
 const zone = computed(() => (campus.value === 'australia' ? 'Australia/Melbourne' : 'Asia/Kuala_Lumpur'))
 const { reads, wes, classes, tasks } = useSchool(zone)
+const cgpa = useWesCgpa(wes)
 const openedAt = ref(0)
 onMounted(() => { openedAt.value = Date.now() })
 const when = (at: number) => new Intl.DateTimeFormat(zh.value ? 'zh-CN' : 'en-GB', {
@@ -269,7 +270,7 @@ useHead({ link: [{ rel: 'canonical', href: config.public.siteUrl }] })
             {{ term.text }}
           </button>
         </p>
-        <HomeMine class="mine" :results="wes.averages[0]" />
+        <HomeMine class="mine" :results="wes.averages[0]" :cgpa="campus === 'malaysia' ? cgpa : ''" :malaysia="campus === 'malaysia'" />
       </div>
       <KeyDatesCard v-model:campus="campus" :data="dates" class="hero-dates" />
     </section>
