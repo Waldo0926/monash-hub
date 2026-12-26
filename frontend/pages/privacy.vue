@@ -148,6 +148,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <h2 id="extension">浏览器扩展（马莫百科学习同步）</h2>
         <ul>
           <li>读什么：Allocate+里选的课、上课时间、教室和老师；Moodle里的课程、作业、截止时间、提交状态和分数；WES里每门课的成绩、WAM和GPA</li>
+          <li>你另外同意才读：考勤系统里的出勤率和哪些课没填签到码；OnTrack里的任务、截止日期和状态。浏览器会先问你能不能读这两个网站，不用就不会问</li>
           <li>什么时候读：你看过说明并同意，再点登录以后才读，只读那一次打开的学校网页</li>
           <li>用来做什么：只用来在“我的Monash”和首页显示给你自己看</li>
           <li>存在哪里：存在你的浏览器里，直到你点清空或删掉扩展。不会发到我们的服务器，也不会给任何人</li>
@@ -218,6 +219,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <h2 id="extension">Browser extension (Mamo study sync)</h2>
         <ul>
           <li>What it reads: units, class times, rooms and teachers on Allocate+; units, assignments, due dates, submission status and marks on Moodle; unit results, WAM and GPA on WES.</li>
+          <li>Only if you also agree to it: attendance rates and classes without a code on the attendance site; tasks, dates and status on OnTrack. Your browser asks first whether each of these sites may be read, and does not ask if you never use them.</li>
           <li>When: only after you have read what it does, agreed, and pressed Sign in, and only on the school page opened by that press.</li>
           <li>What for: only to show it to you on My study and the home page.</li>
           <li>Where it is kept: in your browser, until you clear it on that page or remove the extension. It is not sent to our server and not shared with anyone.</li>

@@ -8,17 +8,21 @@
  * this page reaches the server (composables/useSchool.ts).
  */
 import { SCHOOL_EXTENSION_URL } from '~/data/schoolExtension'
+import { ATTEND_PAGE, NEED, codeDue, isLow, mainTerm, toFill } from '~/utils/attendance'
 import { type KeyDates, keyDateLabel, keyDateRange } from '~/utils/keyDates'
 import type { MarkEntry } from '~/utils/marks'
-import { SCHOOL_SYSTEMS, type SchoolSystem, dayOf, weekOf, wesToMarks } from '~/utils/mySchool'
+import { type ExtraSystem, SCHOOL_SYSTEMS, type SchoolSystem, dayOf, weekOf, wesToMarks } from '~/utils/mySchool'
+import { isOnTrack, nextSteps } from '~/utils/ontrack'
 
 const { $t } = useNuxtApp()
 const { locale } = useLocale()
 const campus = useCookie<'malaysia' | 'australia'>('mh_home_campus', { default: () => 'malaysia' })
 const zone = computed(() => (campus.value === 'australia' ? 'Australia/Melbourne' : 'Asia/Kuala_Lumpur'))
-const { installed, reads, allocate, courses, wes, classes, tasks, files, addFile, forget, read } = useSchool(zone)
+const { installed, extras, attendance, ontrack, reads, allocate, courses, wes, classes, tasks, files, addFile, forget, read } = useSchool(zone)
 
-const NAMES: Record<SchoolSystem, string> = { allocate: 'Allocate+', moodle: 'Moodle', wes: 'WES' }
+const NAMES = computed<Record<SchoolSystem | ExtraSystem, string>>(() => ({
+  allocate: 'Allocate+', moodle: 'Moodle', wes: 'WES', attend: $t('school.attend'), ontrack: 'OnTrack'
+}))
 const TINTS: Record<SchoolSystem, string> = { allocate: 'sky', moodle: 'peach', wes: 'butter' }
 const TONES = ['lime', 'sky', 'pink', 'peach', 'butter']
 
@@ -36,7 +40,7 @@ const format = (at: number, options: Intl.DateTimeFormatOptions) =>
 const clock = (at: number) => format(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const dateTime = (at: number) => format(at, { month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
-function status(system: SchoolSystem): string {
+function status(system: SchoolSystem | ExtraSystem): string {
   const got = reads.value[system]
   if (got?.failed) return $t('school.failed')
   if (!got?.at) return $t('school.notRead')
@@ -45,15 +49,19 @@ function status(system: SchoolSystem): string {
   return $t('school.readAt', { time }) + (got.missed?.length ? $t('school.missedYear', { year: got.missed.join(', ') }) : '')
 }
 // An old copy still shows, but may be out of date. Results change once a semester.
-const DAYS: Record<SchoolSystem, number> = { allocate: 7, moodle: 7, wes: 30 }
-const age = (system: SchoolSystem) => Math.floor((now.value - (reads.value[system]?.at ?? 0)) / 86_400_000)
+const DAYS: Record<SchoolSystem | ExtraSystem, number> = { allocate: 7, moodle: 7, wes: 30, attend: 1, ontrack: 7 }
+const age = (system: SchoolSystem | ExtraSystem) => Math.floor((now.value - (reads.value[system]?.at ?? 0)) / 86_400_000)
 const needs = computed(() => SCHOOL_SYSTEMS.filter(system => {
   const got = reads.value[system]
   return !got?.at || got.failed || got.missed?.length || (system === 'moodle' && missed.value) || age(system) > DAYS[system]
 }))
 const connected = computed(() => SCHOOL_SYSTEMS.filter(system => !needs.value.includes(system)))
-function signIn(system: SchoolSystem) {
-  note.value = $t('school.opening', { system: NAMES[system] })
+// Only Malaysia has the attendance site
+const usable = computed(() => extras.value.filter(system => system === 'ontrack' || campus.value === 'malaysia'))
+const usedExtras = computed(() => usable.value.filter(system => reads.value[system]?.at))
+const otherExtras = computed(() => usable.value.filter(system => !reads.value[system]?.at))
+function signIn(system: SchoolSystem | ExtraSystem) {
+  note.value = $t('school.opening', { system: NAMES.value[system] })
   read(system)
 }
 watch(reads, () => { note.value = '' })
@@ -100,22 +108,32 @@ watch([classes, ready], () => {
 
 // --- assignments --------------------------------------------------------------
 const showPast = ref(false)
-const showTasks = computed(() => tasks.value.length > 0 || !!reads.value.moodle?.at)
+const showTasks = computed(() => tasks.value.length > 0 || !!reads.value.moodle?.at || !!reads.value.ontrack?.at)
 // Something late and not handed in stays in sight for two weeks
-const isPast = (t: { at: number; state: string }) => t.at < now.value && !(t.state === 'open' && t.at > now.value - 14 * DAY && reads.value.moodle?.at)
+const known = (t: { id: string }) => isOnTrack(t) || !!reads.value.moodle?.at
+const isPast = (t: { id: string; at: number; state: string }) => t.at < now.value && !(t.state === 'open' && t.at > now.value - 14 * DAY && known(t))
 const coming = computed(() => tasks.value.filter(t => !isPast(t)))
 const past = computed(() => tasks.value.filter(isPast).reverse())
 const shownTasks = computed(() => (showPast.value ? [...coming.value, ...past.value] : coming.value))
 function taskPill(t: (typeof tasks.value)[number]): { text: string; kind: string } | null {
   if (t.state === 'sent') return { text: $t('school.sent'), kind: 'ok' }
   if (t.state === 'graded') return { text: $t('school.graded'), kind: 'ok' }
-  // Only Moodle itself knows whether work was handed in, a calendar file does not
-  if (t.kind === 'due' && reads.value.moodle?.at) return { text: $t(t.at < now.value ? 'school.late' : 'school.todo'), kind: 'warn' }
+  // Only Moodle and OnTrack know whether work was handed in, a calendar file does not
+  if (t.kind === 'due' && known(t)) return { text: $t(t.at < now.value ? 'school.late' : 'school.todo'), kind: 'warn' }
   return t.exam ? { text: $t('school.test'), kind: 'warn' } : null
 }
 const missed = computed(() => courses.value.filter(c => c.lost.length)
   .map(c => $t('school.lost', { code: c.code || c.name, what: c.lost.map(x => $t(`school.lost_${x}`)).join($t('school.and')) })).join(', '))
 const marked = computed(() => courses.value.map(c => ({ ...c, marks: c.marks.filter(m => m.grade && m.grade !== '-') })).filter(c => c.marks.length))
+
+const steps = computed(() => nextSteps(ontrack.value))
+
+// --- attendance ---------------------------------------------------------------
+const showAttend = computed(() => campus.value === 'malaysia' && !!reads.value.attend?.at)
+const term = computed(() => mainTerm(attendance.value.terms))
+const older = computed(() => attendance.value.terms.filter(t => t !== term.value && t.rate))
+const open = computed(() => toFill(attendance.value, now.value))
+const lost = computed(() => attendance.value.sessions.filter(x => !x.done && codeDue(x.start) <= now.value))
 
 // --- results ------------------------------------------------------------------
 const cgpa = useWesCgpa(wes)
@@ -172,8 +190,14 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
         <h2>{{ $t(connected.length ? 'school.progress' : 'school.allThree', { done: connected.length, left: needs.length }) }}</h2>
         <p>{{ connected.length ? $t('school.nextUp', { system: NAMES[needs[0]!] }) : $t('school.separate') }}</p>
       </div>
-      <ul v-if="connected.length" class="states">
+      <ul v-if="connected.length || usedExtras.length" class="states">
         <li v-for="system in connected" :key="system" class="state">
+          <span v-if="needs.length" class="tick" aria-hidden="true">✓</span>
+          <b>{{ NAMES[system] }}</b>
+          <span>{{ status(system) }}</span>
+          <button type="button" class="link-btn" @click="signIn(system)">{{ $t('school.again') }}</button>
+        </li>
+        <li v-for="system in usedExtras" :key="system" class="state">
           <span v-if="needs.length" class="tick" aria-hidden="true">✓</span>
           <b>{{ NAMES[system] }}</b>
           <span>{{ status(system) }}</span>
@@ -268,6 +292,40 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
       </section>
     </div>
 
+    <section v-if="ready && showAttend" class="blk blk--plain wide attend">
+      <div class="rate">
+        <h2>{{ $t('school.attend') }}</h2>
+        <p class="big" :class="{ low: term && isLow(term.rate) }">{{ term?.rate || $t('school.noneNow') }}</p>
+        <p v-if="term" class="blk-note">{{ term.name }}</p>
+        <p class="blk-note">{{ $t(term && isLow(term.rate) ? 'school.rateLow' : 'school.rateNeed', { need: NEED }) }}</p>
+      </div>
+      <div>
+        <h3>{{ $t(open.length ? 'school.codes' : 'school.noCodes') }}</h3>
+        <ul v-if="open.length" class="rows">
+          <li v-for="x in open" :key="x.id">
+            <div class="row">
+              <span class="grow"><b>{{ x.code }} {{ x.type }}</b><small>{{ dateTime(x.start) }}</small></span>
+              <span class="pill pill--warn">{{ left(codeDue(x.start)) }}</span>
+            </div>
+          </li>
+        </ul>
+        <p v-if="lost.length" class="blk-note">{{ $t('school.codesLost', { list: lost.map(x => `${x.code} ${x.type}`).join($t('school.comma')) }) }}</p>
+        <a class="btn btn--ink" :href="ATTEND_PAGE" target="_blank" rel="noopener">{{ $t('school.attendPage') }}</a>
+      </div>
+      <div v-if="term?.units.length">
+        <h3>{{ $t('school.byUnit') }}</h3>
+        <ul class="results results--plain results--one">
+          <li v-for="u in term.units" :key="u.code + u.name"><span><b>{{ u.code }}</b> {{ u.name }}</span><b>{{ u.rate || '-' }}</b></li>
+        </ul>
+      </div>
+      <details v-if="older.length" class="older">
+        <summary>{{ $t('school.olderTerms') }}</summary>
+        <ul class="results results--plain">
+          <li v-for="t in older" :key="t.name"><span>{{ t.name }}</span><b>{{ t.rate }}</b></li>
+        </ul>
+      </details>
+    </section>
+
     <div v-if="ready && anything" class="split" :class="{ single: !showWeek || !showTasks, few: !hasClasses }">
       <section v-if="showWeek" class="blk blk--plain main">
         <div class="head">
@@ -312,12 +370,18 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
         <ul v-else class="rows">
           <li v-for="t in shownTasks" :key="t.id">
             <div class="row">
-              <span class="grow"><b>{{ t.code }} {{ t.name }}</b><small>{{ dateTime(t.at) }}</small></span>
+              <span class="grow"><b>{{ t.code }} {{ t.name }}</b><small>{{ isOnTrack(t) ? `OnTrack · ${format(t.at, { month: 'short', day: 'numeric', weekday: 'short' })}` : dateTime(t.at) }}</small></span>
               <span v-if="taskPill(t)" class="pill" :class="`pill--${taskPill(t)!.kind}`">{{ taskPill(t)!.text }}</span>
             </div>
           </li>
         </ul>
         <button v-if="past.length" type="button" class="link-btn" :aria-expanded="showPast" @click="showPast = !showPast">{{ showPast ? $t('school.hidePast') : $t('school.showPast') }}</button>
+        <div v-if="steps.length" class="waiting">
+          <h3>{{ $t('school.steps') }}</h3>
+          <ul class="results results--plain results--one">
+            <li v-for="x in steps" :key="x.id"><span>{{ x.title }}</span><b>{{ $t(`school.step.${x.status}`) }}</b></li>
+          </ul>
+        </div>
       </section>
     </div>
 
@@ -345,6 +409,22 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <li v-for="(m, i) in c.marks" :key="i"><span>{{ m.name }}</span><b>{{ m.grade }}</b></li>
         </ul>
       </details>
+    </section>
+
+    <section v-if="ready && installed && otherExtras.length" class="extras">
+      <h2>{{ $t('school.extras') }}</h2>
+      <div class="sources" :class="`sources--${otherExtras.length}`">
+        <div v-for="system in otherExtras" :key="system" class="blk blk--plain source">
+          <div>
+            <h3>{{ NAMES[system] }}</h3>
+            <p class="blk-note">{{ $t(`school.gives.${system}`) }}</p>
+          </div>
+          <div class="source-foot">
+            <span class="blk-note">{{ status(system) }}</span>
+            <button type="button" class="btn" @click="signIn(system)">{{ $t('school.signInTo', { system: NAMES[system] }) }}</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <component :is="anyRead ? 'details' : 'section'" class="manual">
@@ -445,6 +525,16 @@ summary { min-height: 44px; color: var(--brand); font-weight: 600; line-height: 
 .wide summary { color: var(--text); font-weight: 700; }
 summary span { margin-left: 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 
+.attend { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: var(--s4) 40px; }
+.attend h3 { margin: 0 0 var(--s2); }
+.attend .big { font-size: 3rem; }
+.attend .low { color: var(--danger); }
+.attend .btn { min-height: 44px; margin-top: var(--s3); }
+.attend .older { grid-column: 1 / -1; }
+.results--one { grid-template-columns: minmax(0, 1fr); }
+.extras { margin: 0 0 22px; }
+.extras .source { min-height: 0; }
+
 .manual { margin: 0 0 22px; }
 .manual-card { display: grid; gap: var(--s3); align-content: start; justify-items: start; }
 .manual-card p { margin: 0; }
@@ -456,11 +546,13 @@ summary span { margin-left: 6px; color: var(--muted); font-size: var(--text-sm);
 @media (max-width: 1100px) {
   .top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .top .average { grid-column: 1 / -1; min-height: 0; }
+  .attend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attend .rate { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
   .top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top > :first-child { grid-column: 1 / -1; min-height: 0; }
-  .split, .split.few:not(.single), .results { grid-template-columns: minmax(0, 1fr); }
+  .split, .split.few:not(.single), .results, .attend { grid-template-columns: minmax(0, 1fr); }
   .states { display: grid; }
   .state .link-btn { margin-left: auto; }
   .page { padding: var(--s5) 16px var(--s7); }

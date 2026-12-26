@@ -1,6 +1,6 @@
 // The reader's own classes, assignments and marks. The school's pages here are
 // made up, and so is every name, room and mark on them.
-import { mkdtempSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { type BrowserContext, chromium, expect, test } from '@playwright/test'
@@ -10,6 +10,8 @@ const HUB = 'https://monashhub.secureview.tech'
 const two = (n: number) => String(n).padStart(2, '0')
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000)
 const today = inDays(0)
+/** Yesterday, the way the attendance site writes it */
+const codeDay = inDays(-1).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', year: '2-digit' }).replace(/ /g, '_')
 
 const ICS = [
   'BEGIN:VCALENDAR', 'PRODID:-//Moodle Pty Ltd//NONSGML Moodle Version 2024//EN',
@@ -38,7 +40,12 @@ test.describe('with the extension', () => {
   const asked: string[] = []
 
   test.beforeAll(async ({}, info) => {
-    const extension = resolve(import.meta.dirname, '../../extension')
+    // The browser's own question about the two optional sites can't be answered
+    // from a test, so this copy has the permission from the start
+    const extension = mkdtempSync(join(tmpdir(), 'mh-ext-'))
+    cpSync(resolve(import.meta.dirname, '../../extension'), extension, { recursive: true })
+    const { optional_host_permissions: sites, ...manifest } = JSON.parse(readFileSync(join(extension, 'manifest.json'), 'utf8'))
+    writeFileSync(join(extension, 'manifest.json'), JSON.stringify({ ...manifest, host_permissions: sites }))
     context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'mh-')), {
       channel: 'chromium',
       executablePath: process.env.CHROMIUM || undefined,
@@ -51,11 +58,20 @@ test.describe('with the extension', () => {
     await context.route('**/*', async route => {
       const url = new URL(route.request().url())
       if (url.origin === HUB) return route.fulfill({ response: await route.fetch({ url: local + url.pathname + url.search }) })
-      if (!url.hostname.endsWith('.monash.edu')) return route.continue()
+      if (!/\.monash\.edu(\.my)?$/.test(url.hostname)) return route.continue()
       asked.push(`${url.hostname}${url.pathname}`)
       const html = (body: string) => route.fulfill({ contentType: 'text/html; charset=utf-8', body })
       const json = (data: unknown) => route.fulfill({ json: data })
       if (!signedIn) return html('<title>Login</title><input type="password">')
+      if (url.pathname === '/student/Units.aspx') return html(`<select id="daySel"><option value="${codeDay}"></select><div id="dayPanel_${codeDay}"><ul>
+        <li><a href="Entry.aspx?id=1">FIT1008 Applied Class 02<br>2:00PM</a><li>FIT1008 Workshop 01 9:00AM <span class="glyphicon glyphicon-ok"></span></ul></div>`)
+      if (url.pathname === '/student/AttendanceInfo.aspx') return html(`<select id="semesterSel"><option value="0" selected>Semester 1, 2027</select>
+        <span id="c_attendanceRate">86%</span><div id="c_attendanceInfoBox"><div>91%</div><div>FIT1008 Intro</div></div>`)
+      if (url.pathname === '/api/auth/access-token') return json({ user: { username: 'u' }, auth_token: 'made-up' })
+      if (url.pathname === '/api/projects') return json([{ id: 5, unit: { id: 9 } }])
+      if (url.pathname === '/api/projects/5') return json({ target_grade: 0, tasks: [{ task_definition_id: 1, status: 'discuss' }] })
+      if (url.pathname === '/api/units/9') return json({ code: 'FIT2099', name: 'OO', task_definitions: [
+        { id: 1, abbreviation: 'T1', name: 'Hello', target_grade: 0, target_date: '2100-01-01' }, { id: 2, abbreviation: 'T2', name: 'Inheritance', target_grade: 0, target_date: '2100-01-08' }] })
       if (url.pathname.endsWith('/enrolments')) return json({ data: { data: [{ unitCode: 'FIT1008', semester: 'S1' }] } })
       if (url.pathname.endsWith('/dashboard')) {
         const part = {
@@ -96,7 +112,7 @@ test.describe('with the extension', () => {
   test('reads after sign-in, and only then', async () => {
     const page = await context.newPage()
     await page.goto(`${HUB}/school`)
-    const cards = page.locator('.source, .state')
+    const cards = page.locator('.page > .sources > .source, .state')
     await expect(cards).toHaveCount(3)
     const card = (system: string) => cards.filter({ hasText: system }).getByRole('button')
     await expect(page.locator('.progress')).toContainText(words('三个都要登录一次'))
@@ -148,6 +164,30 @@ test.describe('with the extension', () => {
     await expect(page.locator('a.row-card', { hasText: 'WES' })).toContainText('WAM 70.000')
     await expect(page.locator('a.row-card', { hasText: 'Moodle' })).toContainText('1')
     expect(asked.some(path => path.includes('enrolment_form'))).toBe(false)
+  })
+
+  test('attendance and OnTrack are optional and asked for one by one', async () => {
+    const page = await context.newPage()
+    await page.goto(`${HUB}/school`)
+    const cards = page.locator('.extras .source')
+    await expect(cards).toHaveCount(2)
+    signedIn = true
+    for (const [name, line, other] of [['考勤', '出勤率', 'OnTrack：'], ['OnTrack', 'OnTrack：', '出勤率']] as const) {
+      const opened = context.waitForEvent('page')
+      await cards.filter({ hasText: words(name) }).getByRole('button').click()
+      const ask = await opened
+      await expect(ask.locator('ul')).toContainText(line)
+      await expect(ask.locator('li', { hasText: other })).toBeHidden()
+      await ask.getByRole('button', { name: '同意，去登录' }).click()
+      await expect.poll(() => ask.isClosed()).toBe(true)
+    }
+    await expect(cards).toHaveCount(0)
+    await expect(page.locator('.attend .rate')).toContainText('86%')
+    await expect(page.locator('.attend .rows li')).toHaveCount(1)
+    await expect(page.locator('.attend .rows')).toContainText('FIT1008 Applied 2')
+    await expect(page.locator('.side .rows')).toContainText('FIT2099 T2 Inheritance')
+    await expect(page.locator('.side .waiting')).toContainText('FIT2099 T1 Hello')
+    expect(asked.some(path => /Entry|comments/i.test(path))).toBe(false)
   })
 
   test('asks again after everything was cleared, and no means no', async () => {

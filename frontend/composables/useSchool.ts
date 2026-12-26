@@ -9,7 +9,9 @@
  * - a calendar file the reader picks, kept in localStorage
  */
 import { type ClassItem, type TaskItem, readClasses, readTasks } from '~/utils/icalFeed'
-import { type RawReads, type SchoolSystem, mergeTasks, readAllocate, readMoodle, readWes } from '~/utils/mySchool'
+import { type ExtraSystem, type RawReads, type SchoolSystem, mergeTasks, readAllocate, readMoodle, readWes } from '~/utils/mySchool'
+import { readAttendance } from '~/utils/attendance'
+import { addOnTrack, readOnTrack } from '~/utils/ontrack'
 
 const KEY = 'mh_school_files'
 
@@ -21,6 +23,8 @@ interface Files {
 export function useSchool(zone: Ref<string>) {
   const installed = ref(false)
   const reads = ref<RawReads>({})
+  /** Version 1.3.0 of the extension and newer say here that they can read these */
+  const extras = ref<ExtraSystem[]>([])
   const files = ref<Files>({ classes: [], tasks: [] })
 
   const allocate = computed(() => readAllocate(reads.value.allocate?.data, zone.value))
@@ -28,9 +32,11 @@ export function useSchool(zone: Ref<string>) {
   const wes = computed(() => readWes(reads.value.wes?.data))
   // What Allocate+ says now beats a file picked some time ago
   const classes = computed(() => (allocate.value.classes.length ? allocate.value.classes : files.value.classes))
-  const tasks = computed(() => mergeTasks(files.value.tasks, courses.value))
+  const attendance = computed(() => readAttendance(reads.value.attend?.data))
+  const ontrack = computed(() => readOnTrack(reads.value.ontrack?.data, zone.value))
+  const tasks = computed(() => addOnTrack(mergeTasks(files.value.tasks, courses.value), ontrack.value))
 
-  const ask = (what: 'data' | 'read' | 'forget', system?: SchoolSystem) =>
+  const ask = (what: 'data' | 'read' | 'forget', system?: SchoolSystem | ExtraSystem) =>
     window.postMessage({ mhSchool: 'ask', what, system }, window.location.origin)
 
   function onMessage(event: MessageEvent) {
@@ -38,7 +44,9 @@ export function useSchool(zone: Ref<string>) {
     if (event.data?.mhSchool === 'here') ask('data')
     if (event.data?.mhSchool === 'data') {
       installed.value = true
-      reads.value = event.data.data ?? {}
+      const { extras: can, ...got } = event.data.data ?? {}
+      extras.value = Array.isArray(can) ? can : []
+      reads.value = got
     }
   }
 
@@ -77,5 +85,5 @@ export function useSchool(zone: Ref<string>) {
   })
   onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
-  return { installed, reads, allocate, courses, wes, classes, tasks, files, addFile, forget, read: (system: SchoolSystem) => ask('read', system) }
+  return { installed, extras, attendance, ontrack, reads, allocate, courses, wes, classes, tasks, files, addFile, forget, read: (system: SchoolSystem | ExtraSystem) => ask('read', system) }
 }

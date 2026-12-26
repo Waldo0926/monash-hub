@@ -167,7 +167,7 @@ const posts = MAMO_POSTS.slice(0, 3)
 
 // --- the reader's own data, once /school has some ---------------------------
 const zone = computed(() => (campus.value === 'australia' ? 'Australia/Melbourne' : 'Asia/Kuala_Lumpur'))
-const { reads, wes, classes, tasks } = useSchool(zone)
+const { reads, wes, classes, tasks, attendance } = useSchool(zone)
 const cgpa = useWesCgpa(wes)
 const openedAt = ref(0)
 onMounted(() => { openedAt.value = Date.now() })
@@ -176,11 +176,19 @@ const when = (at: number) => new Intl.DateTimeFormat(zh.value ? 'zh-CN' : 'en-GB
 }).format(at)
 const nextClass = computed(() => classes.value.find(item => item.end > openedAt.value))
 const todo = computed(() => tasks.value.filter(item => item.kind === 'due' && item.state === 'open' && item.at > openedAt.value))
-/** What one of the three systems says about the reader, in place of its usual hint. */
+/** What a school system says about the reader, in place of its usual hint. */
 function mine(name: string): string {
   if (name === 'WES') return wes.value.averages[0]?.wam ? `WAM ${wes.value.averages[0].wam}` : ''
   if (name === 'Allocate+') return nextClass.value ? $t('school.nClass', { what: `${nextClass.value.code} ${when(nextClass.value.start)}` }) : ''
-  if (name === 'Moodle' && reads.value.moodle?.at) return todo.value.length ? $t('school.nTodo', { count: todo.value.length }) : $t('school.allDone')
+  if (name === 'Moodle' && reads.value.moodle?.at) {
+    const count = todo.value.filter(item => !isOnTrack(item)).length
+    return count ? $t('school.nTodo', { count }) : $t('school.allDone')
+  }
+  if (name === 'Attendance' && reads.value.attend?.at) {
+    const open = toFill(attendance.value, openedAt.value).length
+    const rate = mainTerm(attendance.value.terms)?.rate
+    return open ? $t('school.nCodes', { count: open }) : rate ? $t('school.rate', { rate }) : ''
+  }
   return ''
 }
 
