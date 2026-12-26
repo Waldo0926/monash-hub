@@ -208,6 +208,8 @@ TEACH_OUT = [
          "Replace with FIT3901 (S1 and S2)"],
         ["FIT2102", "Synthetic paradigms", "Final offering S2 2026", "BCS",
          "Replace with FIT3902 from 2027"],
+        ["FIT1018", "Synthetic old unit", "No longer offered", "BCS",
+         "Replace with FIT2085 (S1)"],
     ]),
     (teach_out.SOURCES[1], "https://www.monash.edu.my/it/e2e-teach-out", "malaysia", [
         HEADER,

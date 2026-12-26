@@ -517,6 +517,7 @@ useHead(() => ({
 
       <YearNotice v-if="unit.not_in_year" :code="unit.unit_code" :year="unit.academic_year" :missing="unit.not_in_year" />
       <TeachOutNotice v-if="unit.teach_out" :entries="unit.teach_out.entries" :sources="unit.teach_out.sources" :pages="unit.teach_out.pages" :campus="campus" />
+      <ReplacesNotice v-if="unit.replaces" :code="unit.unit_code" :entries="unit.replaces.entries" :sources="unit.replaces.sources" :campus="campus" />
       <p v-if="unit.is_active === false" class="withdrawn small" role="status">
         {{ $t('handbook.withdrawn', { code: unit.unit_code, year: unit.academic_year }) }}
       </p>
