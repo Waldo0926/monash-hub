@@ -61,6 +61,19 @@ After the certificate exists, install the Monash Hub nginx snippets from `deploy
 
 The access log leaves out everything after `?` in the address and the referer, which is where search words are. Anything that reads the log still finds the fields of nginx's `combined` format in the same order.
 
+#### Profile pictures
+
+nginx reads `/avatars/` straight from `/opt/monash-hub/avatars/`. If `/opt/monash-hub` is closed to other users (mode 750), nginx cannot enter it and every picture is a 404, while the upload itself still succeeds. Let only the nginx user pass through, without opening the folder to everyone:
+
+```sh
+sudo setfacl -m u:www-data:x /opt/monash-hub
+sudo -u www-data test -x /opt/monash-hub/avatars && echo ok
+```
+
+#### Android app files
+
+The three `/app/` blocks in `monash-hub.conf` serve the 马莫百科 app's updates and APK from `/srv/mamo/app/`. The files come from the mamo-app repository. A deploy of this repository neither writes nor deletes them, so keep that folder and these blocks when the site file is replaced.
+
 Do not copy host-wide nginx configuration, credentials, certificates or unrelated server blocks into the repository.
 
 ## Loading official-source data
