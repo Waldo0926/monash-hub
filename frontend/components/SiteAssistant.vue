@@ -161,10 +161,21 @@ function scrollToLatest() {
   })
 }
 
+// Set after 转人工: what is sent next goes to the author and nothing is looked up.
+const handoff = ref(false)
+
+function startHandoff(question = turns.value[turns.value.length - 1]?.question ?? '') {
+  handoff.value = true
+  draft.value = /人工|真人/.test(question) ? '' : question
+  nextTick(() => input.value?.focus())
+}
+
 async function ask(text?: string) {
   const question = (text ?? draft.value).trim().slice(0, 500)
   if (!question || busy.value) return
   draft.value = ''
+  const toAuthor = handoff.value
+  handoff.value = false
 
   turns.value.push({
     id: nextId++, question, state: 'loading', answer: null, tools: [], mamo: [], bot: null, error: ''
@@ -181,29 +192,34 @@ async function ask(text?: string) {
   // The router is quick, so the bot waits for it: a question goes to the owner
   // only when this site has no answer of its own. A bot that is down or slow
   // only means its part is missing.
-  const routed = apiFetch<any>(`/v1/ask?locale=${locale.value}`, { method: 'POST', body })
+  const routed: Promise<any> = toAuthor
+    ? Promise.resolve(null)
+    : apiFetch<any>(`/v1/ask?locale=${locale.value}`, { method: 'POST', body })
   const visitor = visitorId()
   const asked = routed.then(found => apiFetch<any>('/v1/assistant/bot', {
     method: 'POST',
     body: {
       query: question,
       visitor,
+      human: toAuthor,
       forward: visitor !== 'no-storage' && found?.answer_type === 'community_fallback' && !matchTools(question).length
     }
   }))
   const [router, bot] = await Promise.allSettled([routed, asked])
-  if (router.status === 'fulfilled') {
+  const failed = router.status === 'rejected' ? router : toAuthor && bot.status === 'rejected' ? bot : null
+  if (!failed && router.status === 'fulfilled') {
     turn.answer = router.value
-    turn.tools = matchTools(question)
-    turn.mamo = matchMamo(question, MAMO_POSTS)
+    turn.tools = toAuthor ? [] : matchTools(question)
+    turn.mamo = toAuthor ? [] : matchMamo(question, MAMO_POSTS)
     turn.bot = bot.status === 'fulfilled' ? bot.value : null
     turn.state = 'done'
+    if (turn.bot?.route === 'human') handoff.value = true
     if (turn.bot?.route === 'forwarded') {
       inbox.value.asked.push({ at: Date.now() / 1000, text: question })
       writeInbox(inbox.value)
     }
   } else {
-    turn.error = apiErrorMessage(router.reason, $t)
+    turn.error = apiErrorMessage((failed as PromiseRejectedResult).reason, $t)
     turn.state = 'error'
   }
   persist()
@@ -455,6 +471,21 @@ onBeforeUnmount(() => {
             <p>{{ smallTalk(turn) === 'intro' ? $t('assistant.intro') : turn.bot?.reply }}</p>
           </div>
 
+          <div v-else-if="turn.bot?.route === 'forwarded'" class="bubble bubble--bot forwarded">
+            <p>{{ $t('assistant.forwarded') }}</p>
+            <p>{{ $t('assistant.addWechat', { id: MAMO_ACCOUNT.wechatId }) }}</p>
+            <p class="wechat-id">
+              <strong>{{ MAMO_ACCOUNT.wechatId }}</strong>
+              <button type="button" class="chip-btn" @click="copyWechatId">
+                {{ copiedId ? $t('mamo.copied') : $t('mamo.copy') }}
+              </button>
+            </p>
+          </div>
+
+          <div v-else-if="turn.bot?.route === 'human'" class="bubble bubble--bot">
+            <p>{{ $t('assistant.handoffAsk') }}</p>
+          </div>
+
           <div v-else class="reply">
             <div v-if="turn.tools.length" class="tools">
               <p class="tiny muted section-label">{{ $t('assistant.tools') }}</p>
@@ -522,18 +553,7 @@ onBeforeUnmount(() => {
               </NuxtLink>
             </div>
 
-            <div v-if="turn.bot?.route === 'forwarded'" class="bubble bubble--bot forwarded">
-              <p>{{ $t('assistant.forwarded') }}</p>
-              <p>{{ $t('assistant.addWechat', { id: MAMO_ACCOUNT.wechatId }) }}</p>
-              <p class="wechat-id">
-                <strong>{{ MAMO_ACCOUNT.wechatId }}</strong>
-                <button type="button" class="chip-btn" @click="copyWechatId">
-                  {{ copiedId ? $t('mamo.copied') : $t('mamo.copy') }}
-                </button>
-              </p>
-            </div>
-
-            <div v-else-if="foundNothing(turn)" class="bubble bubble--bot wechat">
+            <div v-if="foundNothing(turn)" class="bubble bubble--bot wechat">
               <p>{{ $t('assistant.wechatBody') }}</p>
               <div class="wechat-follow">
                 <img src="/img/mamo/qr-official-account.png" :alt="$t('mamo.accountQrAlt')" width="96" height="96" loading="lazy">
@@ -550,6 +570,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="way-on">
+              <button type="button" class="chip-btn" @click="startHandoff(turn.question)">{{ $t('assistant.notSolved') }}</button>
               <NuxtLink :to="{ path: '/search', query: { q: turn.question } }" class="tiny">
                 {{ $t('assistant.allResults') }}
               </NuxtLink>
@@ -563,6 +584,14 @@ onBeforeUnmount(() => {
         </template>
       </div>
 
+      <div class="handoff-bar">
+        <template v-if="handoff">
+          <p class="tiny">{{ $t('assistant.handoffHint') }}</p>
+          <button type="button" class="chip-btn" @click="handoff = false">{{ $t('assistant.cancel') }}</button>
+        </template>
+        <button v-else type="button" class="chip-btn" @click="startHandoff()">{{ $t('assistant.handoff') }}</button>
+      </div>
+
       <form class="composer" @submit.prevent="ask()">
         <label for="site-assistant-input" class="sr-only">{{ $t('assistant.placeholder') }}</label>
         <textarea
@@ -571,7 +600,7 @@ onBeforeUnmount(() => {
           v-model="draft"
           rows="1"
           maxlength="500"
-          :placeholder="$t('assistant.placeholder')"
+          :placeholder="handoff ? $t('assistant.handoffPlaceholder') : $t('assistant.placeholder')"
           enterkeyhint="send"
           @keydown="onKeydown"
         />
@@ -591,6 +620,8 @@ onBeforeUnmount(() => {
 .bot-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .bot-text a { color: var(--brand); }
 .wechat p { margin: 0 0 var(--s2); }
+.handoff-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3) 0; background: var(--surface); border-top: 1px solid var(--border); }
+.handoff-bar p { margin: 0; }
 .wechat-id { display: flex; align-items: center; gap: var(--s2); }
 .inbox { display: flex; flex-direction: column; gap: var(--s2); }
 .inbox-reply { white-space: pre-line; overflow-wrap: anywhere; }
@@ -764,7 +795,6 @@ onBeforeUnmount(() => {
   align-items: flex-end;
   gap: var(--s2);
   padding: var(--s3);
-  border-top: 1px solid var(--border);
   background: var(--surface);
 }
 .composer textarea {

@@ -57,13 +57,18 @@ def _post(payload: dict) -> dict | None:
     return None
 
 
-def ask(question: str, visitor: str, forward: bool = False) -> BotAnswer | None:
-    """With ``forward``, a question the bot cannot answer is passed to the owner."""
+def ask(
+    question: str, visitor: str, forward: bool = False, human: bool = False
+) -> BotAnswer | None:
+    """With ``forward``, a question the bot cannot answer is passed to the owner.
+    With ``human``, the reader asked for the owner and nothing is looked up."""
     if not configured():
         return None
     payload: dict[str, object] = {"question": question, "visitor": visitor}
     if forward:
         payload["forward"] = True
+    if human:
+        payload["human"] = True
     body = _post(payload)
     if body is None:
         return None

@@ -28,3 +28,19 @@ test('a forwarded question and its reply stay in the panel', async ({ page }) =>
   await page.keyboard.press('Escape')
   await expect(page.locator('.fab-dot')).toBeHidden()
 })
+
+test('asking for the author sends what is written and looks nothing up', async ({ page }) => {
+  let sent: any
+  await page.route('**/api/v1/assistant/bot', route => {
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { available: true, route: 'forwarded', reply: null } })
+  })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.locator('.ask-fab').click()
+  await page.getByRole('button', { name: '转人工' }).click()
+  await page.locator('#site-assistant-input').fill('我的学分减免被拒了')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.forwarded')).toBeVisible()
+  expect(sent).toMatchObject({ query: '我的学分减免被拒了', human: true })
+})
