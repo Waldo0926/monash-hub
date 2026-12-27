@@ -1,0 +1,12 @@
+# The night's translation on our own GPU. Installed to /etc/systemd/system/,
+# see docs/DEPLOYMENT.md.
+[Unit]
+Description=Monash Hub nightly translation
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monash-hub/repo/deployment/nightly-translate.sh
+TimeoutStartSec=9h
+Nice=10

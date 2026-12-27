@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import logging
+import os
 import re
 import time
 
@@ -47,10 +48,16 @@ from sqlalchemy.orm import selectinload
 
 from crawler.official.seeds import SEEDS
 from crawler.translate.engine import Translator, quieten, stored_ok
+from crawler.translate.errors import OutOfTime
 
 log = logging.getLogger("crawler.translate")
 
-TRANSLATOR_NAME = "machine:argos+glossary"
+OFFLINE = "machine:argos+glossary"
+TRANSLATOR_NAME = OFFLINE
+#: Set by --allow-downgrade.
+ALLOW_DOWNGRADE = False
+#: Exit status of a run that never found the local model available.
+EXIT_NO_MODEL = 3
 PROGRESS_EVERY = 100
 
 
@@ -288,7 +295,15 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     # It costs a little room and can never be read: the lookup is by the exact
     # sentence, so a sentence that no longer exists is never asked for.
     existing = ((row.data or {}).get("strings") or {}) if row.data else {}
+    # The sentences kept from another engine are remembered, so that --upgrade
+    # does not take them for this engine's own work next time.
+    others = _from_others(row.data) if row.translator == TRANSLATOR_NAME else {
+        string_id(key) for key in existing
+    }
+    others -= {string_id(key) for key in strings}
     row.data = {"strings": {**existing, **strings}}
+    if others:
+        row.data["others"] = sorted(others)
     # The widest pass this row has seen, so that a later `short` does not make
     # an `all` row look as though the long prose still needs doing.
     widest = next((s for s in SCOPES if s in (row.note or "", scope)), scope)
@@ -302,8 +317,39 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     row.note = widest or None
 
 
-def _stored_strings(db, locale: str, target_type: str, target_key: str) -> dict[str, str]:
-    """The machine string map already stored for one target, to prime the translator."""
+def string_id(source: str) -> str:
+    """A short name for one English string. The strings themselves are long."""
+    return hashlib.sha256(source.encode()).hexdigest()[:12]
+
+
+def _from_others(data: dict | None) -> set[str]:
+    """Which stored strings came from another engine than the row's translator."""
+    return set((data or {}).get("others") or [])
+
+
+def _keep(meta: tuple[str | None, str | None, str] | None) -> bool:
+    """Whether this row is better than what the running engine would write.
+
+    The offline model is the default, so a command that forgot --engine wrote
+    over a chat model's rows. On 2026-12-17 that put the offline model's name on
+    every unit: most sentences were reused, but nobody could tell which, and
+    changed ones were translated by the weaker model.
+    """
+    return (
+        TRANSLATOR_NAME == OFFLINE
+        and not ALLOW_DOWNGRADE
+        and meta is not None
+        and (meta[2] or "").startswith("machine:llm:")
+    )
+
+
+def _stored_strings(
+    db, locale: str, target_type: str, target_key: str, *, own: bool = False
+) -> dict[str, str]:
+    """The machine string map already stored for one target, to prime the translator.
+
+    ``own`` leaves out the strings another engine wrote.
+    """
     data = db.scalar(
         select(ContentTranslation.data).where(
             ContentTranslation.locale == locale,
@@ -313,7 +359,10 @@ def _stored_strings(db, locale: str, target_type: str, target_key: str) -> dict[
             ContentTranslation.provenance == MACHINE,
         )
     )
-    return dict((data or {}).get("strings") or {})
+    strings = dict((data or {}).get("strings") or {})
+    if own and (others := _from_others(data)):
+        strings = {key: text for key, text in strings.items() if string_id(key) not in others}
+    return strings
 
 
 def years_marker(hashes: list[str | None]) -> str:
@@ -432,6 +481,9 @@ def translate_units(
             marker = years_marker([row.content_hash for row in rows])
             scope = SCOPES[0] if long_prose else "fields=short"
             meta = _stored_meta(db, locale, UNIT, code)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
             same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
             if not refresh and _up_to_date(
                 db, locale, UNIT, code, marker, scope,
@@ -441,7 +493,7 @@ def translate_units(
                 continue
 
             if not refresh and (not upgrade or same_engine):
-                translator.prime(_stored_strings(db, locale, UNIT, code))
+                translator.prime(_stored_strings(db, locale, UNIT, code, own=upgrade))
             strings = translator.many(
                 text for row in rows for text in unit_strings(row, long_prose=long_prose)
             )
@@ -474,6 +526,9 @@ def translate_official(
             marker = page.content_hash or ""
             wanted = page_strings(page)
             meta = _stored_meta(db, locale, OFFICIAL_PAGE, page.slug)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
             same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
             if not refresh and marker and _up_to_date(
                 db, locale, OFFICIAL_PAGE, page.slug, marker,
@@ -492,7 +547,9 @@ def translate_official(
             if not refresh and (not upgrade or same_engine):
                 # A page whose hash moved because the extractor did, or because
                 # one sentence changed, still has every other sentence stored.
-                translator.prime(_stored_strings(db, locale, OFFICIAL_PAGE, page.slug))
+                translator.prime(
+                    _stored_strings(db, locale, OFFICIAL_PAGE, page.slug, own=upgrade)
+                )
             title = page.title if page.title in wanted else None
             strings = translate_strings(translator, [s for s in wanted if s != title],
                                         page_labels(page))
@@ -559,6 +616,9 @@ def translate_curriculum(
                 key = getattr(row, code_attr)
                 marker = row.content_hash or ""
                 meta = _stored_meta(db, locale, target_type, key)
+                if _keep(meta):
+                    summary["skipped"] += 1
+                    continue
                 same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
                 if not refresh and marker and _up_to_date(
                     db, locale, target_type, key, marker,
@@ -577,7 +637,9 @@ def translate_curriculum(
                 # map, so the years take turns looking out of date. Priming keeps
                 # that from costing a model call per sentence every run.
                 if not refresh and (not upgrade or same_engine):
-                    translator.prime(_stored_strings(db, locale, target_type, key))
+                    translator.prime(
+                        _stored_strings(db, locale, target_type, key, own=upgrade)
+                    )
                 strings = translator.many(collect(row, containers))
                 store(db, locale=locale, target_type=target_type, target_key=key,
                       strings=strings, source_hash=marker)
@@ -594,11 +656,12 @@ def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = Fals
     summary = {"translated": 0, "skipped": 0, "strings": 0}
     with SessionLocal() as db:
         for entry in db.scalars(select(FaqEntry)):
-            if not refresh and upgrade:
-                meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
-                if meta is not None and meta[2] == TRANSLATOR_NAME:
-                    summary["skipped"] += 1
-                    continue
+            meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
+            if not refresh and upgrade and meta is not None and meta[2] == TRANSLATOR_NAME:
+                translator.prime(_stored_strings(db, locale, FAQ_ENTRY, entry.slug, own=True))
             strings = translator.many([entry.question, *_paragraphs(entry.answer)])
             store(db, locale=locale, target_type=FAQ_ENTRY, target_key=entry.slug,
                   strings=strings, source_hash=None)
@@ -619,67 +682,7 @@ def _progress(done: int, total: int, started: float, summary: dict, translator: 
     )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Machine-translate stored content")
-    parser.add_argument("--locale", required=True, choices=list(LOCALES))
-    parser.add_argument(
-        "--targets", default="all", choices=["all", "units", "official", "faq", "curriculum"]
-    )
-    parser.add_argument(
-        "--fields",
-        default="short",
-        choices=["short", "all"],
-        help="short: titles and enumerable values. all: adds overviews and outcomes",
-    )
-    parser.add_argument(
-        "--engine", default="argos", choices=["argos", "google-cloud", "llm"],
-        help="argos: offline model (default). "
-             "google-cloud: the paid Cloud Translation API, "
-             "key in GOOGLE_TRANSLATE_API_KEY. llm: any OpenAI-compatible chat model "
-             "(default Zhipu glm-4.5-flash, free) - see crawler/translate/llm.py",
-    )
-    parser.add_argument(
-        "--workers", type=int, default=1,
-        help="strings translated at once (remote engines only; the offline one ignores it)",
-    )
-    parser.add_argument("--limit", type=int, default=0, help="stop after this many units")
-    parser.add_argument(
-        "--units", nargs="+", default=None, metavar="CODE",
-        help="only these unit codes, e.g. --units FIT1008 FIT1055 "
-             "(units target only; a code not in the catalogue is an error)",
-    )
-    parser.add_argument(
-        "--refresh", action="store_true", help="re-translate even when the source is unchanged"
-    )
-    parser.add_argument(
-        "--upgrade",
-        action="store_true",
-        help="resumably re-translate rows whose stored translator differs from the active engine",
-    )
-    parser.add_argument("-v", "--verbose", action="store_true")
-    args = parser.parse_args()
-    if args.units and args.targets != "units":
-        parser.error("--units requires --targets units")
-
-    # Argos and Stanza log every sentence they see at INFO on the root logger,
-    # which at five thousand units is the whole log. Root stays quiet and this
-    # module talks.
-    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
-    log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
-    for noisy in ("stanza", "argostranslate", "urllib3"):
-        logging.getLogger(noisy).setLevel(logging.ERROR)
-
-    global TRANSLATOR_NAME
-    translator = Translator(args.locale, engine=args.engine, workers=args.workers)
-    if args.engine == "google-cloud":
-        TRANSLATOR_NAME = f"machine:{args.engine}+glossary"
-    elif args.engine == "llm":
-        TRANSLATOR_NAME = f"machine:llm:{translator._translate.model}+glossary"
-    # Again after the model is loaded: importing it registers more loggers, and
-    # they arrive with a level of their own already set.
-    quieten()
-    log.info("translating into %s", args.locale)
-
+def _run_passes(translator: Translator, args: argparse.Namespace) -> None:
     if args.targets in ("all", "curriculum"):
         log.info(
             "courses: %s",
@@ -709,6 +712,88 @@ def main() -> None:
                 units=args.units,
             ),
         )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Machine-translate stored content")
+    parser.add_argument("--locale", required=True, choices=list(LOCALES))
+    parser.add_argument(
+        "--targets", default="all", choices=["all", "units", "official", "faq", "curriculum"]
+    )
+    parser.add_argument(
+        "--fields",
+        default="short",
+        choices=["short", "all"],
+        help="short: titles and enumerable values. all: adds overviews and outcomes",
+    )
+    parser.add_argument(
+        "--engine", default=os.environ.get("TRANSLATE_ENGINE", "").strip() or "argos",
+        choices=["argos", "google-cloud", "llm"],
+        help="default: TRANSLATE_ENGINE, else argos. argos: offline model. "
+             "google-cloud: the paid Cloud Translation API, "
+             "key in GOOGLE_TRANSLATE_API_KEY. llm: any OpenAI-compatible chat model "
+             "(default Zhipu glm-4.5-flash, free) - see crawler/translate/llm.py",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=1,
+        help="strings translated at once (remote engines only; the offline one ignores it)",
+    )
+    parser.add_argument("--limit", type=int, default=0, help="stop after this many units")
+    parser.add_argument(
+        "--units", nargs="+", default=None, metavar="CODE",
+        help="only these unit codes, e.g. --units FIT1008 FIT1055 "
+             "(units target only; a code not in the catalogue is an error)",
+    )
+    parser.add_argument(
+        "--refresh", action="store_true", help="re-translate even when the source is unchanged"
+    )
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="resumably re-translate rows whose stored translator differs from the active engine",
+    )
+    parser.add_argument(
+        "--allow-downgrade",
+        action="store_true",
+        help="let the offline model replace what a chat model wrote",
+    )
+    parser.add_argument(
+        "--max-minutes", type=float, default=0,
+        help="stop between targets after this long (llm only); the next run goes on from there",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true")
+    args = parser.parse_args()
+    if args.units and args.targets != "units":
+        parser.error("--units requires --targets units")
+
+    # Argos and Stanza log every sentence they see at INFO on the root logger,
+    # which at five thousand units is the whole log. Root stays quiet and this
+    # module talks.
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
+    for noisy in ("stanza", "argostranslate", "urllib3"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
+
+    global TRANSLATOR_NAME, ALLOW_DOWNGRADE
+    ALLOW_DOWNGRADE = args.allow_downgrade
+    translator = Translator(
+        args.locale, engine=args.engine, workers=args.workers, minutes=args.max_minutes
+    )
+    if args.engine == "google-cloud":
+        TRANSLATOR_NAME = f"machine:{args.engine}+glossary"
+    elif args.engine == "llm":
+        TRANSLATOR_NAME = f"machine:llm:{translator._translate.model}+glossary"
+    # Again after the model is loaded: importing it registers more loggers, and
+    # they arrive with a level of their own already set.
+    quieten()
+    log.info("translating into %s", args.locale)
+
+    try:
+        _run_passes(translator, args)
+    except OutOfTime as exc:
+        log.info("%s; the next run goes on from here", exc)
+        if not translator._translate.pace.was_ready:
+            raise SystemExit(EXIT_NO_MODEL) from exc
     log.info("distinct strings translated this run: %d", translator.cached)
 
 

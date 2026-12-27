@@ -145,6 +145,51 @@ systemctl list-timers 'monash-hub-*'
 journalctl -u 'monash-hub-refresh@*' -n 50
 ```
 
+### Translating at night on our own GPU
+
+Optional. The model is an Ollama server that only listens on this host's
+loopback, for example port 11435 of an SSH tunnel to a workstation. In `.env`:
+
+```bash
+TRANSLATE_ENGINE=llm
+TRANSLATE_LLM_KEY=ollama
+TRANSLATE_LLM_URL=http://host.docker.internal:11439/v1
+TRANSLATE_LLM_MODEL=gemma4:26b
+TRANSLATE_LOCAL_GPU=1
+TRANSLATE_AT_NIGHT=1
+```
+
+```bash
+docker compose -p monash-hub --profile local-gpu up -d llm-gateway
+sudo install -m 644 deployment/systemd/monash-hub-translate.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monash-hub-translate.timer
+```
+
+The two refreshes then only fetch. `deployment/nightly-translate.sh` starts at
+00:30 host time, sends what changed, replaces what another engine wrote, and
+stops at `TRANSLATE_NIGHT_ENDS` (07:00). The next night goes on from there.
+
+To give the GPU to a render, stop the model server on the workstation and start
+it again afterwards. The run waits in between and loses nothing. It does not
+notice a render that starts while the server is still up. After three nights
+without the model `ALERT_EMAIL` gets one mail. To go back to the hosted model,
+remove the last five lines, put its key back and disable the timer.
+
+The offline model never replaces a chat model's translation unless the command
+says `--allow-downgrade`. To take translations back from an older backup, load
+it into a scratch database and export the machine rows:
+
+```bash
+psql "$SCRATCH" -Atc "select json_build_object('locale', locale, 'target_type', target_type,
+  'target_key', target_key, 'translator', translator, 'strings', data->'strings')
+  from content_translations where provenance = 'machine' and field = 'content'" > rows.jsonl
+docker compose -p monash-hub run --rm -v "$PWD/rows.jsonl:/rows.jsonl:ro" crawler \
+  python -m crawler.translate.restore /rows.jsonl            # add --apply to write
+```
+
+Sentences the backup does not have are translated in the next night.
+
 ## Moving to next year's Handbook
 
 Monash publishes the next Handbook around October. Faculties post the next

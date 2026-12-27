@@ -303,7 +303,8 @@ class Translator:
     workers: int = 1
 
     def __init__(
-        self, locale: str, scope: str = GENERAL, engine: str = "argos", workers: int = 1
+        self, locale: str, scope: str = GENERAL, engine: str = "argos", workers: int = 1,
+        minutes: float = 0,
     ) -> None:
         if locale not in SUPPORTED:
             raise ValueError(f"no model for {locale!r}")
@@ -325,7 +326,7 @@ class Translator:
         if engine == "llm":
             from crawler.translate import llm
 
-            self._translate = llm.load(locale)
+            self._translate = llm.load(locale, minutes=minutes)
         elif engine == "google-cloud":
             from crawler.translate import google
 
@@ -748,6 +749,9 @@ class Translator:
             if key and key not in seen:
                 seen.add(key)
                 keys.append(key)
+        pace = getattr(getattr(self, "_translate", None), "pace", None)
+        if pace is not None and keys:
+            pace.wait()
         if self.workers > 1 and len(keys) > 1:
             # A remote model is latency, not CPU: several strings at once. A
             # ``Blocked`` raised in a worker comes out of ``map`` below.
