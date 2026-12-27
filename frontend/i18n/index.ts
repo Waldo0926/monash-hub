@@ -2497,7 +2497,7 @@ const zh: Messages = {
   'assistant.title': '问Monash Hub',
   'assistant.subtitle': '答案来自Handbook、官方页面、马莫百科和同学的帖子，每条都附出处',
   'assistant.botLabel': '来自马莫百科',
-  'assistant.intro': '我是「马莫百科」微信公众号的问答助手，在这里也能问。由马莫在读学生维护，不是Monash官方账号。课程、学位、学费、签证、日期和校园生活都可以问，答案来自学校手册、Monash官网和马莫百科写过的内容，附链接，重要的事请点开原文核对。答不上来的会转给作者Waldo，想直接找真人就点「转人工」，着急的话加微信MonashGuide。',
+  'assistant.intro': '我是「马莫百科」微信公众号的问答助手，在这里也能问。由马莫在读学生维护，不是Monash官方账号。课程、学位、学费、签证、日期和校园生活都可以问，答案来自学校手册、Monash官网和马莫百科写过的内容，附链接，重要的事请点开原文核对。答不上来的会转给作者Waldo，想直接找真人就点「转人工」，着急的话加微信MonashGuide',
   'assistant.wechatBody': '这个问题我暂时答不上来。可以在公众号「马莫百科」里发同样的问题，机器人答不上来的会转给作者本人，作者回复后，你在公众号再发一条消息就能看到',
   'assistant.wechatMore': '没解决？到公众号「马莫百科」接着问',
   'assistant.greeting': '可以问课程、学位或学校规定，我会告诉你去哪个页面看',
