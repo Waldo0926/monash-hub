@@ -1041,6 +1041,10 @@ const en: Messages = {
   'answer.alsoAsk': 'You could also ask',
   // --- site assistant ----------------------------------------------------
   'assistant.open': 'Ask Monash Hub a question',
+  'assistant.forwarded': 'I cannot answer this yet, so I have passed it to the author. The reply will show up here the next time you open Ask, and the button gets a red dot.',
+  'assistant.inbox': 'Your questions to the author',
+  'assistant.fabReply': 'Ask Monash Hub. You have a new reply',
+  'assistant.addWechat': 'You can also search the WeChat ID {id} and add 马莫百科. The author replies as soon as they see your message.',
   'assistant.fab': 'Ask',
   'assistant.title': 'Ask Monash Hub',
   'assistant.subtitle': 'Answers come from the Handbook, official pages, 马莫百科 and student posts, each with its source.',
@@ -2473,6 +2477,10 @@ const zh: Messages = {
   'answer.alsoAsk': '你还可以问',
   // --- site assistant ----------------------------------------------------
   'assistant.open': '向Monash Hub提问',
+  'assistant.forwarded': '这个问题我还答不上来，已经转给作者了。作者回复后会显示在这里，按钮上会有红点，下次打开就能看到',
+  'assistant.inbox': '给作者的留言',
+  'assistant.fabReply': '向Monash Hub提问，有新回复',
+  'assistant.addWechat': '也可以搜索微信号 {id} 添加马莫百科，作者看到会实时回复',
   'assistant.fab': '提问',
   'assistant.title': '问Monash Hub',
   'assistant.subtitle': '答案来自Handbook、官方页面、马莫百科和同学的帖子，每条都附出处',
@@ -3666,6 +3674,10 @@ const ja: Messages = {
   'answer.alsoAsk': 'こんな質問もできます',
   // --- site assistant ----------------------------------------------------
   'assistant.open': 'Monash Hub に質問する',
+  'assistant.forwarded': 'この質問にはまだ答えられないため、作者に転送しました。返信はここに表示され、ボタンに赤い点が付きます',
+  'assistant.inbox': '作者への質問',
+  'assistant.fabReply': 'Monash Hub に質問。新しい返信があります',
+  'assistant.addWechat': 'WeChat ID {id} を検索して马莫百科を追加することもできます。作者は見次第返信します',
   'assistant.fab': '質問',
   'assistant.title': 'Monash Hub に質問',
   'assistant.subtitle': '回答は Handbook、公式ページ、学生の投稿から作られます。AI は使っていません。',
@@ -4849,6 +4861,10 @@ const ko: Messages = {
   'answer.alsoAsk': '이런 질문도 할 수 있어요',
   // --- site assistant ----------------------------------------------------
   'assistant.open': 'Monash Hub에 질문하기',
+  'assistant.forwarded': '아직 답할 수 없는 질문이라 작성자에게 전달했습니다. 답장이 오면 여기에 표시되고 버튼에 빨간 점이 생깁니다',
+  'assistant.inbox': '작성자에게 보낸 질문',
+  'assistant.fabReply': 'Monash Hub에 질문하기. 새 답장이 있습니다',
+  'assistant.addWechat': 'WeChat ID {id}를 검색해 马莫百科를 추가해도 됩니다. 작성자가 보는 대로 답장합니다',
   'assistant.fab': '질문',
   'assistant.title': 'Monash Hub에 질문',
   'assistant.subtitle': '답변은 Handbook, 공식 페이지, 학생 게시글에서 가져옵니다. AI를 쓰지 않습니다.',

@@ -13,7 +13,7 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-24'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-27'))
 const CONTACT = 'wensx0926@gmail.com'
 const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
@@ -134,7 +134,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>对于不含个人信息和长问句的简短搜索关键词（包括无结果的主题关键词），网站仅按天汇总搜索次数，用于改善官方页面覆盖与首页热门搜索，不保存账号、网络地址或个人提问内容</p>
 
         <h2>提问面板</h2>
-        <p>你在提问面板输入的问题会同时发给马莫百科的微信机器人，用来补充回答。随问题一起发送的只有浏览器生成的随机标识，不包括你的账号信息</p>
+        <p>你在提问面板输入的问题会同时发给马莫百科的微信机器人，用来补充回答。随问题一起发送的只有浏览器生成的随机标识，不包括你的账号信息。网站和机器人都答不上来的问题会转给作者本人，问题和回复最多在你的浏览器里保留 30 天</p>
 
         <h2>存在你浏览器里的数据</h2>
         <ul>
@@ -205,7 +205,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>Short, non-personal search keywords (including zero-result topic terms) are counted only as daily aggregates to guide official guide coverage and home-page trending topics, with no account, network address, or full-sentence history stored.</p>
 
         <h2>The Ask panel</h2>
-        <p>A question typed into the Ask panel is also sent to the 马莫百科 WeChat bot to add to the answer, together with a random key your browser makes up. Your account details are not sent.</p>
+        <p>A question typed into the Ask panel is also sent to the 马莫百科 WeChat bot to add to the answer, together with a random key your browser makes up. Your account details are not sent. A question that neither this site nor the bot can answer is passed to the author, and the question and reply stay in your browser for up to 30 days.</p>
 
         <h2>Stored in your browser</h2>
         <ul>

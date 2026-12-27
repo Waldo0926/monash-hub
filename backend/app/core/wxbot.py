@@ -32,13 +32,12 @@ def configured() -> bool:
     return bool(settings.wxbot_url and settings.wxbot_web_secret)
 
 
-def ask(question: str, visitor: str) -> BotAnswer | None:
-    if not configured():
-        return None
+def _post(payload: dict) -> dict | None:
+    """One call of the bot's /web/ask. None when it did not give a usable reply."""
     settings = get_settings()
     request = urllib.request.Request(
         settings.wxbot_url.rstrip("/") + "/web/ask",
-        data=json.dumps({"question": question, "visitor": visitor}).encode("utf-8"),
+        data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {settings.wxbot_web_secret}",
             "Content-Type": "application/json",
@@ -48,17 +47,45 @@ def ask(question: str, visitor: str) -> BotAnswer | None:
     )
     try:
         with urllib.request.urlopen(request, timeout=settings.wxbot_timeout_seconds) as response:
-            body = json.loads(response.read().decode("utf-8"))
+            return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code == 429:
-            return BotAnswer("rate_limited", None)
+            return {"route": "rate_limited"}
         log.warning("wechat bot returned HTTP %s", exc.code)
-        return None
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         log.warning("wechat bot unreachable: %s", exc)
+    return None
+
+
+def ask(question: str, visitor: str, forward: bool = False) -> BotAnswer | None:
+    """With ``forward``, a question the bot cannot answer is passed to the owner."""
+    if not configured():
+        return None
+    payload = {"question": question, "visitor": visitor}
+    if forward:
+        payload["forward"] = True
+    body = _post(payload)
+    if body is None:
         return None
     route = body.get("route")
     reply = body.get("reply")
     if not isinstance(route, str):
         return None
     return BotAnswer(route, reply if isinstance(reply, str) and reply.strip() else None)
+
+
+def replies(visitor: str) -> list[dict] | None:
+    """What the owner has written back to this visitor, oldest first."""
+    if not configured():
+        return None
+    body = _post({"replies": True, "visitor": visitor})
+    found = body.get("replies") if body else None
+    if not isinstance(found, list):
+        return None
+    return [
+        {"at": item["at"], "text": item["text"]}
+        for item in found
+        if isinstance(item, dict)
+        and isinstance(item.get("at"), (int, float))
+        and isinstance(item.get("text"), str)
+    ]
