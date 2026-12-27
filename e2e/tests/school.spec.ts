@@ -88,7 +88,7 @@ test.describe('with the extension', () => {
       if (url.pathname === '/even/student') return html(`<script>var data = ${JSON.stringify({ student: {
         student_enrolment: { FIT1045_MA_NOV12: { callista_code: 'FIT1045', description: 'ALGORITHMS', groups: {} } },
         allocated: { a: { subject_code: 'FIT1045_MA_NOV12', activity_group_code: 'Laboratory', activity_code: '01', activityType: 'Laboratory',
-          activitiesDays: [`${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`], start_time: '22:00', duration: '60', location: 'Room_9', staff: 'Teacher B' } }
+          activitiesDays: [`${inDays(1).getDate()}/${inDays(1).getMonth() + 1}/${inDays(1).getFullYear()}`], start_time: '22:00', duration: '60', location: 'Room_9', staff: 'Teacher B' } }
       } })}</script>`)
       if (url.hostname === 'my-timetable.monash.edu') return html(url.pathname.includes('/rest/') ? '{}' : '<script>fetch(location.pathname + "rest/student/0/details")</script>')
       if (url.pathname.endsWith('/service.php')) return json([{ data: { courses: [{ id: 7, fullname: 'FIT1008 Intro' }, { id: 8, fullname: 'FIT1047 Hidden marks' }] } }])
