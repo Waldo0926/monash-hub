@@ -37,7 +37,7 @@ onMounted(() => { standalone.value = isStandalone() })
           <p>{{ $t('footer.disclaimer') }}</p>
           <p v-if="siteOperator">
             {{ zh ? '运营主体：' : 'Operator: ' }}<NuxtLink to="/about">{{ siteOperator }}</NuxtLink><br>
-            {{ zh ? '业务咨询：' : 'Enquiries: ' }}<a href="mailto:XCTadmissions@outlook.com">XCTadmissions@outlook.com</a>
+            {{ zh ? '业务咨询：' : 'Enquiries: ' }}<a href="mailto:wensx0926@gmail.com">wensx0926@gmail.com</a>
           </p>
           <!-- Always here, for anyone who closed the hint at the top of the page.
                Not shown inside the installed app, where it has nothing to do. -->

@@ -15,7 +15,6 @@ const zh = computed(() => locale.value === 'zh')
 
 const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-24'))
 const CONTACT = 'wensx0926@gmail.com'
-const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
 useSeoMeta({ title: () => $t('privacy.title') })
 </script>
@@ -34,7 +33,6 @@ useSeoMeta({ title: () => $t('privacy.title') })
       </p>
       <div class="side-links small">
         <a :href="`mailto:${CONTACT}`" class="mono">{{ CONTACT }}</a>
-        <a v-if="cnReadonly" :href="`mailto:${BUSINESS_CONTACT}`" class="mono">{{ BUSINESS_CONTACT }}</a>
         <NuxtLink v-if="cnReadonly" to="/about">{{ zh ? '查看运营主体与合规声明 →' : 'View operator & compliance →' }}</NuxtLink>
       </div>
     </aside>
@@ -63,7 +61,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>联系我们</h2>
         <p>
-          业务与留学咨询请联系 <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>，资料准确性、版权或隐私说明请联系 <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。更多主体信息见 <NuxtLink to="/about">关于我们</NuxtLink>。
+          业务与留学咨询、资料准确性、版权或隐私问题，请联系 <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。更多主体信息见 <NuxtLink to="/about">关于我们</NuxtLink>。
         </p>
       </template>
 
@@ -91,7 +89,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Contact</h2>
         <p>
-          For consulting enquiries email <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>; for data accuracy, copyright or privacy questions email <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. See <NuxtLink to="/about">About us</NuxtLink> for operator details.
+          For consulting enquiries, data accuracy, copyright or privacy questions, email <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. See <NuxtLink to="/about">About us</NuxtLink> for operator details.
         </p>
       </template>
 

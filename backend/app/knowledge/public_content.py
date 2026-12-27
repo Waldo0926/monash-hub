@@ -475,7 +475,7 @@ COMPANY_PUBLIC_DATA: dict = {
     ],
     "wechatId": "MonashGuide",
     "officialAccount": "马莫百科",
-    "emailBusiness": "XCTadmissions@outlook.com",
+    "emailBusiness": "wensx0926@gmail.com",
     "emailTech": "wensx0926@gmail.com",
     "nonOfficialNotice": (
         "Monash Hub及马莫百科均为独立第三方平台，非莫纳什大学（Monash University）官方网站，"
@@ -494,7 +494,7 @@ COMPANY_PUBLIC_DATA: dict = {
 
 CONSULTING_PUBLIC_DATA: dict = {
     "updated": "2026-12-14",
-    "email": "XCTadmissions@outlook.com",
+    "email": "wensx0926@gmail.com",
     "wechatId": "MonashGuide",
     "lead": (
         "交换最麻烦的往往不是申请本身，而是回来之后学分转不过来、先修接不上、毕业被推迟。"
