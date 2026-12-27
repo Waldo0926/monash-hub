@@ -8,6 +8,7 @@ below pick the provider and nothing else in the pipeline knows which it is.
     TRANSLATE_LLM_URL    default https://open.bigmodel.cn/api/paas/v4
     TRANSLATE_LLM_KEY    required
     TRANSLATE_LLM_MODEL  default glm-4.5-flash
+    TRANSLATE_LOCAL_GPU  1 when the URL is an Ollama server on our own GPU (pace.py)
 
 It sits behind exactly the same glossary as every other engine: reserved terms
 are masked before the sentence reaches the model and put back afterwards, so
@@ -35,6 +36,7 @@ import urllib.request
 from app.knowledge.glossary import facts_kept
 
 from crawler.translate.errors import MAX_CONSECUTIVE_FAILURES, Blocked
+from crawler.translate.pace import Pace
 
 log = logging.getLogger(__name__)
 
@@ -230,7 +232,7 @@ class LLMModel:
     """English in, Chinese out, through ``/chat/completions``."""
 
     def __init__(self, locale: str, *, url: str, key: str, model: str,
-                 extra: dict | None = None,
+                 extra: dict | None = None, pace: Pace | None = None,
                  opener=urllib.request.urlopen, sleep=time.sleep) -> None:
         if locale not in SYSTEMS:
             raise ValueError(f"the chat-model engine has no prompt for {locale!r}")
@@ -239,6 +241,7 @@ class LLMModel:
         self.model = model
         self._key = key
         self._extra = dict(extra) if extra else {}
+        self.pace = pace or Pace()
         self._open = opener
         self._sleep = sleep
         self._failures = 0
@@ -263,7 +266,9 @@ class LLMModel:
             request_body["reasoning_effort"] = "none"
         body = json.dumps(request_body).encode()
         delay = 5.0
-        for attempt in range(_RETRIES):
+        attempt = 0
+        while attempt < _RETRIES:
+            attempt += 1
             self.requests += 1
             try:
                 request = urllib.request.Request(
@@ -285,12 +290,18 @@ class LLMModel:
                     # Counting it as an outage stopped a whole pass once, with
                     # fifteen pages left untranslated behind one health page.
                     raise ContentRefused("the provider's content filter refused it") from exc
-                log.warning("llm translate attempt %d failed: %s", attempt + 1, exc)
+                if exc.code >= 500 and self.pace.wait(recheck=True):
+                    attempt = 0  # the model was away on purpose, not failing
+                    continue
+                log.warning("llm translate attempt %d failed: %s", attempt, exc)
                 self._sleep(delay)
                 delay *= 2
                 continue
             except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
-                log.warning("llm translate attempt %d failed: %s", attempt + 1, exc)
+                if self.pace.wait(recheck=True):
+                    attempt = 0
+                    continue
+                log.warning("llm translate attempt %d failed: %s", attempt, exc)
                 self._sleep(delay)
                 delay *= 2
                 continue
@@ -310,7 +321,7 @@ class LLMModel:
         raise RuntimeError("the translation service did not answer")
 
 
-def load(locale: str) -> LLMModel:
+def load(locale: str, *, minutes: float = 0) -> LLMModel:
     key = os.environ.get("TRANSLATE_LLM_KEY", "").strip()
     if not key:
         raise SystemExit("--engine llm needs TRANSLATE_LLM_KEY in the environment")
@@ -324,10 +335,14 @@ def load(locale: str) -> LLMModel:
         if not isinstance(parsed, dict):
             raise SystemExit("TRANSLATE_LLM_EXTRA must be a JSON object")
         extra = parsed
+    url = os.environ.get("TRANSLATE_LLM_URL", "").strip() or DEFAULT_URL
+    model = os.environ.get("TRANSLATE_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    local = os.environ.get("TRANSLATE_LOCAL_GPU", "").strip() == "1"
     return LLMModel(
         locale,
-        url=os.environ.get("TRANSLATE_LLM_URL", "").strip() or DEFAULT_URL,
+        url=url,
         key=key,
-        model=os.environ.get("TRANSLATE_LLM_MODEL", "").strip() or DEFAULT_MODEL,
+        model=model,
         extra=extra,
+        pace=Pace(url=url if local else "", model=model, minutes=minutes),
     )

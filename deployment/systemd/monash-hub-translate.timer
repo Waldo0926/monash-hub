@@ -1,0 +1,10 @@
+# Every night, host local time. The run itself stops at TRANSLATE_NIGHT_ENDS.
+[Unit]
+Description=Translate new and changed Monash Hub pages at night
+
+[Timer]
+OnCalendar=*-*-* 00:30:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

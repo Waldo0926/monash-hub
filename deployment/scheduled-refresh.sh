@@ -159,6 +159,15 @@ fi
 flock -u 9
 exec 9>&-
 
+# TRANSLATE_AT_NIGHT=1: monash-hub-translate.timer does the translation, on a
+# GPU that has other work by day. A changed sentence is in English until then.
+at_night="$(sed -n 's/^TRANSLATE_AT_NIGHT=//p' .env 2>/dev/null | tail -1 | tr -d '[:space:]')"
+if [[ "$at_night" == 1 ]]; then
+  echo "TRANSLATE_AT_NIGHT=1: changed pages are translated tonight"
+  "${COMPOSE[@]}" run --rm crawler python -m app.search.reindex_zh
+  exit "$failed"
+fi
+
 exec 8>"$STATE_DIR/translate.lock"
 if [[ "$1" == official ]]; then
   # Weekly: a refresh that finds a pass running leaves its pages
