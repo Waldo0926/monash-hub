@@ -115,6 +115,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 - 马来西亚校区用的是 CGPA，那是另一套刻度，可以切换
 - 也可以上传 WES 成绩截图或粘贴文本，自动识别成表格
 - 分数只在你的浏览器里计算，不会存进账号。只有你输入的课程代码会发给接口查学分和级别，分数本身不离开你的设备
+- 往下可以算期末要考多少分：输入课程代码和已经出的分，看每个等级各要考多少，以及考完以后 WAM、GPA 和 CGPA 是多少。占比来自 Handbook，可以改
 
 <p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：三门课按年级分组，右侧显示 WAM 和 CGPA" width="900" /></p>
 
@@ -124,6 +125,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 - [`extension/`](extension/README.md) 里的浏览器扩展在你登录学校自己的页面后读取，目前还没有上架 Chrome 商店
 - 不装扩展也可以选 Allocate+ 或 Moodle 的日历文件，再把 WES 成绩贴进计算器
+- 考试时间、考场和座位号可以自己填，也能加到日历
 - 资料只留在你的浏览器里。Monash Hub 拿不到你的密码，也不会在学校系统里提交或改动任何东西
 
 ### 对照 Handbook 年份

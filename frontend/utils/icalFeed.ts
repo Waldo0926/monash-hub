@@ -5,6 +5,8 @@
  * files. The 马莫百科 app reads its calendar links with the same code.
  */
 
+import type { OwnExam } from './ownExams'
+
 export interface ClassItem {
   id: string
   code: string
@@ -24,6 +26,8 @@ export interface TaskItem {
   /** due: hand in by then, open: opens then, event: anything else in the calendar */
   kind: 'due' | 'open' | 'event'
   exam: boolean
+  /** Set when the reader typed this exam in */
+  own?: OwnExam
 }
 
 const CODE = /(?:^|[^A-Z0-9])([A-Z]{3}\d{4})(?![0-9])/

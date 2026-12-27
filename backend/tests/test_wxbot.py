@@ -97,3 +97,32 @@ def test_one_network_is_limited(client, bot, monkeypatch):
     codes = [client.post("/api/v1/assistant/bot", json={"query": "q", "visitor": f"v{n}"}).status_code
              for n in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_forwarding_is_asked_for_only_when_the_caller_can_show_the_reply(client, bot):
+    sent, answer_with = bot
+    answer_with({"route": "forwarded", "reply": None})
+    body = client.post("/api/v1/assistant/bot",
+                       json={"query": "健身房怎么办卡", "visitor": "v1", "forward": True}).json()
+    assert body == {"available": True, "route": "forwarded", "reply": None}
+    client.post("/api/v1/assistant/bot", json={"query": "健身房怎么办卡", "visitor": "v1"})
+    assert [json.loads(request.data).get("forward") for request, _ in sent] == [True, None]
+
+
+def test_the_owners_replies_come_back_to_their_visitor(client, bot):
+    sent, answer_with = bot
+    answer_with({"replies": [{"at": 1.5, "text": "去前台办"}, {"at": "x"}], "waiting": False})
+    body = client.post("/api/v1/assistant/replies", json={"visitor": "visitor-1"}).json()
+    assert body == {"available": True, "replies": [{"at": 1.5, "text": "去前台办"}]}
+    assert json.loads(sent[0][0].data) == {"replies": True, "visitor": "visitor-1"}
+
+
+def test_a_short_visitor_id_cannot_fetch_replies(client, bot):
+    assert client.post("/api/v1/assistant/replies", json={"visitor": "v1"}).status_code == 422
+
+
+def test_asking_for_the_owner_is_passed_on(client, bot):
+    sent, answer_with = bot
+    answer_with({"route": "forwarded", "reply": None})
+    client.post("/api/v1/assistant/bot", json={"query": "学分减免", "visitor": "v1", "human": True})
+    assert json.loads(sent[0][0].data)["human"] is True

@@ -13,9 +13,8 @@ const { cnReadonly } = useSiteMode()
 const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh')
 
-const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-24'))
+const UPDATED = computed(() => (cnReadonly.value ? '2026-12-24' : '2026-12-27'))
 const CONTACT = 'wensx0926@gmail.com'
-const BUSINESS_CONTACT = 'XCTadmissions@outlook.com'
 
 useSeoMeta({ title: () => $t('privacy.title') })
 </script>
@@ -34,7 +33,6 @@ useSeoMeta({ title: () => $t('privacy.title') })
       </p>
       <div class="side-links small">
         <a :href="`mailto:${CONTACT}`" class="mono">{{ CONTACT }}</a>
-        <a v-if="cnReadonly" :href="`mailto:${BUSINESS_CONTACT}`" class="mono">{{ BUSINESS_CONTACT }}</a>
         <NuxtLink v-if="cnReadonly" to="/about">{{ zh ? '查看运营主体与合规声明 →' : 'View operator & compliance →' }}</NuxtLink>
       </div>
     </aside>
@@ -63,7 +61,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>联系我们</h2>
         <p>
-          业务与留学咨询请联系 <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>，资料准确性、版权或隐私说明请联系 <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。更多主体信息见 <NuxtLink to="/about">关于我们</NuxtLink>。
+          业务与留学咨询、资料准确性、版权或隐私问题，请联系 <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>。更多主体信息见 <NuxtLink to="/about">关于我们</NuxtLink>。
         </p>
       </template>
 
@@ -91,7 +89,7 @@ useSeoMeta({ title: () => $t('privacy.title') })
 
         <h2>Contact</h2>
         <p>
-          For consulting enquiries email <a :href="`mailto:${BUSINESS_CONTACT}`">{{ BUSINESS_CONTACT }}</a>; for data accuracy, copyright or privacy questions email <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. See <NuxtLink to="/about">About us</NuxtLink> for operator details.
+          For consulting enquiries, data accuracy, copyright or privacy questions, email <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>. See <NuxtLink to="/about">About us</NuxtLink> for operator details.
         </p>
       </template>
 
@@ -134,13 +132,14 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>对于不含个人信息和长问句的简短搜索关键词（包括无结果的主题关键词），网站仅按天汇总搜索次数，用于改善官方页面覆盖与首页热门搜索，不保存账号、网络地址或个人提问内容</p>
 
         <h2>提问面板</h2>
-        <p>你在提问面板输入的问题会同时发给马莫百科的微信机器人，用来补充回答。随问题一起发送的只有浏览器生成的随机标识，不包括你的账号信息</p>
+        <p>你在提问面板输入的问题会同时发给马莫百科的微信机器人，用来补充回答。随问题一起发送的只有浏览器生成的随机标识，不包括你的账号信息。网站和机器人都答不上来的问题会转给作者本人，问题和回复最多在你的浏览器里保留 30 天</p>
 
         <h2>存在你浏览器里的数据</h2>
         <ul>
           <li>登录状态（会话令牌）保存在浏览器的localStorage里，退出登录即清除</li>
           <li>选课计划只保存在你的浏览器里；检查计划时会发给服务器核对，但不保存</li>
           <li>“我的Monash”里的课表、作业和成绩只保存在你的浏览器里，不会发到服务器。日历文件存在localStorage，浏览器扩展读到的内容存在扩展自己的空间，两样都可以在那一页清空</li>
+          <li>算期末目标分时填的分数，以及自己填的考试时间、考场和座位号，只存在localStorage，不会发到服务器</li>
           <li>界面语言保存在一个名为mh_locale的cookie里</li>
           <li>网站不使用广告或第三方统计追踪</li>
         </ul>
@@ -205,13 +204,14 @@ useSeoMeta({ title: () => $t('privacy.title') })
         <p>Short, non-personal search keywords (including zero-result topic terms) are counted only as daily aggregates to guide official guide coverage and home-page trending topics, with no account, network address, or full-sentence history stored.</p>
 
         <h2>The Ask panel</h2>
-        <p>A question typed into the Ask panel is also sent to the 马莫百科 WeChat bot to add to the answer, together with a random key your browser makes up. Your account details are not sent.</p>
+        <p>A question typed into the Ask panel is also sent to the 马莫百科 WeChat bot to add to the answer, together with a random key your browser makes up. Your account details are not sent. A question that neither this site nor the bot can answer is passed to the author, and the question and reply stay in your browser for up to 30 days.</p>
 
         <h2>Stored in your browser</h2>
         <ul>
           <li>Your signed-in session token is kept in the browser's localStorage and cleared when you sign out.</li>
           <li>Study plans are kept only in your browser. Checking a plan sends it to the server, which does not store it.</li>
           <li>Classes, assignments and marks under My study stay in your browser and are never sent to the server. A calendar file is kept in localStorage, and what the browser extension reads is kept in the extension's own storage. Both can be cleared on that page.</li>
+          <li>Marks typed in for the final exam target, and exam dates, rooms and seat numbers you type in, are kept in localStorage only and never sent to the server.</li>
           <li>Your interface language is kept in a cookie called mh_locale.</li>
           <li>The site uses no advertising or third-party analytics trackers.</li>
         </ul>

@@ -18,7 +18,7 @@ const { $t } = useNuxtApp()
 const { locale } = useLocale()
 const campus = useCookie<'malaysia' | 'australia'>('mh_home_campus', { default: () => 'malaysia' })
 const zone = computed(() => (campus.value === 'australia' ? 'Australia/Melbourne' : 'Asia/Kuala_Lumpur'))
-const { installed, extras, attendance, ontrack, reads, allocate, courses, wes, classes, tasks, files, addFile, forget, read } = useSchool(zone)
+const { installed, extras, attendance, ontrack, reads, allocate, courses, wes, classes, tasks, files, exams, saveExams, addFile, forget, read } = useSchool(zone)
 
 const NAMES = computed<Record<SchoolSystem | ExtraSystem, string>>(() => ({
   allocate: 'Allocate+', moodle: 'Moodle', wes: 'WES', attend: $t('school.attend'), ontrack: 'OnTrack'
@@ -108,13 +108,14 @@ watch([classes, ready], () => {
 
 // --- assignments --------------------------------------------------------------
 const showPast = ref(false)
-const showTasks = computed(() => tasks.value.length > 0 || !!reads.value.moodle?.at || !!reads.value.ontrack?.at)
+const showTasks = computed(() => tasks.value.some(t => !t.own) || !!reads.value.moodle?.at || !!reads.value.ontrack?.at)
 // Something late and not handed in stays in sight for two weeks
 const known = (t: { id: string }) => isOnTrack(t) || !!reads.value.moodle?.at
 const isPast = (t: { id: string; at: number; state: string }) => t.at < now.value && !(t.state === 'open' && t.at > now.value - 14 * DAY && known(t))
 const coming = computed(() => tasks.value.filter(t => !isPast(t)))
 const past = computed(() => tasks.value.filter(isPast).reverse())
-const shownTasks = computed(() => (showPast.value ? [...coming.value, ...past.value] : coming.value))
+// Exams typed in by hand have their own list right above
+const shownTasks = computed(() => (showPast.value ? [...coming.value, ...past.value] : coming.value).filter(t => !t.own))
 function taskPill(t: (typeof tasks.value)[number]): { text: string; kind: string } | null {
   if (t.state === 'sent') return { text: $t('school.sent'), kind: 'ok' }
   if (t.state === 'graded') return { text: $t('school.graded'), kind: 'ok' }
@@ -175,7 +176,7 @@ function left(at: number): string {
   return hours < 48 ? $t('school.inHours', { count: Math.max(1, hours) }) : $t('school.inDays', { count: Math.floor(hours / 24) })
 }
 
-const anything = computed(() => installed.value || files.value.classes.length > 0 || files.value.tasks.length > 0)
+const anything = computed(() => installed.value || files.value.classes.length > 0 || files.value.tasks.length > 0 || exams.value.length > 0)
 
 useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.metaDescription') })
 </script>
@@ -264,6 +265,7 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
           <p class="big">{{ left(nextTest.at) }}</p>
           <p class="two-lines"><b>{{ nextTest.code }} {{ nextTest.name }}</b></p>
           <p class="blk-note">{{ dateTime(nextTest.at) }}</p>
+          <p v-if="nextTest.own" class="blk-note">{{ [nextTest.own.online ? $t('exams.online') : nextTest.own.place, nextTest.own.seat && $t('exams.seatNo', { seat: nextTest.own.seat })].filter(Boolean).join(' · ') }}</p>
         </template>
         <template v-else-if="examWeek">
           <p class="big">{{ left(Date.parse(`${examWeek.date}T00:00:00Z`)) }}</p>
@@ -291,6 +293,8 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
         <button v-if="installed && !reads.wes?.at" type="button" class="btn btn--ink btn--small" @click="signIn('wes')">{{ $t('school.signInTo', { system: NAMES.wes }) }}</button>
       </section>
     </div>
+
+    <MyExams v-if="ready" :exams="exams" :zone="zone" :now="now" :save="saveExams" />
 
     <section v-if="ready && showAttend" class="blk blk--plain wide attend">
       <div class="rate">
@@ -326,7 +330,7 @@ useSeoMeta({ title: () => $t('school.title'), description: () => $t('school.meta
       </details>
     </section>
 
-    <div v-if="ready && anything" class="split" :class="{ single: !showWeek || !showTasks, few: !hasClasses }">
+    <div v-if="ready && anything && (showWeek || showTasks)" class="split" :class="{ single: !showWeek || !showTasks, few: !hasClasses }">
       <section v-if="showWeek" class="blk blk--plain main">
         <div class="head">
           <h2>{{ step ? $t('school.weekFrom', { date: format(week[0]!.at, { month: 'short', day: 'numeric' }) }) : $t('school.week') }}</h2>
