@@ -171,10 +171,10 @@ The two refreshes then only fetch. `deployment/nightly-translate.sh` starts at
 stops at `TRANSLATE_NIGHT_ENDS` (07:00). The next night goes on from there.
 
 To give the GPU to a render, stop the model server on the workstation and start
-it again afterwards. The run waits in between and loses nothing. It also gives
-the card back when less than three quarters of the model fits on it. After three
-nights without the model `ALERT_EMAIL` gets one mail. To go back to the hosted
-model, remove the last five lines, put its key back and disable the timer.
+it again afterwards. The run waits in between and loses nothing. It does not
+notice a render that starts while the server is still up. After three nights
+without the model `ALERT_EMAIL` gets one mail. To go back to the hosted model,
+remove the last five lines, put its key back and disable the timer.
 
 The offline model never replaces a chat model's translation unless the command
 says `--allow-downgrade`. To take translations back from an older backup, load

@@ -10,35 +10,30 @@ answers questions. Two things follow that a hosted model never needed:
   night carries on from there, because a finished target is skipped.
 
 Turned on by ``TRANSLATE_LOCAL_GPU=1``. The address is TRANSLATE_LLM_URL, which
-has to be an Ollama server: its ``/api/ps`` says how much of a model is on the
-card.
+has to be an Ollama server: its ``/api/ps`` answers without loading a model.
 """
 from __future__ import annotations
 
 import json
 import logging
 import time
-import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from crawler.translate.errors import OutOfTime
 
 log = logging.getLogger("crawler.translate")
 
-#: Less of the model on the card than this and something else is using it. The
-#: rest runs on the CPU, many times slower, and takes memory a render needs.
-MIN_ON_GPU = 0.75
 WAIT_SECONDS = 300.0
 #: How long one good answer from ``/api/ps`` is trusted.
 RECHECK_SECONDS = 20.0
 
 
 class Pace:
-    def __init__(self, *, url: str = "", model: str = "", minutes: float = 0,
+    def __init__(self, *, url: str = "", minutes: float = 0,
                  opener=urllib.request.urlopen, sleep=time.sleep, clock=time.monotonic) -> None:
         # The chat address ends in /v1, Ollama's own calls sit beside it.
         self._root = url.rstrip("/").removesuffix("/v1") if url else ""
-        self._model = model
         self._open = opener
         self._sleep = sleep
         self._clock = clock
@@ -70,30 +65,12 @@ class Pace:
             self._sleep(pause)
 
     def _ready(self) -> bool:
+        # Only whether the server answers. Ollama 0.40 also says here how much of
+        # a model is on the card, but for gemma4:26b it reported 0.95 of 1.28 GB
+        # while the card held 18 GB, so that number decides nothing.
         try:
             with self._open(urllib.request.Request(self._root + "/api/ps"), timeout=15) as reply:
-                loaded = json.load(reply).get("models") or []
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+                json.load(reply)
+        except (OSError, HTTPException, ValueError):
             return False
-        for entry in loaded:
-            if self._model not in (entry.get("name"), entry.get("model")):
-                continue
-            size, on_gpu = entry.get("size") or 0, entry.get("size_vram") or 0
-            if size and on_gpu < size * MIN_ON_GPU:
-                log.info("only %d%% of the model is on the GPU, giving it back",
-                         100 * on_gpu // size)
-                self._unload()
-                return False
         return True
-
-    def _unload(self) -> None:
-        body = json.dumps({"model": self._model, "keep_alive": 0}).encode()
-        request = urllib.request.Request(
-            self._root + "/api/generate", data=body,
-            headers={"Content-Type": "application/json"},
-        )
-        try:
-            with self._open(request, timeout=30) as reply:
-                reply.read()
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            log.warning("could not unload the model: %s", exc)

@@ -32,6 +32,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from app.knowledge.glossary import facts_kept
 
@@ -297,7 +298,9 @@ class LLMModel:
                 self._sleep(delay)
                 delay *= 2
                 continue
-            except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
+            except (OSError, HTTPException, ValueError, KeyError, IndexError) as exc:
+                # OSError and HTTPException: a server stopped in the middle of an
+                # answer closes the connection, which urllib does not wrap.
                 if self.pace.wait(recheck=True):
                     attempt = 0
                     continue
@@ -344,5 +347,5 @@ def load(locale: str, *, minutes: float = 0) -> LLMModel:
         key=key,
         model=model,
         extra=extra,
-        pace=Pace(url=url if local else "", model=model, minutes=minutes),
+        pace=Pace(url=url if local else "", minutes=minutes),
     )

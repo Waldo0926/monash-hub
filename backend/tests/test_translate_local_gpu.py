@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import urllib.error
+from http.client import RemoteDisconnected
 
 import pytest
 from app.models.translation import MACHINE, UNIT, ContentTranslation
@@ -44,12 +45,8 @@ class Clock:
         self.now += seconds
 
 
-def ps(on_gpu=100):
-    return {"models": [{"name": "gemma4:26b", "size": 100, "size_vram": on_gpu}]}
-
-
 def pace(server, clock, minutes=0):
-    return Pace(url=URL, model="gemma4:26b", minutes=minutes,
+    return Pace(url=URL, minutes=minutes,
                 opener=server, sleep=clock.sleep, clock=clock)
 
 
@@ -61,12 +58,6 @@ def test_waits_until_the_render_is_over():
     clock = Clock()
     assert pace(Server(REFUSED, REFUSED, {"models": []}), clock).wait()
     assert clock.now == 600
-
-
-def test_a_model_pushed_off_the_gpu_is_unloaded():
-    server = Server(ps(on_gpu=40), {}, {"models": []})
-    assert pace(server, Clock()).wait()
-    assert server.paths == ["/api/ps", "/api/generate", "/api/ps"]
 
 
 def test_stops_when_the_night_is_over():
@@ -81,10 +72,15 @@ def test_without_a_local_gpu_nothing_is_asked():
     assert not Pace().wait(recheck=True)
 
 
-def test_a_render_in_the_middle_does_not_lose_the_sentence():
+@pytest.mark.parametrize("error", [
+    REFUSED,
+    RemoteDisconnected("Remote end closed connection without response"),
+    urllib.error.HTTPError(URL, 502, "Bad Gateway", {}, None),
+])
+def test_a_render_in_the_middle_does_not_lose_the_sentence(error):
     clock = Clock()
     gate = pace(Server(REFUSED, {"models": []}), clock)
-    chat = Server(REFUSED, REPLY)
+    chat = Server(error, REPLY)
     model = LLMModel("zh", url=URL, key="ollama", model="gemma4:26b",
                      opener=chat, sleep=clock.sleep, pace=gate)
     assert model("hello") == "你好"
@@ -93,7 +89,7 @@ def test_a_render_in_the_middle_does_not_lose_the_sentence():
 
 def test_a_server_that_is_up_but_failing_still_gives_up():
     clock = Clock()
-    gate = pace(Server(*[ps()] * 4), clock)
+    gate = pace(Server(*[{"models": []}] * 4), clock)
     model = LLMModel("zh", url=URL, key="ollama", model="gemma4:26b",
                      opener=Server(*[TimeoutError()] * 4), sleep=clock.sleep, pace=gate)
     with pytest.raises(RuntimeError):

@@ -330,9 +330,10 @@ def _from_others(data: dict | None) -> set[str]:
 def _keep(meta: tuple[str | None, str | None, str] | None) -> bool:
     """Whether this row is better than what the running engine would write.
 
-    The offline model is the default, so a command that forgot --engine used to
-    replace a chat model's work with it. On 2026-12-17 that happened to every
-    unit on the site.
+    The offline model is the default, so a command that forgot --engine wrote
+    over a chat model's rows. On 2026-12-17 that put the offline model's name on
+    every unit: most sentences were reused, but nobody could tell which, and
+    changed ones were translated by the weaker model.
     """
     return (
         TRANSLATOR_NAME == OFFLINE
