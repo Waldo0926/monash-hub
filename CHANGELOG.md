@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- The Ask panel introduces itself as the assistant of the 马莫百科 official account. / 提问面板的自我介绍改成「马莫百科」微信公众号的问答助手。
 - The Ask panel has a button for asking the author, and each answer offers the same when it did not help. The question is written out first and goes straight to the author. / 提问面板加了「转人工」按钮，每条回答下面也能转给作者，先写清楚问题再发。
 - A question that nothing in the Ask panel can answer now goes to the author. The reply shows up in the panel the next time it is opened, and the Ask button carries a red dot until then. No sign in or contact details needed. / 提问面板答不上来的问题会转给作者。作者回复后，下次打开面板就能看到，看之前「提问」按钮上有红点。不用登录，也不用留联系方式。
 - The site shows one contact address, wensx0926@gmail.com, in the footer and on the about, privacy, parents and exchange pages. / 网站上对外的联系邮箱统一为 wensx0926@gmail.com，页脚、关于、隐私政策、家长和交换页面都改了。
