@@ -18,13 +18,18 @@
  * posts the question names (utils/assistant.ts), the student posts the router
  * found, and a way on when nothing matched.
  *
+ * A question nothing answers is passed to the owner. Those questions and the
+ * owner's replies are kept in localStorage and shown above the chat, and the
+ * button carries a red dot while a reply has not been seen.
+ *
  * The chat is kept in sessionStorage so it survives a page change and a
  * reload, and is gone when the tab closes. Nothing is sent anywhere except the
  * question itself and a random id for this browser, which the bot uses to
- * tell readers apart.
+ * tell readers apart and to find their replies.
  */
 import { MAMO_ACCOUNT, MAMO_POSTS, type MamoPost } from '~/data/mamo'
 import { OPEN_ASSISTANT, matchMamo, matchTools, type SiteTool } from '~/utils/assistant'
+import { emptyInbox, inboxThread, latestReply, readInbox, unreadCount, writeInbox } from '~/utils/inbox'
 
 interface Turn {
   id: number
@@ -60,6 +65,55 @@ const unitCode = computed(() => {
   const code = String(route.params.code || '').toUpperCase()
   return /^[A-Z]{3}\d{4}$/.test(code) ? code : null
 })
+
+const inbox = ref(emptyInbox())
+// A forwarded question is shown in one place: in the chat until a reply comes,
+// then above it with the reply.
+const answeredSince = (question: string) => {
+  const line = inbox.value.asked.findLast(item => item.text === question)
+  return !!line && latestReply(inbox.value) > line.at
+}
+const forwardedTurn = (turn: Turn) => turn.bot?.route === 'forwarded'
+const shownTurns = computed(() =>
+  turns.value.filter(turn => !forwardedTurn(turn) || !answeredSince(turn.question)))
+const thread = computed(() => {
+  const inChat = new Set(shownTurns.value.filter(forwardedTurn).map(turn => turn.question))
+  return inboxThread(inbox.value).filter(line => !line.mine || !inChat.has(line.text))
+})
+const unread = computed(() => unreadCount(inbox.value))
+const inboxBox = ref<HTMLElement | null>(null)
+
+function markSeen() {
+  if (!unread.value) return
+  inbox.value.seen = latestReply(inbox.value)
+  writeInbox(inbox.value)
+}
+
+/** Only a browser that has had a question passed on has anything to fetch. */
+async function refreshReplies() {
+  if (!inbox.value.asked.length) return
+  try {
+    const found = await apiFetch<any>('/v1/assistant/replies', { method: 'POST', body: { visitor: visitorId() } })
+    if (!found.available) return
+    const before = inbox.value.replies.length
+    inbox.value.replies = found.replies
+    writeInbox(inbox.value)
+    if (open.value && found.replies.length > before) {
+      scrollToInbox()
+      markSeen()
+    }
+  } catch {
+    // Offline or the bot is away: what is already stored stays on screen.
+  }
+}
+
+function scrollToInbox() {
+  nextTick(() => {
+    const bubbles = inboxBox.value?.querySelectorAll<HTMLElement>('.bubble--bot')
+    const last = bubbles?.[bubbles.length - 1]
+    if (log.value && last) log.value.scrollTop = last.offsetTop - log.value.offsetTop - 12
+  })
+}
 
 const busy = computed(() => turns.value.some(turn => turn.state === 'loading'))
 
@@ -101,7 +155,7 @@ function scrollDown() {
 /** An answer can be longer than the panel, so it is read from its question down. */
 function scrollToLatest() {
   nextTick(() => {
-    const questions = log.value?.querySelectorAll<HTMLElement>('.bubble--me')
+    const questions = log.value?.querySelectorAll<HTMLElement>(':scope > .bubble--me')
     const last = questions?.[questions.length - 1]
     if (log.value && last) log.value.scrollTop = last.offsetTop - log.value.offsetTop - 12
   })
@@ -124,18 +178,30 @@ async function ask(text?: string) {
   if (unitCode.value) body.unit_code = unitCode.value
   if (year.value) body.year = year.value
 
-  // Both at once. The bot can take a few seconds when it quotes official
-  // pages; a bot that is down or slow only means its part is missing.
-  const [router, bot] = await Promise.allSettled([
-    apiFetch<any>(`/v1/ask?locale=${locale.value}`, { method: 'POST', body }),
-    apiFetch<any>('/v1/assistant/bot', { method: 'POST', body: { query: question, visitor: visitorId() } })
-  ])
+  // The router is quick, so the bot waits for it: a question goes to the owner
+  // only when this site has no answer of its own. A bot that is down or slow
+  // only means its part is missing.
+  const routed = apiFetch<any>(`/v1/ask?locale=${locale.value}`, { method: 'POST', body })
+  const visitor = visitorId()
+  const asked = routed.then(found => apiFetch<any>('/v1/assistant/bot', {
+    method: 'POST',
+    body: {
+      query: question,
+      visitor,
+      forward: visitor !== 'no-storage' && found?.answer_type === 'community_fallback' && !matchTools(question).length
+    }
+  }))
+  const [router, bot] = await Promise.allSettled([routed, asked])
   if (router.status === 'fulfilled') {
     turn.answer = router.value
     turn.tools = matchTools(question)
     turn.mamo = matchMamo(question, MAMO_POSTS)
     turn.bot = bot.status === 'fulfilled' ? bot.value : null
     turn.state = 'done'
+    if (turn.bot?.route === 'forwarded') {
+      inbox.value.asked.push({ at: Date.now() / 1000, text: question })
+      writeInbox(inbox.value)
+    }
   } else {
     turn.error = apiErrorMessage(router.reason, $t)
     turn.state = 'error'
@@ -218,6 +284,17 @@ async function copyAccountName() {
   }
 }
 
+const copiedId = ref(false)
+async function copyWechatId() {
+  try {
+    await navigator.clipboard.writeText(MAMO_ACCOUNT.wechatId)
+    copiedId.value = true
+    setTimeout(() => { copiedId.value = false }, 2000)
+  } catch {
+    copiedId.value = false
+  }
+}
+
 function onKeydown(event: KeyboardEvent) {
   // Enter sends, Shift+Enter is a new line. A Chinese or Japanese IME uses
   // Enter to pick a word, and that press must not send half a question.
@@ -237,7 +314,13 @@ async function show() {
   open.value = true
   await nextTick()
   input.value?.focus()
-  scrollToLatest()
+  await refreshReplies()
+  if (unread.value) {
+    scrollToInbox()
+    markSeen()
+  } else {
+    scrollToLatest()
+  }
 }
 
 function hide(restoreFocus = true) {
@@ -264,11 +347,18 @@ watch(() => route.fullPath, () => {
 })
 
 const openFromPage = () => { show() }
+let poll: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   restore()
+  inbox.value = readInbox()
+  refreshReplies()
+  poll = setInterval(() => {
+    if (open.value && document.visibilityState === 'visible') refreshReplies()
+  }, 60_000)
   window.addEventListener(OPEN_ASSISTANT, openFromPage)
 })
 onBeforeUnmount(() => {
+  clearInterval(poll)
   if (import.meta.client) window.removeEventListener(OPEN_ASSISTANT, openFromPage)
   if (import.meta.client) document.body.style.overflow = previousBodyOverflow
 })
@@ -279,12 +369,13 @@ onBeforeUnmount(() => {
     v-show="!open"
     type="button"
     class="ask-fab press"
-    :aria-label="$t('assistant.open')"
+    :aria-label="unread ? $t('assistant.fabReply') : $t('assistant.open')"
     aria-haspopup="dialog"
     @click="show"
   >
     <PlanIcon name="chat" :size="20" />
     <span>{{ $t('assistant.fab') }}</span>
+    <span v-if="unread" class="fab-dot" aria-hidden="true" />
   </button>
   <div v-if="open" class="assistant">
     <section
@@ -332,7 +423,22 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <template v-for="turn in turns" :key="turn.id">
+        <div v-if="thread.length" ref="inboxBox" class="inbox">
+          <p class="tiny muted section-label">{{ $t('assistant.inbox') }}</p>
+          <p
+            v-for="item in thread"
+            :key="`${item.mine}-${item.at}`"
+            class="bubble"
+            :class="item.mine ? 'bubble--me' : 'bubble--bot inbox-reply'"
+          >
+            <template v-for="(part, n) in linked(item.text)" :key="n">
+              <a v-if="part.href" :href="part.href" rel="noopener external" target="_blank">{{ part.text }}</a>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </p>
+        </div>
+
+        <template v-for="turn in shownTurns" :key="turn.id">
           <p class="bubble bubble--me">{{ turn.question }}</p>
 
           <div v-if="turn.state === 'loading'" class="bubble bubble--bot thinking">
@@ -416,7 +522,18 @@ onBeforeUnmount(() => {
               </NuxtLink>
             </div>
 
-            <div v-if="foundNothing(turn)" class="bubble bubble--bot wechat">
+            <div v-if="turn.bot?.route === 'forwarded'" class="bubble bubble--bot forwarded">
+              <p>{{ $t('assistant.forwarded') }}</p>
+              <p>{{ $t('assistant.addWechat', { id: MAMO_ACCOUNT.wechatId }) }}</p>
+              <p class="wechat-id">
+                <strong>{{ MAMO_ACCOUNT.wechatId }}</strong>
+                <button type="button" class="chip-btn" @click="copyWechatId">
+                  {{ copiedId ? $t('mamo.copied') : $t('mamo.copy') }}
+                </button>
+              </p>
+            </div>
+
+            <div v-else-if="foundNothing(turn)" class="bubble bubble--bot wechat">
               <p>{{ $t('assistant.wechatBody') }}</p>
               <div class="wechat-follow">
                 <img src="/img/mamo/qr-official-account.png" :alt="$t('mamo.accountQrAlt')" width="96" height="96" loading="lazy">
@@ -474,6 +591,20 @@ onBeforeUnmount(() => {
 .bot-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .bot-text a { color: var(--brand); }
 .wechat p { margin: 0 0 var(--s2); }
+.wechat-id { display: flex; align-items: center; gap: var(--s2); }
+.inbox { display: flex; flex-direction: column; gap: var(--s2); }
+.inbox-reply { white-space: pre-line; overflow-wrap: anywhere; }
+.inbox-reply a { color: var(--brand); }
+.fab-dot {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--danger);
+}
 .wechat-follow { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s2); }
 .wechat-follow img { flex: none; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
 .wechat-name { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
