@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-import { COMPANY_EMAIL_BUSINESS, COMPANY_EMAIL_TECH, COMPANY_INFO } from '~/data/company'
+import { COMPANY_EMAIL, COMPANY_INFO } from '~/data/company'
 import { MAMO_ACCOUNT } from '~/data/mamo'
 
 const { locale } = useLocale()
@@ -119,8 +119,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
           </div>
         </div>
         <div class="blk blk--plain mails">
-          <p><span class="blk-note">{{ c.emailBusinessLabel }}</span><a :href="`mailto:${COMPANY_EMAIL_BUSINESS}`">{{ COMPANY_EMAIL_BUSINESS }}</a></p>
-          <p><span class="blk-note">{{ c.emailTechLabel }}</span><a :href="`mailto:${COMPANY_EMAIL_TECH}`">{{ COMPANY_EMAIL_TECH }}</a></p>
+          <p><span class="blk-note">{{ c.emailLabel }}</span><a :href="`mailto:${COMPANY_EMAIL}`">{{ COMPANY_EMAIL }}</a></p>
           <div class="chips">
             <NuxtLink v-if="showConsulting" to="/exchange" class="chip-link">{{ $t('nav.exchange') }}</NuxtLink>
             <NuxtLink to="/privacy" class="chip-link">{{ $t('footer.privacy') }}</NuxtLink>
