@@ -11,6 +11,8 @@ import { MALAYSIA, applyGpa, type MarkEntry, type MarksReference } from './marks
 
 export type SchoolSystem = 'allocate' | 'moodle' | 'wes'
 export const SCHOOL_SYSTEMS: SchoolSystem[] = ['allocate', 'moodle', 'wes']
+/** Not everyone uses these, so the page offers them and never counts them as missing. */
+export type ExtraSystem = 'attend' | 'ontrack'
 
 /** One system as the extension keeps it: when it was read, and the raw fields. */
 export interface RawRead {
@@ -20,7 +22,7 @@ export interface RawRead {
   /** Allocate+ is one site per year. These years could not be read. */
   missed?: string[]
 }
-export type RawReads = Partial<Record<SchoolSystem, RawRead>>
+export type RawReads = Partial<Record<SchoolSystem | ExtraSystem, RawRead>>
 
 export interface AllocateData {
   units: { code: string; name: string }[]

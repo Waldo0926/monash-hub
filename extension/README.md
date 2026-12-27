@@ -14,16 +14,20 @@ Shows a student's own classes, assignments and marks on [/school](https://monash
 | Allocate+ | the pages for this year and, from October to March, the year next to it | units, allocated classes with room and teacher, groups not allocated yet |
 | Moodle | assignment list and grade report of running units | assignments, due dates, whether handed in, marks |
 | WES | results page | marks, grades, WAM and GPA |
+| Attendance (Malaysia), optional | class list and attendance rates | classes with and without a code, the school's rate per unit and semester |
+| OnTrack, optional | the project list the page itself loads | tasks, dates and status |
+
+The last two came with 1.3.0. Not everyone uses them, so they are in `optional_host_permissions`: the browser asks for each site when the student presses Sign in for it, and an update does not switch the extension off for the others. Their readers are registered with `chrome.scripting` after that yes. The page where a code is typed is never opened, and OnTrack comments are not read because that marks them as read.
 
 Allocate+ is [two sites that take turns by year](https://www.monash.edu/students/admin/timetables/allocate/login). Classes of the October and November intakes and of Summer semester A stay on the old year's site until February, so around New Year the same tab opens one site after the other. The site for 2026 is an older version: `allocate-old.js` reads it, with `allocate-page.js` inside the page because the timetable is in a variable there. Both can go once 2026 is no longer read, after March 2027.
 
 ## Limits kept on purpose
 
-- Read only. It does not submit, check in, pick classes or change an enrolment. The WES enrolment form is not in the manifest.
+- Read only. It does not submit, look for codes, check in, pick classes or change an enrolment. The WES enrolment form is not in the manifest.
 - A school page is read only after a press on `/school`, only in the tab that press opened, and only for 20 minutes.
 - The data stays in `chrome.storage.local` of the student's browser. The extension sends nothing to Monash Hub's server or anywhere else. "Clear it all" on `/school` deletes it.
 - Only `https://monashhub.secureview.tech` can ask for the data.
-- The only permission is `storage`.
+- The permissions are `storage` and `scripting`. The second one only adds the two optional readers.
 
 ## Try it
 

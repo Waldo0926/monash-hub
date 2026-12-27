@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- `/school` can show attendance and OnTrack. Attendance has the school's own rate per semester and unit, and the classes that still need a code with the time left. OnTrack tasks join the assignments, and one that is also on Moodle is listed once. Both are optional, sit under their own heading and never count as missing. They need version 1.3.0 of the extension, which asks for each of the two sites only when the student wants it. Older versions keep working and do not show them. / `/school` 可以显示考勤和 OnTrack。考勤有学校算好的每学期和每门课的出勤率，还有哪些课没填签到码、还剩多久。OnTrack 的任务和作业排在一起，Moodle 上也有的只列一次。两个都是用得到才登录，不会算进「还差几个」。需要扩展 1.3.0，学生点了登录，浏览器才会问能不能读那个网站。旧版扩展照常能用，只是看不到这两块。
 - The Ask panel introduces itself as the assistant of the 马莫百科 official account. / 提问面板的自我介绍改成「马莫百科」微信公众号的问答助手。
 - The Ask panel has a button for asking the author, and each answer offers the same when it did not help. The question is written out first and goes straight to the author. / 提问面板加了「转人工」按钮，每条回答下面也能转给作者，先写清楚问题再发。
 - A question that nothing in the Ask panel can answer now goes to the author. The reply shows up in the panel the next time it is opened, and the Ask button carries a red dot until then. No sign in or contact details needed. / 提问面板答不上来的问题会转给作者。作者回复后，下次打开面板就能看到，看之前「提问」按钮上有红点。不用登录，也不用留联系方式。

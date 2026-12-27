@@ -26,6 +26,15 @@
   "results": {
     "message": "WES: unit results, WAM and GPA"
   },
+  "attendance": {
+    "message": "Attendance: your rate for each unit and semester, and which classes still need a code"
+  },
+  "ontrack": {
+    "message": "OnTrack: your tasks, target dates and their status"
+  },
+  "browser": {
+    "message": "Your browser will then ask whether this site may be read. You can take that back at any time."
+  },
   "keep": {
     "message": "They are saved in this browser and shown to you on monashhub.secureview.tech. They are not sent to our server or to anyone else."
   },

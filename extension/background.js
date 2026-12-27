@@ -1,12 +1,19 @@
 // Opens the school's page when Monash Hub asks, keeps what the readers bring
 // back, and hands it to Monash Hub. There is no network request in this file.
 const HUB = 'https://monashhub.secureview.tech'
-const SYSTEMS = { 'my-timetable.monash.edu': 'allocate', 'learning.monash.edu': 'moodle', 'my.monash.edu': 'wes' }
+const SYSTEMS = { 'my-timetable.monash.edu': 'allocate', 'learning.monash.edu': 'moodle', 'my.monash.edu': 'wes', 'attendance.monash.edu.my': 'attend', 'ontrack.infotech.monash.edu': 'ontrack' }
 const HOMES = {
   allocate: year => allocateHome(year),
   moodle: () => 'https://learning.monash.edu/my/',
-  wes: () => 'https://my.monash.edu/wes/exam/results/'
+  wes: () => 'https://my.monash.edu/wes/exam/results/',
+  attend: () => 'https://attendance.monash.edu.my/student/Units.aspx',
+  ontrack: () => 'https://ontrack.infotech.monash.edu/home'
 }
+/**
+ * Not every student uses these two, so the browser asks for each one only when
+ * the student wants it. Their readers are added after that yes.
+ */
+const EXTRAS = { attend: 'https://attendance.monash.edu.my/*', ontrack: 'https://ontrack.infotech.monash.edu/*' }
 
 /**
  * Allocate+ is two sites that take turns by year, linked from
@@ -75,8 +82,21 @@ function withYear(old, year, msg) {
   }
 }
 
+async function addReader(system) {
+  const filter = { ids: [system] }
+  if ((await chrome.scripting.getRegisteredContentScripts(filter)).length) await chrome.scripting.unregisterContentScripts(filter)
+  await chrome.scripting.registerContentScripts([{ id: system, matches: [EXTRAS[system]], js: ['common.js', `${system}.js`] }])
+}
+/** The student said yes on consent.html, and for the extra two also to the browser. */
+async function allowed(system) {
+  const key = EXTRAS[system] ? `agreed_${system}` : 'agreed'
+  if (!(await chrome.storage.local.get(key))[key]) return false
+  return !EXTRAS[system] || chrome.permissions.contains({ origins: [EXTRAS[system]] })
+}
+
 // The page is opened only once the request is on record, or it would ask too early
 async function goToSchool(system, tab, hub, years = system === 'allocate' ? allocateYears() : undefined) {
+  if (EXTRAS[system]) await addReader(system)
   await chrome.storage.session.set({ [system]: { at: Date.now(), tab, hub, years } })
   await chrome.tabs.update(tab, { url: HOMES[system](years?.[0]) })
 }
@@ -92,7 +112,7 @@ function keepLost(old = [], courses) {
 /** The reader's answer on consent.html. Nothing is read before a yes. */
 async function fromConsent(msg, tab) {
   if (msg.agreed && HOMES[msg.system]) {
-    await chrome.storage.local.set({ agreed: Date.now() })
+    await chrome.storage.local.set({ [EXTRAS[msg.system] ? `agreed_${msg.system}` : 'agreed']: Date.now() })
     return goToSchool(msg.system, tab.id, msg.hub)
   }
   await chrome.tabs.update(msg.hub, { active: true }).catch(() => {})
@@ -101,12 +121,16 @@ async function fromConsent(msg, tab) {
 
 async function fromHub(msg, tab) {
   if (msg.what === 'read' && HOMES[msg.system]) {
-    const { agreed } = await chrome.storage.local.get('agreed')
+    const agreed = await allowed(msg.system)
     const opened = await chrome.tabs.create({ url: agreed ? 'about:blank' : `consent.html?system=${msg.system}&hub=${tab.id}`, openerTabId: tab.id })
     if (agreed) await goToSchool(msg.system, opened.id, tab.id)
   }
-  if (msg.what === 'forget') await chrome.storage.local.clear()
-  return chrome.storage.local.get(Object.keys(HOMES))
+  if (msg.what === 'forget') {
+    await chrome.storage.local.clear()
+    await chrome.permissions.remove({ origins: Object.values(EXTRAS) }).catch(() => {})
+  }
+  // `extras` tells the page that this version can read them
+  return { ...await chrome.storage.local.get(Object.keys(HOMES)), extras: Object.keys(EXTRAS) }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {

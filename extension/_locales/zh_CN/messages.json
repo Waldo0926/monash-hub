@@ -26,6 +26,15 @@
   "results": {
     "message": "WES：每门课的成绩、WAM 和 GPA"
   },
+  "attendance": {
+    "message": "考勤系统：每门课和每学期的出勤率，还有哪些课没填签到码"
+  },
+  "ontrack": {
+    "message": "OnTrack：任务、截止日期和现在的状态"
+  },
+  "browser": {
+    "message": "接着浏览器会再问你一次，能不能读这个网站。以后随时可以收回。"
+  },
   "keep": {
     "message": "资料存在这个浏览器里，只在 monashhub.secureview.tech 上显示给你看，不会发到我们的服务器，也不会给别人。"
   },
