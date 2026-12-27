@@ -24,6 +24,8 @@ test('a forwarded question and its reply stay in the panel', async ({ page }) =>
   await expect(page.locator('.fab-dot')).toBeVisible()
   await page.locator('.ask-fab').click()
   await expect(page.locator('.inbox-reply')).toContainText('Sports Centre')
+  // The question stands above the reply, so the reply does not repeat it.
+  await expect(page.locator('.inbox-reply')).not.toContainText('健身房怎么办卡呀')
   await expect(page.locator('#site-assistant .bubble--me')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(page.locator('.fab-dot')).toBeHidden()

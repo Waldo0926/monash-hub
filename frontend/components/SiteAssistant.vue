@@ -40,6 +40,8 @@ interface Turn {
   mamo: MamoPost[]
   bot: { available: boolean; route: string | null; reply: string | null } | null
   error: string
+  /** Sent with 转人工: it goes to the author and nothing is looked up. */
+  toAuthor?: boolean
 }
 
 const STORAGE_KEY = 'monashhub.assistant.v1'
@@ -109,9 +111,11 @@ async function refreshReplies() {
 
 function scrollToInbox() {
   nextTick(() => {
-    const bubbles = inboxBox.value?.querySelectorAll<HTMLElement>('.bubble--bot')
+    const bubbles = inboxBox.value?.querySelectorAll<HTMLElement>('.inbox-reply')
     const last = bubbles?.[bubbles.length - 1]
-    if (log.value && last) log.value.scrollTop = last.offsetTop - log.value.offsetTop - 12
+    // From the question it answers, so both are on screen.
+    const from = last?.previousElementSibling?.matches('.bubble--me') ? last.previousElementSibling as HTMLElement : last
+    if (log.value && from) log.value.scrollTop = from.offsetTop - log.value.offsetTop - 44
   })
 }
 
@@ -119,11 +123,25 @@ const busy = computed(() => turns.value.some(turn => turn.state === 'loading'))
 
 const starters = computed(() => unitCode.value
   ? [
-      $t('unit.suggestExam', { code: unitCode.value }),
-      $t('unit.suggestPrereq', { code: unitCode.value }),
-      $t('unit.suggestMalaysia', { code: unitCode.value })
+      { text: $t('unit.suggestExam', { code: unitCode.value }), icon: 'page' },
+      { text: $t('unit.suggestPrereq', { code: unitCode.value }), icon: 'tree' },
+      { text: $t('unit.suggestMalaysia', { code: unitCode.value }), icon: 'pin' }
     ]
-  : [1, 2, 3, 4].map(n => $t(`assistant.starter${n}`)))
+  : ['calendar', 'percent', 'pin', 'columns'].map((icon, n) => ({ text: $t(`assistant.starter${n + 1}`), icon })))
+
+/** Something is on the sheet: the sky shrinks to a strip above it. */
+const begun = computed(() => shownTurns.value.length > 0 || thread.value.length > 0)
+// The answer that came in just now moves, the ones restored from storage do not.
+const freshId = ref(0)
+
+const lines = computed(() => thread.value.map((line, n) => {
+  if (line.mine) return { ...line, about: '', body: line.text }
+  const { about, body } = readAuthorReply(line.text)
+  const before = thread.value[n - 1]
+  return { ...line, body, about: before?.mine && before.text === about ? '' : about }
+}))
+const dayOf = (at: number) =>
+  new Date(at * 1000).toLocaleDateString(locale.value === 'zh' ? 'zh-CN' : locale.value, { month: 'short', day: 'numeric' })
 
 function restore() {
   try {
@@ -178,11 +196,12 @@ async function ask(text?: string) {
   handoff.value = false
 
   turns.value.push({
-    id: nextId++, question, state: 'loading', answer: null, tools: [], mamo: [], bot: null, error: ''
+    id: nextId++, question, state: 'loading', answer: null, tools: [], mamo: [], bot: null, error: '', toAuthor
   })
   if (turns.value.length > MAX_TURNS) turns.value.splice(0, turns.value.length - MAX_TURNS)
   // The reactive copy, so the changes below reach the template.
   const turn = turns.value[turns.value.length - 1]!
+  freshId.value = turn.id
   scrollDown()
 
   const body: Record<string, unknown> = { query: question }
@@ -202,7 +221,7 @@ async function ask(text?: string) {
       query: question,
       visitor,
       human: toAuthor,
-      forward: visitor !== 'no-storage' && found?.answer_type === 'community_fallback' && !matchTools(question).length
+      forward: visitor !== 'no-storage' && !isSmallTalk(question) && found?.answer_type === 'community_fallback' && !matchTools(question).length
     }
   }))
   const [router, bot] = await Promise.allSettled([routed, asked])
@@ -228,6 +247,7 @@ async function ask(text?: string) {
 
 function retry(turn: Turn) {
   turns.value = turns.value.filter(item => item.id !== turn.id)
+  handoff.value = !!turn.toAuthor
   ask(turn.question)
 }
 
@@ -246,11 +266,14 @@ function routerAnswered(turn: Turn) {
 // search, and searching for it only says nothing was found.
 const SMALL_TALK = /^(你好|您好|嗨|哈喽|在吗|hi|hello|hey|你是谁|你是什么|你能做什么|你能干什么|你会什么|你可以做什么|who are you|what can you do)[\s!！?？。.~]*$/i
 
+const isSmallTalk = (question: string) => SMALL_TALK.test(question.trim()) || question === $t('assistant.who')
+
 /** Small talk: answered with an introduction or a short line, nothing searched. */
 function smallTalk(turn: Turn): 'intro' | 'chat' | null {
   if (turn.bot?.route === 'intro') return 'intro'
   if (turn.bot?.route === 'chat' && turn.bot.reply) return 'chat'
-  if (!turn.bot?.available && SMALL_TALK.test(turn.question.trim())) return 'intro'
+  if (turn.question === $t('assistant.who')) return 'intro'
+  if (!turn.bot?.available && isSmallTalk(turn.question)) return 'intro'
   return null
 }
 
@@ -267,12 +290,6 @@ function botReply(turn: Turn): string | null {
 function foundNothing(turn: Turn) {
   return !routerAnswered(turn) && !botReply(turn) && !turn.tools.length && !turn.mamo.length &&
     !turn.answer?.related_community?.length
-}
-
-/** Plain text with its links made clickable, a line at a time. */
-function linked(text: string): { text: string; href?: string }[] {
-  return text.split(/(https?:\/\/[^\s，。）)]+)/).filter(Boolean).map(part =>
-    /^https?:\/\//.test(part) ? { text: part, href: part } : { text: part })
 }
 
 function visitorId(): string {
@@ -397,16 +414,15 @@ onBeforeUnmount(() => {
     <section
       id="site-assistant"
       class="panel"
+      :class="{ begun }"
       role="dialog"
       :aria-label="$t('assistant.title')"
       @keydown.esc="hide()"
     >
+      <div class="sky" aria-hidden="true"><span class="stars" /><span class="cloud" /><span class="island" /></div>
       <header class="panel-head">
-        <span class="mark" aria-hidden="true"><PlanIcon name="chat" :size="18" /></span>
-        <div class="head-text">
-          <h2>{{ $t('assistant.title') }}</h2>
-          <p class="tiny">{{ $t('assistant.subtitle') }}</p>
-        </div>
+        <AppLogo :size="28" />
+        <h2>{{ $t('assistant.title') }}</h2>
         <button
           v-if="turns.length"
           type="button"
@@ -414,163 +430,182 @@ onBeforeUnmount(() => {
           :aria-label="$t('assistant.clear')"
           :title="$t('assistant.clear')"
           @click="clear"
-        ><PlanIcon name="trash" :size="18" /></button>
+        ><PlanIcon name="trash" :size="19" /></button>
         <button
           type="button"
           class="icon-btn"
           :aria-label="$t('assistant.close')"
           :title="$t('assistant.close')"
           @click="hide()"
-        ><PlanIcon name="close" :size="18" /></button>
+        ><PlanIcon name="close" :size="19" /></button>
       </header>
 
       <div ref="log" class="log" aria-live="polite">
-        <div class="bubble bubble--bot">
-          <p>{{ unitCode ? $t('assistant.greetingUnit', { code: unitCode }) : $t('assistant.greeting') }}</p>
-          <p v-if="!turns.length" class="tiny muted starters-label">{{ $t('assistant.starters') }}</p>
-          <div v-if="!turns.length" class="chips">
-            <button
-              v-for="starter in starters"
-              :key="starter"
-              type="button"
-              class="chip-btn"
-              @click="ask(starter)"
-            >{{ starter }}</button>
-          </div>
+        <div v-if="!begun" class="welcome">
+          <h3>{{ $t('assistant.ask') }}</h3>
+          <p>{{ unitCode ? $t('assistant.greetingUnit', { code: unitCode }) : $t('assistant.subtitle') }}</p>
+          <button
+            v-for="(starter, n) in starters"
+            :key="starter.text"
+            type="button"
+            class="starter press"
+            @click="ask(starter.text)"
+          >
+            <span class="tile" :class="`tile--${n}`"><PlanIcon :name="starter.icon" :size="21" /></span>
+            <span>{{ starter.text }}</span>
+            <PlanIcon name="chevron" :size="16" />
+          </button>
+          <button type="button" class="who" @click="ask($t('assistant.who'))">
+            <AppLogo :size="22" />
+            <span>{{ $t('assistant.who') }}</span>
+            <PlanIcon name="chevron" :size="14" />
+          </button>
+          <p class="tiny muted">{{ $t('assistant.privacy') }}</p>
         </div>
 
-        <div v-if="thread.length" ref="inboxBox" class="inbox">
+        <div v-if="lines.length" ref="inboxBox" class="inbox">
           <p class="tiny muted section-label">{{ $t('assistant.inbox') }}</p>
-          <p
-            v-for="item in thread"
-            :key="`${item.mine}-${item.at}`"
-            class="bubble"
-            :class="item.mine ? 'bubble--me' : 'bubble--bot inbox-reply'"
-          >
-            <template v-for="(part, n) in linked(item.text)" :key="n">
-              <a v-if="part.href" :href="part.href" rel="noopener external" target="_blank">{{ part.text }}</a>
-              <template v-else>{{ part.text }}</template>
-            </template>
-          </p>
+          <template v-for="line in lines" :key="`${line.mine}-${line.at}`">
+            <p v-if="line.mine" class="bubble bubble--me">{{ line.text }}</p>
+            <div v-else class="letter inbox-reply" :class="{ 'letter--short': line.body.length <= 90 }">
+              <p class="letter-head">
+                <span class="avatar" aria-hidden="true">W</span>
+                <strong>{{ $t('assistant.replied') }}</strong>
+                <span class="tiny">{{ dayOf(line.at) }}</span>
+              </p>
+              <p v-if="line.about" class="tiny about">{{ line.about }}</p>
+              <AskText :text="line.body" />
+            </div>
+          </template>
+        </div>
+        <div v-if="lines.length && !turns.length" class="more">
+          <p class="tiny muted section-label">{{ $t('assistant.starters') }}</p>
+          <button v-for="starter in starters" :key="starter.text" type="button" class="line" @click="ask(starter.text)">
+            <span class="line-text">{{ starter.text }}</span>
+            <PlanIcon name="chevron" :size="15" />
+          </button>
         </div>
 
         <template v-for="turn in shownTurns" :key="turn.id">
           <p class="bubble bubble--me">{{ turn.question }}</p>
 
-          <div v-if="turn.state === 'loading'" class="bubble bubble--bot thinking">
-            <PlanIcon name="spinner" :size="16" />
+          <div v-if="turn.state === 'loading'" class="thinking">
+            <span class="porthole" aria-hidden="true"><i /><i /></span>
             <span>{{ $t('assistant.thinking') }}</span>
           </div>
 
-          <div v-else-if="turn.state === 'error'" class="bubble bubble--bot error" role="alert">
+          <div v-else-if="turn.state === 'error'" class="said error" role="alert">
+            <PlanIcon name="offline" :size="28" />
+            <h3>{{ $t('assistant.failed') }}</h3>
             <p>{{ turn.error }}</p>
-            <button type="button" class="btn btn--small" @click="retry(turn)">{{ $t('assistant.retry') }}</button>
-          </div>
-
-          <div v-else-if="smallTalk(turn)" class="bubble bubble--bot">
-            <p>{{ smallTalk(turn) === 'intro' ? $t('assistant.intro') : turn.bot?.reply }}</p>
-          </div>
-
-          <div v-else-if="turn.bot?.route === 'forwarded'" class="bubble bubble--bot forwarded">
-            <p>{{ $t('assistant.forwarded') }}</p>
-            <p>{{ $t('assistant.addWechat', { id: MAMO_ACCOUNT.wechatId }) }}</p>
-            <p class="wechat-id">
-              <strong>{{ MAMO_ACCOUNT.wechatId }}</strong>
-              <button type="button" class="chip-btn" @click="copyWechatId">
-                {{ copiedId ? $t('mamo.copied') : $t('mamo.copy') }}
+            <p class="acts">
+              <button type="button" class="act act--main press" @click="retry(turn)">
+                <PlanIcon name="undo" :size="17" />{{ $t('assistant.retry') }}
               </button>
             </p>
           </div>
 
-          <div v-else-if="turn.bot?.route === 'human'" class="bubble bubble--bot">
+          <div v-else-if="smallTalk(turn) === 'intro'" class="said" :class="{ fresh: turn.id === freshId }">
+            <p class="letter-head"><AppLogo :size="34" /><strong>{{ $t('assistant.introTitle') }}</strong></p>
+            <AskText :text="$t('assistant.intro').replace(/。(?=.)/g, '\n').replace(/\. (?=[A-Z])/g, '.\n')" />
+            <p class="acts">
+              <button type="button" class="act press" @click="startHandoff('')"><PlanIcon name="user" :size="17" />{{ $t('assistant.handoff') }}</button>
+              <button type="button" class="act press" @click="copyWechatId">
+                <PlanIcon :name="copiedId ? 'check' : 'copy'" :size="17" />{{ copiedId ? $t('mamo.copied') : MAMO_ACCOUNT.wechatId }}
+              </button>
+            </p>
+          </div>
+
+          <div v-else-if="turn.bot?.route === 'forwarded'" class="letter forwarded" :class="{ fresh: turn.id === freshId }">
+            <h3>{{ $t('assistant.sentTitle') }}</h3>
+            <ol>
+              <li><PlanIcon name="check" :size="15" />{{ $t('assistant.sent') }}</li>
+              <li><PlanIcon name="pen" :size="15" />{{ $t('assistant.sentWait') }}</li>
+              <li><PlanIcon name="bell" :size="15" />{{ $t('assistant.sentDot') }}</li>
+            </ol>
+            <button type="button" class="wechat-id" :aria-label="`${$t('mamo.copy')} ${MAMO_ACCOUNT.wechatId}`" @click="copyWechatId">
+              <span><span class="tiny">{{ $t('assistant.hurry') }}</span><strong>{{ MAMO_ACCOUNT.wechatId }}</strong></span>
+              <span class="tiny">{{ copiedId ? $t('mamo.copied') : $t('mamo.copy') }}</span>
+              <PlanIcon :name="copiedId ? 'check' : 'copy'" :size="18" />
+            </button>
+          </div>
+
+          <div v-else-if="turn.bot?.route === 'human'" class="said" :class="{ fresh: turn.id === freshId }">
+            <h3>{{ $t('assistant.handoffTitle') }}</h3>
             <p>{{ $t('assistant.handoffAsk') }}</p>
           </div>
 
-          <div v-else class="reply">
-            <div v-if="turn.tools.length" class="tools">
+          <div v-else class="reply" :class="{ fresh: turn.id === freshId }">
+            <div v-if="turn.tools.length" class="group">
               <p class="tiny muted section-label">{{ $t('assistant.tools') }}</p>
-              <NuxtLink v-for="tool in turn.tools" :key="tool.id" :to="tool.to" class="tool">
-                <span class="tool-text">
+              <NuxtLink v-for="tool in turn.tools" :key="tool.id" :to="tool.to" class="line">
+                <span class="line-text">
                   <strong>{{ $t(`assistant.tool.${tool.id}`) }}</strong>
                   <span class="tiny muted">{{ $t(`assistant.tool.${tool.id}.desc`) }}</span>
                 </span>
-                <PlanIcon name="chevron" :size="16" />
+                <PlanIcon name="chevron" :size="15" />
               </NuxtLink>
             </div>
 
-            <div v-if="botReply(turn)" class="bubble bubble--bot bot-reply">
+            <div v-if="smallTalk(turn) === 'chat' || botReply(turn)" class="bot-reply">
               <p class="tiny muted section-label">{{ $t('assistant.botLabel') }}</p>
-              <p class="bot-text">
-                <template v-for="(part, n) in linked(botReply(turn)!)" :key="n">
-                  <a v-if="part.href" :href="part.href" rel="noopener external" target="_blank">{{ part.text }}</a>
-                  <template v-else>{{ part.text }}</template>
-                </template>
-              </p>
+              <AskText headline :text="botReply(turn)!" />
             </div>
 
-            <AnswerBlocks
-              v-if="routerAnswered(turn)"
-              class="answer-card"
-              :answer="turn.answer"
-              :on-ask="ask"
-            />
+            <template v-if="!smallTalk(turn)">
+              <AnswerBlocks v-if="routerAnswered(turn)" chat :answer="turn.answer" :on-ask="ask" />
 
-            <div v-if="turn.mamo.length" class="tools">
-              <p class="tiny muted section-label">{{ $t('assistant.mamo') }}</p>
-              <a
-                v-for="post in turn.mamo"
-                :key="post.url"
-                :href="post.url"
-                class="tool"
-                rel="noopener external"
-                target="_blank"
-              >
-                <span class="tool-text">
-                  <strong>{{ post.title.replace(/^马莫百科\s*[｜|]\s*/, '') }}</strong>
-                  <span v-if="post.summary" class="tiny muted">{{ post.summary }}</span>
-                </span>
-                <PlanIcon name="external" :size="16" />
-              </a>
-            </div>
-
-            <div v-if="turn.answer?.related_community?.length" class="tools">
-              <p class="tiny muted section-label">
-                {{ $t('assistant.community') }} <SourceBadge kind="community" />
-              </p>
-              <NuxtLink
-                v-for="post in turn.answer.related_community.slice(0, 3)"
-                :key="post.id"
-                :to="`/community/post/${post.id}`"
-                class="tool"
-              >
-                <span class="tool-text">
-                  <strong>{{ post.title }}</strong>
-                  <span class="tiny muted">
-                    {{ post.answer_count === 1 ? $t('assistant.answersOne') : $t('assistant.answers', { count: post.answer_count }) }}
+              <div v-if="turn.mamo.length" class="group">
+                <p class="tiny muted section-label">{{ $t('assistant.mamo') }}</p>
+                <a v-for="post in turn.mamo" :key="post.url" :href="post.url" class="line" rel="noopener external" target="_blank">
+                  <span class="line-text">
+                    <strong>{{ post.title.replace(/^马莫百科\s*[｜|]\s*/, '') }}</strong>
+                    <span v-if="post.summary" class="tiny muted">{{ post.summary }}</span>
                   </span>
-                </span>
-                <PlanIcon name="chevron" :size="16" />
-              </NuxtLink>
-            </div>
+                  <PlanIcon name="external" :size="15" />
+                </a>
+              </div>
 
-            <div v-if="foundNothing(turn)" class="bubble bubble--bot wechat">
-              <p>{{ $t('assistant.wechatBody') }}</p>
-              <div class="wechat-follow">
-                <img src="/img/mamo/qr-official-account.png" :alt="$t('mamo.accountQrAlt')" width="96" height="96" loading="lazy">
-                <div>
-                  <p class="wechat-name">
-                    <span>{{ MAMO_ACCOUNT.name }}</span>
-                    <button type="button" class="chip-btn" @click="copyAccountName">
-                      {{ copiedName ? $t('mamo.copied') : $t('mamo.copy') }}
-                    </button>
-                  </p>
-                  <p class="tiny muted">{{ $t('home.mamo.scanDesktop') }}</p>
+              <div v-if="turn.answer?.related_community?.length" class="group">
+                <p class="tiny muted section-label">
+                  {{ $t('assistant.community') }} <SourceBadge kind="community" />
+                </p>
+                <NuxtLink
+                  v-for="post in turn.answer.related_community.slice(0, 3)"
+                  :key="post.id"
+                  :to="`/community/post/${post.id}`"
+                  class="line"
+                >
+                  <span class="line-text">
+                    <strong>{{ post.title }}</strong>
+                    <span class="tiny muted">
+                      {{ post.answer_count === 1 ? $t('assistant.answersOne') : $t('assistant.answers', { count: post.answer_count }) }}
+                    </span>
+                  </span>
+                  <PlanIcon name="chevron" :size="15" />
+                </NuxtLink>
+              </div>
+
+              <div v-if="foundNothing(turn)" class="said">
+                <h3>{{ $t('assistant.unsure') }}</h3>
+                <p>{{ $t('assistant.wechatBody') }}</p>
+                <div class="wechat-follow">
+                  <img src="/img/mamo/qr-official-account.png" :alt="$t('mamo.accountQrAlt')" width="84" height="84" loading="lazy">
+                  <div>
+                    <strong>{{ MAMO_ACCOUNT.name }}</strong>
+                    <p class="tiny muted">{{ $t('home.mamo.scanDesktop') }}</p>
+                  </div>
+                  <button type="button" class="act press" @click="copyAccountName">
+                    {{ copiedName ? $t('mamo.copied') : $t('mamo.copy') }}
+                  </button>
                 </div>
               </div>
-            </div>
+            </template>
 
-            <div class="way-on">
-              <button type="button" class="chip-btn" @click="startHandoff(turn.question)">{{ $t('assistant.notSolved') }}</button>
+            <div v-if="!smallTalk(turn)" class="acts">
+              <button type="button" class="act press" @click="startHandoff(turn.question)">
+                <PlanIcon name="user" :size="17" />{{ $t('assistant.notSolved') }}
+              </button>
               <NuxtLink :to="{ path: '/search', query: { q: turn.question } }" class="tiny">
                 {{ $t('assistant.allResults') }}
               </NuxtLink>
@@ -584,48 +619,38 @@ onBeforeUnmount(() => {
         </template>
       </div>
 
-      <div class="handoff-bar">
-        <template v-if="handoff">
-          <p class="tiny">{{ $t('assistant.handoffHint') }}</p>
-          <button type="button" class="chip-btn" @click="handoff = false">{{ $t('assistant.cancel') }}</button>
-        </template>
-        <button v-else type="button" class="chip-btn" @click="startHandoff()">{{ $t('assistant.handoff') }}</button>
+      <div class="foot">
+        <div v-if="handoff" class="handoff-bar">
+          <p>{{ $t('assistant.handoffHint') }}</p>
+          <button type="button" @click="handoff = false">{{ $t('assistant.cancel') }}</button>
+        </div>
+        <form class="composer" @submit.prevent="ask()">
+          <label for="site-assistant-input" class="sr-only">{{ $t('assistant.placeholder') }}</label>
+          <textarea
+            id="site-assistant-input"
+            ref="input"
+            v-model="draft"
+            rows="1"
+            maxlength="500"
+            :placeholder="handoff ? $t('assistant.handoffPlaceholder') : $t('assistant.placeholder')"
+            enterkeyhint="send"
+            @keydown="onKeydown"
+          />
+          <button v-if="!handoff" type="button" class="to-author" @click="startHandoff()">{{ $t('assistant.handoff') }}</button>
+          <button
+            type="submit"
+            class="send"
+            :disabled="!draft.trim() || busy"
+            :aria-label="$t('assistant.send')"
+            :title="$t('assistant.send')"
+          ><PlanIcon name="send" :size="20" /></button>
+        </form>
       </div>
-
-      <form class="composer" @submit.prevent="ask()">
-        <label for="site-assistant-input" class="sr-only">{{ $t('assistant.placeholder') }}</label>
-        <textarea
-          id="site-assistant-input"
-          ref="input"
-          v-model="draft"
-          rows="1"
-          maxlength="500"
-          :placeholder="handoff ? $t('assistant.handoffPlaceholder') : $t('assistant.placeholder')"
-          enterkeyhint="send"
-          @keydown="onKeydown"
-        />
-        <button
-          type="submit"
-          class="send"
-          :disabled="!draft.trim() || busy"
-          :aria-label="$t('assistant.send')"
-          :title="$t('assistant.send')"
-        ><PlanIcon name="send" :size="18" /></button>
-      </form>
     </section>
   </div>
 </template>
 
 <style scoped>
-.bot-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.bot-text a { color: var(--brand); }
-.wechat p { margin: 0 0 var(--s2); }
-.handoff-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3) 0; background: var(--surface); border-top: 1px solid var(--border); }
-.handoff-bar p { margin: 0; }
-.wechat-id { display: flex; align-items: center; gap: var(--s2); }
-.inbox { display: flex; flex-direction: column; gap: var(--s2); }
-.inbox-reply { white-space: pre-line; overflow-wrap: anywhere; }
-.inbox-reply a { color: var(--brand); }
 .fab-dot {
   position: absolute;
   top: 4px;
@@ -636,9 +661,6 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: var(--danger);
 }
-.wechat-follow { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s2); }
-.wechat-follow img { flex: none; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--qr-bg); }
-.wechat-name { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
 
 /* Under the phone tab bar and its tools sheet (30 and 40), so an open sheet
    or drawer covers it. */
@@ -668,151 +690,213 @@ onBeforeUnmount(() => {
 .assistant { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 42; }
 
 .panel {
+  --ask-side: 20px;
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(420px, calc(100vw - 2 * var(--s5)));
-  height: min(640px, calc(100dvh - var(--header-h) - 2 * var(--s5)));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-block);
+  height: min(660px, calc(100dvh - var(--header-h) - 2 * var(--s5)));
+  border-radius: 26px;
   background: var(--bg);
-  box-shadow: 0 24px 60px -20px rgba(12, 27, 42, 0.45);
+  box-shadow: 0 0 0 1px var(--hover-tint), 0 30px 70px -18px rgba(12, 27, 42, 0.45);
   overflow: hidden;
 }
 
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  padding: var(--s3) var(--s3) var(--s3) var(--s4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+/* The sky stays behind everything. Once a question is asked the sheet covers
+   all but a strip of it, and the island moves up beside the title. */
+.sky { position: absolute; inset: 0 0 auto; height: 310px; background: var(--ask-sky); pointer-events: none; }
+.sky span { position: absolute; }
+.stars {
+  inset: 0 0 45%;
+  opacity: var(--ask-stars);
+  background:
+    radial-gradient(1.4px 1.4px at 9% 24%, white, transparent), radial-gradient(1px 1px at 27% 12%, white, transparent),
+    radial-gradient(1.6px 1.6px at 46% 30%, white, transparent), radial-gradient(1px 1px at 61% 10%, white, transparent),
+    radial-gradient(1.4px 1.4px at 78% 22%, white, transparent), radial-gradient(1px 1px at 93% 40%, white, transparent);
 }
-.mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--text-inverse);
+.island {
+  top: 34px;
+  right: -14px;
+  width: 200px;
+  height: 200px;
+  background: var(--ask-island) center / contain no-repeat;
+  transition: transform 0.48s var(--ease-card);
 }
-.head-text { flex: 1; min-width: 0; }
-.head-text h2 { margin: 0; font-size: 1rem; font-family: var(--font); }
-.head-text p { margin: 0; color: var(--muted); line-height: 1.35; }
+.cloud { top: 50px; left: 45%; width: 52px; height: 52px; background: url('/img/ask/cloud.webp') center / contain no-repeat; opacity: var(--ask-cloud); }
+.begun .island { transform: translate(-52px, -78px) scale(0.6); }
+.begun .cloud { top: 8px; left: 42%; }
+
+.panel-head { z-index: 1; display: flex; align-items: center; gap: 10px; flex: none; height: 56px; padding: 0 var(--s2) 0 var(--s4); }
+.panel-head h2 { flex: 1; min-width: 0; margin: 0; font: 700 1rem/1.3 var(--font); }
 .icon-btn {
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
   cursor: pointer;
 }
-.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn:hover { background: var(--hover-tint); }
 
 .log {
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
-  padding: var(--s4);
+  gap: 18px;
+  padding: 22px var(--ask-side) var(--s5);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
+.welcome { margin-top: -8px; }
+.begun .log { margin-top: 14px; border-radius: 28px 28px 0 0; background: var(--bg); }
+.log > * { flex: none; }
 
-.bubble {
-  max-width: 92%;
-  margin: 0;
-  padding: var(--s3) var(--s4);
-  border-radius: 16px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-.bubble p { margin: 0; }
-.bubble p + p, .bubble p + .chips { margin-top: var(--s2); }
-.bubble--bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
-.bubble--me {
-  align-self: flex-end;
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-bottom-right-radius: 6px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.starters-label { margin-top: var(--s3) !important; }
-.thinking { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); }
-.error { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
-.error .btn { margin-top: var(--s2); }
-
-.reply { display: grid; gap: var(--s3); }
-.section-label { display: flex; align-items: center; gap: var(--s2); margin: 0; }
-.tools { display: grid; gap: var(--s2); }
-.tool {
+.welcome h3 { margin: 0; font: 800 2rem/1.2 var(--font); letter-spacing: -0.03em; }
+.welcome h3 + p { max-width: 190px; min-height: 92px; margin: 6px 0 14px; color: var(--on-block); font-size: var(--text-sm); line-height: 1.55; text-wrap: balance; }
+.welcome button, .line {
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  padding: var(--s3);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+  width: 100%;
+  border: 0;
+  background: none;
   color: var(--text);
-  font-size: 0.9rem;
-}
-.tool:hover { text-decoration: none; border-color: var(--border-strong); background: var(--surface-2); }
-.tool-text { display: grid; gap: 2px; flex: 1; min-width: 0; line-height: 1.35; }
-.tool-text strong { font-weight: 600; overflow-wrap: anywhere; }
-.tool :deep(.icon) { flex: none; color: var(--muted); }
-
-/* The router's answer card, sized for a narrow panel. */
-.reply .answer-card { padding: var(--s4); border-radius: 12px; box-shadow: none; }
-.answer-card :deep(h2) { font-size: 1rem; font-family: var(--font); }
-.answer-card :deep(.verdict), .answer-card :deep(.caveat) { font-size: 0.88rem; }
-.answer-card :deep(table) { font-size: 0.82rem; }
-
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.chip-btn {
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: inherit;
   font: inherit;
-  font-size: 0.84rem;
   text-align: left;
   cursor: pointer;
 }
-.chip-btn:hover { background: var(--surface-2); }
+.starter { gap: 14px; min-height: 55px; padding: 0; font-weight: 500; }
+.starter > span:nth-child(2) { flex: 1; min-width: 0; }
+.starter > :deep(.icon), .who :deep(.icon), .line :deep(.icon) { flex: none; color: var(--muted); }
+.tile { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 15px; background: var(--sky); color: var(--sky-ink); }
+.tile--1 { background: var(--butter); color: var(--butter-ink); }
+.tile--2 { background: var(--peach); color: var(--peach-ink); }
+.tile--3 { background: var(--lime); color: var(--lime-ink); }
+.welcome .who { gap: var(--s2); width: fit-content; min-height: 44px; margin-top: var(--s2); padding: 0; font-size: var(--text-sm); font-weight: 600; }
+.welcome > p:last-child { margin: 2px 0 0; }
 
-.way-on { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: 0 var(--s1); }
+.bubble { margin: 0; }
+.bubble--me {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 10px 16px;
+  border-radius: 20px 20px 5px 20px;
+  background: var(--ask-mine);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.log > * + .bubble--me { margin-top: 14px; }
 
+.section-label { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1); }
+.reply { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.said h3, .forwarded h3 { margin: 0; font: 800 1.5rem/1.3 var(--font); letter-spacing: -0.015em; }
+.said p { margin: 6px 0 0; color: var(--on-block); line-height: 1.65; }
+.error > :deep(.icon) { color: var(--danger); }
+
+.line { gap: var(--s3); min-height: 48px; padding: 10px 0; border-top: 1px solid var(--border); }
+.line:hover { text-decoration: none; }
+.line:hover .line-text { color: var(--brand); }
+.line-text { display: grid; gap: 2px; flex: 1; min-width: 0; font-size: var(--text-sm); line-height: 1.45; }
+.line-text strong { font-weight: 600; overflow-wrap: anywhere; }
+
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.said .acts { gap: var(--s2); margin-top: var(--s4); }
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 var(--text-sm) var(--font);
+  cursor: pointer;
+}
+.act:hover { background: var(--surface-3); }
+.act--main { background: var(--ink); color: var(--text-inverse); }
+.act--main:hover { background: var(--ink-700); }
+
+/* The question on its way to the author, and what the author wrote back. */
+.inbox { display: flex; flex-direction: column; gap: var(--s4); }
+.inbox .section-label { margin: 0; }
+.letter { padding: 20px; border-radius: 26px; background: var(--ask-letter); }
+.letter-head { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s3) !important; color: var(--text) !important; }
+.letter-head strong { flex: 1; }
+.avatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--lime-solid); color: var(--on-lime-solid); font-weight: 800; }
+.about { margin: 0 0 var(--s2); color: var(--on-block); }
+.letter--short :deep(.ask-text p) { color: var(--text); font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
+.forwarded ol { display: grid; gap: 10px; margin: var(--s3) 0 var(--s4); padding: 0; list-style: none; }
+.forwarded li { display: flex; align-items: center; gap: var(--s3); color: var(--on-block); font-size: var(--text-sm); line-height: 1.45; }
+.forwarded li :deep(.icon) { box-sizing: content-box; flex: none; padding: 6px; border-radius: 50%; background: var(--veil); color: var(--text); }
+.forwarded li:first-child { color: var(--text); font-weight: 700; }
+.forwarded li:first-child :deep(.icon) { background: var(--lime-solid); color: var(--on-lime-solid); }
+.wechat-id {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--hover-tint);
+  background: none;
+  color: var(--on-block);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wechat-id > span:first-child { display: grid; flex: 1; }
+.wechat-id strong { color: var(--text); font-size: 1.1rem; }
+.wechat-follow { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); padding: var(--s3) 0; border-block: 1px solid var(--border); }
+.wechat-follow img { flex: none; padding: 4px; border-radius: 10px; background: var(--qr-bg); }
+.wechat-follow > div { flex: 1; min-width: 0; }
+.wechat-follow p { margin: 2px 0 0; line-height: 1.45; }
+
+.thinking { display: flex; align-items: center; gap: var(--s3); color: var(--muted); font-size: var(--text-sm); }
+.porthole { position: relative; flex: none; width: 86px; height: 46px; border-radius: 15px; background: var(--ask-sky); overflow: hidden; }
+.porthole i { position: absolute; top: 5px; left: 6px; width: 34px; height: 34px; background: url('/img/ask/cloud.webp') center / contain no-repeat; }
+.porthole i + i { top: 1px; left: 50px; width: 24px; height: 24px; opacity: 0.6; }
+
+.foot { z-index: 1; flex: none; padding: var(--s2) 14px 14px; background: linear-gradient(transparent, var(--bg) 18px); margin-top: -18px; }
+.handoff-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) 6px 0; font-size: var(--text-sm); font-weight: 600; }
+.handoff-bar p { margin: 0; }
+.handoff-bar p::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--s2); border-radius: 50%; background: var(--campus-my-accent); }
+.handoff-bar button, .to-author { flex: none; min-height: 44px; padding: 0 var(--s2); border: 0; background: none; color: var(--brand); font: 600 var(--text-sm) var(--font); white-space: nowrap; cursor: pointer; }
 .composer {
   display: flex;
   align-items: flex-end;
-  gap: var(--s2);
-  padding: var(--s3);
-  background: var(--surface);
+  gap: 2px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 20px;
+  background: var(--ask-field);
+  box-shadow: 0 0 0 1px var(--border), 0 14px 30px -16px rgba(12, 27, 42, 0.4);
 }
+.composer:focus-within { box-shadow: 0 0 0 2px var(--blue), 0 14px 30px -16px rgba(12, 27, 42, 0.4); }
 .composer textarea {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
   max-height: 120px;
-  padding: 11px var(--s4);
-  border: 1px solid var(--border-strong);
-  border-radius: 22px;
-  background: var(--bg);
+  padding: 11px 0;
+  border: 0;
+  background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
   line-height: 1.4;
   resize: none;
   field-sizing: content;
 }
-.composer textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-50); }
+.composer textarea::placeholder { color: var(--muted); opacity: 1; }
+.composer textarea:focus { outline: none; }
 .send {
   display: grid;
   place-items: center;
@@ -820,12 +904,21 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 15px;
   background: var(--ink);
   color: var(--text-inverse);
   cursor: pointer;
 }
-.send:disabled { background: var(--border-strong); cursor: default; }
+.send:disabled { background: var(--surface-2); color: var(--muted); cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fresh { animation: ask-rise 0.45s var(--ease-card) backwards; }
+  .cloud { animation: ask-drift 14s ease-in-out infinite alternate; }
+  .porthole i { animation: ask-drift 2.2s ease-in-out infinite alternate; }
+  .porthole i + i { animation-direction: alternate-reverse; animation-duration: 3.4s; }
+}
+@keyframes ask-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes ask-drift { to { transform: translateX(26px); } }
 
 .sr-only {
   position: absolute;
@@ -860,8 +953,8 @@ onBeforeUnmount(() => {
   .panel {
     width: 100%;
     height: 100dvh;
-    border: 0;
     border-radius: 0;
+    box-shadow: none;
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
