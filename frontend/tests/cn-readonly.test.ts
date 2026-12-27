@@ -72,7 +72,7 @@ describe('Mainland enterprise portal & compliance wording', () => {
   it('exposes verified operator details and full consulting package list', () => {
     expect(COMPANY_INFO.zh.entityRows[0]?.value).toBe('星创途（厦门）教育咨询有限公司')
     expect(COMPANY_INFO.zh.isolationItems.length).toBeGreaterThanOrEqual(6)
-    expect(EXCHANGE_EMAIL).toBe('XCTadmissions@outlook.com')
+    expect(EXCHANGE_EMAIL).toBe('wensx0926@gmail.com')
 
     const pkgPrices = Object.fromEntries(EXCHANGE_SERVICE.zh.packages.map(p => [p.name, p.price]))
     expect(pkgPrices).toEqual({

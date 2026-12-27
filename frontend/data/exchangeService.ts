@@ -67,7 +67,7 @@ export interface ExchangeServiceCopy {
   aboutLink: string
 }
 
-export const EXCHANGE_EMAIL = 'XCTadmissions@outlook.com'
+export const EXCHANGE_EMAIL = 'wensx0926@gmail.com'
 
 export const EXCHANGE_SERVICE: Record<'zh' | 'en', ExchangeServiceCopy> = {
   zh: {

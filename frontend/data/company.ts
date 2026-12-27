@@ -23,13 +23,11 @@ export interface CompanyInfoCopy {
   isolationItems: string[]
   contactTitle: string
   contactLead: string
-  emailBusinessLabel: string
-  emailTechLabel: string
+  emailLabel: string
 }
 
 export const COMPANY_NAME = '星创途（厦门）教育咨询有限公司'
-export const COMPANY_EMAIL_BUSINESS = 'XCTadmissions@outlook.com'
-export const COMPANY_EMAIL_TECH = 'wensx0926@gmail.com'
+export const COMPANY_EMAIL = 'wensx0926@gmail.com'
 
 export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
   zh: {
@@ -43,8 +41,7 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
       { label: '注册所在地', value: '中国福建省厦门市' },
       { label: '工商登记经营范围', value: '教育咨询服务（不含涉许可审批的教育培训活动）、自费出国留学中介服务、咨询策划服务、翻译服务等（具体以市场监督管理部门登记为准）' },
       { label: '平台定位', value: '独立第三方教育资讯与自费留学咨询展示门户（非高校官方网站）' },
-      { label: '业务咨询邮箱', value: COMPANY_EMAIL_BUSINESS },
-      { label: '纠错与技术联系', value: COMPANY_EMAIL_TECH }
+      { label: '联系邮箱', value: COMPANY_EMAIL }
     ],
     introTitle: '公司与平台简介',
     introParagraphs: [
@@ -103,8 +100,7 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
     ],
     contactTitle: '联系方式',
     contactLead: '如需进一步了解公开资讯纠错或留学咨询服务，可通过以下方式联系我们：',
-    emailBusinessLabel: '留学咨询邮箱',
-    emailTechLabel: '网站纠错与联系'
+    emailLabel: '联系邮箱'
   },
   en: {
     metaTitle: 'About & Site Operator',
@@ -117,8 +113,7 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
       { label: 'Registration location', value: 'Xiamen, Fujian, China' },
       { label: 'Registered scope', value: 'Education consulting (excluding licensed tutoring), self-funded overseas study agency services, consulting planning and translation services (subject to official business registration)' },
       { label: 'Platform role', value: 'Independent third-party education information and study-abroad consulting portal (not a university website)' },
-      { label: 'Consulting email', value: COMPANY_EMAIL_BUSINESS },
-      { label: 'Technical / corrections', value: COMPANY_EMAIL_TECH }
+      { label: 'Contact email', value: COMPANY_EMAIL }
     ],
     introTitle: 'About the company and portal',
     introParagraphs: [
@@ -177,7 +172,6 @@ export const COMPANY_INFO: Record<'zh' | 'en', CompanyInfoCopy> = {
     ],
     contactTitle: 'Contact',
     contactLead: 'Reach us for consulting enquiries or content corrections:',
-    emailBusinessLabel: 'Consulting email',
-    emailTechLabel: 'Corrections & technical'
+    emailLabel: 'Contact email'
   }
 }
