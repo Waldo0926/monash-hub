@@ -4,6 +4,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- The Ask panel has a button for asking the author, and each answer offers the same when it did not help. The question is written out first and goes straight to the author. / 提问面板加了「转人工」按钮，每条回答下面也能转给作者，先写清楚问题再发。
 - A question that nothing in the Ask panel can answer now goes to the author. The reply shows up in the panel the next time it is opened, and the Ask button carries a red dot until then. No sign in or contact details needed. / 提问面板答不上来的问题会转给作者。作者回复后，下次打开面板就能看到，看之前「提问」按钮上有红点。不用登录，也不用留联系方式。
 - The site shows one contact address, wensx0926@gmail.com, in the footer and on the about, privacy, parents and exchange pages. / 网站上对外的联系邮箱统一为 wensx0926@gmail.com，页脚、关于、隐私政策、家长和交换页面都改了。
 - The WAM / GPA page works out what the final exam has to bring. Four units to start with, more or fewer if needed. A unit code brings the level, the credit points and the assessment weights from the Handbook, and picking only a level works too. After the marks so far are typed in, each card shows the score needed for a pass, credit, distinction and high distinction, warns about a minimum mark on the exam, and the last card shows what WAM, GPA and CGPA would become. Where the Handbook does not name a minimum mark the page says so. Marks stay in the browser. / WAM / GPA 页面可以算期末要考多少分。默认四门课，可以加减。输入课程代码会从 Handbook 带出级别、学分和考核占比，只选级别也能算。填上已经出的分，每张卡片写明过线、C、D、HD 各要考多少，期末有最低分的会提醒，最后一张显示考完以后 WAM、GPA 和 CGPA 变成多少。Handbook 没写最低分的会直接说明。分数只留在浏览器里。

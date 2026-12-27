@@ -51,6 +51,8 @@ class BotRequest(BaseModel):
     # Set by a client that can show the reply later: a question the bot cannot
     # answer goes to the owner, and comes back as route "forwarded".
     forward: bool = False
+    # The reader pressed 转人工: the question goes to the owner as written.
+    human: bool = False
 
 
 class RepliesRequest(BaseModel):
@@ -82,7 +84,9 @@ def ask_bot(payload: BotRequest, request: Request, db: Session = Depends(get_db)
     # Committed before the call: the bot can take seconds, and the advisory
     # lock check() took would hold every other question from this address.
     db.commit()
-    answer = wxbot.ask(payload.query.strip(), payload.visitor.strip(), payload.forward)
+    answer = wxbot.ask(
+        payload.query.strip(), payload.visitor.strip(), payload.forward, payload.human
+    )
     if answer is None:
         return {"available": False, "route": None, "reply": None}
     return {"available": True, "route": answer.route, "reply": answer.reply}

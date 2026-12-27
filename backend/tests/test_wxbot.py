@@ -119,3 +119,10 @@ def test_the_owners_replies_come_back_to_their_visitor(client, bot):
 
 def test_a_short_visitor_id_cannot_fetch_replies(client, bot):
     assert client.post("/api/v1/assistant/replies", json={"visitor": "v1"}).status_code == 422
+
+
+def test_asking_for_the_owner_is_passed_on(client, bot):
+    sent, answer_with = bot
+    answer_with({"route": "forwarded", "reply": None})
+    client.post("/api/v1/assistant/bot", json={"query": "学分减免", "visitor": "v1", "human": True})
+    assert json.loads(sent[0][0].data)["human"] is True
