@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框和下面的 9 个入口、重要日期、当季指南和马莫百科" width="900" /></p>
+<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框、示例排课和 WAM 卡片、重要日期日历和常用功能入口" width="900" /></p>
 
 ## Monash Hub 是什么？
 
@@ -76,8 +76,8 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 - 一眼看出有没有考试：每张课程卡片右上角写着没列考试、有小测、有考试或待核实，下面列出每项考核和比例。卡片颜色是年级，圆点是开课学期
 - 通过 Handbook 原始链接和最近检查时间核实信息
 
-<p align="center"><img src="./docs/images/unit-en.webp" alt="FIT2004 课程页：院系通知、学分、校区、考核、开课学期和 Handbook 来源链接" width="900" /></p>
-<p align="center"><sub>首页截图来自线上站点。其余截图来自浏览器测试用的整套环境：真实站点跑在三门虚构课程（FIT1008、FIT2004、FIT2102）和一个虚构学位上，课程名、分数和规划都是编的，线上显示的是 Handbook 数据。</sub></p>
+<p align="center"><img src="./docs/images/unit-en.webp" alt="FIT2102 课程页：考试标签、考核占比图、Handbook 来源链接和排课入口" width="900" /></p>
+<p align="center"><sub>截图均取自 2026 年 12 月 28 日的线上站点，选课规划和成绩示例均为合成数据，不含个人账号信息。</sub></p>
 
 ### 找选修课
 
@@ -117,7 +117,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 - 分数只在你的浏览器里计算，不会存进账号。只有你输入的课程代码会发给接口查学分和级别，分数本身不离开你的设备
 - 往下可以算期末要考多少分：输入课程代码和已经出的分，看每个等级各要考多少，以及考完以后 WAM、GPA 和 CGPA 是多少。占比来自 Handbook，可以改
 
-<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：三门课按年级分组，右侧显示 WAM 和 CGPA" width="900" /></p>
+<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：五门示例课程按年级分组，显示 WAM、CGPA 和目标分反推" width="900" /></p>
 
 ### 看自己的课、作业和成绩
 
@@ -151,7 +151,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 ### 直接提问
 
-每个页面右下角都有「提问」按钮，滚动时一直在，顶部也有一个。面板会从 Handbook、官方页面和马莫百科文章里找答案，也会显示马莫百科机器人知道的内容（见[为什么还要做一个网站？](#为什么还要做一个网站)）。两边都答不上来时，会显示公众号二维码，可以把问题发到公众号，之后再回复。
+每个页面右下角都有「提问」按钮，滚动时一直在，顶部也有一个。面板会从 Handbook、官方页面和马莫百科文章里找答案，也会显示马莫百科机器人知道的内容（见[为什么还要做一个网站？](#为什么还要做一个网站)）。两边都答不上来时，可以直接在面板里把问题转给作者，也可以扫公众号二维码在微信里提问。
 
 ### 参与学生社区
 
