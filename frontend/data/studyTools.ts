@@ -142,6 +142,14 @@ const STUDY_KIT: StudyTool = {
       ]
     },
     {
+      title: t('课表与成绩，可选', 'Classes and results, optional'),
+      items: [
+        p('打开我的Monash', 'Open My study', '把下一节课、本周课表、作业、考试、WAM、GPA和CGPA放在一页', 'Puts next class, weekly classes, assignments, exams, WAM, GPA and CGPA on one page'),
+        p('这周我有哪些课？', 'What classes do I have this week?', '从Allocate+读每周课表、教室和老师，跨年时两年一起读', 'Reads weekly classes, rooms and teachers from Allocate+, across both years around New Year'),
+        p('我的WAM和GPA是多少？', 'What is my WAM and GPA?', '从WES读每门课成绩并算出WAM、GPA和CGPA', 'Reads your WES results and calculates WAM, GPA and CGPA')
+      ]
+    },
+    {
       title: t('学校邮箱，可选', 'School mail, optional'),
       items: [
         p('邮箱里有什么要处理的？', 'Anything in my school mail to deal with?', '最近没读的邮件，推广已经去掉', 'Recent unread mail without the promotions'),
@@ -158,11 +166,13 @@ const STUDY_KIT: StudyTool = {
     }
   ],
   shots: [
+    { ...p('我的Monash', 'My study', '课表、作业、考试、成绩和CGPA放在一页，可切换浅色或深色', 'Classes, assignments, exams, results and CGPA on one page, with light and dark modes'), zh: '/img/tools/kit-my-zh.webp', en: '/img/tools/kit-my-en.webp', width: 1000, height: 1241 },
     { ...p('本周待办', 'This week', '截止日期、可能漏交的和没做的lesson', 'Deadlines, possibly missed work and lessons not started'), zh: '/img/tools/kit-todo-zh.webp', en: '/img/tools/kit-todo-en.webp', width: 1000, height: 1289 },
     { ...p('Lesson进度', 'Lesson progress', '每周做完几个，没做的可以直接点', 'How many are done each week, with a button on the rest'), zh: '/img/tools/kit-progress-zh.webp', en: '/img/tools/kit-progress-en.webp', width: 1000, height: 596 },
     { ...p('测验练习', 'Quiz practice', '选好答案，交给AI讲解，不会提交到Ed', 'Pick answers and let the AI explain, nothing goes to Ed'), zh: '/img/tools/kit-quiz-zh.webp', en: '/img/tools/kit-quiz-en.webp', width: 1000, height: 596 }
   ],
   features: [
+    p('我的Monash和课表成绩，可选', 'My study, Allocate+ and WES, optional', '只读同步Allocate+每周课表（跨年时两年一起读）和WES成绩，用一页汇总下一节课、作业、考试、WAM、GPA和CGPA，只存在本机，不对远程客户端开放', 'Read only sync for Allocate+ classes (both years around New Year) and WES results, shown with assignments and exams on one page. Stays on your computer and is not exposed to remote clients.'),
     p('整门课打包', 'Export a whole unit', 'Moodle文件、作业说明、Ed Lessons和课程里链接的Google文件放进一个包，存成PDF或Markdown。没下载到的会列在索引里，你交的作业、成绩和邮件不会放进去', 'Moodle files, assignment briefs, Ed Lessons and linked Google files go into one package, as PDF or Markdown. Anything it could not download is listed. Your submissions, marks and mail are left out.'),
     p('不用反复登录Moodle', 'Stay signed in to Moodle', 'Moodle闲置4小时就会退出。打开后台续期后，电脑每20分钟续一次，关了AI软件也不掉线', 'Moodle signs you out after 4 idle hours. With background renewal on, your computer renews it every 20 minutes, even with the AI app closed.'),
     p('录播转成字幕，可选', 'Recording transcripts, optional', '把YouTube和Zoom录播转成带时间的字幕，就能搜到老师上课讲了什么。两小时的Zoom录播，普通笔记本要转二三十分钟', 'Turns YouTube and Zoom recordings into timed transcripts you can search. A two hour Zoom recording takes 20 to 30 minutes on an ordinary laptop.'),
@@ -243,8 +253,8 @@ const ED_WEB: StudyTool = {
   facts: [t('免费开源', 'Free and open source'), t('不用安装', 'Nothing to install'), t('电脑浏览器', 'Desktop browsers')],
   actions: [link('打开Ed Web', 'Open Ed Web', 'https://monashed.secureview.tech/app/'), link('备用网址', 'Mirror', 'https://waldo0926.github.io/ed-web/')],
   shots: [
-    { ...p('帖子', 'Threads', '每条下面写着老师怎么答', 'Each post shows what staff answered'), zh: '/img/tools/ed-threads.webp', en: '/img/tools/ed-threads.webp', width: 1200, height: 865 },
-    { ...p('课程内容', 'Lessons', '按周看进度、截止时间和附件', 'Progress, due dates and files by week'), zh: '/img/tools/ed-lessons.webp', en: '/img/tools/ed-lessons.webp', width: 1200, height: 865 }
+    { ...p('帖子', 'Threads', '每条下面写着老师怎么答', 'Each post shows what staff answered'), zh: '/img/tools/ed-threads.webp', en: '/img/tools/ed-threads.webp', width: 1200, height: 769 },
+    { ...p('课程内容', 'Lessons', '按周看进度、截止时间和附件', 'Progress, due dates and files by week'), zh: '/img/tools/ed-lessons.webp', en: '/img/tools/ed-lessons.webp', width: 1200, height: 769 }
   ],
   features: [
     p('一眼看到老师怎么答', 'See the staff answer at once', '每条帖子取一句重点，分清是老师答还是同学答。按规则提取，不用AI', 'Each post shows one line and says whether staff or a student wrote it. It follows fixed rules, no AI'),
@@ -305,7 +315,7 @@ const WECHAT_BOT: StudyTool = {
   ],
   features: [
     p('只引用，不编', 'Quotes, never makes things up', '答案来自Handbook、官网、马莫百科文章和工具教程，AI摘的句子要和原文逐字对上才会发', 'Answers come from the Handbook, official pages, 马莫百科 articles and the tool guides, and any sentence an AI picks must match its source word for word'),
-    p('不知道会直说', 'Says when it does not know', '正经问题会转给公众号作者，你下一次发消息时能收到回答', 'Real questions go to the account owner. You get the answer the next time you message'),
+    p('不知道会直说', 'Says when it does not know', '正经问题会转给公众号作者，想直接找真人也可以发「转人工」加上你的问题，你下一次发消息时能收到回答', 'Real questions go to the account owner, or start with 转人工 followed by your question to reach them directly. You get the answer the next time you message'),
     p('群里也能问', 'Works in group chats', '在马莫百科交流群里@MonashGuide，加上你的问题', 'Mention @MonashGuide in a 马莫百科 group with your question'),
     p('会教你用这些工具', 'Helps with these tools', 'Study Kit、签到助手和Ed Web怎么装、怎么用、出错怎么办都能问', 'Ask how to install, use or fix Study Kit, Attendance Helper and Ed Web')
   ],
