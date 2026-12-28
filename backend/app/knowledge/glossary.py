@@ -1865,6 +1865,11 @@ TERMS: dict[str, dict[str, str]] = {
         "ja": "作業療法実践修士",
         "ko": "작업치료 실무 석사",
     },
+    'Doctor of Philosophy': {
+        "zh": "哲学博士",
+        "ja": "哲学博士",
+        "ko": "철학 박사",
+    },
     'Master of Philosophy': {
         "zh": "哲学硕士",
         "ja": "哲学修士",
@@ -2090,6 +2095,19 @@ TERMS: dict[str, dict[str, str]] = {
         "zh": "授课型课程",
         "ja": "コースワーク科目",
         "ko": "수업 중심 과목",
+    },
+    # "coursework" and "course" are each right alone, and together they gave
+    # 授课型课程学位课程 on the entry requirements page. The site's own
+    # reviewed wording is 授课型学位课程.
+    "coursework course": {
+        "zh": "授课型学位课程",
+        "ja": "コースワーク課程",
+        "ko": "수업 중심 학위 과정",
+    },
+    "coursework degree": {
+        "zh": "授课型学位",
+        "ja": "コースワーク型学位",
+        "ko": "수업 중심 학위",
     },
     "coursework pathway": {
         "zh": "授课型路径",

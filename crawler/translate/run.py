@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import time
+from collections.abc import Iterable
 
 from app.core.db import SessionLocal
 from app.knowledge.glossary import GENERAL, HANDBOOK, LOCALES, STRUCTURE
@@ -47,7 +48,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from crawler.official.seeds import SEEDS
-from crawler.translate.engine import Translator, quieten, stored_ok
+from crawler.translate.engine import Translator, has_words, quieten, stored_ok
 from crawler.translate.errors import OutOfTime
 
 log = logging.getLogger("crawler.translate")
@@ -263,9 +264,16 @@ SCOPES = ("fields=all+full-handbook", "fields=all+resources", "fields=all", "fie
 
 
 def store(db, *, locale: str, target_type: str, target_key: str,
-          strings: dict[str, str], source_hash: str | None, scope: str = "") -> None:
-    """Upsert the machine row for one target."""
-    if not strings:
+          strings: dict[str, str], source_hash: str | None, scope: str = "",
+          attempted: Iterable[str] = ()) -> None:
+    """Upsert the machine row for one target.
+
+    ``attempted`` is every string sent this time. The ones that did not come
+    back are counted in ``data["failed"]``, so a target whose hash has not moved
+    still gets them tried again on the next run, up to ``MAX_RETRIES`` times.
+    """
+    attempted = {key.strip() for key in attempted if key and key.strip()}
+    if not strings and not attempted:
         return
     row = db.scalar(
         select(ContentTranslation).where(
@@ -276,6 +284,8 @@ def store(db, *, locale: str, target_type: str, target_key: str,
             ContentTranslation.provenance == MACHINE,
         )
     )
+    if row is None and not strings:
+        return
     if row is None:
         row = ContentTranslation(
             locale=locale,
@@ -301,9 +311,22 @@ def store(db, *, locale: str, target_type: str, target_key: str,
         string_id(key) for key in existing
     }
     others -= {string_id(key) for key in strings}
-    row.data = {"strings": {**existing, **strings}}
+    failed = _failed(row.data)
+    merged = {**existing, **strings}
+    for key in attempted:
+        if key in strings:
+            failed.pop(string_id(key), None)
+            continue
+        failed[string_id(key)] = failed.get(string_id(key), 0) + 1
+        # A stored value that is itself broken (练习/s) is worse than English,
+        # and it only reaches here because a retry did not replace it.
+        if key in merged and not stored_ok(key, merged[key]):
+            del merged[key]
+    row.data = {"strings": merged}
     if others:
         row.data["others"] = sorted(others)
+    if failed:
+        row.data["failed"] = dict(sorted(failed.items()))
     # The widest pass this row has seen, so that a later `short` does not make
     # an `all` row look as though the long prose still needs doing.
     widest = next((s for s in SCOPES if s in (row.note or "", scope)), scope)
@@ -325,6 +348,52 @@ def string_id(source: str) -> str:
 def _from_others(data: dict | None) -> set[str]:
     """Which stored strings came from another engine than the row's translator."""
     return set((data or {}).get("others") or [])
+
+
+#: How many runs a string that keeps failing is tried again on a target whose
+#: English has not changed. After that it stays English until the English, the
+#: engine or a --refresh gives it a new chance, so one sentence the model always
+#: times out on does not cost a model call every night.
+MAX_RETRIES = 3
+
+
+def _failed(data: dict | None) -> dict[str, int]:
+    """String id -> how many runs in a row it came back empty."""
+    return {key: int(count) for key, count in ((data or {}).get("failed") or {}).items()}
+
+
+def _to_retry(db, locale: str, target_type: str, target_key: str,
+              wanted: Iterable[str]) -> list[str]:
+    """The strings of an up to date target that have no usable translation yet.
+
+    Before this, a unit or course whose hash had not moved was skipped whole,
+    so a sentence the model missed once stayed English for good. The first
+    night on the new model left 10 like that.
+    """
+    data = db.scalar(
+        select(ContentTranslation.data).where(
+            ContentTranslation.locale == locale,
+            ContentTranslation.target_type == target_type,
+            ContentTranslation.target_key == target_key,
+            ContentTranslation.field == "content",
+            ContentTranslation.provenance == MACHINE,
+        )
+    )
+    have = (data or {}).get("strings") or {}
+    failed = _failed(data)
+    retry: list[str] = []
+    seen: set[str] = set()
+    for source in wanted:
+        key = (source or "").strip()
+        if key in seen or not has_words(key):
+            continue
+        seen.add(key)
+        if key in have and stored_ok(key, have[key]):
+            continue
+        if failed.get(string_id(key), 0) >= MAX_RETRIES:
+            continue
+        retry.append(key)
+    return retry
 
 
 def _keep(meta: tuple[str | None, str | None, str] | None) -> bool:
@@ -451,7 +520,7 @@ def translate_units(
     units: list[str] | None = None,
 ) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     started = time.monotonic()
     # Unit prose is Handbook prose, not guide prose: see HANDBOOK_TERMS.
     translator.use_scope(HANDBOOK)
@@ -485,20 +554,22 @@ def translate_units(
                 summary["skipped"] += 1
                 continue
             same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
+            wanted = [text for row in rows for text in unit_strings(row, long_prose=long_prose)]
             if not refresh and _up_to_date(
                 db, locale, UNIT, code, marker, scope,
                 translator=TRANSLATOR_NAME if upgrade else None,
             ):
-                summary["skipped"] += 1
-                continue
+                wanted = _to_retry(db, locale, UNIT, code, wanted)
+                if not wanted:
+                    summary["skipped"] += 1
+                    continue
+                summary["retried"] += 1
 
             if not refresh and (not upgrade or same_engine):
                 translator.prime(_stored_strings(db, locale, UNIT, code, own=upgrade))
-            strings = translator.many(
-                text for row in rows for text in unit_strings(row, long_prose=long_prose)
-            )
+            strings = translator.many(wanted)
             store(db, locale=locale, target_type=UNIT, target_key=code,
-                  strings=strings, source_hash=marker, scope=scope)
+                  strings=strings, source_hash=marker, scope=scope, attempted=wanted)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -510,19 +581,25 @@ def translate_units(
 
 
 def translate_official(
-    translator: Translator, *, refresh: bool, upgrade: bool = False, limit: int = 0
+    translator: Translator, *, refresh: bool, upgrade: bool = False, limit: int = 0,
+    pages: list[str] | None = None,
 ) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
-        pages = list(db.scalars(select(OfficialPage).where(OfficialPage.status == "ok")))
+        rows = list(db.scalars(select(OfficialPage).where(OfficialPage.status == "ok")))
+        if pages:
+            unknown = sorted(set(pages) - {page.slug for page in rows})
+            if unknown:
+                raise SystemExit(f"no official page with slug: {', '.join(unknown)}")
+            rows = [page for page in rows if page.slug in set(pages)]
         # In seed-list order, which puts the pages most students need first: a
         # long pass over a few hundred pages is useful long before it finishes.
         order = {seed.slug: index for index, seed in enumerate(SEEDS)}
-        pages.sort(key=lambda page: order.get(page.slug, len(order)))
+        rows.sort(key=lambda page: order.get(page.slug, len(order)))
         if limit > 0:
-            pages = pages[:limit]
-        for page in pages:
+            rows = rows[:limit]
+        for page in rows:
             marker = page.content_hash or ""
             wanted = page_strings(page)
             meta = _stored_meta(db, locale, OFFICIAL_PAGE, page.slug)
@@ -539,11 +616,14 @@ def translate_official(
                 # than sending the whole unchanged page to the model again. A
                 # title whose campus the model translated itself counts as unseen.
                 have = _stored_strings(db, locale, OFFICIAL_PAGE, page.slug)
-                wanted = [s for s in wanted if s not in have or not stored_ok(s, have[s])
-                          or (s == page.title and not _campus_title_ok(s, have[s], locale))]
+                title_bad = page.title in have and not _campus_title_ok(
+                    page.title, have[page.title], locale)
+                retry = _to_retry(db, locale, OFFICIAL_PAGE, page.slug, wanted)
+                wanted = [s for s in wanted if s in retry or (s == page.title and title_bad)]
                 if not wanted:
                     summary["skipped"] += 1
                     continue
+                summary["retried"] += 1
             if not refresh and (not upgrade or same_engine):
                 # A page whose hash moved because the extractor did, or because
                 # one sentence changed, still has every other sentence stored.
@@ -556,7 +636,7 @@ def translate_official(
             if title and (done := translate_title(translator, title, locale)):
                 strings[title] = done
             store(db, locale=locale, target_type=OFFICIAL_PAGE, target_key=page.slug,
-                  strings=strings, source_hash=marker)
+                  strings=strings, source_hash=marker, attempted=wanted)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -601,7 +681,7 @@ def translate_curriculum(
     """
     translator.use_scope(STRUCTURE)
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
         for model, code_attr, target_type, collect in (
             (Course, "course_code", COURSE, course_strings),
@@ -620,12 +700,6 @@ def translate_curriculum(
                     summary["skipped"] += 1
                     continue
                 same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
-                if not refresh and marker and _up_to_date(
-                    db, locale, target_type, key, marker,
-                    translator=TRANSLATOR_NAME if upgrade else None,
-                ):
-                    summary["skipped"] += 1
-                    continue
                 containers = list(
                     db.scalars(
                         select(CurriculumContainer)
@@ -633,6 +707,16 @@ def translate_curriculum(
                         .order_by(CurriculumContainer.id)
                     )
                 )
+                wanted = collect(row, containers)
+                if not refresh and marker and _up_to_date(
+                    db, locale, target_type, key, marker,
+                    translator=TRANSLATOR_NAME if upgrade else None,
+                ):
+                    wanted = _to_retry(db, locale, target_type, key, wanted)
+                    if not wanted:
+                        summary["skipped"] += 1
+                        continue
+                    summary["retried"] += 1
                 # Each Handbook year is its own row here and they share one stored
                 # map, so the years take turns looking out of date. Priming keeps
                 # that from costing a model call per sentence every run.
@@ -640,9 +724,9 @@ def translate_curriculum(
                     translator.prime(
                         _stored_strings(db, locale, target_type, key, own=upgrade)
                     )
-                strings = translator.many(collect(row, containers))
+                strings = translator.many(wanted)
                 store(db, locale=locale, target_type=target_type, target_key=key,
-                      strings=strings, source_hash=marker)
+                      strings=strings, source_hash=marker, attempted=wanted)
                 db.commit()
                 summary["translated"] += 1
                 summary["strings"] += len(strings)
@@ -653,7 +737,7 @@ def translate_curriculum(
 
 def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = False) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
         for entry in db.scalars(select(FaqEntry)):
             meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
@@ -662,9 +746,10 @@ def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = Fals
                 continue
             if not refresh and upgrade and meta is not None and meta[2] == TRANSLATOR_NAME:
                 translator.prime(_stored_strings(db, locale, FAQ_ENTRY, entry.slug, own=True))
-            strings = translator.many([entry.question, *_paragraphs(entry.answer)])
+            wanted = [entry.question, *_paragraphs(entry.answer)]
+            strings = translator.many(wanted)
             store(db, locale=locale, target_type=FAQ_ENTRY, target_key=entry.slug,
-                  strings=strings, source_hash=None)
+                  strings=strings, source_hash=None, attempted=wanted)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -692,7 +777,8 @@ def _run_passes(translator: Translator, args: argparse.Namespace) -> None:
         log.info(
             "official pages: %s",
             translate_official(
-                translator, refresh=args.refresh, upgrade=args.upgrade, limit=args.limit
+                translator, refresh=args.refresh, upgrade=args.upgrade, limit=args.limit,
+                pages=args.pages,
             ),
         )
     if args.targets in ("all", "faq"):
@@ -743,6 +829,11 @@ def main() -> None:
         "--units", nargs="+", default=None, metavar="CODE",
         help="only these unit codes, e.g. --units FIT1008 FIT1055 "
              "(units target only; a code not in the catalogue is an error)",
+    )
+    parser.add_argument(
+        "--pages", nargs="+", default=None, metavar="SLUG",
+        help="only these official pages, e.g. --pages malaysia-academic-entry "
+             "(official target only; an unknown slug is an error)",
     )
     parser.add_argument(
         "--refresh", action="store_true", help="re-translate even when the source is unchanged"

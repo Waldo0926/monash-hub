@@ -8,6 +8,8 @@
 #   deployment/translate.sh zh all --targets units --units FIT1008 FIT1055
 #                                         # only these units, e.g. after a
 #                                         # mid-year Handbook republish
+#   deployment/translate.sh zh all --targets official --pages malaysia-academic-entry --refresh
+#                                         # redo one official page
 #
 # Everything it writes is marked as machine-written. A hand-written translation
 # for the same target always wins on read, so this can be re-run safely and
