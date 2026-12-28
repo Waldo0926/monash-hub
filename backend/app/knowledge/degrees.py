@@ -420,6 +420,14 @@ _BRACKET = re.compile(r"\s*\(([^()]*)\)\s*$")
 # "with" introduces a partner arrangement. Neither is a shape this understands,
 # and half-composing them would be worse than leaving them.
 _TOO_COMPLEX = re.compile(r"\bwith\b|[-–—]|/")
+# A bracket left in the middle once the trailing ones are peeled, or a second
+# award inside the discipline, means the text lists several degrees, as in the
+# heading "Doctor of Philosophy (PhD), Master of Philosophy and other Higher
+# Degrees by Research Courses". Read as one doctorate it came out as
+# 哲学 (PhD)、哲学硕士及其他研究型高级学位课程博士.
+_SEVERAL_DEGREES = re.compile(
+    rf"\(|\b(?:{_AWARD_ALTERNATION})\s+(?:of|in)\b", re.IGNORECASE
+)
 
 # What joins the two halves of a double degree.
 JOINERS = {"zh": "与", "ja": "および", "ko": " 및 "}
@@ -518,6 +526,25 @@ def _special_zh(title: str, translate) -> str | None:
     return None
 
 
+def read_as_one_wrongly(title: str, translated: str) -> bool:
+    """Whether ``translated`` is the old misreading of a heading that lists degrees.
+
+    Before ``_SEVERAL_DEGREES`` such a heading was composed as one degree, so
+    the whole list ended in the first award's name: 哲学 (PhD)、哲学硕士及其他
+    研究型高级学位课程博士. Those stored rows are what this finds.
+    """
+    shape = _SHAPE.match(title.strip())
+    if not shape:
+        return False
+    rest = shape.group("rest").strip()
+    while bracket := _BRACKET.search(rest):
+        rest = rest[: bracket.start()].strip()
+    if not _SEVERAL_DEGREES.search(rest):
+        return False
+    names = filter(None, (_lookup(AWARDS, shape.group("award"), loc) for loc in LOCALES))
+    return any(translated.rstrip().endswith(name) for name in names)
+
+
 def compose(title: str, locale: str, translate) -> str | None:
     """The degree's name in ``locale``, or ``None`` to leave it to the caller.
 
@@ -572,7 +599,7 @@ def compose(title: str, locale: str, translate) -> str | None:
         qualifiers.insert(0, rendered)
         rest = rest[: bracket.start()].strip()
 
-    if not rest or _TOO_COMPLEX.search(rest):
+    if not rest or _TOO_COMPLEX.search(rest) or _SEVERAL_DEGREES.search(rest):
         return None
 
     award = _lookup(AWARDS, shape.group("award"), locale)

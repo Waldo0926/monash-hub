@@ -74,6 +74,17 @@ _CODE = re.compile(r"^[A-Z][A-Z0-9]{0,4}$")
 # translation problem, so each is translated alone and put back with the
 # separator it arrived with.
 _CODED_TITLE = re.compile(r"^([A-Z]{3}\d{4})\s+(\S.*)$")
+
+# "Exercise/s", "In class test/s", "unit(s)": the Handbook's way of saying one
+# or more. Chinese, Japanese and Korean do not mark number, so the marker is
+# dropped before translating. Left in, ATS3147's "Exercise/s" missed the closed
+# list value "Exercise" and the model handed back 练习/s. A rate such as "bits/s"
+# or "km/s" is a unit of measure, not a plural, and keeps its slash.
+_PLURAL_MARK = re.compile(
+    r"(?<=[A-Za-z]{3})(?<!bit)(?<!bits)(?<!byte)(?<!bytes)(?:/s|\(s\))(?![A-Za-z0-9])"
+)
+# The same marker left behind in a translation, after a CJK character.
+_PLURAL_DEBRIS = re.compile(r"(?<=[㐀-䶿一-鿿぀-ヿ가-힯])\s*(?:/s|\(s\)|（s）)(?![A-Za-z0-9])")
 _LINES = re.compile(r"(\s*\n\s*)")
 
 # A label is not a sentence, and the dates pages are made of labels: "Trimester
@@ -276,6 +287,21 @@ def _invented(result: str, source: str) -> bool:
     return bool(_INVENTED.search(result)) and not _INVENTED.search(source)
 
 
+# Wording the glossary used to put together and no longer does. "Coursework
+# Courses" came out 授课型课程学位课程 before "coursework course" had its own
+# entry; the site's reviewed pages say 授课型学位课程.
+_STALE_WORDING = re.compile(r"授课型课程学位")
+
+
+def has_words(source: str) -> bool:
+    """Whether ``Translator.text`` would look at this string at all.
+
+    A number, a code or a share bar is never translated, so it is never missing.
+    """
+    source = (source or "").strip()
+    return bool(source) and not _SKIP.match(source) and not _NO_WORDS.match(source)
+
+
 def stored_ok(source: str, target: str) -> bool:
     """Whether a stored translation may be used again as it is.
 
@@ -284,9 +310,15 @@ def stored_ok(source: str, target: str) -> bool:
     not one that lost an address (reused as they were, a --refresh pass
     on 2026-10-25 put 179 such strings back), not one whose money is in
     another currency (1.10 澳元 for RM1.10), a year or a phone number changed,
-    or the model's apology. They are translated again.
+    or the model's apology, not one that kept an English plural marker after a
+    Chinese word (练习/s), and not one in wording since corrected. They are
+    translated again.
     """
     if "GLOSSARY:" in target or "TEXT:" in target:
+        return False
+    if _PLURAL_DEBRIS.search(target):
+        return False  # 练习/s, stored before the marker was dropped
+    if _STALE_WORDING.search(target) or degrees.read_as_one_wrongly(source, target):
         return False
     return facts_kept(source, target)
 
@@ -374,6 +406,14 @@ class Translator:
         cached = self._cache.get(source)
         if cached is not None:
             return cached or None
+
+        # "Exercise/s" is "Exercise" to a reader of Chinese, and as "Exercise"
+        # it is a closed list value with agreed wording.
+        singular = _PLURAL_MARK.sub("", source)
+        if singular != source:
+            result = self.text(singular)
+            self._cache[source] = result or ""
+            return result
 
         # A label or stock sentence somebody has already read against its
         # English - see app/knowledge/structure_zh.py. It never reaches the
@@ -904,6 +944,8 @@ def _tidy(text: str, locale: str) -> str:
         text = re.sub(r"(?<!\d)(\d{1,2})월[ \t]*(\d{4})년", r"\2년 \1월", text)
     # A term put back next to the word the model wrote for it: 课程课程.
     text = re.sub(r"(学位课程|课程)\1+", r"\1", text)
+    # An English plural marker the model copied after a translated word.
+    text = _PLURAL_DEBRIS.sub("", text)
     for transliterated, name in _HOUSE.get(locale, {}).items():
         text = text.replace(transliterated, name)
     return text
