@@ -30,6 +30,7 @@ from app.knowledge.glossary import (
     GENERAL,
     MASKS,
     addresses_kept,
+    fact_lost,
     facts_kept,
     has_verbatim,
     is_critical,
@@ -86,6 +87,9 @@ _PLURAL_MARK = re.compile(
 # The same marker left behind in a translation, after a CJK character.
 _PLURAL_DEBRIS = re.compile(r"(?<=[㐀-䶿一-鿿぀-ヿ가-힯])\s*(?:/s|\(s\)|（s）)(?![A-Za-z0-9])")
 _LINES = re.compile(r"(\s*\n\s*)")
+# "4 Currently TOEFL Essentials is not accepted": the number of a footnote, or
+# its asterisk, in front of a line. The model drops it, so it is put back by hand.
+_NOTE_MARK = re.compile(r"(?:\d{1,2}|\*{1,3})\s+(?=[A-Z][A-Za-z])")
 
 # A label is not a sentence, and the dates pages are made of labels: "Trimester
 # 1 (T1-58) (Except Faculty of Law units)", "Summer semester A (SSA-02)". Handed
@@ -293,13 +297,23 @@ def _invented(result: str, source: str) -> bool:
 _STALE_WORDING = re.compile(r"授课型课程学位")
 
 
+# A code with a digit in it, or an address: the same in every language.
+_REFERENCES = re.compile(
+    r"https?://\S+|www\.\S+|\S+@\S+|\b(?=[A-Z-]*\d)[A-Z0-9]+(?:-[A-Z0-9]+)*\b"
+)
+
+
 def has_words(source: str) -> bool:
     """Whether ``Translator.text`` would look at this string at all.
 
     A number, a code or a share bar is never translated, so it is never missing.
+    Nor is a list entry that is only codes and links ("MGX5890", "SSA-02 - 30").
+    Some 3,000 of those were sent to the model again as if it had missed them.
     """
     source = (source or "").strip()
-    return bool(source) and not _SKIP.match(source) and not _NO_WORDS.match(source)
+    if not source or _SKIP.match(source) or _NO_WORDS.match(source):
+        return False
+    return bool(re.search(r"[A-Za-z]{2}", _REFERENCES.sub(" ", source)))
 
 
 def stored_ok(source: str, target: str) -> bool:
@@ -321,6 +335,11 @@ def stored_ok(source: str, target: str) -> bool:
     if _STALE_WORDING.search(target) or degrees.read_as_one_wrongly(source, target):
         return False
     return facts_kept(source, target)
+
+
+def _why(error: Exception) -> tuple[str, str]:
+    """The check behind a failed model call, and the reply it turned down."""
+    return getattr(error, "check", str(error)), getattr(error, "reply", "")
 
 
 class Translator:
@@ -397,6 +416,25 @@ class Translator:
 
     def text(self, source: str | None) -> str | None:
         """Translate one string. Returns ``None`` for nothing worth translating."""
+        result = self._text(source)
+        if result and source:
+            self.rejections.pop(source.strip(), None)
+        return result
+
+    @property
+    def rejections(self) -> dict[str, dict]:
+        """English that is still English -> the checks that turned its translations
+        down, first to last, and the last of those translations."""
+        return self.__dict__.setdefault("_rejections", {})
+
+    def _reject(self, source: str, check: str, reply: str = "") -> None:
+        log.debug("discarded (%s): %s", check, source[:60])
+        entry = self.rejections.setdefault(source, {"checks": [], "reply": ""})
+        if check not in entry["checks"]:
+            entry["checks"].append(check)
+        entry["reply"] = reply or entry["reply"]
+
+    def _text(self, source: str | None) -> str | None:
         if not source:
             return None
         source = source.strip()
@@ -413,6 +451,8 @@ class Translator:
         if singular != source:
             result = self.text(singular)
             self._cache[source] = result or ""
+            if not result and singular in self.rejections:
+                self.rejections[source] = self.rejections[singular]
             return result
 
         # A label or stock sentence somebody has already read against its
@@ -476,15 +516,12 @@ class Translator:
             direct = self._llm_direct(source)
             if direct:
                 result = _unsigned(_tidy(direct, self.locale).strip(), source)
-                if (
-                    not _invented(result, source)
-                    and not _wrong_script(result, self.locale)
-                    and result != source
-                    and facts_kept(source, addresses_kept(source, result))
-                ):
+                check = self._unusable(source, result)
+                if check is None:
                     result = addresses_kept(source, result)
                     self._cache[source] = result
                     return result
+                self._reject(source, check, result)
         if is_only_placeholders(masked):
             # Entirely known terms - a unit title like "Programming paradigms",
             # a campus name, an assessment type. Nothing for the model to do,
@@ -503,9 +540,11 @@ class Translator:
                 attempt = self._masked(source)
             except Exception as exc:  # one bad string must not end a batch of 5,000
                 log.warning("translation failed (%s): %s", exc, source[:60])
+                self._reject(source, *_why(exc))
                 self._cache[source] = ""
                 return None
             if attempt is None:
+                self._reject(source, "placeholder lost")
                 # Every token was rewritten rather than copied - see ``_masked``.
                 if _is_label(source):
                     by_bracket = self._by_bracket(source)
@@ -546,24 +585,28 @@ class Translator:
                 )
 
         result = _unsigned(result.strip(), source)
-        if (
-            _invented(result, source)
-            or _wrong_script(result, self.locale)
-            or not facts_kept(source, addresses_kept(source, result))
-        ):
+        check = self._unusable(source, result)
+        if check is not None:
             # Better the English than a sentence nobody wrote. An untranslated
             # string stays in English; it is never approximated.
-            log.debug("invented output discarded: %s", source[:60])
-            self._cache[source] = ""
-            return None
-        # A "translation" identical to the source is not one. Storing it would
-        # mean the reader sees English behind a banner promising Chinese.
-        if result == source:
+            self._reject(source, check, result)
             self._cache[source] = ""
             return None
         result = addresses_kept(source, result)
         self._cache[source] = result
         return result
+
+    def _unusable(self, source: str, result: str) -> str | None:
+        """Which of the last checks a finished translation fails, or ``None``."""
+        if _invented(result, source):
+            return "invented word"
+        if _wrong_script(result, self.locale):
+            return "wrong script"
+        # A "translation" identical to the source is not one. Storing it would
+        # mean the reader sees English behind a banner promising Chinese.
+        if result == source:
+            return "left in English"
+        return fact_lost(source, addresses_kept(source, result))
 
     def _llm_direct(self, source: str) -> str | None:
         """One chat-model call with the glossary in the prompt, or ``None``."""
@@ -571,12 +614,16 @@ class Translator:
 
         terms = terms_in(source, self.locale, scope=self.scope)
         terms += degrees.names_in(source, self.locale)
+        # "School of" is 学院： where the name follows it. The model writes the
+        # name first, 信息技术学院, and that is right without the colon.
+        terms = [(english, agreed.rstrip("：:")) for english, agreed in terms]
         try:
             reply = self._translate(llm.prompt_with_glossary(source, terms))
         except Exception as exc:  # one bad string must not end a batch of 5,000
-            log.debug("direct llm translation failed (%s): %s", exc, source[:60])
+            self._reject(source, *_why(exc))
             return None
-        if not llm.faithful(source, reply, terms):
+        if check := llm.unfaithful(source, reply, terms):
+            self._reject(source, check, reply)
             return None
         return _settle(reply, [agreed for _english, agreed in terms], self.locale)
 
@@ -698,8 +745,10 @@ class Translator:
             if index % 2 or not part.strip():
                 rendered.append(part)  # a separator, or the blank line itself
                 continue
-            done = self.text(part)
-            rendered.append(done or part)
+            mark = _NOTE_MARK.match(part)
+            kept = mark.group(0) if mark else ""
+            done = self.text(part[len(kept):])
+            rendered.append(kept + done if done else part)
             translated_any = translated_any or bool(done)
         if not translated_any:
             self._cache[source] = ""

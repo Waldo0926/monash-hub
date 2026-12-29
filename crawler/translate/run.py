@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import time
+from collections import Counter
 from collections.abc import Iterable
 
 from app.core.db import SessionLocal
@@ -199,7 +200,10 @@ def page_strings(page: OfficialPage) -> list[str]:
             for row in ((block.get("head") or []) + (block.get("rows") or [])
                         + (block.get("foot") or [])):
                 strings += list(row)
-    return [s for s in strings if s and s.strip()]
+    # Stripped, because that is how translations are stored and looked up. A
+    # summary cut at 400 characters can end in a space, and 18 of them were
+    # never sent for it: the string to retry was not the one on the page.
+    return [s.strip() for s in strings if s and s.strip()]
 
 
 def _join(spans: list[dict] | None) -> str:
@@ -250,8 +254,14 @@ def translate_strings(translator: Translator, wanted: list[str],
     for joined in wanted:
         if joined in labels:
             label, rest = labels[joined]
-            if label in done and rest in done:
+            if rest not in done:
+                continue
+            if label in done:
                 strings[joined] = f"{done[label]}{colon}{done[rest]}"
+            elif not has_words(label):
+                # A bold "*" or "1" is the mark of a footnote. There is nothing
+                # in it to translate, and the note was thrown away over it.
+                strings[joined] = f"{label} {done[rest]}"
     return strings
 
 
@@ -265,12 +275,15 @@ SCOPES = ("fields=all+full-handbook", "fields=all+resources", "fields=all", "fie
 
 def store(db, *, locale: str, target_type: str, target_key: str,
           strings: dict[str, str], source_hash: str | None, scope: str = "",
-          attempted: Iterable[str] = ()) -> None:
+          attempted: Iterable[str] = (), rejections: dict[str, dict] | None = None) -> None:
     """Upsert the machine row for one target.
 
     ``attempted`` is every string sent this time. The ones that did not come
     back are counted in ``data["failed"]``, so a target whose hash has not moved
     still gets them tried again on the next run, up to ``MAX_RETRIES`` times.
+
+    ``rejections`` is ``Translator.rejections``. What it says about these
+    strings goes into ``data["rejected"]``, for ``crawler.translate.rejected``.
     """
     attempted = {key.strip() for key in attempted if key and key.strip()}
     if not strings and not attempted:
@@ -312,8 +325,12 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     }
     others -= {string_id(key) for key in strings}
     failed = _failed(row.data)
+    rejected = dict((row.data or {}).get("rejected") or {})
     merged = {**existing, **strings}
     for key in attempted:
+        rejected.pop(string_id(key), None)
+        if found := _rejection(key, strings.get(key), rejections or {}):
+            rejected[string_id(key)] = found
         if key in strings:
             failed.pop(string_id(key), None)
             continue
@@ -327,6 +344,9 @@ def store(db, *, locale: str, target_type: str, target_key: str,
         row.data["others"] = sorted(others)
     if failed:
         row.data["failed"] = dict(sorted(failed.items()))
+        row.data["checks"] = CHECKS_VERSION
+    if rejected:
+        row.data["rejected"] = dict(sorted(rejected.items()))
     # The widest pass this row has seen, so that a later `short` does not make
     # an `all` row look as though the long prose still needs doing.
     widest = next((s for s in SCOPES if s in (row.note or "", scope)), scope)
@@ -338,6 +358,26 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     row.status = PUBLISHED
     row.translator = TRANSLATOR_NAME
     row.note = widest or None
+
+
+def _rejection(source: str, translated: str | None, rejections: dict[str, dict]) -> dict | None:
+    """What to keep about a string that is English, or has English left in it.
+
+    A long string is translated in pieces, and it is a piece that is turned
+    down: the piece is in the string and, when the rest went through, still in
+    its translation.
+    """
+    if translated is None and source in rejections:
+        pieces = [source]
+    else:
+        pieces = [piece for piece in rejections
+                  if piece != source and piece in source
+                  and (translated is None or piece in translated)]
+    if not pieces:
+        return None
+    piece = max(pieces, key=len)
+    entry = rejections[piece]
+    return {"source": piece[:200], "checks": list(entry["checks"]), "reply": entry["reply"][:400]}
 
 
 def string_id(source: str) -> str:
@@ -356,9 +396,15 @@ def _from_others(data: dict | None) -> set[str]:
 #: times out on does not cost a model call every night.
 MAX_RETRIES = 3
 
+#: Raised when a check changes what it lets through. Counts from before are
+#: dropped, so a sentence an old check gave up on is tried again.
+CHECKS_VERSION = 2
+
 
 def _failed(data: dict | None) -> dict[str, int]:
-    """String id -> how many runs in a row it came back empty."""
+    """String id -> how many runs in a row it came back empty, under these checks."""
+    if (data or {}).get("checks") != CHECKS_VERSION:
+        return {}
     return {key: int(count) for key, count in ((data or {}).get("failed") or {}).items()}
 
 
@@ -569,7 +615,8 @@ def translate_units(
                 translator.prime(_stored_strings(db, locale, UNIT, code, own=upgrade))
             strings = translator.many(wanted)
             store(db, locale=locale, target_type=UNIT, target_key=code,
-                  strings=strings, source_hash=marker, scope=scope, attempted=wanted)
+                  strings=strings, source_hash=marker, scope=scope, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -602,6 +649,7 @@ def translate_official(
         for page in rows:
             marker = page.content_hash or ""
             wanted = page_strings(page)
+            page_title = (page.title or "").strip()
             meta = _stored_meta(db, locale, OFFICIAL_PAGE, page.slug)
             if _keep(meta):
                 summary["skipped"] += 1
@@ -616,10 +664,10 @@ def translate_official(
                 # than sending the whole unchanged page to the model again. A
                 # title whose campus the model translated itself counts as unseen.
                 have = _stored_strings(db, locale, OFFICIAL_PAGE, page.slug)
-                title_bad = page.title in have and not _campus_title_ok(
-                    page.title, have[page.title], locale)
+                title_bad = page_title in have and not _campus_title_ok(
+                    page_title, have[page_title], locale)
                 retry = _to_retry(db, locale, OFFICIAL_PAGE, page.slug, wanted)
-                wanted = [s for s in wanted if s in retry or (s == page.title and title_bad)]
+                wanted = [s for s in wanted if s in retry or (s == page_title and title_bad)]
                 if not wanted:
                     summary["skipped"] += 1
                     continue
@@ -630,13 +678,14 @@ def translate_official(
                 translator.prime(
                     _stored_strings(db, locale, OFFICIAL_PAGE, page.slug, own=upgrade)
                 )
-            title = page.title if page.title in wanted else None
+            title = page_title if page_title in wanted else None
             strings = translate_strings(translator, [s for s in wanted if s != title],
                                         page_labels(page))
             if title and (done := translate_title(translator, title, locale)):
                 strings[title] = done
             store(db, locale=locale, target_type=OFFICIAL_PAGE, target_key=page.slug,
-                  strings=strings, source_hash=marker, attempted=wanted)
+                  strings=strings, source_hash=marker, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -726,7 +775,8 @@ def translate_curriculum(
                     )
                 strings = translator.many(wanted)
                 store(db, locale=locale, target_type=target_type, target_key=key,
-                      strings=strings, source_hash=marker, attempted=wanted)
+                      strings=strings, source_hash=marker, attempted=wanted,
+                      rejections=translator.rejections)
                 db.commit()
                 summary["translated"] += 1
                 summary["strings"] += len(strings)
@@ -749,7 +799,8 @@ def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = Fals
             wanted = [entry.question, *_paragraphs(entry.answer)]
             strings = translator.many(wanted)
             store(db, locale=locale, target_type=FAQ_ENTRY, target_key=entry.slug,
-                  strings=strings, source_hash=None, attempted=wanted)
+                  strings=strings, source_hash=None, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -886,6 +937,11 @@ def main() -> None:
         if not translator._translate.pace.was_ready:
             raise SystemExit(EXIT_NO_MODEL) from exc
     log.info("distinct strings translated this run: %d", translator.cached)
+    turned_down = Counter(
+        check for entry in translator.rejections.values() for check in entry["checks"][-1:]
+    )
+    if turned_down:
+        log.info("left in English, by check: %s", dict(turned_down.most_common()))
 
 
 if __name__ == "__main__":

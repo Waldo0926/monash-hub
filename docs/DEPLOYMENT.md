@@ -170,6 +170,18 @@ The two refreshes then only fetch. `deployment/nightly-translate.sh` starts at
 00:30 host time, sends what changed, replaces what another engine wrote, and
 stops at `TRANSLATE_NIGHT_ENDS` (07:00). The next night goes on from there.
 
+A sentence whose translation fails a check stays in English and is tried again
+on the next two nights. To see which check it was and what the model wrote:
+
+```bash
+docker compose -p monash-hub run --rm crawler python -m crawler.translate.rejected
+# --check refusal, --target NUR2226
+```
+
+After changing a check so that it lets more through, raise `CHECKS_VERSION` in
+`crawler/translate/run.py`. That gives the sentences already given up on three
+new tries.
+
 To give the GPU to a render, stop the model server on the workstation and start
 it again afterwards. The run waits in between and loses nothing. It does not
 notice a render that starts while the server is still up. After three nights

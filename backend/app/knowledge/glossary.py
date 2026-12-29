@@ -3990,7 +3990,7 @@ def numbers_kept(source: str, translated: str) -> bool:
 # The model saying it will not translate, stored as the translation:
 # 很抱歉，我无法提供该会议的链接 in place of a Zoom meeting ID.
 _REFUSAL = re.compile(
-    r"很抱歉|抱歉[，,]?\s?我|我(?:无法|不能)|无法(?:为您)?(?:翻译|提供|协助|处理)"
+    r"很抱歉|抱歉[，,]?\s?我|我(?:无法|不能)|无法为您(?:翻译|提供|协助|处理)"
     r"|作为(?:一个)?(?:AI|人工智能)|申し訳(?:ありません|ございません)|できかねます"
     r"|죄송합니다|번역할 수 없|(?i:\bI(?:['’]m| am) sorry\b|\bI (?:cannot|can['’]t)\b|\bas an AI\b)"
 )
@@ -4003,9 +4003,24 @@ _APOLOGY = re.compile(
 )
 
 
+# 无法提供 without a "we" or a "sorry" is also how Chinese says that something is
+# not available. "Opportunities to make up missed scheduled CLEs may not be
+# available" is 可能无法提供补课机会, and the attendance rules of 14 units stayed
+# English over it. So it only counts when the English denies nothing.
+_BARE_REFUSAL = re.compile(r"无法(?:翻译|提供|协助|处理)")
+_NEGATION = re.compile(
+    r"\b(?:not|no|never|neither|nor|without|unavailable|fail(?:s|ed|ing|ure)?)\b|n['’]t\b",
+    re.IGNORECASE,
+)
+
+
 def refused(source: str, translated: str) -> bool:
     """Whether the translation is the model declining, not a translation."""
-    return bool(_REFUSAL.search(translated)) and not _APOLOGY.search(source)
+    if _APOLOGY.search(source):
+        return False
+    if _REFUSAL.search(translated):
+        return True
+    return bool(_BARE_REFUSAL.search(translated)) and not _NEGATION.search(source)
 
 
 @functools.lru_cache(maxsize=100_000)
@@ -4015,14 +4030,20 @@ def facts_kept(source: str, translated: str) -> bool:
     translation, not the model declining. Checked when a string is translated,
     when a stored one is reused, and when a machine one is read, so a string
     that fails is shown in English until it is translated again."""
+    return fact_lost(source, translated) is None
+
+
+def fact_lost(source: str, translated: str) -> str | None:
+    """Which check of ``facts_kept`` a translation fails, or ``None``."""
     # Read for every machine string on every page, so the slow checks only
     # where they can fail.
-    return (
-        (not _MAY_BE_MONEY.search(source + translated) or currencies_kept(source, translated))
-        and (not _HAS_LONG_NUMBER.search(source) or numbers_kept(source, translated))
-        and (not _MAY_BE_ADDRESS.search(source) or not addresses_lost(source, translated))
-        and not refused(source, translated)
-    )
+    if _MAY_BE_MONEY.search(source + translated) and not currencies_kept(source, translated):
+        return "currency"
+    if _HAS_LONG_NUMBER.search(source) and not numbers_kept(source, translated):
+        return "long number"
+    if _MAY_BE_ADDRESS.search(source) and addresses_lost(source, translated):
+        return "address"
+    return "refusal" if refused(source, translated) else None
 
 
 _MAY_BE_MONEY = re.compile(

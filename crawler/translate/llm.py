@@ -34,7 +34,7 @@ import urllib.error
 import urllib.request
 from http.client import HTTPException
 
-from app.knowledge.glossary import facts_kept
+from app.knowledge.glossary import fact_lost
 
 from crawler.translate.errors import MAX_CONSECUTIVE_FAILURES, Blocked
 from crawler.translate.pace import Pace
@@ -170,30 +170,40 @@ def faithful(source: str, reply: str, terms: list[tuple[str, str]]) -> bool:
     not shown: the caller falls back to masking the terms, which cannot drop
     them.
     """
-    if any(agreed not in reply for _english, agreed in terms):
-        return False
+    return unfaithful(source, reply, terms) is None
+
+
+def unfaithful(source: str, reply: str, terms: list[tuple[str, str]]) -> str | None:
+    """Which check of ``faithful`` a reply fails, or ``None``."""
+    missing = [english for english, agreed in terms if agreed not in reply]
+    if missing:
+        return f"glossary term ({', '.join(missing)})"
     if any(code not in reply for code in _CODE.findall(source)):
-        return False
+        return "unit code"
     # The number alone is not enough: RM1.10 came back as 1.10 澳元. Nor is
     # an address with the glossary inside its path, or an apology.
-    if not facts_kept(source, reply):
-        return False
+    if lost := fact_lost(source, reply):
+        return lost
     # A list keeps its bullets: the model likes to drop the "- " and tidy.
     def bullets(text: str) -> int:
         return sum(1 for line in text.splitlines() if line.lstrip().startswith(("-", "•")))
 
     if bullets(source) != bullets(reply):
-        return False
+        return "bullets"
     squashed = reply.replace(",", "").replace(" ", "")
-    return all(
-        n in reply or n.replace(",", "") in squashed for n in _NUMBER.findall(source)
-    )
+    kept = all(n in reply or n.replace(",", "") in squashed for n in _NUMBER.findall(source))
+    return None if kept else "number"
 
 
 def acceptable_reply(source: str, reply: str) -> bool:
     """Whether the reply is a translation of ``source`` and not something else."""
+    return unacceptable(source, reply) is None
+
+
+def unacceptable(source: str, reply: str) -> str | None:
+    """Which check of ``acceptable_reply`` a reply fails, or ``None``."""
     if not reply or not reply.strip():
-        return False
+        return "empty reply"
     # The text the model was given, not the prompt around it: with a glossary
     # in front, the prompt always has the scaffold, so the check never fired
     # and a reply with another string's prompt appended to it was stored.
@@ -202,17 +212,31 @@ def acceptable_reply(source: str, reply: str) -> bool:
     # in Chinese, which is also how a model introduces a translation. The
     # English decides which it is.
     if _PREFACE.match(reply) and not _INTRODUCES.match(text):
-        return False
+        return "preface"
     if _SCAFFOLD.search(reply) and not _SCAFFOLD.search(text):
-        return False
+        return "prompt in the reply"
     # An abbreviation the source never had is one the model made up or
     # "corrected". The glossary lines count as source: an agreed wording may
     # carry its own (加权平均分（WAM）).
-    if set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source)):
-        return False
+    # PSY4062's Handbook text has "research. TRUEDesign and justify", so one
+    # that starts a word of the source is the source's own too.
+    if any(
+        not re.search(rf"(?<![A-Za-z0-9]){found}(?=[A-Z][a-z])", text)
+        for found in set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source))
+    ):
+        return "abbreviation"
     # Chinese is shorter than English; a reply many times longer than the source
     # is the model talking, not translating.
-    return len(reply) <= 3 * len(source) + 40
+    return None if len(reply) <= 3 * len(source) + 40 else "too long"
+
+
+class NotATranslation(RuntimeError):
+    """The model answered with something other than a translation."""
+
+    def __init__(self, check: str, reply: str) -> None:
+        super().__init__(f"the model did not return a translation: {check}")
+        self.check = check
+        self.reply = reply
 
 
 class ContentRefused(RuntimeError):
@@ -308,13 +332,13 @@ class LLMModel:
                 self._sleep(delay)
                 delay *= 2
                 continue
-            if not acceptable_reply(text, reply):
+            if check := unacceptable(text, reply):
                 # The model answered rather than translated. Asking again at
                 # temperature 0 gets the same answer, so this string is done.
                 self._failures += 1
                 if self._failures >= MAX_REJECTED_IN_A_ROW:
                     raise Blocked("the model keeps replying instead of translating")
-                raise RuntimeError("the model did not return a translation")
+                raise NotATranslation(check, reply)
             self._failures = 0
             self.characters += len(text)
             return reply.strip()
