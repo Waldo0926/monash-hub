@@ -337,6 +337,22 @@ def stored_ok(source: str, target: str) -> bool:
     return facts_kept(source, target)
 
 
+def english_left(source: str, target: str) -> bool:
+    """Whether a whole sentence of the English is still in its translation.
+
+    A long string is translated in pieces, and a piece that fails keeps its
+    English. The string then counted as translated, so nobody tried the piece
+    again: FIT1008 and FIT1047 kept whole English sentences that way.
+    """
+    for line in _LINES.split(source):
+        for piece in (line, *_SENTENCES.split(line)):
+            piece = piece.strip()
+            prose = _REFERENCES.sub(" ", piece)
+            if len(re.findall(r"\b[a-z]{2,}\b", prose)) >= 4 and piece in target:
+                return True
+    return False
+
+
 def _why(error: Exception) -> tuple[str, str]:
     """The check behind a failed model call, and the reply it turned down."""
     return getattr(error, "check", str(error)), getattr(error, "reply", "")
@@ -403,7 +419,7 @@ class Translator:
             key = (source or "").strip()
             if not key or not target or key in self._cache:
                 continue
-            if not stored_ok(key, target):
+            if not stored_ok(key, target) or english_left(key, target):
                 continue
             if self.locale == "zh" and (STRUCTURE_ZH.get(key) or structure.compose(key, "zh")):
                 continue

@@ -219,9 +219,10 @@ def unacceptable(source: str, reply: str) -> str | None:
     # "corrected". The glossary lines count as source: an agreed wording may
     # carry its own (加权平均分（WAM）).
     # PSY4062's Handbook text has "research. TRUEDesign and justify", so one
-    # that starts a word of the source is the source's own too.
+    # that starts a word of the source is the source's own too. So is one stuck
+    # to what is in front of it: "see theEOI-MADA site", "6CP".
     if any(
-        not re.search(rf"(?<![A-Za-z0-9]){found}(?=[A-Z][a-z])", text)
+        not re.search(rf"(?<![A-Z]){found}(?![A-Z0-9])|(?<![A-Z]){found}(?=[A-Z][a-z])", text)
         for found in set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source))
     ):
         return "abbreviation"

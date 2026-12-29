@@ -16,7 +16,7 @@ from app.models.translation import MACHINE, UNIT, ContentTranslation
 from sqlalchemy import select
 
 from crawler.translate import llm
-from crawler.translate.engine import Translator, has_words, stored_ok
+from crawler.translate.engine import Translator, english_left, has_words, stored_ok
 from crawler.translate.run import (
     CHECKS_VERSION,
     MAX_RETRIES,
@@ -95,6 +95,7 @@ def test_a_refusal_is_still_a_refusal(source, translated):
 def test_an_abbreviation_glued_to_a_word_of_the_source_is_not_invented():
     source = "Evaluate research. TRUEDesign and justify an ethical study."
     assert llm.acceptable_reply(source, "评估研究。TRUE设计并论证一项合乎伦理的研究。")
+    assert llm.acceptable_reply("Please see theEOI-MADA site (6CP).", "请看 EOI-MADA 网站（6 CP）。")
     assert llm.unacceptable("Submit the LKM form.", "提交 LLM 表格。") == "abbreviation"
 
 
@@ -179,7 +180,46 @@ def test_the_line_that_stayed_english_inside_a_translation_is_kept(db):
     data = _data(db)
     assert data["strings"][source] == f"穿暖和些。\n{bad}"
     assert data["rejected"][string_id(source)]["source"] == bad
-    assert "failed" not in data
+    assert data["failed"] == {string_id(source): 1}
+
+
+def test_an_english_line_inside_a_translation_is_tried_again_up_to_the_limit(db):
+    bad = "You will explore how modern computing is built."
+    source = f"Welcome.\n{bad}"
+    _row(db, strings={source: f"欢迎。\n{bad}"})
+    for _ in range(MAX_RETRIES):
+        assert _to_retry(db, "zh", UNIT, "NUR2226", [source]) == [source]
+        _store(db, _translator(lambda text: "欢迎。" if "Welcome" in text else text), [source])
+        # The Chinese it does have stays on the page in the meantime.
+        assert _data(db)["strings"][source] == f"欢迎。\n{bad}"
+    assert _to_retry(db, "zh", UNIT, "NUR2226", [source]) == []
+
+
+def test_the_english_line_goes_when_the_retry_works(db):
+    bad = "You will explore how modern computing is built."
+    source = f"Welcome.\n{bad}"
+    _row(db, strings={source: f"欢迎。\n{bad}"})
+    engine = _translator(lambda text: "欢迎。" if "Welcome" in text else "你将探索现代计算的构成。")
+    engine.prime(_data(db)["strings"])
+    _store(db, engine, [source])
+    assert _data(db)["strings"][source] == "欢迎。\n你将探索现代计算的构成。"
+    assert "failed" not in _data(db)
+
+
+@pytest.mark.parametrize("source, target, left", [
+    ("Read it.\nYou will explore how it is built.", "阅读。\nYou will explore how it is built.", True),
+    ("One. Please see the site for more details.", "一。Please see the site for more details.", True),
+    ("Go to https://monash.edu/a-long-path-with-many-words",
+     "前往 https://monash.edu/a-long-path-with-many-words", False),
+    ("See Monash Abroad.\nMonash Abroad", "见 Monash Abroad。\nMonash Abroad", False),
+])
+def test_only_whole_english_sentences_count_as_left(source, target, left):
+    assert english_left(source, target) is left
+
+
+def test_economics_101_may_be_called_an_introduction():
+    assert facts_kept("MMD1690 Economics 101", "MMD1690 经济学入门")
+    assert not facts_kept("Room 101", "房间")
 
 
 def test_sentences_older_checks_gave_up_on_are_tried_again(db):
