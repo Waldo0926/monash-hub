@@ -429,6 +429,10 @@ _SEVERAL_DEGREES = re.compile(
     rf"\(|\b(?:{_AWARD_ALTERNATION})\s+(?:of|in)\b", re.IGNORECASE
 )
 
+_AWARD_IN_TEXT = re.compile(
+    rf"\b(?P<award>{_AWARD_ALTERNATION})\s+(?:of|in)\b", re.IGNORECASE
+)
+
 # What joins the two halves of a double degree.
 JOINERS = {"zh": "与", "ja": "および", "ko": " 및 "}
 
@@ -532,6 +536,11 @@ def read_as_one_wrongly(title: str, translated: str) -> bool:
     Before ``_SEVERAL_DEGREES`` such a heading was composed as one degree, so
     the whole list ended in the first award's name: 哲学 (PhD)、哲学硕士及其他
     研究型高级学位课程博士. Those stored rows are what this finds.
+
+    Ending in the first award is not enough: 商务与商业学士和计算机科学学士 is the
+    right name of a double degree. In a right one every award is there, in the
+    order the English has them. In the misreading the first one has moved to
+    the end.
     """
     shape = _SHAPE.match(title.strip())
     if not shape:
@@ -541,8 +550,23 @@ def read_as_one_wrongly(title: str, translated: str) -> bool:
         rest = rest[: bracket.start()].strip()
     if not _SEVERAL_DEGREES.search(rest):
         return False
-    names = filter(None, (_lookup(AWARDS, shape.group("award"), loc) for loc in LOCALES))
-    return any(translated.rstrip().endswith(name) for name in names)
+    awards = [found.group("award") for found in _AWARD_IN_TEXT.finditer(title)]
+    for locale in LOCALES:
+        names = [_lookup(AWARDS, award, locale) or award for award in awards]
+        if translated.rstrip().endswith(names[0]):
+            return len(names) == 1 or not _in_order(translated, names)
+    return False
+
+
+def _in_order(text: str, names: list[str]) -> bool:
+    """Whether ``text`` has every one of ``names``, each after the one before."""
+    position = 0
+    for name in names:
+        found = text.find(name, position)
+        if found < 0:
+            return False
+        position = found + len(name)
+    return True
 
 
 def compose(title: str, locale: str, translate) -> str | None:
