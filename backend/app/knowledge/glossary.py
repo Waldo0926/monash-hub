@@ -3982,6 +3982,8 @@ def numbers_kept(source: str, translated: str) -> bool:
     for found in _LONG_NUMBER.finditer(text):
         if _MAGNITUDE.match(text, found.end()):
             continue
+        if found.group(0) == "101" and "入门" in translated:
+            continue  # "Economics 101" is 经济学入门
         if found.group(0) not in target and found.group(0) not in joined:
             return False
     return True

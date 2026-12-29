@@ -49,7 +49,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from crawler.official.seeds import SEEDS
-from crawler.translate.engine import Translator, has_words, quieten, stored_ok
+from crawler.translate.engine import (
+    Translator,
+    english_left,
+    has_words,
+    quieten,
+    stored_ok,
+)
 from crawler.translate.errors import OutOfTime
 
 log = logging.getLogger("crawler.translate")
@@ -331,7 +337,7 @@ def store(db, *, locale: str, target_type: str, target_key: str,
         rejected.pop(string_id(key), None)
         if found := _rejection(key, strings.get(key), rejections or {}):
             rejected[string_id(key)] = found
-        if key in strings:
+        if key in strings and not english_left(key, strings[key]):
             failed.pop(string_id(key), None)
             continue
         failed[string_id(key)] = failed.get(string_id(key), 0) + 1
@@ -398,7 +404,7 @@ MAX_RETRIES = 3
 
 #: Raised when a check changes what it lets through. Counts from before are
 #: dropped, so a sentence an old check gave up on is tried again.
-CHECKS_VERSION = 2
+CHECKS_VERSION = 3
 
 
 def _failed(data: dict | None) -> dict[str, int]:
@@ -434,7 +440,7 @@ def _to_retry(db, locale: str, target_type: str, target_key: str,
         if key in seen or not has_words(key):
             continue
         seen.add(key)
-        if key in have and stored_ok(key, have[key]):
+        if key in have and stored_ok(key, have[key]) and not english_left(key, have[key]):
             continue
         if failed.get(string_id(key), 0) >= MAX_RETRIES:
             continue
