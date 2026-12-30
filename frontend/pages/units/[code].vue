@@ -240,7 +240,7 @@ const contactGroups = computed(() => {
 
 function cleanScopeText(text: string | null | undefined): string {
   const trimmed = (text || '').trim()
-  if (!trimmed || /^applies to all offerings$/i.test(trimmed)) return ''
+  if (!trimmed || /^(•\s*)?applies to all offerings$/i.test(trimmed)) return ''
   return trimmed
 }
 

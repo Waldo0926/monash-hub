@@ -28,7 +28,9 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.knowledge import translations
 from app.models.knowledge import OfficialPage
+from app.models.translation import OFFICIAL_PAGE
 
 #: Slugs of indexed official pages that carry a teach-out table. Seeded in
 #: crawler/official/seeds.py.
@@ -98,16 +100,26 @@ def region(campus: str | None) -> str | None:
     return "malaysia" if campus == "Malaysia" else "australia"
 
 
-def _meta(page: OfficialPage) -> dict:
+def _titles(db: Session, pages: list[OfficialPage], locale: str | None) -> dict[str, str]:
+    """Each page's title in the reader's language. Only the title: the rows are
+    the faculty's instructions and stay as published."""
+    trs = translations.load_many(
+        db, locale, OFFICIAL_PAGE, [p.slug for p in pages], global_key=None)
+    return {p.slug: trs[p.slug].field("title", p.title) or p.title for p in pages}
+
+
+def _meta(page: OfficialPage, title: str) -> dict:
     return {
-        "title": page.title,
+        "title": title,
         "url": page.canonical_url,
         "last_checked": page.last_checked.isoformat() if page.last_checked else None,
         "applies_to": page.applies_to,
     }
 
 
-def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str, dict]:
+def lookup(
+    db: Session, codes: list[str], campus: str | None = None, locale: str | None = None
+) -> dict[str, dict]:
     """``{code: {"entries": [...], "sources": {...}, "pages": {...}}}`` for each
     code that has a notice.
 
@@ -129,10 +141,8 @@ def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str
     if where:
         query = query.where(OfficialPage.applies_to.in_((where, "all")))
     pages = sorted(db.scalars(query).all(), key=lambda p: SOURCES.index(p.slug))
-    metas = {
-        page.slug: _meta(page)
-        for page in pages
-    }
+    titles = _titles(db, pages, locale)
+    metas = {page.slug: _meta(page, titles[page.slug]) for page in pages}
     result: dict[str, dict] = {}
     for page in pages:
         meta = metas[page.slug]
@@ -154,7 +164,7 @@ def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str
 _ANY_CODE = re.compile(r"\b[A-Z]{3}\d{4}\b")
 
 
-def replaced_by(db: Session, code: str) -> dict | None:
+def replaced_by(db: Session, code: str, locale: str | None = None) -> dict | None:
     """The old units whose plan sends students to ``code``, or None.
 
     The same rows as ``lookup``, read from the other end. FIT2115 appears in no
@@ -168,6 +178,7 @@ def replaced_by(db: Session, code: str) -> dict | None:
             OfficialPage.slug.in_(SOURCES), OfficialPage.status == "ok")).all(),
         key=lambda p: SOURCES.index(p.slug),
     )
+    titles = _titles(db, pages, locale)
     entries: list[dict] = []
     sources: dict[str, dict] = {}
     for page in pages:
@@ -184,5 +195,5 @@ def replaced_by(db: Session, code: str) -> dict | None:
                 "source": entry.source,
                 "applies_to": page.applies_to,
             })
-            sources[page.slug] = _meta(page)
+            sources[page.slug] = _meta(page, titles[page.slug])
     return {"entries": entries, "sources": sources} if entries else None

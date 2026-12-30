@@ -882,3 +882,17 @@ def test_a_card_shows_assessment_names_in_chinese():
     assert _card_name("Weekly quizzes", "Weekly quizzes", tr) == "每周测验"
     assert _card_name("Project", "2 - Project", tr) == "项目"
     assert _card_name("Essay", "1 - Essay", tr) == "Essay"
+
+
+def test_the_offerings_an_activity_is_for_are_translated():
+    from app.api.serializers import NO_TRANSLATION, _scope
+
+    tr = translations.Translation("zh")
+    text = ("• First semester, Clayton, Teaching activities are on-campus (ON-CAMPUS)\n"
+            "• Second semester, Malaysia, Teaching activities are on-campus (ON-CAMPUS)")
+    assert _scope(text, tr) == ("• 第一学期，Clayton 校区，校内授课（ON-CAMPUS）\n"
+                                "• 第二学期，马来西亚校区，校内授课（ON-CAMPUS）")
+    assert _scope(text, NO_TRANSLATION) == text
+    # The page hides this one, and knows it by its English.
+    assert _scope("• Applies to all offerings", tr) == "• Applies to all offerings"
+    assert _scope(None, tr) is None

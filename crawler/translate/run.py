@@ -28,12 +28,12 @@ import os
 import re
 import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 from app.core.db import SessionLocal
 from app.knowledge.glossary import GENERAL, HANDBOOK, LOCALES, STRUCTURE
 from app.models.curriculum import AreaOfStudy, Course, CurriculumContainer
-from app.models.handbook import Unit
+from app.models.handbook import Unit, UnitRequisiteGroup
 from app.models.knowledge import FaqEntry, OfficialPage
 from app.models.translation import (
     AREA_OF_STUDY,
@@ -71,6 +71,14 @@ PROGRESS_EVERY = 100
 
 # --- collecting the English ------------------------------------------------
 
+def _all_groups(groups) -> Iterator:
+    """The groups and those nested in them: "one of these six" is a child of the
+    prerequisite it belongs to, and the page shows both."""
+    for group in groups:
+        yield group
+        yield from _all_groups(group.children)
+
+
 def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
     """Every string on a unit page worth translating, longest job last."""
     strings: list[str | None] = [
@@ -87,7 +95,7 @@ def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
         strings += [assessment.name, assessment.assessment_type, assessment.hurdle]
     for activity in unit.activities:
         strings += [activity.activity_type, activity.name]
-    for group in unit.requisite_groups:
+    for group in _all_groups(unit.requisite_groups):
         strings.append(group.description)
         # The names the Handbook gives the units it points at. Historical
         # titles, sometimes: worth translating, not worth replacing.
@@ -601,7 +609,13 @@ def translate_units(
                     selectinload(Unit.assessments),
                     selectinload(Unit.activities),
                     selectinload(Unit.learning_outcomes),
-                    selectinload(Unit.requisite_groups),
+                    selectinload(Unit.requisite_groups).selectinload(UnitRequisiteGroup.items),
+                    selectinload(Unit.requisite_groups)
+                    .selectinload(UnitRequisiteGroup.children)
+                    .selectinload(UnitRequisiteGroup.items),
+                    selectinload(Unit.requisite_groups)
+                    .selectinload(UnitRequisiteGroup.children)
+                    .selectinload(UnitRequisiteGroup.children),
                 )
             ).all()
             if not rows:

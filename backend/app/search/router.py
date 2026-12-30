@@ -773,7 +773,7 @@ def answer(
         # (FIT1043: final offering S1 2027 at Monash Malaysia): the notice goes
         # above the link, since it is the thing a student planning next year
         # needs to see.
-        notice = teach_out.lookup(db, [unit.unit_code]).get(unit.unit_code)
+        notice = teach_out.lookup(db, [unit.unit_code], locale=locale).get(unit.unit_code)
         if notice:
             base["blocks"].insert(0, {"type": "teach_out", **notice})
             base["sources"] += _teach_out_sources(notice)
@@ -789,7 +789,7 @@ def answer(
         code = codes[0].upper()
         last = db.scalar(select(func.max(Unit.academic_year)).where(
             Unit.unit_code == code, Unit.academic_year < year))
-        notice = teach_out.lookup(db, [code]).get(code)
+        notice = teach_out.lookup(db, [code], locale=locale).get(code)
         if last is not None:
             blocks = [_verdict(
                 "unitClosed.verdict" if notice else "unitClosed.noNotice",
