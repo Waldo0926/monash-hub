@@ -207,3 +207,20 @@ def test_the_new_unit_names_the_old_units_it_replaces(client, db):
     # A closing unit is not its own replacement, and a rename is not one either.
     assert to.replaced_by(db, "FIT2004") is None
     assert to.replaced_by(db, "FIT1045") is None
+
+
+def test_the_page_title_is_translated_and_the_plan_is_not(client, db):
+    from app.models.translation import OFFICIAL_PAGE, ContentTranslation
+
+    _page(db, to.SOURCES[0], "https://www.monash.edu/it/x", ROWS, "australia")
+    db.add(ContentTranslation(
+        locale="zh", target_type=OFFICIAL_PAGE, target_key=to.SOURCES[0], field="title",
+        text="重新注册与课程变更", provenance="human"))
+    db.commit()
+
+    found = to.lookup(db, ["FIT2004"], locale="zh")["FIT2004"]
+    assert found["sources"][to.SOURCES[0]]["title"] == "重新注册与课程变更"
+    assert found["entries"][0]["plan"] == "Replace with FIT3234 (S1 and S2)"
+    replaced = to.replaced_by(db, "FIT3234", "zh")
+    assert replaced["sources"][to.SOURCES[0]]["title"] == "重新注册与课程变更"
+    assert to.lookup(db, ["FIT2004"])["FIT2004"]["sources"][to.SOURCES[0]]["title"] == to.SOURCES[0]

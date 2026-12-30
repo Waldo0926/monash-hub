@@ -201,6 +201,17 @@ def _offering_label(label: str, tr: Translation) -> str:
     return "，".join(out) if out != label.split(", ") else label
 
 
+def _scope(text: str | None, tr: Translation) -> str | None:
+    """The offerings an activity is for, one "• Second semester, ..." a line.
+    "Applies to all offerings" stays as it is: the page knows it, and hides it."""
+    if not text:
+        return text
+    return "\n".join(
+        f"• {_offering_label(line[2:], tr)}" if line.startswith("• ") and ", " in line else line
+        for line in text.split("\n")
+    )
+
+
 def _contacts(groups: list[dict[str, Any]] | None, tr: Translation) -> list[dict[str, Any]]:
     """``offering_labels`` stays as published, because the page matches the
     reader's campus against it; ``offering_labels_text`` is what it shows."""
@@ -302,7 +313,11 @@ def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
             for o in unit.learning_outcomes
         ],
         "activities": [
-            {"activity_type": a.activity_type, "name": a.name, "description": a.description}
+            {
+                "activity_type": a.activity_type,
+                "name": a.name,
+                "description": _scope(a.description, tr),
+            }
             for a in unit.activities
         ],
     }

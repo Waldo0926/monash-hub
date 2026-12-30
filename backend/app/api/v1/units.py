@@ -302,9 +302,10 @@ def get_unit(
         "comparison_coverage": comparison.for_unit(db, unit),
         "not_in_year": not_in_year,
         "available_years": available_years(db, Unit.unit_code, Unit.academic_year, code),
-        "teach_out": teach_out.lookup(db, [unit.unit_code]).get(unit.unit_code),
+        "teach_out": teach_out.lookup(
+            db, [unit.unit_code], locale=locale).get(unit.unit_code),
         # The other direction: the closing units this one is the replacement for.
-        "replaces": teach_out.replaced_by(db, unit.unit_code),
+        "replaces": teach_out.replaced_by(db, unit.unit_code, locale),
         "areas": _areas_including(db, unit.unit_code, academic_year, locale),
     }
 

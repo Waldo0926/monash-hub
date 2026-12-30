@@ -149,3 +149,20 @@ def test_up_to_date_checks_translator_for_resumable_upgrade(db):
         db, "zh", UNIT, "FIT2102", "hash-2026", "fields=all+resources",
         translator="machine:llm:glm-4.5-flash+glossary",
     )
+
+
+def test_units_named_in_nested_rules_are_sent_for_translation():
+    from app.models.handbook import Unit, UnitRequisiteGroup, UnitRequisiteItem
+
+    from crawler.translate.run import unit_strings
+
+    inner = UnitRequisiteGroup(requisite_type="prerequisite", items=[
+        UnitRequisiteItem(item_code="MKF1120", item_name="Marketing theory and practice")])
+    middle = UnitRequisiteGroup(requisite_type="prerequisite", items=[
+        UnitRequisiteItem(item_code="MKC1200", item_name="Principles of marketing")],
+        children=[inner])
+    outer = UnitRequisiteGroup(requisite_type="prerequisite", children=[middle])
+    unit = Unit(unit_code="MKF3200", title="Marketing", requisite_groups=[outer])
+    strings = unit_strings(unit, long_prose=False)
+    assert "Principles of marketing" in strings
+    assert "Marketing theory and practice" in strings
