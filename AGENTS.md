@@ -7,7 +7,7 @@ Repository rules for human and automated contributors. The project handles offic
 - **Do not merge official data and community content.** Handbook fields, official Monash pages and student posts remain separate data types and are labelled differently in the UI.
 - **Do not crawl monash.edu indiscriminately.** Official-page seeds are curated. Expand coverage deliberately and respect rate limits and upstream availability.
 - **Do not mirror files.** Store structured fields, text, links and metadata only. Do not ingest images, videos, lecture recordings, PDFs or other binary copies of third-party material.
-- **Do not commit secrets or production data.** No `.env`, credentials, private keys, database dumps, raw crawl output or user exports. `.env.example` is the only environment file intended for Git.
+- **Do not commit secrets or production data.** No `.env`, credentials, private keys, database dumps, raw crawl output or user exports. `.env.example` and `.env.cn.example` are the only environment files intended for Git.
 - **Do not modify unrelated services on a shared production host.** Monash Hub must remain isolated by its own Compose project, network, volumes and reverse-proxy configuration.
 - **Do not develop on the production server.** Develop and test on a branch, merge through a Pull Request, then deploy the reviewed `main` branch.
 - **Do not expose PostgreSQL publicly.** It belongs on the internal container network and has no published database port.
