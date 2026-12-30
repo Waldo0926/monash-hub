@@ -85,7 +85,21 @@ def exam_status(unit: Unit) -> str:
     return "unknown"
 
 
-def assessment_items(unit: Unit) -> list[dict[str, str | None]]:
+def _card_name(name: str, raw: str | None, tr: Translation) -> str:
+    """The item's name in the reader's language. The stored translation may be
+    of the numbered name ("2 - Project") or of the bare one ("Project")."""
+    translated = tr.string(name)
+    if translated and translated != name:
+        return translated
+    whole = tr.string(raw.strip()) if raw else None
+    if whole and whole != (raw or "").strip():
+        return _NUMBER_PREFIX.sub("", whole) or name
+    return name
+
+
+def assessment_items(
+    unit: Unit, tr: Translation = NO_TRANSLATION
+) -> list[dict[str, str | None]]:
     """Name and weight of each assessment item, for one line on a card.
 
     "1 - Written" becomes "Written". An item listed once per offering would
@@ -98,7 +112,7 @@ def assessment_items(unit: Unit) -> list[dict[str, str | None]]:
         if not name or (name, a.weight) in seen:
             continue
         seen.add((name, a.weight))
-        items.append({"name": name, "weight": a.weight})
+        items.append({"name": _card_name(name, a.name, tr), "weight": a.weight})
     return items[:CARD_ASSESSMENTS]
 
 
@@ -121,7 +135,7 @@ def unit_brief(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
         "has_exam": unit.has_exam,
         "exam_status": exam_status(unit),
         "assessment_count": len(unit.assessments),
-        "assessment_items": assessment_items(unit),
+        "assessment_items": assessment_items(unit, tr),
         "offerings": [
             {
                 "campus": tr.value(o.campus),
@@ -169,6 +183,38 @@ def _resource(item: str, tr: Translation) -> str:
     return translated
 
 
+def _offering_label(label: str, tr: Translation) -> str:
+    """"Second semester, Clayton, Teaching ... (ON-CAMPUS)", part by part.
+
+    A part can hold a comma of its own, so the longest known run goes first.
+    """
+    parts = label.split(", ")
+    out: list[str] = []
+    while parts:
+        for size in range(len(parts), 0, -1):
+            source = ", ".join(parts[:size])
+            shown = tr.value(source)
+            if size == 1 or (shown and shown != source):
+                out.append(shown or source)
+                parts = parts[size:]
+                break
+    return "，".join(out) if out != label.split(", ") else label
+
+
+def _contacts(groups: list[dict[str, Any]] | None, tr: Translation) -> list[dict[str, Any]]:
+    """``offering_labels`` stays as published, because the page matches the
+    reader's campus against it; ``offering_labels_text`` is what it shows."""
+    return [
+        {**group, "contacts": [
+            {**contact, "offering_labels_text": [
+                _offering_label(label, tr) for label in contact.get("offering_labels") or []
+            ]}
+            for contact in group.get("contacts") or []
+        ]}
+        for group in groups or []
+    ]
+
+
 def _translated_links(
     text: str | None, tr: Translation, *, field: str | None = None
 ) -> str | None:
@@ -206,7 +252,7 @@ def unit_detail(unit: Unit, tr: Translation = NO_TRANSLATION) -> dict[str, Any]:
         ],
         "sca_band": unit.sca_band,
         "study_abroad": unit.study_abroad,
-        "contacts": unit.contacts or [],
+        "contacts": _contacts(unit.contacts, tr),
         "contact_information": _translated_links(
             unit.contact_information, tr, field="contact_information"
         ),
