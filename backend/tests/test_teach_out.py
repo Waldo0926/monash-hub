@@ -192,3 +192,18 @@ def test_searching_a_unit_in_its_last_offering_shows_the_notice(client, db, monk
     # A unit no faculty list names keeps the plain answer.
     body = client.post("/api/v1/ask", json={"query": "FIT2014"}).json()
     assert [b["type"] for b in body["blocks"]] == ["link"]
+
+
+def test_the_new_unit_names_the_old_units_it_replaces(client, db):
+    _page(db, to.SOURCES[0], "https://www.monash.edu/it/x", ROWS, "australia")
+    _page(db, to.SOURCES[1], "https://www.monash.edu.my/it/x", MY_ROWS, "malaysia")
+    db.commit()
+
+    found = to.replaced_by(db, "fit3234")
+    assert [(e["code"], e["applies_to"]) for e in found["entries"]] == [
+        ("FIT2004", "australia"), ("FIT2004", "malaysia")]
+    assert found["entries"][0]["plan"] == "Replace with FIT3234 (S1 and S2)"
+    assert set(found["sources"]) == set(to.SOURCES)
+    # A closing unit is not its own replacement, and a rename is not one either.
+    assert to.replaced_by(db, "FIT2004") is None
+    assert to.replaced_by(db, "FIT1045") is None

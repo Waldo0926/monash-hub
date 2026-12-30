@@ -48,7 +48,7 @@ export function useSiteTools() {
     tool('about', '/about', 'building'),
     ...STUDY_TOOLS.map(item => ({ key: item.slug, to: `/tools/${item.slug}`, icon: item.icon, label: locale.value === 'zh' ? item.name.zh : item.name.en })),
     ...(showConsulting.value ? [{ ...tool('exchange', '/exchange', 'repeat'), ...(cnReadonly.value ? { label: $t('tools.consulting') } : {}) }] : []),
-    ...(cnReadonly.value ? [] : [tool('community', '/community', 'chat')])
+    ...(cnReadonly.value ? [] : [tool('school', '/school', 'user'), tool('community', '/community', 'chat')])
   ].map(item => [item.key, item])))
 
   /** The named tools, in that order, minus any this site does not have. */
@@ -56,7 +56,7 @@ export function useSiteTools() {
 
   const groups = computed<ToolGroup[]>(() => [
     { title: $t('tools.group.study'), tint: 'butter', items: pick('units', 'courses', 'plan', 'tree', 'electives', 'compare') },
-    { title: $t('tools.group.marks'), tint: 'pink', items: pick('marks', 'graduation', 'dates') },
+    { title: $t('tools.group.marks'), tint: 'pink', items: pick('school', 'marks', 'graduation', 'dates') },
     { title: $t('tools.group.costs'), tint: 'peach', items: pick('fees', 'parents', 'exchange') },
     { title: $t('tools.group.reading'), tint: 'sky', items: pick('guides', 'mamo', 'about', 'community') },
     {

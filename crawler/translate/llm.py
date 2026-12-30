@@ -8,6 +8,7 @@ below pick the provider and nothing else in the pipeline knows which it is.
     TRANSLATE_LLM_URL    default https://open.bigmodel.cn/api/paas/v4
     TRANSLATE_LLM_KEY    required
     TRANSLATE_LLM_MODEL  default glm-4.5-flash
+    TRANSLATE_LOCAL_GPU  1 when the URL is an Ollama server on our own GPU (pace.py)
 
 It sits behind exactly the same glossary as every other engine: reserved terms
 are masked before the sentence reaches the model and put back afterwards, so
@@ -31,10 +32,12 @@ import re
 import time
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
-from app.knowledge.glossary import facts_kept
+from app.knowledge.glossary import fact_lost
 
 from crawler.translate.errors import MAX_CONSECUTIVE_FAILURES, Blocked
+from crawler.translate.pace import Pace
 
 log = logging.getLogger(__name__)
 
@@ -167,30 +170,40 @@ def faithful(source: str, reply: str, terms: list[tuple[str, str]]) -> bool:
     not shown: the caller falls back to masking the terms, which cannot drop
     them.
     """
-    if any(agreed not in reply for _english, agreed in terms):
-        return False
+    return unfaithful(source, reply, terms) is None
+
+
+def unfaithful(source: str, reply: str, terms: list[tuple[str, str]]) -> str | None:
+    """Which check of ``faithful`` a reply fails, or ``None``."""
+    missing = [english for english, agreed in terms if agreed not in reply]
+    if missing:
+        return f"glossary term ({', '.join(missing)})"
     if any(code not in reply for code in _CODE.findall(source)):
-        return False
+        return "unit code"
     # The number alone is not enough: RM1.10 came back as 1.10 澳元. Nor is
     # an address with the glossary inside its path, or an apology.
-    if not facts_kept(source, reply):
-        return False
+    if lost := fact_lost(source, reply):
+        return lost
     # A list keeps its bullets: the model likes to drop the "- " and tidy.
     def bullets(text: str) -> int:
         return sum(1 for line in text.splitlines() if line.lstrip().startswith(("-", "•")))
 
     if bullets(source) != bullets(reply):
-        return False
+        return "bullets"
     squashed = reply.replace(",", "").replace(" ", "")
-    return all(
-        n in reply or n.replace(",", "") in squashed for n in _NUMBER.findall(source)
-    )
+    kept = all(n in reply or n.replace(",", "") in squashed for n in _NUMBER.findall(source))
+    return None if kept else "number"
 
 
 def acceptable_reply(source: str, reply: str) -> bool:
     """Whether the reply is a translation of ``source`` and not something else."""
+    return unacceptable(source, reply) is None
+
+
+def unacceptable(source: str, reply: str) -> str | None:
+    """Which check of ``acceptable_reply`` a reply fails, or ``None``."""
     if not reply or not reply.strip():
-        return False
+        return "empty reply"
     # The text the model was given, not the prompt around it: with a glossary
     # in front, the prompt always has the scaffold, so the check never fired
     # and a reply with another string's prompt appended to it was stored.
@@ -199,17 +212,32 @@ def acceptable_reply(source: str, reply: str) -> bool:
     # in Chinese, which is also how a model introduces a translation. The
     # English decides which it is.
     if _PREFACE.match(reply) and not _INTRODUCES.match(text):
-        return False
+        return "preface"
     if _SCAFFOLD.search(reply) and not _SCAFFOLD.search(text):
-        return False
+        return "prompt in the reply"
     # An abbreviation the source never had is one the model made up or
     # "corrected". The glossary lines count as source: an agreed wording may
     # carry its own (加权平均分（WAM）).
-    if set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source)):
-        return False
+    # PSY4062's Handbook text has "research. TRUEDesign and justify", so one
+    # that starts a word of the source is the source's own too. So is one stuck
+    # to what is in front of it: "see theEOI-MADA site", "6CP".
+    if any(
+        not re.search(rf"(?<![A-Z]){found}(?![A-Z0-9])|(?<![A-Z]){found}(?=[A-Z][a-z])", text)
+        for found in set(_ABBREVIATION.findall(reply)) - set(_SOURCE_ABBREVIATION.findall(source))
+    ):
+        return "abbreviation"
     # Chinese is shorter than English; a reply many times longer than the source
     # is the model talking, not translating.
-    return len(reply) <= 3 * len(source) + 40
+    return None if len(reply) <= 3 * len(source) + 40 else "too long"
+
+
+class NotATranslation(RuntimeError):
+    """The model answered with something other than a translation."""
+
+    def __init__(self, check: str, reply: str) -> None:
+        super().__init__(f"the model did not return a translation: {check}")
+        self.check = check
+        self.reply = reply
 
 
 class ContentRefused(RuntimeError):
@@ -230,7 +258,7 @@ class LLMModel:
     """English in, Chinese out, through ``/chat/completions``."""
 
     def __init__(self, locale: str, *, url: str, key: str, model: str,
-                 extra: dict | None = None,
+                 extra: dict | None = None, pace: Pace | None = None,
                  opener=urllib.request.urlopen, sleep=time.sleep) -> None:
         if locale not in SYSTEMS:
             raise ValueError(f"the chat-model engine has no prompt for {locale!r}")
@@ -239,6 +267,7 @@ class LLMModel:
         self.model = model
         self._key = key
         self._extra = dict(extra) if extra else {}
+        self.pace = pace or Pace()
         self._open = opener
         self._sleep = sleep
         self._failures = 0
@@ -263,7 +292,9 @@ class LLMModel:
             request_body["reasoning_effort"] = "none"
         body = json.dumps(request_body).encode()
         delay = 5.0
-        for attempt in range(_RETRIES):
+        attempt = 0
+        while attempt < _RETRIES:
+            attempt += 1
             self.requests += 1
             try:
                 request = urllib.request.Request(
@@ -285,22 +316,30 @@ class LLMModel:
                     # Counting it as an outage stopped a whole pass once, with
                     # fifteen pages left untranslated behind one health page.
                     raise ContentRefused("the provider's content filter refused it") from exc
-                log.warning("llm translate attempt %d failed: %s", attempt + 1, exc)
+                if exc.code >= 500 and self.pace.wait(recheck=True):
+                    attempt = 0  # the model was away on purpose, not failing
+                    continue
+                log.warning("llm translate attempt %d failed: %s", attempt, exc)
                 self._sleep(delay)
                 delay *= 2
                 continue
-            except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
-                log.warning("llm translate attempt %d failed: %s", attempt + 1, exc)
+            except (OSError, HTTPException, ValueError, KeyError, IndexError) as exc:
+                # OSError and HTTPException: a server stopped in the middle of an
+                # answer closes the connection, which urllib does not wrap.
+                if self.pace.wait(recheck=True):
+                    attempt = 0
+                    continue
+                log.warning("llm translate attempt %d failed: %s", attempt, exc)
                 self._sleep(delay)
                 delay *= 2
                 continue
-            if not acceptable_reply(text, reply):
+            if check := unacceptable(text, reply):
                 # The model answered rather than translated. Asking again at
                 # temperature 0 gets the same answer, so this string is done.
                 self._failures += 1
                 if self._failures >= MAX_REJECTED_IN_A_ROW:
                     raise Blocked("the model keeps replying instead of translating")
-                raise RuntimeError("the model did not return a translation")
+                raise NotATranslation(check, reply)
             self._failures = 0
             self.characters += len(text)
             return reply.strip()
@@ -310,7 +349,7 @@ class LLMModel:
         raise RuntimeError("the translation service did not answer")
 
 
-def load(locale: str) -> LLMModel:
+def load(locale: str, *, minutes: float = 0) -> LLMModel:
     key = os.environ.get("TRANSLATE_LLM_KEY", "").strip()
     if not key:
         raise SystemExit("--engine llm needs TRANSLATE_LLM_KEY in the environment")
@@ -324,10 +363,14 @@ def load(locale: str) -> LLMModel:
         if not isinstance(parsed, dict):
             raise SystemExit("TRANSLATE_LLM_EXTRA must be a JSON object")
         extra = parsed
+    url = os.environ.get("TRANSLATE_LLM_URL", "").strip() or DEFAULT_URL
+    model = os.environ.get("TRANSLATE_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    local = os.environ.get("TRANSLATE_LOCAL_GPU", "").strip() == "1"
     return LLMModel(
         locale,
-        url=os.environ.get("TRANSLATE_LLM_URL", "").strip() or DEFAULT_URL,
+        url=url,
         key=key,
-        model=os.environ.get("TRANSLATE_LLM_MODEL", "").strip() or DEFAULT_MODEL,
+        model=model,
         extra=extra,
+        pace=Pace(url=url if local else "", minutes=minutes),
     )

@@ -48,6 +48,15 @@ class BotRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)
     # The browser's own random id, so the bot can tell one reader from another.
     visitor: str = Field(min_length=1, max_length=64)
+    # Set by a client that can show the reply later: a question the bot cannot
+    # answer goes to the owner, and comes back as route "forwarded".
+    forward: bool = False
+    # The reader pressed 转人工: the question goes to the owner as written.
+    human: bool = False
+
+
+class RepliesRequest(BaseModel):
+    visitor: str = Field(min_length=8, max_length=64)
 
 
 @router.post("/assistant/bot")
@@ -75,7 +84,34 @@ def ask_bot(payload: BotRequest, request: Request, db: Session = Depends(get_db)
     # Committed before the call: the bot can take seconds, and the advisory
     # lock check() took would hold every other question from this address.
     db.commit()
-    answer = wxbot.ask(payload.query.strip(), payload.visitor.strip())
+    answer = wxbot.ask(
+        payload.query.strip(), payload.visitor.strip(), payload.forward, payload.human
+    )
     if answer is None:
         return {"available": False, "route": None, "reply": None}
     return {"available": True, "route": answer.route, "reply": answer.reply}
+
+
+@router.post("/assistant/replies")
+def bot_replies(payload: RepliesRequest, request: Request, db: Session = Depends(get_db)) -> dict:
+    """The owner's replies to questions this visitor had forwarded.
+
+    A POST so the visitor id, which is all that protects them, stays out of
+    server logs.
+    """
+    if not wxbot.configured():
+        return {"available": False, "replies": []}
+    address = throttle.client_address(request)
+    try:
+        throttle.check(db, throttle.BOT_REPLIES_PER_ADDRESS, address)
+    except throttle.Throttled as limited:
+        db.rollback()
+        raise HTTPException(
+            status_code=429,
+            detail="Too many requests. Wait a moment and try again.",
+            headers={"Retry-After": str(limited.retry_after_seconds)},
+        ) from limited
+    throttle.record(db, throttle.BOT_REPLIES_PER_ADDRESS, address)
+    db.commit()
+    found = wxbot.replies(payload.visitor.strip())
+    return {"available": found is not None, "replies": found or []}

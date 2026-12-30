@@ -189,6 +189,7 @@ function optionsFor(key: MultiKey) {
       list.unshift('Malaysia')
     }
   }
+  if (key === 'school') return sortFaculties(list).map(value => ({ value, label: LABEL[key](value) }))
   return list.map(value => ({ value, label: LABEL[key](value) }))
 }
 
@@ -285,13 +286,40 @@ watch(view, (v) => {
 
 const { withYear } = useHandbookYear()
 
-/** The faculty and exam shortcuts above the results, the same filters as in the panel. */
-function toggleFilter(key: 'faculty' | 'exam_status', value: string) {
-  const list = filters[key] as string[]
-  filters[key] = (list.includes(value) ? list.filter(v => v !== value) : [...list, value]) as any
+/** The exam shortcuts above the results, the same filter as in the panel. */
+function toggleExam(value: typeof EXAM_STATUSES[number]) {
+  const list = filters.exam_status
+  filters.exam_status = list.includes(value) ? list.filter(v => v !== value) : [...list, value]
 }
-/** "Faculty of Information Technology" is too long for a chip in English. */
-const shortFaculty = (label: string) => label.replace(/^Faculty of /, '')
+
+/*
+ * The two dropdowns above the results. The Handbook names its fields the other
+ * way round: `school` holds the thirteen faculties, and `faculty` holds the
+ * hundred or so schools and departments that own a unit.
+ */
+const SEVERAL = '__several'
+const schoolOptions = computed(() => optionsFor('school'))
+const departmentOptions = computed(() => {
+  const all = optionsFor('faculty')
+  const found = counts.value?.faculty
+  // With a faculty picked, only its own departments are worth listing.
+  if (!filters.school.length || !found) return all
+  return all.filter(o => found[o.value] || filters.faculty.includes(o.value))
+})
+/** A dropdown holds one value. Several ticked in the panel show as a count. */
+const single = (list: string[]) => (list.length > 1 ? SEVERAL : list[0] || '')
+const pickedSchool = computed({
+  get: () => single(filters.school),
+  set: (value: string) => {
+    filters.school = value ? [value] : []
+    // A department of the previous faculty would leave an empty list.
+    filters.faculty = []
+  }
+})
+const pickedDepartment = computed({
+  get: () => single(filters.faculty),
+  set: (value: string) => { filters.faculty = value ? [value] : [] }
+})
 
 /** Short teaching period labels for the list view, "S1 · S2" rather than two full names. */
 function periodsOf(unit: any): string {
@@ -320,18 +348,21 @@ useSeoMeta({
       @submit="v => (query = v)"
     />
 
-    <div v-if="facets?.faculties?.length" class="chips chips--slide quick" role="group" :aria-label="$t('units.faculty')">
-      <button type="button" class="chip-link" :aria-pressed="!filters.faculty.length" @click="filters.faculty = []">
-        {{ locale === 'zh' ? '全部学院' : 'All faculties' }}
-      </button>
-      <button
-        v-for="option in optionsFor('faculty')"
-        :key="option.value"
-        type="button"
-        class="chip-link"
-        :aria-pressed="filters.faculty.includes(option.value)"
-        @click="toggleFilter('faculty', option.value)"
-      >{{ shortFaculty(option.label) }}</button>
+    <div v-if="schoolOptions.length || departmentOptions.length" class="picks">
+      <select v-if="schoolOptions.length" v-model="pickedSchool" class="field pick" :aria-label="$t('units.faculty')">
+        <option value="">{{ $t('units.allFaculties') }}</option>
+        <option v-if="filters.school.length > 1" :value="SEVERAL" disabled>
+          {{ $t('units.picked', { count: filters.school.length }) }}
+        </option>
+        <option v-for="option in schoolOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+      </select>
+      <select v-if="departmentOptions.length" v-model="pickedDepartment" class="field pick" :aria-label="$t('units.school')">
+        <option value="">{{ $t('units.allSchools') }}</option>
+        <option v-if="filters.faculty.length > 1" :value="SEVERAL" disabled>
+          {{ $t('units.picked', { count: filters.faculty.length }) }}
+        </option>
+        <option v-for="option in departmentOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+      </select>
     </div>
     <div class="chips chips--slide quick">
       <button
@@ -340,7 +371,7 @@ useSeoMeta({
         type="button"
         class="chip-link"
         :aria-pressed="filters.exam_status.includes(option.value)"
-        @click="toggleFilter('exam_status', option.value)"
+        @click="toggleExam(option.value)"
       >{{ option.label }}</button>
       <button
         type="button"
@@ -406,26 +437,21 @@ useSeoMeta({
           </FilterGroup>
 
           <FilterGroup
-            v-if="facets?.faculties?.length"
+            v-if="schoolOptions.length"
             :title="$t('units.faculty')"
-            :selected="filters.faculty.length"
-            :open="!!filters.faculty.length"
-          >
-            <FilterOptions v-model="filters.faculty" :options="optionsFor('faculty')" :counts="counts?.faculty" :limit="10" />
-          </FilterGroup>
-
-          <FilterGroup
-            v-if="facets?.schools?.length"
-            :title="$t('units.school')"
             :selected="filters.school.length"
             :open="!!filters.school.length"
           >
-            <FilterOptions
-              v-model="filters.school"
-              :options="optionsFor('school')"
-              :counts="counts?.school"
-              searchable
-            />
+            <FilterOptions v-model="filters.school" :options="schoolOptions" :counts="counts?.school" :limit="10" />
+          </FilterGroup>
+
+          <FilterGroup
+            v-if="departmentOptions.length"
+            :title="$t('units.school')"
+            :selected="filters.faculty.length"
+            :open="!!filters.faculty.length"
+          >
+            <FilterOptions v-model="filters.faculty" :options="departmentOptions" :counts="counts?.faculty" searchable />
           </FilterGroup>
 
           <FilterGroup
@@ -619,7 +645,8 @@ useSeoMeta({
 
 <style scoped>
 .finder { max-width: 760px; margin-bottom: var(--s4); }
-.quick + .quick { margin-top: 10px; }
+.picks { display: flex; gap: 10px; margin-bottom: 10px; }
+.pick { width: auto; min-width: 0; max-width: 340px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
 .compare { color: var(--brand); }
 
 .layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 22px; margin-top: 26px; }
@@ -724,6 +751,7 @@ useSeoMeta({
 }
 @keyframes slide-in { from { transform: translateX(-100%); } }
 @media (max-width: 700px) {
+  .pick { flex: 1 1 0; }
   .segmented-bar { width: 100%; }
   .segmented-bar button { flex: 1; }
   .bar-tools { width: 100%; justify-content: space-between; gap: var(--s2); }

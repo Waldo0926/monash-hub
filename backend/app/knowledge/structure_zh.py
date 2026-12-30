@@ -2752,4 +2752,37 @@ STRUCTURE_ZH: dict[str, str] = {
     'Trauma-informed practice': '创伤知情实践',
     'Arts study abroad': '文学院海外学习',
     'Business environment': '商业环境',
+    # Lines that stayed English inside a translated passage, or that the model
+    # got wrong when it did translate them (audit of 2026-12-30).
+    "Students are not able to enrol themselves in to this Internship unit - please see theEOI-MADA Internship Moodle site for details, including deadlines and the application process.":
+        "学生不能自行注册这门实习课程，详情（包括截止日期和申请流程）请查看 EOI-MADA Internship 的 Moodle 页面。",
+    "- AHC3501 Transitioning to allied health practice 1 6CP":
+        "- AHC3501 向专职医疗实践过渡 1（6 学分）",
+    "- AHC3502 Transitioning to allied health practice 2 6CP":
+        "- AHC3502 向专职医疗实践过渡 2（6 学分）",
+    "This unit introduces you to the profession of dietetics, commencing your pathway to becoming an expert in food and nutrition and a safe, effective and reflexive healthcare professional. This unit is tailored for the non cognate path for Masters of Dietetics (96CP) under the course architecture project.":
+        "本课程带你认识营养治疗学（dietetics）这一职业，由此开始成为食品与营养领域的专家，以及安全、有效、善于反思的医疗保健专业人员。本课程是在学位课程架构项目下，为营养治疗学硕士（96 学分）的非相关专业背景路径专门设计的。",
+    "If the legal documentation confirming your organisation's creation and independent legal status is not in English, it must be supplemented with a translated version. For all other documents, you may upload copies of the supporting documents in their original language, accompanied by translated versions in English when available. If translated versions are not available, please provide a cover letter for the document in English that summarises the documents’ contents. Applicants who are invited to submit a full proposal may be required to provide notarised translations of supporting or corporate documents on request.":
+        "如果证明你所在机构成立及其独立法律地位的法律文件不是英文，必须附上译文。其他文件可以上传原文证明材料的副本，如有英文译文请一并附上。如果没有译文，请为该文件提供一份英文说明，概述文件内容。受邀提交完整申请书的申请者，可能需要按要求提供证明材料或机构文件的公证译文。",
+    "Abstract: This study explores perspect ives of HIV and TB patients in Indonesi a on electron ic health records (EHRs) and alternat ive data governan ce. It prioriti zes inclusiv e options, addressi ng concerns about data security, privacy, and discrimi nation during the PeduliLi ndungi to SATUSEHA T full data migratio n. The research follows social innovati on principl es, emphasiz ing communit y engageme nt to inform policyma kers, advocate for patient agency in data governan ce, and foster equitabl e healthca re outcome.":
+        "摘要：本研究探讨印度尼西亚的 HIV 和结核病（TB）患者对电子健康记录（EHR）和替代性数据治理的看法。研究重视包容性的方案，回应从 PeduliLindungi 向 SATUSEHAT 全面迁移数据期间有关数据安全、隐私和歧视的担忧。研究遵循社会创新原则，强调通过社区参与为政策制定者提供依据，倡导患者在数据治理中的自主权，并促进公平的医疗结果。",
+    # Reading list notes and attendance modes that unit pages still showed in English.
+    "See Moodle for details about required resources.":
+        "所需学习资源详见 Moodle。",
+    "Please visit the unit Moodle site for further information.":
+        "更多信息请查看本课程的 Moodle 页面。",
+    "See the Moodle unit page for prescribed and recommended resources.":
+        "指定和推荐的学习资源请查看本课程的 Moodle 页面。",
+    "Materials available on the unit's Moodle site.":
+        "学习材料可在本课程的 Moodle 页面获取。",
+    "No required resources":
+        "无必需的学习资源",
+    "Teaching mostly conducted outside of a classroom/campus environment (IMMERSIVE)":
+        "教学大多在教室/校园之外进行（IMMERSIVE）",
+    "Teaching is held online, in the evening and in a block period (ONL-EV-BLK)":
+        "线上晚间授课，集中在一个时段内（ONL-EV-BLK）",
+    "Teaching activities are on-campus, evening and in a block period (ON-EV-BLK)":
+        "校内晚间授课，集中在一个时段内（ON-EV-BLK）",
+    "Activities scheduled as a mix of on-campus and online evening activities in a block (BLD-BLK-EV)":
+        "校内与线上晚间活动混合安排，集中在一个时段内（BLD-BLK-EV）",
 }

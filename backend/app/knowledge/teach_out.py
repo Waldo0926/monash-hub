@@ -98,6 +98,15 @@ def region(campus: str | None) -> str | None:
     return "malaysia" if campus == "Malaysia" else "australia"
 
 
+def _meta(page: OfficialPage) -> dict:
+    return {
+        "title": page.title,
+        "url": page.canonical_url,
+        "last_checked": page.last_checked.isoformat() if page.last_checked else None,
+        "applies_to": page.applies_to,
+    }
+
+
 def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str, dict]:
     """``{code: {"entries": [...], "sources": {...}, "pages": {...}}}`` for each
     code that has a notice.
@@ -121,12 +130,7 @@ def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str
         query = query.where(OfficialPage.applies_to.in_((where, "all")))
     pages = sorted(db.scalars(query).all(), key=lambda p: SOURCES.index(p.slug))
     metas = {
-        page.slug: {
-            "title": page.title,
-            "url": page.canonical_url,
-            "last_checked": page.last_checked.isoformat() if page.last_checked else None,
-            "applies_to": page.applies_to,
-        }
+        page.slug: _meta(page)
         for page in pages
     }
     result: dict[str, dict] = {}
@@ -145,3 +149,40 @@ def lookup(db: Session, codes: list[str], campus: str | None = None) -> dict[str
             })
             slot["sources"][page.slug] = meta
     return result
+
+
+_ANY_CODE = re.compile(r"\b[A-Z]{3}\d{4}\b")
+
+
+def replaced_by(db: Session, code: str) -> dict | None:
+    """The old units whose plan sends students to ``code``, or None.
+
+    The same rows as ``lookup``, read from the other end. FIT2115 appears in no
+    first cell, so its page could not say that it is what FIT1008 became. A row
+    counts only when its plan says "replace" and names the code, and the plan
+    is shown as published, so "from 2028" or "one of" is never lost.
+    """
+    code = code.upper()
+    pages = sorted(
+        db.scalars(select(OfficialPage).where(
+            OfficialPage.slug.in_(SOURCES), OfficialPage.status == "ok")).all(),
+        key=lambda p: SOURCES.index(p.slug),
+    )
+    entries: list[dict] = []
+    sources: dict[str, dict] = {}
+    for page in pages:
+        for entry in _entries(page):
+            if (entry.code == code or "replace" not in entry.plan.lower()
+                    or code not in _ANY_CODE.findall(entry.plan)):
+                continue
+            entries.append({
+                "code": entry.code,
+                "title": entry.title,
+                "change": entry.change,
+                "course": entry.course,
+                "plan": entry.plan,
+                "source": entry.source,
+                "applies_to": page.applies_to,
+            })
+            sources[page.slug] = _meta(page)
+    return {"entries": entries, "sources": sources} if entries else None

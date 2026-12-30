@@ -66,10 +66,10 @@ def requires(*codes: str) -> list[dict]:
     }]
 
 
-def assessment(number: int, name: str, weight: str) -> dict:
+def assessment(number: int, name: str, weight: str, scope: str | None = None) -> dict:
     return {
         "number": number, "name": name, "assessment_type": name, "weight": weight,
-        "hurdle": None, "description": None, "learning_outcomes": None, "offering_scope": None,
+        "hurdle": None, "description": None, "learning_outcomes": None, "offering_scope": scope,
     }
 
 
@@ -82,7 +82,7 @@ def unit(code: str, title: str, offerings: list[dict], *,
         "credit_points": "6",
         "level": None,
         "faculty": "Faculty of Information Technology",
-        "school": None,
+        "school": "Faculty of Information Technology",
         "subject_prefix": code[:3],
         "source_url": f"https://handbook.monash.edu/{YEAR}/units/{code}",
         "overview": f"Synthetic overview for {code}, written for the browser tests.",
@@ -116,6 +116,20 @@ UNITS = [
     unit("FIT2085", "Synthetic systems programming",
          [offering("Malaysia", S1)], prerequisites=("FIT1008",)),
 ]
+
+
+# One unit whose two semesters are assessed apart, the way FIT1008 was in 2026.
+split = unit("FIT1099", "Synthetic unit assessed apart",
+             [offering("Malaysia", S1), offering("Malaysia", S2), offering("Clayton", S2)])
+split["assessments"] = [
+    assessment(1, "Portfolio", "100", f"• {S2}, Clayton, On-campus\n• {S2}, Malaysia, On-campus"),
+    assessment(2, "Project", "60", f"• {S1}, Malaysia, On-campus"),
+    assessment(3, "Quiz", "40", f"• {S1}, Malaysia, On-campus"),
+]
+split["has_exam"] = False
+split.pop("content_hash")
+split["content_hash"] = compute_content_hash(split)
+UNITS.append(split)
 
 
 # Three deliberately sparse editions for source-aware year comparison tests.
@@ -152,7 +166,7 @@ COURSE = {
     "aqf_level": "Level 7 - Bachelor Degree",
     "course_type": "UG specialist",
     "faculty": "Faculty of Information Technology",
-    "school": None,
+    "school": "Faculty of Information Technology",
     "campuses": ["Malaysia", "Clayton"],
     "duration_years": 3,
     "overview": "A synthetic degree, written for the browser tests.",
@@ -194,6 +208,8 @@ TEACH_OUT = [
          "Replace with FIT3901 (S1 and S2)"],
         ["FIT2102", "Synthetic paradigms", "Final offering S2 2026", "BCS",
          "Replace with FIT3902 from 2027"],
+        ["FIT1018", "Synthetic old unit", "No longer offered", "BCS",
+         "Replace with FIT2085 (S1)"],
     ]),
     (teach_out.SOURCES[1], "https://www.monash.edu.my/it/e2e-teach-out", "malaysia", [
         HEADER,

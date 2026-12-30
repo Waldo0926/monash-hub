@@ -37,7 +37,7 @@ onMounted(() => { standalone.value = isStandalone() })
           <p>{{ $t('footer.disclaimer') }}</p>
           <p v-if="siteOperator">
             {{ zh ? '运营主体：' : 'Operator: ' }}<NuxtLink to="/about">{{ siteOperator }}</NuxtLink><br>
-            {{ zh ? '业务咨询：' : 'Enquiries: ' }}<a href="mailto:XCTadmissions@outlook.com">XCTadmissions@outlook.com</a>
+            {{ zh ? '业务咨询：' : 'Enquiries: ' }}<a href="mailto:wensx0926@gmail.com">wensx0926@gmail.com</a>
           </p>
           <!-- Always here, for anyone who closed the hint at the top of the page.
                Not shown inside the installed app, where it has nothing to do. -->
@@ -66,7 +66,7 @@ onMounted(() => { standalone.value = isStandalone() })
       <!-- On every page, so nobody has to go back to the home page to find Moodle. -->
       <nav class="systems" :aria-label="$t('home.systems')">
         <b>{{ $t('home.systems') }}</b>
-        <a v-for="system in MONASH_SYSTEMS" :key="system.url" :href="system.url" rel="noopener external" target="_blank">{{ system.name }}</a>
+        <a v-for="system in MONASH_SYSTEMS" :key="system.url" :href="system.url" rel="noopener external" target="_blank">{{ system.label ? (zh ? system.label.zh : system.label.en) : system.name }}</a>
       </nav>
 
       <div class="bottom">
@@ -89,7 +89,7 @@ onMounted(() => { standalone.value = isStandalone() })
   color: var(--on-block);
   font-size: var(--text-sm);
 }
-.cols { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr); gap: var(--s5) var(--s6); }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-size: 1.0625rem; font-weight: 700; }
 .brand:hover { text-decoration: none; }
 .about p { max-width: 27em; margin: var(--s3) 0 0; line-height: 1.7; }
@@ -117,6 +117,7 @@ onMounted(() => { standalone.value = isStandalone() })
 
 @media (max-width: 760px) {
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .col:last-child { grid-column: 1 / -1; }
   .about { grid-column: 1 / -1; }
   .systems b { width: 100%; }
 }

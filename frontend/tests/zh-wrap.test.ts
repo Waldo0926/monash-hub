@@ -21,6 +21,10 @@ describe('zhWrap', () => {
     expect(parts('平均分是76.5左右').join('|')).toContain('76.5')
   })
 
+  it('keeps 等 with the list it ends', () => {
+    expect(parts('修完可以选FIT3080、FIT3143\u00a0等').at(-1)).toBe('FIT3143\u00a0等')
+  })
+
   it('breaks a heading of short phrases at its punctuation only', () => {
     expect(parts('查课程、查政策、排选课', true)).toEqual(['查课程、', '查政策、', '排选课'])
   })

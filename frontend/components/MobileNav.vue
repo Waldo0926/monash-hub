@@ -5,6 +5,7 @@
  */
 const { $t } = useNuxtApp()
 const { pick } = useSiteTools()
+const { cnReadonly } = useSiteMode()
 const route = useRoute()
 
 const menuOpen = ref(false)
@@ -54,7 +55,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <nav class="mobile-nav" :aria-label="$t('nav.mainLabel')">
+  <nav class="mobile-nav" :class="{ 'mobile-nav--ask': !cnReadonly }" :aria-label="$t('nav.mainLabel')">
     <span class="lit" aria-hidden="true" :style="{ transform: `translateX(${active * 100}%)` }" />
     <NuxtLink
       v-for="(tab, i) in tabs"
@@ -116,6 +117,8 @@ onBeforeUnmount(() => {
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
   }
+  /* Room for the round 提问 button (SiteAssistant.vue) at the end of the row. */
+  .mobile-nav--ask { right: 86px; left: 12px; width: auto; max-width: 420px; }
   .lit {
     position: absolute;
     top: 6px;
@@ -148,6 +151,10 @@ onBeforeUnmount(() => {
   }
   .tab:hover { text-decoration: none; }
   .tab.on { color: var(--on-lime-solid); }
+}
+/* "MUM Guide" is wider than its tab on a small phone. */
+@media (max-width: 420px) {
+  .mobile-nav:not(:lang(zh)) .tab { font-size: 0.625rem; }
 }
 
 .layer {

@@ -47,6 +47,12 @@ export function roundMark(mark: number): number {
   return mark >= 0 ? Math.floor(mark + 0.5) : Math.ceil(mark - 0.5)
 }
 
+/** FIT1008 is Level 1. Used until the Handbook answers, or when it does not know the unit. */
+export function inferLevelFromCode(unitCode: string): number | null {
+  const m = /^[A-Z]{2,4}(\d)\d{3}$/.exec(unitCode.trim().toUpperCase())
+  return m ? Number(m[1]) : null
+}
+
 export function gradeForMark(mark: number, ref: MarksReference): string | null {
   const rounded = roundMark(mark)
   if (rounded < 0 || rounded > 100) return null

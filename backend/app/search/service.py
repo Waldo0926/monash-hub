@@ -26,6 +26,7 @@ from sqlalchemy import (
     or_,
     select,
     text,
+    true,
 )
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.sql.elements import ColumnClause, ColumnElement
@@ -447,18 +448,22 @@ class _UnitMatch:
     codes: list[str]
     ts_query: Any
     translated_title: Any
+    # What to join for ``translated_title``, when it is a joined column.
+    joined: Any = None
 
 
-def _unit_match(query: str, *, strict: bool = True) -> _UnitMatch:
+def _unit_match(query: str, *, strict: bool = True, join_title: bool = False) -> _UnitMatch:
     codes = extract_unit_codes(query)
     # A campus is where the student is, not what the unit is about: 马莫 in
     # 马莫学费 matched 242 units whose overview says "Monash Malaysia".
     _, term = campus_in_query(query or "")
-    translated_title = (
-        _translated_title(Unit, UNIT_TRANSLATION, Unit.unit_code, Unit.title)
-        if has_cjk(term)
-        else None
-    )
+    joined = translated_title = None
+    if has_cjk(term):
+        lookup = (Unit, UNIT_TRANSLATION, Unit.unit_code, Unit.title)
+        if join_title:
+            joined, translated_title = _joined_title(*lookup)
+        else:
+            translated_title = _translated_title(*lookup)
     about_units = bool(term) and _about_units(term)
     ts_query = _ts_query(term, strict=strict) if term else None
 
@@ -482,7 +487,7 @@ def _unit_match(query: str, *, strict: bool = True) -> _UnitMatch:
                 if len(term) >= 3 or _unexplained(term)[0]:
                     matches.append(_zh_match(Unit.search_zh, term))
         where = or_(*matches) if matches else literal(False)
-    return _UnitMatch(where, term, codes, ts_query, translated_title)
+    return _UnitMatch(where, term, codes, ts_query, translated_title, joined)
 
 
 def _offering_filter(campus: list[str], teaching_period: list[str]):
@@ -551,22 +556,16 @@ def _search_units(
     strict: bool = True,
     **filter_values,
 ) -> tuple[list[Unit], int]:
-    stmt = select(Unit).where(Unit.academic_year == year, Unit.is_active.is_(True))
-    count_stmt = select(func.count(Unit.id)).where(
-        Unit.academic_year == year, Unit.is_active.is_(True)
-    )
-
-    match = _unit_match(query, strict=strict)
+    match = _unit_match(query, strict=strict, join_title=sort == "relevance")
     term, codes, ts_query, translated_title = (
         match.term, match.codes, match.ts_query, match.translated_title
     )
+    conditions = [Unit.academic_year == year, Unit.is_active.is_(True)]
     if match.where is not None:
-        stmt = stmt.where(match.where)
-        count_stmt = count_stmt.where(match.where)
-
-    for condition in _unit_filters(**filter_values):
-        stmt = stmt.where(condition)
-        count_stmt = count_stmt.where(condition)
+        conditions.append(match.where)
+    conditions += _unit_filters(**filter_values)
+    options = (selectinload(Unit.offerings), selectinload(Unit.assessments))
+    stmt = select(Unit).where(*conditions)
 
     if sort == "code":
         stmt = stmt.order_by(Unit.unit_code)
@@ -581,7 +580,7 @@ def _search_units(
         stmt = stmt.order_by(turn, level_digit, Unit.unit_code)
     elif sort == "title":
         stmt = stmt.order_by(Unit.title)
-    elif term:
+    elif sort == "relevance" and term:
         # Exact code first, then text rank, then trigram similarity on title.
         # A boolean cannot be cast to a number in PostgreSQL, so rank it via CASE.
         exact = case((Unit.unit_code.in_(codes or [term.upper()]), 1), else_=0)
@@ -631,22 +630,22 @@ def _search_units(
         # the same value so the text rank still decides.
         first_digit = func.substring(Unit.unit_code, "[0-9]")
         level = case((says_it, func.coalesce(func.nullif(first_digit, "0"), "9")), else_="0")
-        stmt = stmt.order_by(
-            exact.desc(), in_code.desc(), exact_translation.desc(), title_exact.desc(),
-            title_says_it.desc(), level, title_starts.desc(), title_stemmed.desc(),
-            rank.desc(), zh_rank.desc(), func.similarity(Unit.title, term).desc(),
-            # Among equals the shorter title is the more general unit:
-            # "Machine learning" before "Machine learning for finance".
-            func.length(Unit.title), Unit.unit_code,
+        return _ranked_page(
+            db, Unit, match.joined, conditions,
+            [exact.desc(), in_code.desc(), exact_translation.desc(), title_exact.desc(),
+             title_says_it.desc(), level, title_starts.desc(), title_stemmed.desc(),
+             rank.desc()],
+            [zh_rank.desc(), func.similarity(Unit.title, term).desc(),
+             # Among equals the shorter title is the more general unit:
+             # "Machine learning" before "Machine learning for finance".
+             func.length(Unit.title), Unit.unit_code],
+            limit=limit, offset=offset, options=options,
         )
     else:
         stmt = stmt.order_by(Unit.unit_code)
 
-    stmt = stmt.options(
-        selectinload(Unit.offerings),
-        selectinload(Unit.assessments),
-    ).limit(limit).offset(offset)
-
+    count_stmt = select(func.count(Unit.id)).where(*conditions)
+    stmt = stmt.options(*options).limit(limit).offset(offset)
     return list(db.scalars(stmt)), int(db.scalar(count_stmt) or 0)
 
 
@@ -726,7 +725,7 @@ def unit_facets(
     return out
 
 
-def _translated_title(model, target_type: str, target_key, source_title):
+def _title_lookup(model, target_type: str, target_key, source_title):
     """One Chinese title for the outer source row, when one is published.
 
     Translations are stored as an exact English-to-Chinese string map. Looking
@@ -745,7 +744,7 @@ def _translated_title(model, target_type: str, target_key, source_title):
                 func.jsonb_extract_path_text(
                     ContentTranslation.data, "strings", source_title
                 ),
-            )
+            ).label("title")
         )
         .where(
             ContentTranslation.locale == "zh",
@@ -766,8 +765,62 @@ def _translated_title(model, target_type: str, target_key, source_title):
         )
         .limit(1)
         .correlate(model)
-        .scalar_subquery()
     )
+
+
+def _translated_title(model, target_type: str, target_key, source_title):
+    """The Chinese title as an expression, looked up again wherever it is used."""
+    return _title_lookup(model, target_type, target_key, source_title).scalar_subquery()
+
+
+def _joined_title(model, target_type: str, target_key, source_title):
+    """The same lookup as a joined row: ``(join target, title column)``.
+
+    A list that filters and orders by the Chinese title names it half a dozen
+    times, and PostgreSQL runs a subquery once per mention. Joined, it runs once
+    per row.
+    """
+    lookup = _title_lookup(model, target_type, target_key, source_title).lateral("zh_title")
+    return lookup, lookup.c.title
+
+
+def _ranked_page(
+    db: Session, model, joined, conditions: list, first: list, then: list, *,
+    limit: int, offset: int, options: tuple = (),
+) -> tuple[list, int]:
+    """One page of ``model`` in the order ``first`` then ``then``, and the total.
+
+    Matching rows are found once, for the page and the count together. ``then``
+    holds what only breaks a tie: it is worked out just for the rows that can
+    still reach this page. Comparing a query with a page of Chinese takes about
+    a tenth of a millisecond, which over every match was most of a search.
+    """
+    found = select(
+        model.id,
+        func.count().over().label("total"),
+        func.rank().over(order_by=first).label("place"),
+    ).where(*conditions)
+    if joined is not None:
+        found = found.outerjoin(joined, true())
+    matched = found.subquery()
+    rows = db.execute(
+        select(model, matched.c.total)
+        .join(matched, matched.c.id == model.id)
+        .where(matched.c.place <= offset + limit)
+        .order_by(matched.c.place, *then)
+        .options(*options)
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    if rows:
+        return [row[0] for row in rows], int(rows[0].total)
+    if not offset and limit:
+        return [], 0
+    # Past the last page there is no row to carry the total.
+    count = select(func.count(model.id)).where(*conditions)
+    if joined is not None:
+        count = count.select_from(model).outerjoin(joined, true())
+    return [], int(db.scalar(count) or 0)
 
 
 def search_courses(
@@ -1048,19 +1101,12 @@ def _search_official(
     db: Session, query: str, *, limit: int = 10, offset: int = 0, category: str | None = None,
     strict: bool = True, strong_only: bool = False, campus: str | None = None,
 ) -> tuple[list[OfficialPage], int]:
-    stmt = select(OfficialPage).where(OfficialPage.status == "ok")
-    count_stmt = select(func.count(OfficialPage.id)).where(OfficialPage.status == "ok")
+    conditions: list[ColumnElement[bool]] = [OfficialPage.status == "ok"]
     term = (query or "").strip()
-    translated_title = (
-        _translated_title(
-            OfficialPage,
-            OFFICIAL_PAGE_TRANSLATION,
-            OfficialPage.slug,
-            OfficialPage.title,
-        )
-        if has_cjk(term)
-        else None
-    )
+    joined = translated_title = None
+    if has_cjk(term):
+        joined, translated_title = _joined_title(
+            OfficialPage, OFFICIAL_PAGE_TRANSLATION, OfficialPage.slug, OfficialPage.title)
     if term:
         ts_query = _ts_query(term, strict=strict)
         # A curated tag is English or Chinese; the question may be the other.
@@ -1085,19 +1131,14 @@ def _search_official(
         matches = [OfficialPage.search_vector.op("@@")(ts_query), *strong]
         if translated_title is not None:
             matches.append(_zh_match(OfficialPage.search_zh, term))
-        match = or_(*(strong if strong_only else matches))
-        stmt = stmt.where(match)
-        count_stmt = count_stmt.where(match)
+        conditions.append(or_(*(strong if strong_only else matches)))
     if category:
-        stmt = stmt.where(OfficialPage.category == category)
-        count_stmt = count_stmt.where(OfficialPage.category == category)
+        conditions.append(OfficialPage.category == category)
     own_campus: ColumnElement[int] = literal(0)
     if campus in CAMPUSES:
         # A page for every campus belongs to both lists; a page for the other
         # campus belongs to neither reader's.
-        here = OfficialPage.applies_to.in_((campus, "all"))
-        stmt = stmt.where(here)
-        count_stmt = count_stmt.where(here)
+        conditions.append(OfficialPage.applies_to.in_((campus, "all")))
         # Among the pages about the question, the campus's own come first:
         # 转专业 from Malaysia is Malaysia's internal course transfer page, not
         # the Australian admissions page that is listed for every campus.
@@ -1151,42 +1192,51 @@ def _search_official(
         title_words = _literal(OfficialPage.title, _literal_query(term, prefix=False))
         summary_literal = _literal(
             func.concat_ws(" ", OfficialPage.title, OfficialPage.summary), literal_query)
-        stmt = stmt.order_by(
-            exact_translation.desc(),
-            # A page called what was asked: "Graduations" for 毕业, "Fees" for 学费.
-            _title_is(OfficialPage.title, term).desc(),
-            # A page the query is about beats a page that mentions it.
-            case((or_(*strong), 1), else_=0).desc(),
-            own_campus.desc(),
-            # Then this year's pages before ones a past year names in their title:
-            # 考试时间表 led with "Principal dates for Monash University Malaysia (2022)".
-            _past_year_title().asc(),
-            title_phrase.desc(),
-            title_concept.desc(),
-            # Then the pages picked by hand over the long tail the sitemaps
-            # added: the study load page before a faculty FAQ that asks about
-            # part-time honours, Malaysia's course transfer page before a
-            # school's postgraduate copy of it.
-            case((OfficialPage.curated, 1), else_=0).desc(),
-            title_typed.desc(),
-            title_words.desc(),
-            title_literal.desc(),
-            # Then the pages someone tagged with what was asked. Among the "about it"
-            # pages a curated tag is the surest signal: 转专业 is a tag on the internal
-            # course transfer pages, and without this a pharmacy page whose summary
-            # happened to say "course" came first; 心理咨询 put one counsellor's
-            # profile above the counselling service.
-            case((tag_hit, 1), else_=0).desc(),
-            summary_literal.desc(),
-            func.ts_rank(HEADLINE_WEIGHTS, OfficialPage.search_vector, ts_query).desc(),
-            func.ts_rank(OfficialPage.search_vector, ts_query).desc(),
-            zh_rank.desc(),
-            func.similarity(OfficialPage.title, term).desc(),
-            OfficialPage.title,
+        return _ranked_page(
+            db, OfficialPage, joined, conditions,
+            [
+                exact_translation.desc(),
+                # A page called what was asked: "Graduations" for 毕业, "Fees" for 学费.
+                _title_is(OfficialPage.title, term).desc(),
+                # A page the query is about beats a page that mentions it.
+                case((or_(*strong), 1), else_=0).desc(),
+                own_campus.desc(),
+                # Then this year's pages before ones a past year names in their title:
+                # 考试时间表 led with "Principal dates for Monash University Malaysia (2022)".
+                _past_year_title().asc(),
+                title_phrase.desc(),
+                title_concept.desc(),
+                # Then the pages picked by hand over the long tail the sitemaps
+                # added: the study load page before a faculty FAQ that asks about
+                # part-time honours, Malaysia's course transfer page before a
+                # school's postgraduate copy of it.
+                case((OfficialPage.curated, 1), else_=0).desc(),
+                title_typed.desc(),
+                title_words.desc(),
+                title_literal.desc(),
+                # Then the pages someone tagged with what was asked. Among the "about it"
+                # pages a curated tag is the surest signal: 转专业 is a tag on the internal
+                # course transfer pages, and without this a pharmacy page whose summary
+                # happened to say "course" came first; 心理咨询 put one counsellor's
+                # profile above the counselling service.
+                case((tag_hit, 1), else_=0).desc(),
+                summary_literal.desc(),
+                func.ts_rank(HEADLINE_WEIGHTS, OfficialPage.search_vector, ts_query).desc(),
+                func.ts_rank(OfficialPage.search_vector, ts_query).desc(),
+            ],
+            [
+                zh_rank.desc(),
+                func.similarity(OfficialPage.title, term).desc(),
+                OfficialPage.title,
+            ],
+            limit=limit, offset=offset,
         )
-    else:
-        stmt = stmt.order_by(OfficialPage.category, OfficialPage.title)
-    stmt = stmt.limit(limit).offset(offset)
+    stmt = (
+        select(OfficialPage).where(*conditions)
+        .order_by(OfficialPage.category, OfficialPage.title)
+        .limit(limit).offset(offset)
+    )
+    count_stmt = select(func.count(OfficialPage.id)).where(*conditions)
     return list(db.scalars(stmt)), int(db.scalar(count_stmt) or 0)
 
 

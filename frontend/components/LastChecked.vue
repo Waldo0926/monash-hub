@@ -49,12 +49,13 @@ onMounted(() => {
 
 <template>
   <span v-if="formatted" class="last-checked tiny" :class="{ stale: isStale }">
-    {{ label || $t('source.lastChecked') }}{{ colon }}{{ formatted }}
+    {{ label || $t('source.lastChecked') }}{{ colon }}<span class="date">{{ formatted }}</span>
     <span v-if="isStale"> · {{ $t('source.mayHaveChanged') }}</span>
   </span>
 </template>
 
 <style scoped>
 .last-checked { color: var(--muted); }
+.date { white-space: nowrap; }
 .stale { color: var(--warning); }
 </style>

@@ -14,7 +14,7 @@
  * first, each with a link to its page. A campus whose list leaves the unit out
  * says so; it is never filled in with the other campus's row.
  */
-import { teachOutFor, teachOutLabel, teachOutRegion, type TeachOutRegion } from '~/utils/teachOut'
+import { planParts, teachOutFor, teachOutLabel, teachOutRegion, type TeachOutRegion } from '~/utils/teachOut'
 
 type Entry = { change: string; course: string; plan: string; source?: string; applies_to?: string | null }
 type Source = { title: string; url: string; last_checked: string | null; applies_to?: string | null }
@@ -67,7 +67,7 @@ function chip(change: string): string | null {
               {{ entry.change }}
             </p>
             <p v-if="entry.course" class="small muted">{{ entry.course }}</p>
-            <p class="plan">{{ entry.plan }}</p>
+            <p class="plan"><template v-for="(part, pi) in planParts(entry.plan)" :key="pi"><NuxtLink v-if="part.code" :to="`/units/${part.code}`">{{ part.text }}</NuxtLink><template v-else>{{ part.text }}</template></template></p>
           </li>
         </ul>
         <p v-else class="small none">{{ $t('teachOut.none') }}</p>
@@ -100,6 +100,7 @@ function chip(change: string): string | null {
 .entries p { margin: 0; }
 .change { font-weight: 600; }
 .chip { display: inline-block; margin-right: var(--s1); padding: 1px 10px; border-radius: var(--radius-pill); background: var(--veil); font-size: var(--text-xs); font-weight: 600; }
+.plan a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .plan { margin-top: var(--s1); white-space: pre-line; }
 .none { margin: 0 0 var(--s2); }
 .teach .tiny { margin: 0; overflow-wrap: anywhere; }

@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框、下方 8 个主入口、免费学习工具区、更多工具、重要日期和马莫百科" width="900" /></p>
+<p align="center"><img src="./docs/images/home-zh.webp" alt="Monash Hub 首页：搜索框、示例排课和 WAM 卡片、重要日期日历和常用功能入口" width="900" /></p>
 
 ## Monash Hub 是什么？
 
@@ -55,14 +55,14 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 当前生产请求链路为：Nginx → Nuxt SSR 提供网页界面，Nginx → FastAPI 处理 `/api/*` 请求，PostgreSQL 运行在私有 Docker 网络中。完整系统设计见 [架构说明](docs/ARCHITECTURE.md)。
 
-## 一些数字（2026 年 12 月 26 日）
+## 一些数字（2026 年 12 月 30 日）
 
 | | |
 | --- | --- |
 | 官方指南登记的页面 | 2,932 个在役页面，来自两个网站的 sitemap，之前是 662 页 |
-| 后端测试 | 1,057 个测试函数（1,857 个 pytest 用例），CI 里连真实 PostgreSQL 跑 |
-| 前端和浏览器测试 | 139 个 Vitest 测试（30 个测试文件）；82 次 Playwright 浏览器测试（41 个用例覆盖桌面和手机尺寸） |
-| 翻译模型 | 智谱免费的 `glm-4.5-flash`。对照英文读了三个免费模型翻的 70 段后选的（`glm-4-flash` 会把条件句译反） |
+| 后端测试 | 1,105 个测试函数（1,924 个 pytest 用例），CI 里连真实 PostgreSQL 跑 |
+| 前端和浏览器测试 | 198 个 Vitest 测试（37 个测试文件）；108 次 Playwright 浏览器测试（54 个用例覆盖桌面和手机尺寸） |
+| 翻译模型 | 夜里用自己的显卡跑 `gemma4:26b`。云端备选是智谱免费的 `glm-4.5-flash`，对照英文读了三个免费模型翻的 70 段后选的（`glm-4-flash` 会把条件句译反） |
 | 部署 | 每次合并到 `main` 自动部署，部署后对线上网站跑冒烟检查，不通过就退回上一版 |
 
 出处：[更新日志](CHANGELOG.md)，以及 `backend/tests`、`frontend`、`e2e` 里的测试文件。
@@ -76,8 +76,8 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 - 一眼看出有没有考试：每张课程卡片右上角写着没列考试、有小测、有考试或待核实，下面列出每项考核和比例。卡片颜色是年级，圆点是开课学期
 - 通过 Handbook 原始链接和最近检查时间核实信息
 
-<p align="center"><img src="./docs/images/unit-en.webp" alt="FIT2004 课程页：院系通知、学分、校区、考核、开课学期和 Handbook 来源链接" width="900" /></p>
-<p align="center"><sub>首页截图来自线上站点。其余截图来自浏览器测试用的整套环境：真实站点跑在三门虚构课程（FIT1008、FIT2004、FIT2102）和一个虚构学位上，课程名、分数和规划都是编的，线上显示的是 Handbook 数据。</sub></p>
+<p align="center"><img src="./docs/images/unit-en.webp" alt="FIT2102 课程页：考试标签、考核占比图、Handbook 来源链接和排课入口" width="900" /></p>
+<p align="center"><sub>截图均取自 2026 年 12 月 28 日的线上站点，选课规划和成绩示例均为合成数据，不含个人账号信息。</sub></p>
 
 ### 找选修课
 
@@ -115,8 +115,18 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 - 马来西亚校区用的是 CGPA，那是另一套刻度，可以切换
 - 也可以上传 WES 成绩截图或粘贴文本，自动识别成表格
 - 分数只在你的浏览器里计算，不会存进账号。只有你输入的课程代码会发给接口查学分和级别，分数本身不离开你的设备
+- 往下可以算期末要考多少分：输入课程代码和已经出的分，看每个等级各要考多少，以及考完以后 WAM、GPA 和 CGPA 是多少。占比来自 Handbook，可以改
 
-<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：三门课按年级分组，右侧显示 WAM 和 CGPA" width="900" /></p>
+<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA 计算器：五门示例课程按年级分组，显示 WAM、CGPA 和目标分反推" width="900" /></p>
+
+### 看自己的课、作业和成绩
+
+`/school` 把 Allocate+ 的一周课表、Moodle 的作业和 WES 的成绩放在同一页，首页会显示下一节课和最近要交的作业。
+
+- [`extension/`](extension/README.md) 里的浏览器扩展在你登录学校自己的页面后读取，目前还没有上架 Chrome 商店
+- 不装扩展也可以选 Allocate+ 或 Moodle 的日历文件，再把 WES 成绩贴进计算器
+- 考试时间、考场和座位号可以自己填，也能加到日历
+- 资料只留在你的浏览器里。Monash Hub 拿不到你的密码，也不会在学校系统里提交或改动任何东西
 
 ### 对照 Handbook 年份
 
@@ -141,7 +151,7 @@ Monash Hub 保留了它们做对的地方，数据直接来自 Handbook，再补
 
 ### 直接提问
 
-除了搜索页，每个页面顶部都有「提问」按钮。面板会从 Handbook、官方页面和马莫百科文章里找答案，也会显示马莫百科机器人知道的内容（见[为什么还要做一个网站？](#为什么还要做一个网站)）。两边都答不上来时，会显示公众号二维码，可以把问题发到公众号，之后再回复。
+每个页面右下角都有「提问」按钮，滚动时一直在，顶部也有一个。面板会从 Handbook、官方页面和马莫百科文章里找答案，也会显示马莫百科机器人知道的内容（见[为什么还要做一个网站？](#为什么还要做一个网站)）。两边都答不上来时，可以直接在面板里把问题转给作者，也可以扫公众号二维码在微信里提问。
 
 ### 参与学生社区
 

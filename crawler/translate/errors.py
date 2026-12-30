@@ -14,3 +14,7 @@ MAX_CONSECUTIVE_FAILURES = 8
 
 class Blocked(BaseException):
     """The provider has stopped answering. Not an ``Exception`` on purpose."""
+
+
+class OutOfTime(Blocked):
+    """The run used up its time. What is finished is stored, the next run goes on."""

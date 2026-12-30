@@ -1,0 +1,86 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "short_name": "__MSG_short__",
+  "version": "1.3.0",
+  "description": "__MSG_about__",
+  "homepage_url": "https://monashhub.secureview.tech/school",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "__MSG_open__"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://attendance.monash.edu.my/*",
+    "https://ontrack.infotech.monash.edu/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://my-timetable.monash.edu/odd-student/*",
+        "https://my-timetable.monash.edu/even-student/*"
+      ],
+      "js": [
+        "common.js",
+        "allocate.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://my-timetable.monash.edu/even/student*"
+      ],
+      "js": [
+        "common.js",
+        "allocate-old.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://my-timetable.monash.edu/even/student*"
+      ],
+      "js": [
+        "allocate-page.js"
+      ],
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://learning.monash.edu/my/*"
+      ],
+      "js": [
+        "common.js",
+        "moodle.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://my.monash.edu/wes/exam/results/*"
+      ],
+      "js": [
+        "common.js",
+        "wes.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://monashhub.secureview.tech/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
+}

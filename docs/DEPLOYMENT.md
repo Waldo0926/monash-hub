@@ -61,6 +61,19 @@ After the certificate exists, install the Monash Hub nginx snippets from `deploy
 
 The access log leaves out everything after `?` in the address and the referer, which is where search words are. Anything that reads the log still finds the fields of nginx's `combined` format in the same order.
 
+#### Profile pictures
+
+nginx reads `/avatars/` straight from `/opt/monash-hub/avatars/`. If `/opt/monash-hub` is closed to other users (mode 750), nginx cannot enter it and every picture is a 404, while the upload itself still succeeds. Let only the nginx user pass through, without opening the folder to everyone:
+
+```sh
+sudo setfacl -m u:www-data:x /opt/monash-hub
+sudo -u www-data test -x /opt/monash-hub/avatars && echo ok
+```
+
+#### Android app files
+
+The three `/app/` blocks in `monash-hub.conf` serve the 马莫百科 app's updates and APK from `/srv/mamo/app/`. The files come from the mamo-app repository. A deploy of this repository neither writes nor deletes them, so keep that folder and these blocks when the site file is replaced.
+
 Do not copy host-wide nginx configuration, credentials, certificates or unrelated server blocks into the repository.
 
 ## Loading official-source data
@@ -131,6 +144,63 @@ sudo systemctl enable --now monash-hub-refresh-official.timer monash-hub-refresh
 systemctl list-timers 'monash-hub-*'
 journalctl -u 'monash-hub-refresh@*' -n 50
 ```
+
+### Translating at night on our own GPU
+
+Optional. The model is an Ollama server that only listens on this host's
+loopback, for example port 11435 of an SSH tunnel to a workstation. In `.env`:
+
+```bash
+TRANSLATE_ENGINE=llm
+TRANSLATE_LLM_KEY=ollama
+TRANSLATE_LLM_URL=http://host.docker.internal:11439/v1
+TRANSLATE_LLM_MODEL=gemma4:26b
+TRANSLATE_LOCAL_GPU=1
+TRANSLATE_AT_NIGHT=1
+```
+
+```bash
+docker compose -p monash-hub --profile local-gpu up -d llm-gateway
+sudo install -m 644 deployment/systemd/monash-hub-translate.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monash-hub-translate.timer
+```
+
+The two refreshes then only fetch. `deployment/nightly-translate.sh` starts at
+00:30 host time, sends what changed, replaces what another engine wrote, and
+stops at `TRANSLATE_NIGHT_ENDS` (07:00). The next night goes on from there.
+
+A sentence whose translation fails a check stays in English and is tried again
+on the next two nights. To see which check it was and what the model wrote:
+
+```bash
+docker compose -p monash-hub run --rm crawler python -m crawler.translate.rejected
+# --check refusal, --target NUR2226
+```
+
+After changing a check so that it lets more through, raise `CHECKS_VERSION` in
+`crawler/translate/run.py`. That gives the sentences already given up on three
+new tries.
+
+To give the GPU to a render, stop the model server on the workstation and start
+it again afterwards. The run waits in between and loses nothing. It does not
+notice a render that starts while the server is still up. After three nights
+without the model `ALERT_EMAIL` gets one mail. To go back to the hosted model,
+remove the last five lines, put its key back and disable the timer.
+
+The offline model never replaces a chat model's translation unless the command
+says `--allow-downgrade`. To take translations back from an older backup, load
+it into a scratch database and export the machine rows:
+
+```bash
+psql "$SCRATCH" -Atc "select json_build_object('locale', locale, 'target_type', target_type,
+  'target_key', target_key, 'translator', translator, 'strings', data->'strings')
+  from content_translations where provenance = 'machine' and field = 'content'" > rows.jsonl
+docker compose -p monash-hub run --rm -v "$PWD/rows.jsonl:/rows.jsonl:ro" crawler \
+  python -m crawler.translate.restore /rows.jsonl            # add --apply to write
+```
+
+Sentences the backup does not have are translated in the next night.
 
 ## Moving to next year's Handbook
 

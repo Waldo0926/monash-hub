@@ -37,3 +37,10 @@ export function teachOutRegion(campus: string | null | undefined): TeachOutRegio
 export function teachOutFor<T extends { applies_to?: string | null }>(entries: T[], region: TeachOutRegion): T[] {
   return entries.filter(e => !e.applies_to || e.applies_to === region || e.applies_to === 'all')
 }
+
+/** A plan split at its unit codes, so "Replace with FIT2115" can link to FIT2115. */
+export function planParts(plan: string): { text: string, code?: string }[] {
+  return plan.split(/\b([A-Z]{3}\d{4})\b/)
+    .map((text, i) => (i % 2 ? { text, code: text } : { text }))
+    .filter(part => part.text)
+}

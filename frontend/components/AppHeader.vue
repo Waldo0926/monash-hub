@@ -19,7 +19,7 @@ const zh = computed(() => locale.value === 'zh')
 
 // People come here to look something up, so the tools they use most are one
 // click from every page and the rest are in the menu beside them.
-const links = computed(() => pick('units', 'courses', 'plan', 'marks', 'dates', 'guides', 'parents'))
+const links = computed(() => pick('units', 'courses', 'plan', 'marks', 'school', 'dates', 'guides', 'parents'))
 const inMenuOnly = computed(() => {
   const shown = new Set(links.value.map(link => link.to))
   return groups.value.some(group => group.items.some(item => !shown.has(item.to) && isUnder(route.path, item.to)))
@@ -250,9 +250,10 @@ const themeLabel = computed(() => resolvedTheme.value === 'dark'
 .me:hover { text-decoration: none; }
 .me img { width: 100%; height: 100%; object-fit: cover; }
 
-@media (max-width: 1320px) { .util { padding: 0 11px; } .nav-link { padding: 0 8px; } }
-/* Two rows from here: the tools keep a row of their own rather than hiding. */
-@media (max-width: 1240px) {
+@media (max-width: 1500px) { .util { padding: 0 11px; } .nav-link { padding: 0 8px; } }
+/* Two rows from here: the tools keep a row of their own rather than hiding.
+   Signed in there is also the bell and the account, in English that needs about 1380px. */
+@media (max-width: 1400px) {
   .inner { flex-wrap: wrap; padding-top: 8px; }
   .nav { order: 3; justify-content: space-between; width: calc(100% + 10px); margin-left: -10px; padding: 3px 0 6px; }
   .nav-link { padding: 0 10px; }

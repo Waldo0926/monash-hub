@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box with eight main tiles under it, the free study tools section, more tools, key dates, and the 马莫百科 block" width="900" /></p>
+<p align="center"><img src="./docs/images/home-en.webp" alt="Monash Hub home page: search box, synthetic plan and WAM summary cards, key dates calendar and quick entry tiles" width="900" /></p>
 
 ## What is Monash Hub?
 
@@ -54,14 +54,14 @@ The current production stack is:
 
 The production request path is Nginx → Nuxt SSR for the web interface and Nginx → FastAPI for `/api/*`, with PostgreSQL on a private Docker network. See [architecture](docs/ARCHITECTURE.md) for the current system design.
 
-## By the numbers (26 December 2026)
+## By the numbers (30 December 2026)
 
 | | |
 | --- | --- |
 | Official pages in the guides | 2,932 active pages listed from both sites' sitemaps, up from 662 |
-| Backend tests | 1,057 test functions (1,857 pytest cases), run against a real PostgreSQL in CI |
-| Frontend and browser tests | 139 Vitest tests across 30 files; 82 Playwright browser test runs (41 tests at desktop and phone sizes) |
-| Translation model | Zhipu's free `glm-4.5-flash`, chosen after reading three free models against the English over 70 paragraphs (`glm-4-flash` turned conditions around) |
+| Backend tests | 1,105 test functions (1,924 pytest cases), run against a real PostgreSQL in CI |
+| Frontend and browser tests | 198 Vitest tests across 37 files; 108 Playwright browser test runs (54 tests at desktop and phone sizes) |
+| Translation model | `gemma4:26b` on our own GPU, at night. The hosted option is Zhipu's free `glm-4.5-flash`, chosen after reading three free models against the English over 70 paragraphs (`glm-4-flash` turned conditions around) |
 | Deploys | Every merge to `main`; a smoke check of the live site after each, and the previous version goes back if it fails |
 
 Sources: the [changelog](CHANGELOG.md) and the test files in `backend/tests`, `frontend` and `e2e`.
@@ -75,8 +75,8 @@ Sources: the [changelog](CHANGELOG.md) and the test files in `backend/tests`, `f
 - See at a glance whether a unit lists an exam: each card says no exam listed, quiz or test, exam or to check in its top corner, with every assessment item and its weight below. The card colour is the year level and the dots are teaching periods
 - Verify details through the Handbook link and last-checked date
 
-<p align="center"><img src="./docs/images/unit-en.webp" alt="Unit page for FIT2004: faculty notice, credit points, campus, assessment, offerings and the Handbook source link" width="900" /></p>
-<p align="center"><sub>The home page screenshot comes from the live site. The other screenshots come from the browser-test stack, which runs the real site on three invented units (FIT1008, FIT2004, FIT2102) and an invented degree. Names, marks and plans are made up; the live site shows the Handbook.</sub></p>
+<p align="center"><img src="./docs/images/unit-en.webp" alt="Unit page for FIT2102: exam status badge, assessment breakdown, Handbook source link and quick planning actions" width="900" /></p>
+<p align="center"><sub>Screenshots are captured from the live site on 28 December 2026. The course plan and marks shown in the examples are synthetic; no personal account data is included.</sub></p>
 
 ### Find an elective
 
@@ -114,9 +114,19 @@ A plan is stored only in your own browser and is never saved to an account. Each
 - Malaysia uses CGPA, which is a different scale, so you can switch between them
 - You can also upload a screenshot of your WES results or paste the text, and have it read into the table
 - Marks are worked out in your browser and never stored on your account. Only the unit codes you type are sent to the API, to look up credit points and level; the marks themselves stay on your device
+- Further down, type a unit code and the marks you have so far to see what the final exam has to bring for each grade, and what your WAM, GPA and CGPA would be after it. Weights come from the Handbook and can be changed
 
-<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA calculator: three units with marks, grouped by level, WAM and CGPA on the right" width="900" /></p>
+<p align="center"><img src="./docs/images/marks-en.webp" alt="WAM / GPA calculator: five synthetic units grouped by level, with WAM, CGPA and target semester calculation" width="900" /></p>
 
+
+### See your own classes, assignments and marks
+
+`/school` puts your week from Allocate+, your assignments from Moodle and your results from WES on one page, and the home page shows the next class and the next deadline.
+
+- The browser extension in [`extension/`](extension/README.md) reads them after you sign in on the school's own page. It is not in the Chrome store yet
+- Without the extension you can pick a calendar file from Allocate+ or Moodle, and paste WES results into the calculator
+- Exam dates, rooms and seat numbers can be typed in and added to your calendar
+- Everything stays in your browser. Monash Hub never sees your password, and nothing is submitted or changed at the school
 
 ### Compare Handbook years
 
@@ -141,7 +151,7 @@ A plan is stored only in your own browser and is never saved to an account. Each
 
 ### Ask a question
 
-Every page except search has an Ask button in the header. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, it shows the account's QR code so the question can be sent there and answered later.
+Every page has an Ask button in the bottom right corner that stays in place while the page scrolls, and another in the header. The panel answers from the Handbook, official pages and 马莫百科 posts, and also shows what the 马莫百科 bot knows (see [Why another site?](#why-another-site)). When neither has an answer, you can send the question straight to the author from the panel or scan the official account's QR code to ask on WeChat.
 
 ### Join the student community
 

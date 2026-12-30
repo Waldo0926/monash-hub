@@ -87,6 +87,7 @@ def test_unit_detail_carries_source_and_structure(client, loaded):
     assert body["eftsl"] == "0.125"
     assert body["assessments"][0]["hurdle_detail"] == "Must achieve 45% across projects."
     assert body["assessments"][0]["offering_scope"] == "All offerings"
+    assert body["assessments"][0]["offering_scope_raw"] == "All offerings"
 
 
 def test_unknown_unit_is_a_404_not_an_empty_page(client, loaded):

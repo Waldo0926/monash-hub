@@ -10,8 +10,10 @@ import io
 import pytest
 from app.core import avatars
 from app.core.security import hash_password
+from app.models.community import CommunityAnswer, CommunityPost
 from app.models.user import User
 from PIL import Image
+from sqlalchemy import select
 
 
 @pytest.fixture
@@ -195,6 +197,33 @@ def test_an_empty_bio_removes_it(client, signed_in):
 def test_activity_starts_empty_and_never_401s_for_a_new_account(client, signed_in):
     body = client.get("/api/v1/profile/activity", headers=signed_in).json()
     assert body == {"posts": [], "answered": [], "bookmarks": []}
+
+
+def test_a_post_its_author_took_down_leaves_the_answered_list(client, signed_in, db):
+    """Its title was still shown to everyone who had answered it."""
+    asker = User(email="asker@example.com", nickname="Asker",
+                 password_hash=hash_password("Correct-Horse-9"), is_active=True)
+    me = db.scalar(select(User).where(User.nickname == "Waldo"))
+    db.add(asker)
+    db.flush()
+    theirs = CommunityPost(author_id=asker.id, title="My student ID is in here", body="x" * 20,
+                           category="units")
+    mine = CommunityPost(author_id=me.id, title="My own hidden question", body="x" * 20,
+                         category="units", is_hidden=True)
+    db.add_all([theirs, mine])
+    db.flush()
+    db.add_all([CommunityAnswer(post_id=p.id, author_id=me.id, body="An answer")
+                for p in (theirs, mine)])
+    db.commit()
+
+    def answered() -> set[str]:
+        body = client.get("/api/v1/profile/activity", headers=signed_in).json()
+        return {p["title"] for p in body["answered"]}
+
+    assert answered() == {"My student ID is in here", "My own hidden question"}
+    theirs.is_hidden = True
+    db.commit()
+    assert answered() == {"My own hidden question"}
 
 
 # --- what the store survives ------------------------------------------------

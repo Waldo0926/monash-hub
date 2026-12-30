@@ -6,6 +6,7 @@
 
 export const READONLY_BLOCKED_PREFIXES = [
   '/community',
+  '/school',
   '/login',
   '/register',
   '/forgot-password',
@@ -49,7 +50,7 @@ export function getStaticSitemapPaths(opts: SiteModePolicyOptions): string[] {
     '/units',
     '/courses',
     '/guides',
-    ...(opts.cnReadonly ? [] : ['/community']),
+    ...(opts.cnReadonly ? [] : ['/community', '/school']),
     ...(opts.showConsulting ? ['/exchange'] : []),
     '/plan',
     '/tree',
@@ -78,7 +79,7 @@ export function getRobotsDisallowPaths(opts: SiteModePolicyOptions): string[] {
     '/notifications',
     '/moderation',
     '/search',
-    ...(opts.cnReadonly ? ['/community'] : []),
+    ...(opts.cnReadonly ? ['/community', '/school'] : []),
     ...(opts.showConsulting ? [] : ['/exchange'])
   ]
 }

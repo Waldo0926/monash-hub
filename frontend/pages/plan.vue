@@ -161,10 +161,9 @@ function issueText(issue: any): string {
     // The API sends the Handbook's English names; the sentence around them is
     // already in the reader's language, so the names follow it.
     case 'not_offered_at_campus':
-      return $t('plan.issue.notHere', {
-        campus: campusName(d.campus),
-        elsewhere: (d.elsewhere || []).map(campusName).join('、') || '—'
-      })
+      return (d.elsewhere || []).length
+        ? $t('plan.issue.notHere', { campus: campusName(d.campus), elsewhere: d.elsewhere.map(campusName).join('、') })
+        : $t('plan.issue.notHereAtAll', { campus: campusName(d.campus) })
     case 'not_offered_in_period':
       return (d.offered_in || []).length
         ? $t('plan.issue.notThen', { periods: (d.offered_in || []).map(shortPeriod).join('、') })

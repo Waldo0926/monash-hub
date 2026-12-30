@@ -35,6 +35,7 @@ REPORT = "report"
 REVIEW = "review"
 REVIEW_IP = "review_ip"
 BOT_QUESTION_IP = "bot_question_ip"
+BOT_REPLIES_IP = "bot_replies_ip"
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,9 @@ REVIEWS_PER_ADDRESS = Limit(REVIEW_IP, 100, 24 * 60 * 60)
 # its own quota. The bot limits each browser too, but a browser can make up a
 # new id, so the network is what counts here.
 BOT_QUESTIONS_PER_ADDRESS = Limit(BOT_QUESTION_IP, 60, 60 * 60)
+# Looking for the owner's reply to a forwarded question. A page asks about once a
+# minute while the panel is open, and a whole residence can share an address.
+BOT_REPLIES_PER_ADDRESS = Limit(BOT_REPLIES_IP, 600, 60 * 60)
 
 
 class Throttled(Exception):

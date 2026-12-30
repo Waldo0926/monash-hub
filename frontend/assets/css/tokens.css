@@ -103,6 +103,18 @@
   --art-sage: #d7e6c8;
   --art-sky: #bfdffb;
 
+  /* The Ask panel: the island and sky of the app's home page */
+  --ask-sky: linear-gradient(#7cc4f5, #cfe8fb 72%, var(--bg));
+  --ask-island: url('/img/ask/day.webp');
+  --ask-cloud: 0.9;
+  --ask-stars: 0;
+  --ask-mine: linear-gradient(160deg, #d3eafc, #bfdffb);
+  --ask-letter: linear-gradient(170deg, #d6ecfc, #eef6e4);
+  --ask-source: linear-gradient(165deg, #ffffff, #eaf4fc);
+  --ask-field: #ffffff;
+  --ask-bar: #a9d0ee;
+  --ask-exam: linear-gradient(90deg, #0a5f9c, #2b8fd6);
+
   /* Semantic */
   --success: #047857;
   --success-bg: #ecfdf5;
@@ -277,6 +289,17 @@
   --glass-edge: rgba(255, 255, 255, 0.2);
   --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
 
+  --ask-sky: linear-gradient(#0d1840, #2b3672 66%, var(--bg));
+  --ask-island: url('/img/ask/night.webp');
+  --ask-cloud: 0.25;
+  --ask-stars: 1;
+  --ask-mine: linear-gradient(160deg, #2f3f86, #26336e);
+  --ask-letter: linear-gradient(170deg, #26336e, #1a2a3b);
+  --ask-source: linear-gradient(165deg, #1d2f43, #152334);
+  --ask-field: #1a2a3b;
+  --ask-bar: #2c4866;
+  --ask-exam: linear-gradient(90deg, #55b2ee, #9ad6ff);
+
   --success: #34d399;
   --success-bg: rgba(16, 185, 129, 0.14);
   --success-border: rgba(52, 211, 153, 0.35);
@@ -392,6 +415,17 @@
     --glass: linear-gradient(180deg, rgba(43, 63, 85, 0.88), rgba(26, 42, 60, 0.8));
     --glass-edge: rgba(255, 255, 255, 0.2);
     --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+
+    --ask-sky: linear-gradient(#0d1840, #2b3672 66%, var(--bg));
+    --ask-island: url('/img/ask/night.webp');
+    --ask-cloud: 0.25;
+    --ask-stars: 1;
+    --ask-mine: linear-gradient(160deg, #2f3f86, #26336e);
+    --ask-letter: linear-gradient(170deg, #26336e, #1a2a3b);
+    --ask-source: linear-gradient(165deg, #1d2f43, #152334);
+    --ask-field: #1a2a3b;
+    --ask-bar: #2c4866;
+    --ask-exam: linear-gradient(90deg, #55b2ee, #9ad6ff);
 
     --success: #34d399;
     --success-bg: rgba(16, 185, 129, 0.14);

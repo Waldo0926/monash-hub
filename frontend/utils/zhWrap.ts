@@ -42,6 +42,7 @@ export function wrapWords(text: string, segmenter: Segmenter, heading = false): 
     const glued =
       CLOSING.test(segment) ||
       OPENING.test(current) ||
+      segment === '等' ||
       (/^[:.]/.test(segment) && /\d$/.test(current)) ||
       (/\d[:.]$/.test(current) && /^\d/.test(segment)) ||
       (segment.length === 1 && HAN.test(segment) && HAN.test(current.slice(-1)) &&

@@ -115,6 +115,9 @@ def test_reading_list_advice_is_translated_and_citations_are_not():
         "for purchase through the University Bookstore (https://example.com)"
     )
     assert resource_prose("This unit requires access to a laptop that meets minimum specifications")
+    assert resource_prose("Readings will be provided via Moodle.")
+    assert resource_prose("Prescribed textbook is available from the library.")
+    assert not resource_prose("Szeliski, Computer Vision (2nd Edition). The book is freely available.")
     assert not resource_prose("Cormen, T. (2009). Introduction to Algorithms. MIT Press.")
     assert not resource_prose("The Python Tutorial https://docs.python.org/3/tutorial/")
 

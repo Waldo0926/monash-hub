@@ -420,6 +420,18 @@ _BRACKET = re.compile(r"\s*\(([^()]*)\)\s*$")
 # "with" introduces a partner arrangement. Neither is a shape this understands,
 # and half-composing them would be worse than leaving them.
 _TOO_COMPLEX = re.compile(r"\bwith\b|[-–—]|/")
+# A bracket left in the middle once the trailing ones are peeled, or a second
+# award inside the discipline, means the text lists several degrees, as in the
+# heading "Doctor of Philosophy (PhD), Master of Philosophy and other Higher
+# Degrees by Research Courses". Read as one doctorate it came out as
+# 哲学 (PhD)、哲学硕士及其他研究型高级学位课程博士.
+_SEVERAL_DEGREES = re.compile(
+    rf"\(|\b(?:{_AWARD_ALTERNATION})\s+(?:of|in)\b", re.IGNORECASE
+)
+
+_AWARD_IN_TEXT = re.compile(
+    rf"\b(?P<award>{_AWARD_ALTERNATION})\s+(?:of|in)\b", re.IGNORECASE
+)
 
 # What joins the two halves of a double degree.
 JOINERS = {"zh": "与", "ja": "および", "ko": " 및 "}
@@ -518,6 +530,45 @@ def _special_zh(title: str, translate) -> str | None:
     return None
 
 
+def read_as_one_wrongly(title: str, translated: str) -> bool:
+    """Whether ``translated`` is the old misreading of a heading that lists degrees.
+
+    Before ``_SEVERAL_DEGREES`` such a heading was composed as one degree, so
+    the whole list ended in the first award's name: 哲学 (PhD)、哲学硕士及其他
+    研究型高级学位课程博士. Those stored rows are what this finds.
+
+    Ending in the first award is not enough: 商务与商业学士和计算机科学学士 is the
+    right name of a double degree. In a right one every award is there, in the
+    order the English has them. In the misreading the first one has moved to
+    the end.
+    """
+    shape = _SHAPE.match(title.strip())
+    if not shape:
+        return False
+    rest = shape.group("rest").strip()
+    while bracket := _BRACKET.search(rest):
+        rest = rest[: bracket.start()].strip()
+    if not _SEVERAL_DEGREES.search(rest):
+        return False
+    awards = [found.group("award") for found in _AWARD_IN_TEXT.finditer(title)]
+    for locale in LOCALES:
+        names = [_lookup(AWARDS, award, locale) or award for award in awards]
+        if translated.rstrip().endswith(names[0]):
+            return len(names) == 1 or not _in_order(translated, names)
+    return False
+
+
+def _in_order(text: str, names: list[str]) -> bool:
+    """Whether ``text`` has every one of ``names``, each after the one before."""
+    position = 0
+    for name in names:
+        found = text.find(name, position)
+        if found < 0:
+            return False
+        position = found + len(name)
+    return True
+
+
 def compose(title: str, locale: str, translate) -> str | None:
     """The degree's name in ``locale``, or ``None`` to leave it to the caller.
 
@@ -572,7 +623,7 @@ def compose(title: str, locale: str, translate) -> str | None:
         qualifiers.insert(0, rendered)
         rest = rest[: bracket.start()].strip()
 
-    if not rest or _TOO_COMPLEX.search(rest):
+    if not rest or _TOO_COMPLEX.search(rest) or _SEVERAL_DEGREES.search(rest):
         return None
 
     award = _lookup(AWARDS, shape.group("award"), locale)

@@ -847,3 +847,38 @@ def test_a_reading_list_line_keeps_its_links_or_stays_english():
     tr.strings[source] = "本课程有指定教材（书店）。"
     assert _resource(source, tr) == source
     assert _resource("Cormen (2009). Algorithms.", tr) == "Cormen (2009). Algorithms."
+
+
+def test_contact_offerings_are_translated_and_the_published_ones_are_kept():
+    from app.api.serializers import NO_TRANSLATION, _contacts
+    from app.knowledge.structure_zh import STRUCTURE_ZH
+
+    tr = translations.Translation("zh")
+    tr.strings.update(STRUCTURE_ZH)
+    labels = [
+        "Second semester, Clayton, Teaching activities are on-campus (ON-CAMPUS)",
+        "First semester, Malaysia, "
+        "Teaching is held online, in the evening and in a block period (ONL-EV-BLK)",
+        "Somewhere else",
+    ]
+    groups = [{"contacts": [{"name": "A", "offering_labels": labels}, {"name": "B"}]}]
+    first, second = _contacts(groups, tr)[0]["contacts"]
+    assert first["offering_labels"] == labels
+    assert first["offering_labels_text"] == [
+        "第二学期，Clayton 校区，校内授课（ON-CAMPUS）",
+        "第一学期，马来西亚校区，线上晚间授课，集中在一个时段内（ONL-EV-BLK）",
+        "Somewhere else",
+    ]
+    assert second["offering_labels_text"] == []
+    english = _contacts(groups, NO_TRANSLATION)[0]["contacts"][0]
+    assert english["offering_labels_text"] == labels
+
+
+def test_a_card_shows_assessment_names_in_chinese():
+    from app.api.serializers import _card_name
+
+    tr = translations.Translation("zh")
+    tr.strings.update({"Weekly quizzes": "每周测验", "2 - Project": "2 - 项目"})
+    assert _card_name("Weekly quizzes", "Weekly quizzes", tr) == "每周测验"
+    assert _card_name("Project", "2 - Project", tr) == "项目"
+    assert _card_name("Essay", "1 - Essay", tr) == "Essay"

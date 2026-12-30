@@ -323,3 +323,40 @@ def test_a_page_titled_with_a_past_year_goes_after_current_ones(db):
 
     found, _ = service.search_official(db, "考试时间表", strong_only=True)
     assert [p.slug for p in found] == ["final-dates", "dates-2022"]
+
+
+def test_the_count_is_the_same_on_every_page_of_results(db):
+    """The total travels with the rows, so a page past the end still needs it."""
+    for number in range(1, 6):
+        code = f"FIT100{number}"
+        _unit(db, code=code, title=f"Topic {number}")
+        _translate(db, UNIT, code, {f"Topic {number}": f"数据结构{number}"},
+                   field="content")
+        page = _about(db, f"guide-{number}", f"Guide {number}")
+        _translate(db, OFFICIAL_PAGE, page.slug, {f"Guide {number}": f"数据结构{number}"},
+                   field="content")
+    db.commit()
+
+    for search in (
+        lambda **kw: service.search_units(db, "数据结构", year=2026, **kw),
+        lambda **kw: service.search_official(db, "数据结构", **kw),
+    ):
+        everything, total = search(limit=10)
+        assert total == len(everything) == 5
+        first, second, beyond = (search(limit=3, offset=o) for o in (0, 3, 6))
+        assert [r.id for r in first[0] + second[0]] == [r.id for r in everything]
+        assert beyond[0] == []
+        assert [first[1], second[1], beyond[1]] == [5, 5, 5]
+
+
+def test_more_of_the_page_in_the_query_decides_between_equal_titles(db):
+    """The Chinese text only breaks a tie, and it has to break it past the first page too."""
+    for code, text_ in (("FIT1001", "量子纠缠" + "其他内容" * 40), ("FIT1002", "量子纠缠")):
+        unit = _unit(db, code=code, title="Topic")
+        unit.search_zh = text_
+    db.commit()
+
+    found, total = service.search_units(db, "量子纠缠", year=2026, limit=1)
+    assert (found[0].unit_code, total) == ("FIT1002", 2)
+    found, total = service.search_units(db, "量子纠缠", year=2026, limit=1, offset=1)
+    assert (found[0].unit_code, total) == ("FIT1001", 2)

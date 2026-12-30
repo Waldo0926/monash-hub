@@ -24,8 +24,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import logging
+import os
 import re
 import time
+from collections import Counter
+from collections.abc import Iterable
 
 from app.core.db import SessionLocal
 from app.knowledge.glossary import GENERAL, HANDBOOK, LOCALES, STRUCTURE
@@ -46,11 +49,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from crawler.official.seeds import SEEDS
-from crawler.translate.engine import Translator, quieten, stored_ok
+from crawler.translate.engine import (
+    Translator,
+    english_left,
+    has_words,
+    quieten,
+    stored_ok,
+)
+from crawler.translate.errors import OutOfTime
 
 log = logging.getLogger("crawler.translate")
 
-TRANSLATOR_NAME = "machine:argos+glossary"
+OFFLINE = "machine:argos+glossary"
+TRANSLATOR_NAME = OFFLINE
+#: Set by --allow-downgrade.
+ALLOW_DOWNGRADE = False
+#: Exit status of a run that never found the local model available.
+EXIT_NO_MODEL = 3
 PROGRESS_EVERY = 100
 
 
@@ -113,8 +128,15 @@ def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
 # A reading list is mostly citations, and a book title is looked up in English.
 # What is worth translating is the faculty's own advice around it ("There are
 # required texts for this unit..."), which talks to the student.
-_ADVICE = re.compile(r"\b(?:you|your|this unit|students?|there (?:is|are|may))\b", re.I)
-_CITATION = re.compile(r"\(\d{4}[a-z]?\)|\bISBN\b|\b\d+(?:st|nd|rd|th) ed\b|\bedn?\.", re.I)
+# So does a line about where the material is ("Readings will be provided via Moodle").
+_ADVICE = re.compile(
+    r"\b(?:you|your|this unit|students?|there (?:is|are|may)|moodle|no required"
+    r"|(?:is|are|be) (?:\w+ )?(?:available|provided|supplied|required|recommended|listed))\b",
+    re.I,
+)
+_CITATION = re.compile(
+    r"\(\d{4}[a-z]?\)|\bISBN\b|\b\d+(?:st|nd|rd|th) ed(?:ition|n)?\b|\bedn?\.", re.I
+)
 
 
 def resource_prose(text: str) -> bool:
@@ -191,7 +213,10 @@ def page_strings(page: OfficialPage) -> list[str]:
             for row in ((block.get("head") or []) + (block.get("rows") or [])
                         + (block.get("foot") or [])):
                 strings += list(row)
-    return [s for s in strings if s and s.strip()]
+    # Stripped, because that is how translations are stored and looked up. A
+    # summary cut at 400 characters can end in a space, and 18 of them were
+    # never sent for it: the string to retry was not the one on the page.
+    return [s.strip() for s in strings if s and s.strip()]
 
 
 def _join(spans: list[dict] | None) -> str:
@@ -242,8 +267,14 @@ def translate_strings(translator: Translator, wanted: list[str],
     for joined in wanted:
         if joined in labels:
             label, rest = labels[joined]
-            if label in done and rest in done:
+            if rest not in done:
+                continue
+            if label in done:
                 strings[joined] = f"{done[label]}{colon}{done[rest]}"
+            elif not has_words(label):
+                # A bold "*" or "1" is the mark of a footnote. There is nothing
+                # in it to translate, and the note was thrown away over it.
+                strings[joined] = f"{label} {done[rest]}"
     return strings
 
 
@@ -256,9 +287,19 @@ SCOPES = ("fields=all+full-handbook", "fields=all+resources", "fields=all", "fie
 
 
 def store(db, *, locale: str, target_type: str, target_key: str,
-          strings: dict[str, str], source_hash: str | None, scope: str = "") -> None:
-    """Upsert the machine row for one target."""
-    if not strings:
+          strings: dict[str, str], source_hash: str | None, scope: str = "",
+          attempted: Iterable[str] = (), rejections: dict[str, dict] | None = None) -> None:
+    """Upsert the machine row for one target.
+
+    ``attempted`` is every string sent this time. The ones that did not come
+    back are counted in ``data["failed"]``, so a target whose hash has not moved
+    still gets them tried again on the next run, up to ``MAX_RETRIES`` times.
+
+    ``rejections`` is ``Translator.rejections``. What it says about these
+    strings goes into ``data["rejected"]``, for ``crawler.translate.rejected``.
+    """
+    attempted = {key.strip() for key in attempted if key and key.strip()}
+    if not strings and not attempted:
         return
     row = db.scalar(
         select(ContentTranslation).where(
@@ -269,6 +310,8 @@ def store(db, *, locale: str, target_type: str, target_key: str,
             ContentTranslation.provenance == MACHINE,
         )
     )
+    if row is None and not strings:
+        return
     if row is None:
         row = ContentTranslation(
             locale=locale,
@@ -288,7 +331,35 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     # It costs a little room and can never be read: the lookup is by the exact
     # sentence, so a sentence that no longer exists is never asked for.
     existing = ((row.data or {}).get("strings") or {}) if row.data else {}
-    row.data = {"strings": {**existing, **strings}}
+    # The sentences kept from another engine are remembered, so that --upgrade
+    # does not take them for this engine's own work next time.
+    others = _from_others(row.data) if row.translator == TRANSLATOR_NAME else {
+        string_id(key) for key in existing
+    }
+    others -= {string_id(key) for key in strings}
+    failed = _failed(row.data)
+    rejected = dict((row.data or {}).get("rejected") or {})
+    merged = {**existing, **strings}
+    for key in attempted:
+        rejected.pop(string_id(key), None)
+        if found := _rejection(key, strings.get(key), rejections or {}):
+            rejected[string_id(key)] = found
+        if key in strings and not english_left(key, strings[key]):
+            failed.pop(string_id(key), None)
+            continue
+        failed[string_id(key)] = failed.get(string_id(key), 0) + 1
+        # A stored value that is itself broken (练习/s) is worse than English,
+        # and it only reaches here because a retry did not replace it.
+        if key in merged and not stored_ok(key, merged[key]):
+            del merged[key]
+    row.data = {"strings": merged}
+    if others:
+        row.data["others"] = sorted(others)
+    if failed:
+        row.data["failed"] = dict(sorted(failed.items()))
+        row.data["checks"] = CHECKS_VERSION
+    if rejected:
+        row.data["rejected"] = dict(sorted(rejected.items()))
     # The widest pass this row has seen, so that a later `short` does not make
     # an `all` row look as though the long prose still needs doing.
     widest = next((s for s in SCOPES if s in (row.note or "", scope)), scope)
@@ -302,8 +373,62 @@ def store(db, *, locale: str, target_type: str, target_key: str,
     row.note = widest or None
 
 
-def _stored_strings(db, locale: str, target_type: str, target_key: str) -> dict[str, str]:
-    """The machine string map already stored for one target, to prime the translator."""
+def _rejection(source: str, translated: str | None, rejections: dict[str, dict]) -> dict | None:
+    """What to keep about a string that is English, or has English left in it.
+
+    A long string is translated in pieces, and it is a piece that is turned
+    down: the piece is in the string and, when the rest went through, still in
+    its translation.
+    """
+    if translated is None and source in rejections:
+        pieces = [source]
+    else:
+        pieces = [piece for piece in rejections
+                  if piece != source and piece in source
+                  and (translated is None or piece in translated)]
+    if not pieces:
+        return None
+    piece = max(pieces, key=len)
+    entry = rejections[piece]
+    return {"source": piece[:200], "checks": list(entry["checks"]), "reply": entry["reply"][:400]}
+
+
+def string_id(source: str) -> str:
+    """A short name for one English string. The strings themselves are long."""
+    return hashlib.sha256(source.encode()).hexdigest()[:12]
+
+
+def _from_others(data: dict | None) -> set[str]:
+    """Which stored strings came from another engine than the row's translator."""
+    return set((data or {}).get("others") or [])
+
+
+#: How many runs a string that keeps failing is tried again on a target whose
+#: English has not changed. After that it stays English until the English, the
+#: engine or a --refresh gives it a new chance, so one sentence the model always
+#: times out on does not cost a model call every night.
+MAX_RETRIES = 3
+
+#: Raised when a check changes what it lets through. Counts from before are
+#: dropped, so a sentence an old check gave up on is tried again.
+CHECKS_VERSION = 3
+
+
+def _failed(data: dict | None) -> dict[str, int]:
+    """String id -> how many runs in a row it came back empty, under these checks."""
+    if (data or {}).get("checks") != CHECKS_VERSION:
+        return {}
+    return {key: int(count) for key, count in ((data or {}).get("failed") or {}).items()}
+
+
+def _to_retry(db, locale: str, target_type: str, target_key: str,
+              wanted: Iterable[str]) -> list[str]:
+    """The strings of an up to date target that have no usable translation yet.
+
+    Before this, a unit or course whose hash had not moved was skipped whole,
+    so a sentence the model missed once stayed English for good. The first
+    night on the new model left 10 like that.
+    """
     data = db.scalar(
         select(ContentTranslation.data).where(
             ContentTranslation.locale == locale,
@@ -313,7 +438,59 @@ def _stored_strings(db, locale: str, target_type: str, target_key: str) -> dict[
             ContentTranslation.provenance == MACHINE,
         )
     )
-    return dict((data or {}).get("strings") or {})
+    have = (data or {}).get("strings") or {}
+    failed = _failed(data)
+    retry: list[str] = []
+    seen: set[str] = set()
+    for source in wanted:
+        key = (source or "").strip()
+        if key in seen or not has_words(key):
+            continue
+        seen.add(key)
+        if key in have and stored_ok(key, have[key]) and not english_left(key, have[key]):
+            continue
+        if failed.get(string_id(key), 0) >= MAX_RETRIES:
+            continue
+        retry.append(key)
+    return retry
+
+
+def _keep(meta: tuple[str | None, str | None, str] | None) -> bool:
+    """Whether this row is better than what the running engine would write.
+
+    The offline model is the default, so a command that forgot --engine wrote
+    over a chat model's rows. On 2026-12-17 that put the offline model's name on
+    every unit: most sentences were reused, but nobody could tell which, and
+    changed ones were translated by the weaker model.
+    """
+    return (
+        TRANSLATOR_NAME == OFFLINE
+        and not ALLOW_DOWNGRADE
+        and meta is not None
+        and (meta[2] or "").startswith("machine:llm:")
+    )
+
+
+def _stored_strings(
+    db, locale: str, target_type: str, target_key: str, *, own: bool = False
+) -> dict[str, str]:
+    """The machine string map already stored for one target, to prime the translator.
+
+    ``own`` leaves out the strings another engine wrote.
+    """
+    data = db.scalar(
+        select(ContentTranslation.data).where(
+            ContentTranslation.locale == locale,
+            ContentTranslation.target_type == target_type,
+            ContentTranslation.target_key == target_key,
+            ContentTranslation.field == "content",
+            ContentTranslation.provenance == MACHINE,
+        )
+    )
+    strings = dict((data or {}).get("strings") or {})
+    if own and (others := _from_others(data)):
+        strings = {key: text for key, text in strings.items() if string_id(key) not in others}
+    return strings
 
 
 def years_marker(hashes: list[str | None]) -> str:
@@ -402,7 +579,7 @@ def translate_units(
     units: list[str] | None = None,
 ) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     started = time.monotonic()
     # Unit prose is Handbook prose, not guide prose: see HANDBOOK_TERMS.
     translator.use_scope(HANDBOOK)
@@ -432,21 +609,27 @@ def translate_units(
             marker = years_marker([row.content_hash for row in rows])
             scope = SCOPES[0] if long_prose else "fields=short"
             meta = _stored_meta(db, locale, UNIT, code)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
             same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
+            wanted = [text for row in rows for text in unit_strings(row, long_prose=long_prose)]
             if not refresh and _up_to_date(
                 db, locale, UNIT, code, marker, scope,
                 translator=TRANSLATOR_NAME if upgrade else None,
             ):
-                summary["skipped"] += 1
-                continue
+                wanted = _to_retry(db, locale, UNIT, code, wanted)
+                if not wanted:
+                    summary["skipped"] += 1
+                    continue
+                summary["retried"] += 1
 
             if not refresh and (not upgrade or same_engine):
-                translator.prime(_stored_strings(db, locale, UNIT, code))
-            strings = translator.many(
-                text for row in rows for text in unit_strings(row, long_prose=long_prose)
-            )
+                translator.prime(_stored_strings(db, locale, UNIT, code, own=upgrade))
+            strings = translator.many(wanted)
             store(db, locale=locale, target_type=UNIT, target_key=code,
-                  strings=strings, source_hash=marker, scope=scope)
+                  strings=strings, source_hash=marker, scope=scope, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -458,22 +641,32 @@ def translate_units(
 
 
 def translate_official(
-    translator: Translator, *, refresh: bool, upgrade: bool = False, limit: int = 0
+    translator: Translator, *, refresh: bool, upgrade: bool = False, limit: int = 0,
+    pages: list[str] | None = None,
 ) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
-        pages = list(db.scalars(select(OfficialPage).where(OfficialPage.status == "ok")))
+        rows = list(db.scalars(select(OfficialPage).where(OfficialPage.status == "ok")))
+        if pages:
+            unknown = sorted(set(pages) - {page.slug for page in rows})
+            if unknown:
+                raise SystemExit(f"no official page with slug: {', '.join(unknown)}")
+            rows = [page for page in rows if page.slug in set(pages)]
         # In seed-list order, which puts the pages most students need first: a
         # long pass over a few hundred pages is useful long before it finishes.
         order = {seed.slug: index for index, seed in enumerate(SEEDS)}
-        pages.sort(key=lambda page: order.get(page.slug, len(order)))
+        rows.sort(key=lambda page: order.get(page.slug, len(order)))
         if limit > 0:
-            pages = pages[:limit]
-        for page in pages:
+            rows = rows[:limit]
+        for page in rows:
             marker = page.content_hash or ""
             wanted = page_strings(page)
+            page_title = (page.title or "").strip()
             meta = _stored_meta(db, locale, OFFICIAL_PAGE, page.slug)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
             same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
             if not refresh and marker and _up_to_date(
                 db, locale, OFFICIAL_PAGE, page.slug, marker,
@@ -484,22 +677,28 @@ def translate_official(
                 # than sending the whole unchanged page to the model again. A
                 # title whose campus the model translated itself counts as unseen.
                 have = _stored_strings(db, locale, OFFICIAL_PAGE, page.slug)
-                wanted = [s for s in wanted if s not in have or not stored_ok(s, have[s])
-                          or (s == page.title and not _campus_title_ok(s, have[s], locale))]
+                title_bad = page_title in have and not _campus_title_ok(
+                    page_title, have[page_title], locale)
+                retry = _to_retry(db, locale, OFFICIAL_PAGE, page.slug, wanted)
+                wanted = [s for s in wanted if s in retry or (s == page_title and title_bad)]
                 if not wanted:
                     summary["skipped"] += 1
                     continue
+                summary["retried"] += 1
             if not refresh and (not upgrade or same_engine):
                 # A page whose hash moved because the extractor did, or because
                 # one sentence changed, still has every other sentence stored.
-                translator.prime(_stored_strings(db, locale, OFFICIAL_PAGE, page.slug))
-            title = page.title if page.title in wanted else None
+                translator.prime(
+                    _stored_strings(db, locale, OFFICIAL_PAGE, page.slug, own=upgrade)
+                )
+            title = page_title if page_title in wanted else None
             strings = translate_strings(translator, [s for s in wanted if s != title],
                                         page_labels(page))
             if title and (done := translate_title(translator, title, locale)):
                 strings[title] = done
             store(db, locale=locale, target_type=OFFICIAL_PAGE, target_key=page.slug,
-                  strings=strings, source_hash=marker)
+                  strings=strings, source_hash=marker, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -544,7 +743,7 @@ def translate_curriculum(
     """
     translator.use_scope(STRUCTURE)
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
         for model, code_attr, target_type, collect in (
             (Course, "course_code", COURSE, course_strings),
@@ -559,13 +758,10 @@ def translate_curriculum(
                 key = getattr(row, code_attr)
                 marker = row.content_hash or ""
                 meta = _stored_meta(db, locale, target_type, key)
-                same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
-                if not refresh and marker and _up_to_date(
-                    db, locale, target_type, key, marker,
-                    translator=TRANSLATOR_NAME if upgrade else None,
-                ):
+                if _keep(meta):
                     summary["skipped"] += 1
                     continue
+                same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
                 containers = list(
                     db.scalars(
                         select(CurriculumContainer)
@@ -573,14 +769,27 @@ def translate_curriculum(
                         .order_by(CurriculumContainer.id)
                     )
                 )
+                wanted = collect(row, containers)
+                if not refresh and marker and _up_to_date(
+                    db, locale, target_type, key, marker,
+                    translator=TRANSLATOR_NAME if upgrade else None,
+                ):
+                    wanted = _to_retry(db, locale, target_type, key, wanted)
+                    if not wanted:
+                        summary["skipped"] += 1
+                        continue
+                    summary["retried"] += 1
                 # Each Handbook year is its own row here and they share one stored
                 # map, so the years take turns looking out of date. Priming keeps
                 # that from costing a model call per sentence every run.
                 if not refresh and (not upgrade or same_engine):
-                    translator.prime(_stored_strings(db, locale, target_type, key))
-                strings = translator.many(collect(row, containers))
+                    translator.prime(
+                        _stored_strings(db, locale, target_type, key, own=upgrade)
+                    )
+                strings = translator.many(wanted)
                 store(db, locale=locale, target_type=target_type, target_key=key,
-                      strings=strings, source_hash=marker)
+                      strings=strings, source_hash=marker, attempted=wanted,
+                      rejections=translator.rejections)
                 db.commit()
                 summary["translated"] += 1
                 summary["strings"] += len(strings)
@@ -591,17 +800,20 @@ def translate_curriculum(
 
 def translate_faq(translator: Translator, *, refresh: bool, upgrade: bool = False) -> dict:
     locale = translator.locale
-    summary = {"translated": 0, "skipped": 0, "strings": 0}
+    summary = {"translated": 0, "skipped": 0, "retried": 0, "strings": 0}
     with SessionLocal() as db:
         for entry in db.scalars(select(FaqEntry)):
-            if not refresh and upgrade:
-                meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
-                if meta is not None and meta[2] == TRANSLATOR_NAME:
-                    summary["skipped"] += 1
-                    continue
-            strings = translator.many([entry.question, *_paragraphs(entry.answer)])
+            meta = _stored_meta(db, locale, FAQ_ENTRY, entry.slug)
+            if _keep(meta):
+                summary["skipped"] += 1
+                continue
+            if not refresh and upgrade and meta is not None and meta[2] == TRANSLATOR_NAME:
+                translator.prime(_stored_strings(db, locale, FAQ_ENTRY, entry.slug, own=True))
+            wanted = [entry.question, *_paragraphs(entry.answer)]
+            strings = translator.many(wanted)
             store(db, locale=locale, target_type=FAQ_ENTRY, target_key=entry.slug,
-                  strings=strings, source_hash=None)
+                  strings=strings, source_hash=None, attempted=wanted,
+                  rejections=translator.rejections)
             db.commit()
             summary["translated"] += 1
             summary["strings"] += len(strings)
@@ -619,67 +831,7 @@ def _progress(done: int, total: int, started: float, summary: dict, translator: 
     )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Machine-translate stored content")
-    parser.add_argument("--locale", required=True, choices=list(LOCALES))
-    parser.add_argument(
-        "--targets", default="all", choices=["all", "units", "official", "faq", "curriculum"]
-    )
-    parser.add_argument(
-        "--fields",
-        default="short",
-        choices=["short", "all"],
-        help="short: titles and enumerable values. all: adds overviews and outcomes",
-    )
-    parser.add_argument(
-        "--engine", default="argos", choices=["argos", "google-cloud", "llm"],
-        help="argos: offline model (default). "
-             "google-cloud: the paid Cloud Translation API, "
-             "key in GOOGLE_TRANSLATE_API_KEY. llm: any OpenAI-compatible chat model "
-             "(default Zhipu glm-4.5-flash, free) - see crawler/translate/llm.py",
-    )
-    parser.add_argument(
-        "--workers", type=int, default=1,
-        help="strings translated at once (remote engines only; the offline one ignores it)",
-    )
-    parser.add_argument("--limit", type=int, default=0, help="stop after this many units")
-    parser.add_argument(
-        "--units", nargs="+", default=None, metavar="CODE",
-        help="only these unit codes, e.g. --units FIT1008 FIT1055 "
-             "(units target only; a code not in the catalogue is an error)",
-    )
-    parser.add_argument(
-        "--refresh", action="store_true", help="re-translate even when the source is unchanged"
-    )
-    parser.add_argument(
-        "--upgrade",
-        action="store_true",
-        help="resumably re-translate rows whose stored translator differs from the active engine",
-    )
-    parser.add_argument("-v", "--verbose", action="store_true")
-    args = parser.parse_args()
-    if args.units and args.targets != "units":
-        parser.error("--units requires --targets units")
-
-    # Argos and Stanza log every sentence they see at INFO on the root logger,
-    # which at five thousand units is the whole log. Root stays quiet and this
-    # module talks.
-    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
-    log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
-    for noisy in ("stanza", "argostranslate", "urllib3"):
-        logging.getLogger(noisy).setLevel(logging.ERROR)
-
-    global TRANSLATOR_NAME
-    translator = Translator(args.locale, engine=args.engine, workers=args.workers)
-    if args.engine == "google-cloud":
-        TRANSLATOR_NAME = f"machine:{args.engine}+glossary"
-    elif args.engine == "llm":
-        TRANSLATOR_NAME = f"machine:llm:{translator._translate.model}+glossary"
-    # Again after the model is loaded: importing it registers more loggers, and
-    # they arrive with a level of their own already set.
-    quieten()
-    log.info("translating into %s", args.locale)
-
+def _run_passes(translator: Translator, args: argparse.Namespace) -> None:
     if args.targets in ("all", "curriculum"):
         log.info(
             "courses: %s",
@@ -689,7 +841,8 @@ def main() -> None:
         log.info(
             "official pages: %s",
             translate_official(
-                translator, refresh=args.refresh, upgrade=args.upgrade, limit=args.limit
+                translator, refresh=args.refresh, upgrade=args.upgrade, limit=args.limit,
+                pages=args.pages,
             ),
         )
     if args.targets in ("all", "faq"):
@@ -709,7 +862,99 @@ def main() -> None:
                 units=args.units,
             ),
         )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Machine-translate stored content")
+    parser.add_argument("--locale", required=True, choices=list(LOCALES))
+    parser.add_argument(
+        "--targets", default="all", choices=["all", "units", "official", "faq", "curriculum"]
+    )
+    parser.add_argument(
+        "--fields",
+        default="short",
+        choices=["short", "all"],
+        help="short: titles and enumerable values. all: adds overviews and outcomes",
+    )
+    parser.add_argument(
+        "--engine", default=os.environ.get("TRANSLATE_ENGINE", "").strip() or "argos",
+        choices=["argos", "google-cloud", "llm"],
+        help="default: TRANSLATE_ENGINE, else argos. argos: offline model. "
+             "google-cloud: the paid Cloud Translation API, "
+             "key in GOOGLE_TRANSLATE_API_KEY. llm: any OpenAI-compatible chat model "
+             "(default Zhipu glm-4.5-flash, free) - see crawler/translate/llm.py",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=1,
+        help="strings translated at once (remote engines only; the offline one ignores it)",
+    )
+    parser.add_argument("--limit", type=int, default=0, help="stop after this many units")
+    parser.add_argument(
+        "--units", nargs="+", default=None, metavar="CODE",
+        help="only these unit codes, e.g. --units FIT1008 FIT1055 "
+             "(units target only; a code not in the catalogue is an error)",
+    )
+    parser.add_argument(
+        "--pages", nargs="+", default=None, metavar="SLUG",
+        help="only these official pages, e.g. --pages malaysia-academic-entry "
+             "(official target only; an unknown slug is an error)",
+    )
+    parser.add_argument(
+        "--refresh", action="store_true", help="re-translate even when the source is unchanged"
+    )
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="resumably re-translate rows whose stored translator differs from the active engine",
+    )
+    parser.add_argument(
+        "--allow-downgrade",
+        action="store_true",
+        help="let the offline model replace what a chat model wrote",
+    )
+    parser.add_argument(
+        "--max-minutes", type=float, default=0,
+        help="stop between targets after this long (llm only); the next run goes on from there",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true")
+    args = parser.parse_args()
+    if args.units and args.targets != "units":
+        parser.error("--units requires --targets units")
+
+    # Argos and Stanza log every sentence they see at INFO on the root logger,
+    # which at five thousand units is the whole log. Root stays quiet and this
+    # module talks.
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
+    for noisy in ("stanza", "argostranslate", "urllib3"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
+
+    global TRANSLATOR_NAME, ALLOW_DOWNGRADE
+    ALLOW_DOWNGRADE = args.allow_downgrade
+    translator = Translator(
+        args.locale, engine=args.engine, workers=args.workers, minutes=args.max_minutes
+    )
+    if args.engine == "google-cloud":
+        TRANSLATOR_NAME = f"machine:{args.engine}+glossary"
+    elif args.engine == "llm":
+        TRANSLATOR_NAME = f"machine:llm:{translator._translate.model}+glossary"
+    # Again after the model is loaded: importing it registers more loggers, and
+    # they arrive with a level of their own already set.
+    quieten()
+    log.info("translating into %s", args.locale)
+
+    try:
+        _run_passes(translator, args)
+    except OutOfTime as exc:
+        log.info("%s; the next run goes on from here", exc)
+        if not translator._translate.pace.was_ready:
+            raise SystemExit(EXIT_NO_MODEL) from exc
     log.info("distinct strings translated this run: %d", translator.cached)
+    turned_down = Counter(
+        check for entry in translator.rejections.values() for check in entry["checks"][-1:]
+    )
+    if turned_down:
+        log.info("left in English, by check: %s", dict(turned_down.most_common()))
 
 
 if __name__ == "__main__":

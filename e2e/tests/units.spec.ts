@@ -35,6 +35,20 @@ test('a unit page shows where it runs and leads to its prerequisite', async ({ p
   expect(problems).toEqual([])
 })
 
+test('a unit whose semesters are assessed apart shows one set at a time', async ({ page }) => {
+  await page.goto('/units/FIT1099')
+  const section = page.locator('#assessment')
+  const choices = section.locator('.set')
+  await expect(choices).toHaveCount(2)
+  await expect(choices.first()).toHaveAttribute('aria-pressed', 'true')
+  await expect(choices.first()).toContainText('第一学期')
+  await expect(section.locator('.assess')).toHaveCount(2)
+  await expect(section.locator('.assess-list')).not.toContainText('100%')
+  await choices.nth(1).click()
+  await expect(section.locator('.assess')).toHaveCount(1)
+  await expect(section.locator('.assess-list')).toContainText('100%')
+})
+
 test('a code the Handbook does not have says so instead of showing an empty page', async ({ page }) => {
   const response = await page.goto('/units/FIT9999')
   expect(response?.status()).toBe(404)
@@ -78,4 +92,15 @@ test('the electives page opens the unit list with its filters set', async ({ pag
   await expect(page).toHaveURL(/exam_status=quiz/)
   await expect(page).toHaveURL(/no_prereq=true/)
   await expect(page).toHaveURL(/campus=Malaysia/)
+})
+
+test('the unit list picks a faculty from a dropdown, not from a wall of buttons', async ({ page }) => {
+  await page.goto('/units')
+  const faculty = page.locator('.picks select').first()
+  await expect(faculty).toHaveValue('')
+  await faculty.selectOption('Faculty of Information Technology')
+  await expect(page).toHaveURL(/school=Faculty(\+|%20)of(\+|%20)Information(\+|%20)Technology/)
+  await expect(page.locator('.results .chip')).toHaveCount(1)
+  await faculty.selectOption('')
+  await expect(page).not.toHaveURL(/school=/)
 })

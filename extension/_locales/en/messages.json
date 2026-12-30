@@ -1,0 +1,59 @@
+{
+  "name": {
+    "message": "Mamo study sync for Monash students (unofficial)"
+  },
+  "short": {
+    "message": "Mamo study sync"
+  },
+  "about": {
+    "message": "Shows your own classes, assignments and marks on one page. Read only, kept in your browser. Made by students, not by the university."
+  },
+  "open": {
+    "message": "Open my page"
+  },
+  "title": {
+    "message": "Before it reads anything"
+  },
+  "lead": {
+    "message": "This extension takes the items below from the school pages you sign in to, and shows them on Monash Hub."
+  },
+  "classes": {
+    "message": "Allocate+: your units, class times, rooms and teachers"
+  },
+  "work": {
+    "message": "Moodle: units, assignments, due dates, whether they are handed in, and marks"
+  },
+  "results": {
+    "message": "WES: unit results, WAM and GPA"
+  },
+  "attendance": {
+    "message": "Attendance: your rate for each unit and semester, and which classes still need a code"
+  },
+  "ontrack": {
+    "message": "OnTrack: your tasks, target dates and their status"
+  },
+  "browser": {
+    "message": "Your browser will then ask whether this site may be read. You can take that back at any time."
+  },
+  "keep": {
+    "message": "They are saved in this browser and shown to you on monashhub.secureview.tech. They are not sent to our server or to anyone else."
+  },
+  "never": {
+    "message": "It does not read your password, and it does not hand in work, check in or change your enrolment."
+  },
+  "clear": {
+    "message": "You can delete everything at any time with the clear button on that page, or by removing the extension."
+  },
+  "unofficial": {
+    "message": "Made by students. Not affiliated with or endorsed by Monash University."
+  },
+  "agree": {
+    "message": "Agree and go to sign in"
+  },
+  "no": {
+    "message": "Not now"
+  },
+  "policy": {
+    "message": "Privacy policy"
+  }
+}

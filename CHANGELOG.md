@@ -4,18 +4,50 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- Unit pages no longer leave three things in English for Chinese readers: reading list notes such as "See Moodle for details about required resources." (on more than 900 units), the offerings beside each contact, and the assessment names on unit cards. Book titles and citations stay as published. / 中文课程页有三处不再显示英文：学习资源里的说明（如「See Moodle for details about required resources.」，涉及 900 多门课）、联系人旁边的开课信息，以及课程卡片上的考核名称。书名和参考文献保留原文。
+- English sentences left inside a translated passage are found and translated. About 30 units, FIT1008 and FIT1047 among them, and some course and official pages counted as done, so those lines were never tried again. They now get three tries like any other missed sentence, and the Chinese around them stays in the meantime. Six lines the model could not do, or got wrong, have wording written by hand. / 找出并翻译夹在中文段落里的英文句子。约 30 门课（包括 FIT1008 和 FIT1047），以及一些学位课程和官网页面，原来整段算「已翻译」，里面的英文句子从来不会再试。现在和其他漏翻的句子一样有三次机会，重试期间周围的中文照常显示。模型翻不出或翻错的六行改用人工译文。
+- Fewer right translations are thrown away. The attendance rules of 14 units stayed English because 可能无法提供补课机会 (make-up classes may not be available) was taken for the model refusing to translate. Footnotes on official pages were dropped over their "1" or "*", and 124 rightly named double degrees were sent to the model again every night. Page summaries that end in a space were never sent and now are. The sentences that were still English get three new tries, and entries that are only codes no longer use any. For each sentence left in English the check that turned it down is stored with the model's answer; `python -m crawler.translate.rejected` lists them. / 少丢掉一些其实译对的句子。14 门课的出勤要求一直是英文，因为「可能无法提供补课机会」被当成模型拒绝翻译。官网页面的脚注因为开头的「1」或「*」整条被丢，124 处译对的双学位名称每晚都重翻一次。结尾带空格的页面摘要以前从没送去翻译，现在会送。还是英文的句子重新有三次机会，只有编号的条目不再占用重试。每个留在英文的句子都会记下是哪项检查拦的和模型的原译文，用 `python -m crawler.translate.rejected` 查看。
+- `node-forge`, used only by the development server, goes to 1.5.0 for its newly published certificate advisories. / 只在开发服务器里用到的 `node-forge` 升到 1.5.0，修复新公布的证书漏洞。
+- Refreshed the README screenshots (`home`, `unit`, `plan`, `marks`) from the redesigned live site, replaced the outdated Ed Web screenshots on `/tools`, and synced the Study Kit `/tools` page with the My study panel, Allocate+ and WES support, and the WeChat bot `转人工` note. / 刷新了 README 中的改版后线上截图（首页、课程、选课规划、WAM/GPA），替换了 `/tools` 中旧版 Ed Web 截图，并同步补上了 Study Kit 的「我的 Monash」面板、Allocate+/WES 说明和公众号机器人「转人工」说明。
+- Fixes from the first night on `gemma4:26b`. A unit, course or official page whose English had not changed was skipped whole, so the 10 sentences the model missed would have stayed English. They are now tried again on the next runs, up to three times each, and a sentence that keeps failing stops costing a model call. The Handbook's "Exercise/s" and "test/s" lose the `/s` before translating, so ATS3147 shows 练习 instead of 练习/s. On the entry requirements page, the heading that lists the PhD, the MPhil and other research degrees is no longer read as one doctorate, and "Coursework Courses" is 授课型学位课程 like the site's reviewed pages. Rows already stored with these mistakes are translated again on the next night. `crawler.translate.run` takes `--pages SLUG` to redo chosen official pages. / 修好第一晚用 `gemma4:26b` 翻译留下的问题。英文没变的课程、学位和官网页面原来整页跳过，模型漏掉的 10 句会一直是英文，现在之后几晚会再试，每句最多三次，一直失败的就不再占模型时间。Handbook 里的「Exercise/s」「test/s」翻译前先去掉 `/s`，ATS3147 显示「练习」而不是「练习/s」。入学要求页列出 PhD、MPhil 和其他研究型学位的标题不再被当成一个博士学位来翻，「Coursework Courses」统一成网站人工校对过的「授课型学位课程」。已经存下的这几种错译，下一晚会重新翻。`crawler.translate.run` 加了 `--pages SLUG`，可以只重翻指定的官网页面。
+- Translation can run at night on our own GPU (`gemma4:26b`). A new timer sends what changed and replaces what another engine wrote, waits while the GPU renders video, and stops in the morning. The offline model can no longer write over a chat model's rows by accident. On 2026-12-17 that put its name on every unit, although most sentences were still the chat model's. And `crawler.translate.restore` puts translations back from an older backup. / 翻译可以在夜里用自己的显卡跑（`gemma4:26b`）。新的定时任务会翻译有变动的内容，并替换其他模型的旧译文，显卡在做视频时会等待，早上自动停。离线小模型不会再误写大模型的译文（12 月 17 日全部课程页被标成离线模型，内容大多还是原来的），`crawler.translate.restore` 可以从旧备份找回译文。
+- The Ask panel has the sky and island of the app's home page, by day and by night. Answers are no longer inside boxes: the main point is a headline, exam weights are drawn as one bar, a unit's prerequisites as large codes, and sources as cards with the date they were last checked. A question passed to the author shows what happens next, and the author's reply has its own card. Everything the panel could do before is still there. The search page looks the same as before. / 提问面板换成和 App 首页一样的天空和小岛，白天和晚上各一张。答案不再装进白框：重点写成大标题，考核占比画成一条，先修课代码写大，出处是带核对日期的卡片。转给作者的问题会写明接下来怎样，作者的回复有自己的卡片。原来的功能都在，搜索页的样子不变。
+- `/school` can show attendance and OnTrack. Attendance has the school's own rate per semester and unit, and the classes that still need a code with the time left. OnTrack tasks join the assignments, and one that is also on Moodle is listed once. Both are optional, sit under their own heading and never count as missing. They need version 1.3.0 of the extension, which asks for each of the two sites only when the student wants it. Older versions keep working and do not show them. / `/school` 可以显示考勤和 OnTrack。考勤有学校算好的每学期和每门课的出勤率，还有哪些课没填签到码、还剩多久。OnTrack 的任务和作业排在一起，Moodle 上也有的只列一次。两个都是用得到才登录，不会算进「还差几个」。需要扩展 1.3.0，学生点了登录，浏览器才会问能不能读那个网站。旧版扩展照常能用，只是看不到这两块。
+- The Ask panel introduces itself as the assistant of the 马莫百科 official account. / 提问面板的自我介绍改成「马莫百科」微信公众号的问答助手。
+- The Ask panel has a button for asking the author, and each answer offers the same when it did not help. The question is written out first and goes straight to the author. / 提问面板加了「转人工」按钮，每条回答下面也能转给作者，先写清楚问题再发。
+- A question that nothing in the Ask panel can answer now goes to the author. The reply shows up in the panel the next time it is opened, and the Ask button carries a red dot until then. No sign in or contact details needed. / 提问面板答不上来的问题会转给作者。作者回复后，下次打开面板就能看到，看之前「提问」按钮上有红点。不用登录，也不用留联系方式。
+- The site shows one contact address, wensx0926@gmail.com, in the footer and on the about, privacy, parents and exchange pages. / 网站上对外的联系邮箱统一为 wensx0926@gmail.com，页脚、关于、隐私政策、家长和交换页面都改了。
+- The WAM / GPA page works out what the final exam has to bring. Four units to start with, more or fewer if needed. A unit code brings the level, the credit points and the assessment weights from the Handbook, and picking only a level works too. After the marks so far are typed in, each card shows the score needed for a pass, credit, distinction and high distinction, warns about a minimum mark on the exam, and the last card shows what WAM, GPA and CGPA would become. Where the Handbook does not name a minimum mark the page says so. Marks stay in the browser. / WAM / GPA 页面可以算期末要考多少分。默认四门课，可以加减。输入课程代码会从 Handbook 带出级别、学分和考核占比，只选级别也能算。填上已经出的分，每张卡片写明过线、C、D、HD 各要考多少，期末有最低分的会提醒，最后一张显示考完以后 WAM、GPA 和 CGPA 变成多少。Handbook 没写最低分的会直接说明。分数只留在浏览器里。
+- `/school` has a place for exam dates, rooms and seat numbers typed in by hand, for finals and mid-semester tests. The next one shows on the exam card, and each can go into a calendar with a reminder one day and one hour before. If Moodle lists the same test, it appears once. They are kept in this browser only and do not move to another device. / `/school` 可以自己填考试时间、考场和座位号，期末期中都行。最近的一场显示在考试卡片上，也能加到日历，前一天和前一小时提醒。Moodle 里已经有的同一场考试只显示一次。只存在这个浏览器里，换设备不会带过去。
+- Layout fixes after going through every page at phone, 915px and desktop width. On phones the Ask button is now a round button in one row with the tab bar, and below 1360px it is smaller, so it covers fewer buttons and form fields. The grade table on `/marks` no longer has overlapping headings, the living costs on `/parents` fit a phone without sliding sideways, and the cards at the end of that page take the full width. Dates, unit codes, campus labels and footer links stay whole when a line wraps, and paragraphs no longer end in a single word. A planned unit that no campus offers says so instead of showing a dash. / 按手机、915 宽和电脑三种宽度把每一页看了一遍，修了排版。手机上的「提问」改成圆形按钮，和底部菜单排成一行，窗口窄于 1360 时也变小，少挡按钮和输入框。`/marks` 的等级表表头不再重叠，`/parents` 的生活费在手机上不用左右滑，页面最后的几张卡片改成占满一行。日期、课程代码、校区标签和页脚链接换行时不会被拆开，段落最后一行不会只剩一个词。规划里的课如果没有校区开，会直接写出来，不再显示一个横杠。
+- The unit list picks a faculty and a school or department from two dropdowns. Since the redesign all 105 schools and departments stood above the results as buttons. Picking a faculty shortens the second list to its own departments. In the side panel the headings of these two filters were swapped, and are now the right way round. / 课程搜索用两个下拉框选学院和院系。改版后 105 个院系全部变成按钮堆在结果上面。选了学院以后，第二个下拉框只列这个学院的系。左侧筛选里这两组的标题原来写反了，也改了过来。
+- Monash systems on the home page and in the footer now include the public class timetables for Malaysia and Australia, where anyone can look up a unit's class times and rooms without signing in. The links open the current week, or the current month on a phone. / 首页和页脚的常用系统加上马莫课室课表和澳莫课室课表，不用登录就能按课程查上课时间和课室。电脑上打开当前这一周，手机上打开当前这个月。
+- The floating Ask button is back in the bottom right corner of every page and stays there while the page scrolls. Since the redesign Ask was only in the header, where few readers noticed it. The header button stays. The mainland site has neither, because it cannot answer questions. / 右下角的悬浮「提问」按钮回来了，每一页都有，页面滚动时一直在。改版后提问只放在顶部，很多同学没注意到。顶部的按钮保留。国内站不能提问，所以两个都不显示。
+- `/school` has a new layout. The next class, the next deadline, exams and WAM, GPA, CGPA come first. Results use the full width, grouped by year, with whole unit names. What was read shrinks to one line. / `/school` 重新排版：下一节课、最近的作业、考试和 WAM、GPA、CGPA 放在最上面。成绩占整行，按年份分组，课名显示全。读取状态缩成一行。
+- The browser extension is ready for the Chrome Web Store: it says what it will read and asks before the first read, has Chinese and English texts, and a name that is clearly not the university's. The privacy page has its own section on it. / 浏览器扩展准备好上架 Chrome 商店：第一次读取前先说明会读什么，学生同意了才读；有中英文界面，名字也不会让人以为是学校出品。隐私政策里加了单独的一段。
+- Classes held in 2026 show up on `/school` again. Allocate+ is one site per year, and only the one for 2027 was read, so students of the October and November intakes saw no classes. From October to March the extension now reads both years in one go. A year that cannot be read keeps its last copy and is named next to the time. / `/school` 能看到 2026 年的课了。Allocate+ 每年一个网站，原来只读 2027 年的，十月和十一月入学的同学看不到课。扩展 1.2.0 在十月到三月会一次读两年，有一年没读到时保留上次的，并写明是哪一年。
+- Moodle units that hide their marks no longer count as unread, a page that fails is tried twice more, and `/school` says which unit is missing assignments or marks. The extension is 1.2.1. / Moodle 上没开放成绩的课不再算没读到，打不开的页面会再试两次，`/school` 写明哪门课少了作业还是分数。扩展版本 1.2.1。
+- `/school` keeps asking until Allocate+, Moodle and WES are all signed in: it says how many are left and which one is next, and keeps a card with a button for each. Cards without data say "Shows after you sign in" instead of "None for now". Classes and assignments older than 7 days, and results older than 30, ask for a new sign-in. / `/school` 会一直提示到三个系统都登录完：写明还差几个、接着登录哪个，没登录的留着大卡片和按钮。没有数据的卡片写「登录后显示」，不再写「暂时没有」。课表和作业超过 7 天、成绩超过 30 天会提醒重新登录。
+- The home page and 我的 Monash show GPA and CGPA side by side. WES only gives the GPA on the Australian scale, so the CGPA is worked out in the browser from the unit results with the calculator's own table. The page used to be called 我的学校 (My school). The English name is not My Monash, because my.monash is the university's own portal. / 首页和「我的 Monash」同时显示 GPA 和 CGPA。WES 只给澳洲算法的 GPA，CGPA 用每门课的成绩在浏览器里算，公式和计算器一样。这一页原来叫「我的学校」。
+- The Android app has one fixed download address, `/app/download/MonashGuide.apk`, and nginx no longer lets browsers reuse an older copy without asking. / 安卓 App 的下载网址固定为 `/app/download/MonashGuide.apk`，nginx 不再让浏览器直接用旧的缓存。
+- 我的 Monash (My study) at `/school` shows a student's own classes from Allocate+, assignments from Moodle and results from WES. A browser extension in `extension/` reads them after the student signs in on the school's own page, and a calendar file or pasted results work without it. The page is in the top navigation, and the home page shows the next class, the next deadline and the WAM once something was read. Data stays in the browser and nothing goes to our server. The mainland site does not have this page. The header now uses two rows up to 1400px, because eight links, the bell and the account no longer fit on one. / 新增「我的 Monash」页面 `/school`，显示学生自己的 Allocate+ 课表、Moodle 作业和 WES 成绩。`extension/` 里的浏览器扩展在学生登录学校自己的页面后读取，不装扩展也能选日历文件或粘贴成绩。页面放进了顶部导航，读到资料后首页会显示下一节课、最近要交的作业和 WAM。资料只留在浏览器里，不会发到我们的服务器。国内站没有这个页面。顶部栏在 1400px 以内改成两行，因为八个入口加上通知和头像一行放不下。
+- `deployment/nginx/monash-hub.conf` now holds the `/app/` blocks that already run on the server for the 马莫百科 Android app, so replacing the site file no longer removes the app's download and updates. `docs/DEPLOYMENT.md` explains the folder permission profile pictures need. / `deployment/nginx/monash-hub.conf` 补上服务器上已经在用的马莫百科安卓 App 的 `/app/` 设置，以后换这个文件不会把 App 的下载和更新弄没。`docs/DEPLOYMENT.md` 写明了头像需要的目录权限。
 - New look, part 1 of 4: colours, header, phone tab bar, footer and home page. The header shows seven tools on every page from 701px up, with the rest under 全部工具 (All tools), and the phone tab bar opens the same list. The home page starts with search, the next campus date and the reader's own plan and WAM, followed by eight tools, more tools, the parents entry, the latest 马莫百科 posts, guides for this part of the semester, Monash systems and faculty units. Community moves from the header to 全部工具 because few people use it. The floating Ask button is now in the header. Chinese text breaks only between words (`plugins/zh-wrap.client.ts`). Saved plans and marks are read as before. / 网站改版第 1 部分（共 4 部分）：配色、顶部导航、手机底部导航、页脚和首页。701px 以上每页顶部都直接显示 7 个工具，其余在「全部工具」里，手机底部的「工具」打开同一份列表。首页先是搜索、校区最近的日期、自己的排课和 WAM，再往下是 8 个常用工具、更多工具、家长入口、马莫百科最近的文章、当季指南、常用系统和各学院的课程。社区用的人少，从顶部移到「全部工具」。悬浮的提问按钮移到顶部。中文只在词和词之间换行（`plugins/zh-wrap.client.ts`）。已保存的规划和成绩照常读取。
 - New look, part 2 of 4: unit list, unit page, year comparison, degrees, search and electives. Unit cards are coloured by year level and show teaching periods as dots, with the exam status in words. The unit page draws the assessment weights as bars, names the heaviest item, and folds the longer sections; a link to a folded section opens it. Degree types show in full with "show more" instead of scrolling inside a box, and a degree page shows how its credit points split. The hydration warnings on `/electives` and degree pages with an elective browser are fixed, and the faculty, campus and period filters now ask the API for labels in the page language. / 网站改版第 2 部分（共 4 部分）：课程列表、课程详情、年份比较、学位、搜索和选修。课程卡片按年级分颜色，用圆点标开课学期，有没有考试直接写字。课程详情用柱子画考核比例，标题写出最重的一项，长内容可以折叠，点目录会自动展开。学位分类直接列出，多的点「再显示」，不用在小框里滚动，学位详情画出学分怎么分。修好了 `/electives` 和带选修浏览的学位页的 hydration 提示，学院、校区和学期筛选会按页面语言向接口要名称。
 - New look, part 3 of 4: course map, plan list, WAM/GPA, unit tree, key dates, tuition fees, cost estimate and graduation checklist. Cards on the course map are coloured by year level, with a letter for the part of the degree. WAM and CGPA come first on the marks page, with a bar per unit that lights up with its row. The unit tree is drawn from top to bottom when that shows it larger, so a phone can read it. Key dates open with the next date and give each category its colour. Yearly fees have a bar for comparing them, and the estimate shows what 6% SST would add for international students, outside the total. Saved plans and marks load as before. / 网站改版第 3 部分（共 4 部分）：选课规划、全部规划、WAM/GPA、先修图、重要日期、学费、总花费估算和毕业清单。规划里的课程卡片按年级分颜色，用字母标出算在学位哪一部分。成绩页先看 WAM 和 CGPA，每门课一根柱子，和下面那一行一起亮。先修图会选能放得更大的方向画，手机上也看得清。重要日期先放最近的一个，每个分类一种颜色。每年学费加了对比条，估算页单独写出国际生 6% SST 大约多少，不算进总额。已保存的规划和成绩照常读取。
+- A unit assessed differently per semester or campus now shows one set at a time, starting with the reader's campus. FIT1008 in 2026 used to list its S1 and S2 items together, with weights adding up to 200% and "Learning Portfolio, 100%" named as the heaviest for everyone. `GET /api/v1/units/{code}` returns `offering_scope_raw`, the scope in the Handbook's own words, next to the translated one. / 同一门课各学期或校区考核不同时，课程页一次只显示一套，默认先看自己校区的。2026 年的 FIT1008 原来把 S1 和 S2 混在一起，占比加起来是 200%，还对所有人写「学习档案占 100%」。`GET /api/v1/units/{code}` 多返回一个 `offering_scope_raw`，是没翻译的适用范围。
 - New look, part 4 of 4: parents, official guides, 马莫百科, exchange service, about, community, sign-in, profile, notifications, moderation, privacy and the 404 page. The parents page opens with the yearly fee, the QS rank and the 高考 score, has a slider that lists the degrees a 高考 score can reach, and folds its longer sections. Guide topics show as cards, the exchange page shows its packages before the details, and the 404 page has a search box. The password field uses the words Show and Hide. The cost estimate says again that a listed fee does not mean the degree is taking applications. / 网站改版第 4 部分（共 4 部分）：家长页、官方指南、马莫百科、交换服务、关于、社区、登录注册、个人资料、通知、审核、隐私政策和 404 页面。家长页先写一年学费、QS 排名和高考成绩，新增一个按高考分数看能申请哪些专业的滑块，长的内容可以折叠。指南主题做成卡片，交换页先写套餐价格再写细节，404 页面有搜索框。密码框的眼睛图标改成文字「显示」和「隐藏」。总花费估算重新写明有学费不代表这个学位正在招生。
 - The free study tools have their own pages. `/tools` lists Study Kit, Attendance Helper, Ed Web and the WeChat Q&A bot, and each one has a page with its features, sample questions, screenshots, setup steps and limits. All four are in the 全部工具 (All tools) menu, quick search and the sitemap, on both sites. On the home page they moved up from near the bottom to right under the eight main tools as coloured cards, and the six entries under 更多工具 (More tools) are cards with an icon and a short description instead of grey buttons. / 免费学习工具有了自己的页面。`/tools`列出Study Kit、签到助手、Ed Web和公众号问答，每个工具一页，写明功能、可以怎么问、截图、安装步骤和限制。四个工具都加进了「全部工具」菜单、快捷搜索和网站地图，国内外两个站都有。首页上它们从靠近底部的位置移到八个主要工具下面，做成彩色卡片。「更多工具」的六个入口从灰色按钮改成带图标和说明的卡片。
 - New logo, a folded M on lime. It is drawn from one file, `frontend/assets/logo.svg`; `node scripts/make-icons.mjs` redraws the favicon, home screen icons and share image from it. / 换新 logo：青柠底的折页 M。图形只在 `frontend/assets/logo.svg` 一个文件里，换图后运行 `node scripts/make-icons.mjs` 重画网页图标、主屏幕图标和分享图。
+- A new unit's page lists the closing units it replaces, from the two IT faculty lists: FIT2115 names FIT1008 and FIT2085, FIT3234 names FIT2004. Before, only the old unit's page said so. Unit codes in a faculty notice are links. `GET /api/v1/units/{code}` returns this as `replaces`. / 新课的页面会写明它替代哪些旧课，内容取自两个校区 IT 学院的名单：FIT2115 替代 FIT1008 和 FIT2085，FIT3234 替代 FIT2004。原来只有旧课的页面写了。学院通知里的课程代码可以点。`GET /api/v1/units/{code}` 用 `replaces` 返回这些内容。
 - Access logs no longer contain search words. The new `monashhub_no_query` format drops everything after `?` from the address and the referer, and keeps the fields the daily visitor counts need. Uvicorn's own access log is off. The privacy page says what the log keeps, for how long and what it is used for. nginx has to be updated by hand, see `docs/DEPLOYMENT.md`. / 访问日志不再含搜索词。新的 `monashhub_no_query` 格式去掉请求地址和来源地址里 `?` 之后的内容，每日访问统计需要的字段都保留。Uvicorn 自己的访问日志关闭。隐私页写明了日志记录什么、保留多久、用来做什么。nginx 配置需要手动更新，见 `docs/DEPLOYMENT.md`。
 - Search recognises campus names and words such as EMGS and OSHC when Chinese is typed right next to them ("clayton怎么租房"). / 搜索词里的校区名和 EMGS、OSHC 等词前后紧跟中文时也能认出校区，例如「clayton怎么租房」。
 - The API container may use 2 GB instead of 1 GB, and its image sets `MALLOC_ARENA_MAX=2`. The API was OOM-killed seven times between 12 November and 23 December 2026. In a load test with about 330 requests its memory went from 230 MB to 289 MB before and stayed at about 217 MB after, with similar response times. / API 容器内存上限从 1 GB 调到 2 GB，镜像里加了 `MALLOC_ARENA_MAX=2`。11 月 12 日到 12 月 23 日 API 因内存超限被杀了 7 次。压测约 330 个请求，原来内存从 230 MB 涨到 289 MB，现在保持在 217 MB 左右，响应时间差不多
+- A post its author deleted, or a moderator hid, no longer stays in the "answered" list on other people's profiles. Its title was still shown there and the link led to a 404. / 作者删掉或被管理员隐藏的帖子，不再出现在别人个人资料的「回答过」列表里。原来标题还看得到，点进去是 404。
 - Interpret the census table header and prefer explicit Malaysia withdrawal deadlines. Official change reports include dated milestones from the campus calendar. / 按表头解析退课日期，优先采用马来西亚校区明确发布的截止日。官网变更报告附校历里的具体日期。
 - Read Malaysia orientation weeks from the campus calendar only. The shared summary page gave 18 to 26 February 2027, and the campus calendar says 22 to 26 February. / 马来西亚迎新周只读校区校历。原先取自澳洲汇总页的 2027 年 2 月 18 日至 26 日有误，校区校历为 2 月 22 日至 26 日。
 - CI accepts one Pillow advisory (GHSA-rr9w-vmjp-9cg9) until 13.1.0 is out, and fails if the affected ImageMath module is ever used. / CI 暂时接受一条 Pillow 公告，等 13.1.0 发布后移除。代码一旦用到受影响的 ImageMath，CI 会失败。
+- Search takes about half the database time, with the same results in the same order. Matching rows used to be found twice, once for the page and once for the count, the Chinese title was looked up again each time it was used, and every match was compared with its whole Chinese text even when that could not change the page. / 搜索在数据库里花的时间大约少一半，结果和顺序不变。原来同一批结果要找两遍，一遍取内容，一遍数总数，中文标题每用一次就重新查一次，每个结果还要和整篇中文比一遍，哪怕不影响这一页。
 - Fixed the phone header for signed-in readers: with the bell and the account button it was about 20px wider than a 390px screen, so the page moved sideways. A 360px phone had the same problem before signing in. The logo stays and the name next to it is hidden there. / 修复手机上登录后的顶部栏：多了通知和头像两个按钮后，比 390px 的屏幕宽约 20px，页面会左右晃。360px 的手机没登录时也会。现在放不下时只留 logo，不显示旁边的名字。
 
 ## 2026-12-20: parents living-cost table, mobile parents entry and MDAC post
@@ -292,6 +324,7 @@ All notable changes to Monash Hub are documented here.
 
 ## Unreleased
 
+- The browser extension is ready for the Chrome Web Store: it says what it will read and asks before the first read, has Chinese and English texts, and a name that is clearly not the university's. The privacy page has its own section on it. / 浏览器扩展准备好上架 Chrome 商店：第一次读取前先说明会读什么，学生同意了才读；有中英文界面，名字也不会让人以为是学校出品。隐私政策里加了单独的一段。
 ### Added (selected-intake and fee-year evidence, #264)
 
 - Fee rows distinguish current notices, exact programme/year/intake notices and
@@ -2352,6 +2385,454 @@ is not presented as shipped code.
 
 这里记录每一个 PR，包括不需要单独撰写长篇发布说明的小修复。未合并就关闭的
 PR 会明确标注，不会被误写成已经上线的功能。
+
+### 2026-12-27
+
+- [#393](https://github.com/Waldo0926/monash-hub/pull/393) feat: translate at night on our own GPU and keep better translations
+- [#392](https://github.com/Waldo0926/monash-hub/pull/392) feat: Ask panel with the sky and island of the app's home page
+- [#391](https://github.com/Waldo0926/monash-hub/pull/391) Ask the author from the Ask panel
+- [#390](https://github.com/Waldo0926/monash-hub/pull/390) Pass unanswered Ask panel questions to the author
+- [#389](https://github.com/Waldo0926/monash-hub/pull/389) fix: use one contact email on the site
+- [#388](https://github.com/Waldo0926/monash-hub/pull/388) feat: optional attendance and OnTrack on /school, extension 1.3.0
+- [#387](https://github.com/Waldo0926/monash-hub/pull/387) feat: final exam target on /marks, exams typed in by hand
+- [#386](https://github.com/Waldo0926/monash-hub/pull/386) fix: line breaks, overlapping table headings and the Ask button on narrow screens
+- [#384](https://github.com/Waldo0926/monash-hub/pull/384) fix: pick faculty and department from dropdowns on the unit list
+- [#383](https://github.com/Waldo0926/monash-hub/pull/383) feat: link the public class timetables for Malaysia and Australia
+- [#382](https://github.com/Waldo0926/monash-hub/pull/382) fix: read both Allocate+ years around New Year
+- [#381](https://github.com/Waldo0926/monash-hub/pull/381) feat: bring back the floating Ask button on every page
+- [#380](https://github.com/Waldo0926/monash-hub/pull/380) feat: 我的 Monash with a new layout, GPA and CGPA, extension ready for the store
+
+### 2026-12-26
+
+- [#379](https://github.com/Waldo0926/monash-hub/pull/379) feat: own classes, assignments and marks on /school
+- [#378](https://github.com/Waldo0926/monash-hub/pull/378) perf: make search about twice as fast in the database
+- [#377](https://github.com/Waldo0926/monash-hub/pull/377) chore: remove tool signature lines from PR descriptions
+- [#376](https://github.com/Waldo0926/monash-hub/pull/376) chore: keep the app's nginx blocks in the repo and document the avatar permission
+- [#375](https://github.com/Waldo0926/monash-hub/pull/375) fix: drop removed posts from the answered list on a profile
+- [#374](https://github.com/Waldo0926/monash-hub/pull/374) fix: say which closing units a new unit replaces
+- [#373](https://github.com/Waldo0926/monash-hub/pull/373) fix: show one set of assessments per semester or campus
+- [#371](https://github.com/Waldo0926/monash-hub/pull/371) Add pages for the free study tools and move them up on the home page
+- [#370](https://github.com/Waldo0926/monash-hub/pull/370) Redesign part 4: parents, guides, community and account pages
+- [#369](https://github.com/Waldo0926/monash-hub/pull/369) Fix the phone header being too wide after sign-in
+- [#368](https://github.com/Waldo0926/monash-hub/pull/368) Redesign part 3: course map, marks, unit tree, dates and fees
+- [#367](https://github.com/Waldo0926/monash-hub/pull/367) Redesign part 2: units, degrees, search and electives
+- [#366](https://github.com/Waldo0926/monash-hub/pull/366) Redesign part 1: navigation, footer, home page and logo
+
+### 2026-12-24
+
+- [#365](https://github.com/Waldo0926/monash-hub/pull/365) Recognise campus words typed right next to Chinese
+- [#364](https://github.com/Waldo0926/monash-hub/pull/364) Raise the API memory limit to 2 GB and cap glibc arenas
+- [#363](https://github.com/Waldo0926/monash-hub/pull/363) Correct withdrawal deadlines in the academic calendar
+- [#361](https://github.com/Waldo0926/monash-hub/pull/361) Keep search words out of the access logs
+
+### 2026-12-20
+
+- [#362](https://github.com/Waldo0926/monash-hub/pull/362) Fix /parents tables, surface mobile parents entry, and add MDAC post
+- [#360](https://github.com/Waldo0926/monash-hub/pull/360) Update public tools endpoint docstring to docs.sxwen.com
+- [#359](https://github.com/Waldo0926/monash-hub/pull/359) Update tool docs links from docs.secureview.tech to docs.sxwen.com
+- [#358](https://github.com/Waldo0926/monash-hub/pull/358) Update blog links from blog.secureview.tech to sxwen.com
+
+### 2026-12-17
+
+- [#357](https://github.com/Waldo0926/monash-hub/pull/357) Keep the 马莫百科 posts in one JSON file
+- [#356](https://github.com/Waldo0926/monash-hub/pull/356) Add the 17 December 马莫百科 post
+- [#355](https://github.com/Waldo0926/monash-hub/pull/355) Official page change feed, cited pages read every day
+- [#354](https://github.com/Waldo0926/monash-hub/pull/354) Graduation answers for the new process and free ceremonies from 2027
+- [#353](https://github.com/Waldo0926/monash-hub/pull/353) Drop a script widget's loading text from official pages
+
+### 2026-12-16
+
+- [#352](https://github.com/Waldo0926/monash-hub/pull/352) Add Hypothesis PBT, Python-TypeScript parity vectors, fault injection, and AST mutation checks
+- [#351](https://github.com/Waldo0926/monash-hub/pull/351) Point the bs4 find() workaround at Launchpad bug 2161519
+- [#350](https://github.com/Waldo0926/monash-hub/pull/350) ci: add mypy with a no-new-errors baseline, fix the 77 errors in backend/app
+
+### 2026-12-14
+
+- [#349](https://github.com/Waldo0926/monash-hub/pull/349) fix(parents): sync living cost note and student pass URL
+- [#348](https://github.com/Waldo0926/monash-hub/pull/348) fix: restore overseas /parents copy and upgrade site-wide full-width UI layouts
+- [#347](https://github.com/Waldo0926/monash-hub/pull/347) feat(cn): add mainland enterprise portal, consulting showcase sync, and readonly guards
+- [#346](https://github.com/Waldo0926/monash-hub/pull/346) fix(frontend): align card widths, bound sticky sidebars, and fix guides/courses bugs
+- [#345](https://github.com/Waldo0926/monash-hub/pull/345) feat(units): parse and display CE/UC contacts and remaining Handbook fields
+- [#344](https://github.com/Waldo0926/monash-hub/pull/344) fix(translate): allow singular Chinese acronyms for plural English abbreviations
+- [#343](https://github.com/Waldo0926/monash-hub/pull/343) docs: align README.zh-CN section order and link 100x scaling note
+- [#342](https://github.com/Waldo0926/monash-hub/pull/342) docs: update README test counts and active official-page total
+
+### 2026-12-13
+
+- [#341](https://github.com/Waldo0926/monash-hub/pull/341) feat(translate): support gemma4 reasoning_effort=none and resumable --upgrade
+- [#340](https://github.com/Waldo0926/monash-hub/pull/340) chore(frontend): refresh Nuxt toolchain lockfile for moderate audit advisories
+- [#339](https://github.com/Waldo0926/monash-hub/pull/339) docs: record #317 official translation backfill and close checklist
+- [#338](https://github.com/Waldo0926/monash-hub/pull/338) feat(search): track anonymised zero-result searches and record #314/#316/#317 verification
+- [#337](https://github.com/Waldo0926/monash-hub/pull/337) feat(translate): add JSON metrics and baseline deltas to compare.py (#317)
+
+### 2026-12-10
+
+- [#335](https://github.com/Waldo0926/monash-hub/pull/335) fix(api): use 计算机 for DHES and smoother Australia transfer wording in public parents snapshot
+
+### 2026-12-09
+
+- [#336](https://github.com/Waldo0926/monash-hub/pull/336) fix(crawler): pause official host only after repeated non-SSO 403s and prune dead seeds
+
+### 2026-12-07
+
+- [#334](https://github.com/Waldo0926/monash-hub/pull/334) fix(api): tighten living-cost and scholarship pill formatting in public parents snapshot
+- [#333](https://github.com/Waldo0926/monash-hub/pull/333) fix(parents): clarify intake availability and update 2026 Sunway living costs
+- [#332](https://github.com/Waldo0926/monash-hub/pull/332) feat(parents): introduce Malaysia schools and majors before entry requirements
+- [#331](https://github.com/Waldo0926/monash-hub/pull/331) fix(home): align hero 3x3 tool grid height with key dates card
+- [#330](https://github.com/Waldo0926/monash-hub/pull/330) feat(web): support optional Cloudflare Web Analytics beacon
+- [#329](https://github.com/Waldo0926/monash-hub/pull/329) feat: complete key dates (term start, orientation, mid-break, deferred exams, fees due, graduation, ME) and category/period filters
+
+### 2026-12-06
+
+- [#328](https://github.com/Waldo0926/monash-hub/pull/328) feat: upgrade /parents with PTE/TOEFL scores, budget overview, intake timeline and school filter
+- [#327](https://github.com/Waldo0926/monash-hub/pull/327) feat: add /api/v1/public/tools API and Monash Open-Source Tools showcase
+- [#326](https://github.com/Waldo0926/monash-hub/pull/326) fix(frontend): lay out home systems panel in full-width 4-column grid
+- [#325](https://github.com/Waldo0926/monash-hub/pull/325) fix(cn): retry CN web homepage check while Nuxt boots
+- [#324](https://github.com/Waldo0926/monash-hub/pull/324) fix(cn): sync /opt/monash-hub-cn via git archive over SSH
+- [#323](https://github.com/Waldo0926/monash-hub/pull/323) feat(cn): add auto-deploy workflow and public content APIs for mini program
+- [#322](https://github.com/Waldo0926/monash-hub/pull/322) docs: fix README home entry count from eight to nine
+- [#321](https://github.com/Waldo0926/monash-hub/pull/321) feat(frontend): overhaul design tokens, dark mode, Cmd+K search and mobile UX
+- [#320](https://github.com/Waldo0926/monash-hub/pull/320) fix(e2e): scope fees filter input locator in admissions spec
+- [#319](https://github.com/Waldo0926/monash-hub/pull/319) feat(translate): support optional TRANSLATE_LLM_EXTRA for local Ollama models
+
+### 2026-12-05
+
+- [#318](https://github.com/Waldo0926/monash-hub/pull/318) chore(docs): add TODO overview and align project-status sync rules
+- [#313](https://github.com/Waldo0926/monash-hub/pull/313) Drop 34 dead official pages, add a Maybank account FAQ
+- [#312](https://github.com/Waldo0926/monash-hub/pull/312) Read Monash Malaysia pages in turns, at most 300 a run
+- [#311](https://github.com/Waldo0926/monash-hub/pull/311) Exchange page: the 500 consultation and the tracking site
+- [#310](https://github.com/Waldo0926/monash-hub/pull/310) Fee pages read first after the harvest pause; exchange service page
+- [#309](https://github.com/Waldo0926/monash-hub/pull/309) Graduation answer after the December change, backups and CN mirror checks
+
+### 2026-12-03
+
+- [#308](https://github.com/Waldo0926/monash-hub/pull/308) chore(deps-dev): bump the npm group across 1 directory with 5 updates
+- [#307](https://github.com/Waldo0926/monash-hub/pull/307) Distinguish deferred official crawl targets from fetch failures
+- [#306](https://github.com/Waldo0926/monash-hub/pull/306) chore(deps): bump the python group in /backend with 10 updates
+- [#304](https://github.com/Waldo0926/monash-hub/pull/304) chore(deps): bump playwright from 1.64.1 to 1.65.2 in /crawler in the python group
+
+### 2026-11-26
+
+- [#303](https://github.com/Waldo0926/monash-hub/pull/303) fix(ui): use balanced 3x3 home tool grid with electives tile and refine Mamo heading
+- [#302](https://github.com/Waldo0926/monash-hub/pull/302) feat: add China mainland read-only mode and deployment stack
+- [#301](https://github.com/Waldo0926/monash-hub/pull/301) ui: refine navigation, two-column footer, system entry cards and reading layout
+- [#300](https://github.com/Waldo0926/monash-hub/pull/300) fix: tolerate malformed official curriculum reference URLs
+- [#299](https://github.com/Waldo0926/monash-hub/pull/299) fix: restore official elective references and scoped unit browsing
+
+### 2026-11-25
+
+- [#298](https://github.com/Waldo0926/monash-hub/pull/298) fix: refresh official sources weekly and pause refused hosts
+
+### 2026-11-19
+
+- [#297](https://github.com/Waldo0926/monash-hub/pull/297) README: the electives page and exam colours on unit cards
+- [#296](https://github.com/Waldo0926/monash-hub/pull/296) chore(crawler): drop two dead official seeds
+
+### 2026-11-18
+
+- [#295](https://github.com/Waldo0926/monash-hub/pull/295) Add postgraduate units to the electives page
+
+### 2026-11-17
+
+- [#294](https://github.com/Waldo0926/monash-hub/pull/294) Show exam status in four colours and each unit's assessment items
+- [#292](https://github.com/Waldo0926/monash-hub/pull/292) Lay out the electives page and footer again
+- [#291](https://github.com/Waldo0926/monash-hub/pull/291) fix: the electives page says exam, matching the filter behind it
+- [#290](https://github.com/Waldo0926/monash-hub/pull/290) feat: IELTS requirements on the parents page
+- [#289](https://github.com/Waldo0926/monash-hub/pull/289) feat: electives page and a no-prerequisite filter on the unit list
+- [#288](https://github.com/Waldo0926/monash-hub/pull/288) fix: Malaysia first in two-campus answers, units by name in Ask, parents page naming
+- [#286](https://github.com/Waldo0926/monash-hub/pull/286) fix: preserve exact commencement-year degree context (#262)
+- [#285](https://github.com/Waldo0926/monash-hub/pull/285) feat: verify selected intake and fee-year applicability (#264)
+
+### 2026-11-10
+
+- [#287](https://github.com/Waldo0926/monash-hub/pull/287) fix: recover official harvest and retire obsolete crawl targets
+
+### 2026-11-07
+
+- [#284](https://github.com/Waldo0926/monash-hub/pull/284) fix: preserve transcript retakes and correct course-plan verification
+
+### 2026-11-04
+
+- [#283](https://github.com/Waldo0926/monash-hub/pull/283) fix: verify programme identity against fetched version titles
+- [#282](https://github.com/Waldo0926/monash-hub/pull/282) fix: keep Handbook comparison identity and missing-source evidence accurate
+
+### 2026-11-03
+
+- [#281](https://github.com/Waldo0926/monash-hub/pull/281) feat: preserve Malaysia programme sources and expose admissions coverage
+- [#280](https://github.com/Waldo0926/monash-hub/pull/280) feat: distinguish current admissions evidence and unknown Handbook fields
+- [#279](https://github.com/Waldo0926/monash-hub/pull/279) fix: preserve fee source years and compare equivalent requisite rules
+
+### 2026-11-02
+
+- [#278](https://github.com/Waldo0926/monash-hub/pull/278) feat(plan): add extra semesters under each year, tick several units at once
+- [#276](https://github.com/Waldo0926/monash-hub/pull/276) Bump the python group in /backend with 6 updates
+- [#275](https://github.com/Waldo0926/monash-hub/pull/275) Bump the npm group in /frontend with 2 updates
+- [#274](https://github.com/Waldo0926/monash-hub/pull/274) Bump playwright from 1.64.0 to 1.64.1 in /crawler in the python group
+- [#272](https://github.com/Waldo0926/monash-hub/pull/272) Bump python from 3.14-slim to 3.15-slim in /backend
+
+### 2026-11-01
+
+- [#277](https://github.com/Waldo0926/monash-hub/pull/277) fix(plan): prohibitions run one way; 禁修课程 instead of 互斥课程
+- [#271](https://github.com/Waldo0926/monash-hub/pull/271) fix: fee planner route, readable year comparison, Chinese dates and copy
+- [#270](https://github.com/Waldo0926/monash-hub/pull/270) feat(handbook): prominent year comparison entry on unit search
+- [#269](https://github.com/Waldo0926/monash-hub/pull/269) style(zh): concise UI messages and CI guard for mixed-script copy
+- [#268](https://github.com/Waldo0926/monash-hub/pull/268) feat: privacy-first feedback, historic-content notices and 2027 intake evidence
+- [#267](https://github.com/Waldo0926/monash-hub/pull/267) feat: cautious graduation-plan gap hints from commencement-year Handbook
+- [#265](https://github.com/Waldo0926/monash-hub/pull/265) feat: Handbook year comparison, sourced calendar export and tuition scenarios
+- [#261](https://github.com/Waldo0926/monash-hub/pull/261) docs: sync language support and improve Chinese UI copy
+
+### 2026-10-31
+
+- [#260](https://github.com/Waldo0926/monash-hub/pull/260) Add a privacy policy page
+- [#259](https://github.com/Waldo0926/monash-hub/pull/259) fix(deps): bump node-forge to 1.4.2 so the npm audit step passes
+- [#258](https://github.com/Waldo0926/monash-hub/pull/258) fix(parents): wider entry table with qualification jumps and clearer scroll cues
+- [#257](https://github.com/Waldo0926/monash-hub/pull/257) feat(parents): every degree in the entry table, clearer fees link, no trailing 。
+
+### 2026-10-30
+
+- [#256](https://github.com/Waldo0926/monash-hub/pull/256) feat(parents): school intro, scholarships, campus life and parent notes
+
+### 2026-10-29
+
+- [#255](https://github.com/Waldo0926/monash-hub/pull/255) docs: refresh bilingual README and current architecture
+- [#254](https://github.com/Waldo0926/monash-hub/pull/254) 提问面板接入马莫百科机器人
+- [#253](https://github.com/Waldo0926/monash-hub/pull/253) 首页入口放大居中，说明分行
+- [#252](https://github.com/Waldo0926/monash-hub/pull/252) 新增家长页 /parents
+- [#251](https://github.com/Waldo0926/monash-hub/pull/251) 首页改版：8 个入口、当季指南、6 项导航
+
+### 2026-10-28
+
+- [#250](https://github.com/Waldo0926/monash-hub/pull/250) Show how each Malaysia fee moved since 2026
+- [#249](https://github.com/Waldo0926/monash-hub/pull/249) Keep the link on "click here" in translated guides
+- [#248](https://github.com/Waldo0926/monash-hub/pull/248) Show Monash Malaysia tuition fees from the indexed fee pages
+- [#247](https://github.com/Waldo0926/monash-hub/pull/247) Let the server skip fetching official pages when they are read elsewhere
+- [#246](https://github.com/Waldo0926/monash-hub/pull/246) Count the crawl alert against the pages the run tried
+
+### 2026-10-27
+
+- [#245](https://github.com/Waldo0926/monash-hub/pull/245) Translate the guide sentences the machine pass could not
+- [#244](https://github.com/Waldo0926/monash-hub/pull/244) Index 24 pages the gap report found
+
+### 2026-10-26
+
+- [#243](https://github.com/Waldo0926/monash-hub/pull/243) Keep numbers, addresses and the country in translations
+- [#242](https://github.com/Waldo0926/monash-hub/pull/242) Keep money in its own currency when translating
+- [#241](https://github.com/Waldo0926/monash-hub/pull/241) Index the Let's Begin pages for new Malaysia students
+- [#240](https://github.com/Waldo0926/monash-hub/pull/240) Add the Malaysia WES re-enrolment windows to the key dates
+- [#239](https://github.com/Waldo0926/monash-hub/pull/239) Add Allocate+ and WES dates to the key dates
+- [#238](https://github.com/Waldo0926/monash-hub/pull/238) Line up the course map's settings row
+- [#237](https://github.com/Waldo0926/monash-hub/pull/237) Show the searches people make under the home search box
+- [#236](https://github.com/Waldo0926/monash-hub/pull/236) README: unit page, course map and WAM screenshots, how to run it locally
+- [#235](https://github.com/Waldo0926/monash-hub/pull/235) Move a plan between devices with a plan code
+- [#234](https://github.com/Waldo0926/monash-hub/pull/234) Give the add-unit dialog's list the phone screen until a unit is picked
+- [#233](https://github.com/Waldo0926/monash-hub/pull/233) README: uptime badge from the public status page
+- [#232](https://github.com/Waldo0926/monash-hub/pull/232) Offer the degree's own units in the add-unit dialog, focus the tree on one unit's chain
+- [#231](https://github.com/Waldo0926/monash-hub/pull/231) Help a new plan get started, keep rare tools in a More menu
+- [#230](https://github.com/Waldo0926/monash-hub/pull/230) Leave out the Connect Tutor, a staff tool listed as a guide
+- [#229](https://github.com/Waldo0926/monash-hub/pull/229) README: a screenshot, why the site exists, and numbers with a date
+- [#228](https://github.com/Waldo0926/monash-hub/pull/228) Name the owner as Waldo in the footer and READMEs
+- [#227](https://github.com/Waldo0926/monash-hub/pull/227) Give 马莫百科 its own home block, add a key dates page
+
+### 2026-10-25
+
+- [#226](https://github.com/Waldo0926/monash-hub/pull/226) Keep inline text in one paragraph and read loose list items as a list
+- [#225](https://github.com/Waldo0926/monash-hub/pull/225) Show what replaces a closed or closing unit, for both campuses
+- [#224](https://github.com/Waldo0926/monash-hub/pull/224) Split this semester's planned units into Level 1 and Level 2+
+- [#223](https://github.com/Waldo0926/monash-hub/pull/223) Leave pages about past years out of the guides
+- [#222](https://github.com/Waldo0926/monash-hub/pull/222) Drop the Malaysia exam pages closed to students and list the fee calculator as a link
+- [#221](https://github.com/Waldo0926/monash-hub/pull/221) Leave school about pages, competitions and old posts out of the guides
+- [#220](https://github.com/Waldo0926/monash-hub/pull/220) Keep a list inside a list item under that item
+- [#219](https://github.com/Waldo0926/monash-hub/pull/219) Answer visa, insurance and study load questions for each campus
+- [#218](https://github.com/Waldo0926/monash-hub/pull/218) Translate again a stored string that lost an address
+- [#217](https://github.com/Waldo0926/monash-hub/pull/217) Store pages that are short on Monash's site too
+- [#216](https://github.com/Waldo0926/monash-hub/pull/216) Read a harvest file past a torn gzip member, one page at a time
+- [#215](https://github.com/Waldo0926/monash-hub/pull/215) Cover every student page on both Monash sites, read from their sitemaps
+- [#214](https://github.com/Waldo0926/monash-hub/pull/214) Show official tables as they are and read collapsed content in full
+- [#213](https://github.com/Waldo0926/monash-hub/pull/213) Translate with glm-4.5-flash and stop the glossary reaching into addresses
+- [#212](https://github.com/Waldo0926/monash-hub/pull/212) Report crawls that go wrong and stop ones that cannot finish
+- [#211](https://github.com/Waldo0926/monash-hub/pull/211) Keep official pages up when a crawl fails, and read robots.txt the way pages are read
+- [#210](https://github.com/Waldo0926/monash-hub/pull/210) Improve official Monash coverage and prevent stale or mismatched crawl data
+- [#209](https://github.com/Waldo0926/monash-hub/pull/209) Show Malaysia's course transfer page to Malaysia students
+
+### 2026-10-24
+
+- [#208](https://github.com/Waldo0926/monash-hub/pull/208) Replace AskMira with MoVA and Monash Connect for Malaysia
+- [#207](https://github.com/Waldo0926/monash-hub/pull/207) Make the site installable and readable offline
+- [#206](https://github.com/Waldo0926/monash-hub/pull/206) Match the special consideration, deferral and supplementary answers to Monash's pages
+- [#205](https://github.com/Waldo0926/monash-hub/pull/205) Add Playwright browser tests for units, the course map and ratings
+- [#204](https://github.com/Waldo0926/monash-hub/pull/204) Airport questions and the hurdles page headings
+- [#203](https://github.com/Waldo0926/monash-hub/pull/203) Malaysia General Studies and transport pages, hurdle changes, parents' phrasing
+- [#202](https://github.com/Waldo0926/monash-hub/pull/202) Pin the day in the key-dates endpoint tests
+- [#201](https://github.com/Waldo0926/monash-hub/pull/201) Show Monash Malaysia's IT teach-out list to Malaysia readers
+
+### 2026-10-19
+
+- [#200](https://github.com/Waldo0926/monash-hub/pull/200) Move TypeScript to 6.0, the last JavaScript compiler release
+- [#199](https://github.com/Waldo0926/monash-hub/pull/199) Build the crawler image on python:3.14-slim with its own Chromium
+- [#197](https://github.com/Waldo0926/monash-hub/pull/197) Bump vue-router to 5.4 and node types to 26, keep TypeScript on 5.9
+- [#196](https://github.com/Waldo0926/monash-hub/pull/196) Bump the python group across 1 directory with 11 updates
+- [#194](https://github.com/Waldo0926/monash-hub/pull/194) Bump node from 22-slim to 26-slim in /frontend
+- [#193](https://github.com/Waldo0926/monash-hub/pull/193) Bump playwright/python from v1.56.0-noble to v1.63.0-noble in /crawler
+- [#192](https://github.com/Waldo0926/monash-hub/pull/192) Bump playwright from 1.56.0 to 1.64.0 in /crawler in the python group
+- [#191](https://github.com/Waldo0926/monash-hub/pull/191) Bump the actions group with 3 updates
+- [#190](https://github.com/Waldo0926/monash-hub/pull/190) Bump python from 3.12-slim to 3.14-slim in /backend
+- [#189](https://github.com/Waldo0926/monash-hub/pull/189) Publish a GitHub Release from a version tag
+- [#188](https://github.com/Waldo0926/monash-hub/pull/188) Prove the deployed commit is the one that is live
+- [#187](https://github.com/Waldo0926/monash-hub/pull/187) Add issue forms, Dependabot and architecture decision records
+- [#186](https://github.com/Waldo0926/monash-hub/pull/186) Upgrade dependencies with published advisories and audit them in CI
+
+### 2026-10-18
+
+- [#185](https://github.com/Waldo0926/monash-hub/pull/185) Show a scroll hint on degree panels
+- [#184](https://github.com/Waldo0926/monash-hub/pull/184) Retire 19 dead Monash Malaysia career pages
+- [#183](https://github.com/Waldo0926/monash-hub/pull/183) Fix Korean particles after glossary terms
+- [#182](https://github.com/Waldo0926/monash-hub/pull/182) Fix Korean spacing and doubled Japanese glossary terms
+- [#181](https://github.com/Waldo0926/monash-hub/pull/181) Let the chat-model engine translate Japanese and Korean
+- [#180](https://github.com/Waldo0926/monash-hub/pull/180) File a course published under two codes by the first one
+
+### 2026-10-17
+
+- [#179](https://github.com/Waldo0926/monash-hub/pull/179) Translate outside the crawl lock so the weekly crawl never skips
+- [#178](https://github.com/Waldo0926/monash-hub/pull/178) Translate every Handbook faculty and school name, in Japanese and Korean too
+- [#177](https://github.com/Waldo0926/monash-hub/pull/177) Fold the unit search filters into groups and add faculty and school
+- [#176](https://github.com/Waldo0926/monash-hub/pull/176) Link the footer WeChat line to the 马莫百科 page and its QR codes
+- [#175](https://github.com/Waldo0926/monash-hub/pull/175) Lay out the degree type links as two rows of five
+- [#174](https://github.com/Waldo0926/monash-hub/pull/174) Move the eight tools onto the first screen of the home page
+- [#173](https://github.com/Waldo0926/monash-hub/pull/173) Add an Ask button that opens a chat panel on every page
+- [#172](https://github.com/Waldo0926/monash-hub/pull/172) Move Honours degrees to the left column on the degree page
+- [#171](https://github.com/Waldo0926/monash-hub/pull/171) Search: Traditional and full-width input, English slang, better ranking
+- [#170](https://github.com/Waldo0926/monash-hub/pull/170) Redesign the WAM/GPA calculator layout
+- [#169](https://github.com/Waldo0926/monash-hub/pull/169) Show degrees as scrollable panels grouped by type
+- [#168](https://github.com/Waldo0926/monash-hub/pull/168) Redesign the header search, language and account controls
+- [#167](https://github.com/Waldo0926/monash-hub/pull/167) Add a site name suffix to every tab title
+- [#166](https://github.com/Waldo0926/monash-hub/pull/166) Search the course map by the Handbook of each slot's year
+- [#165](https://github.com/Waldo0926/monash-hub/pull/165) Fix: read stored part headings with a colon
+- [#164](https://github.com/Waldo0926/monash-hub/pull/164) Unit search: pages, filter chips, subject filter and a list view
+- [#163](https://github.com/Waldo0926/monash-hub/pull/163) Add student star ratings to unit pages
+- [#162](https://github.com/Waldo0926/monash-hub/pull/162) Rewrite interface copy in plainer wording
+- [#161](https://github.com/Waldo0926/monash-hub/pull/161) Add a curated answer for automatic conferral from December 2026
+- [#160](https://github.com/Waldo0926/monash-hub/pull/160) Refresh the 马莫百科 page and add the conferral post
+- [#159](https://github.com/Waldo0926/monash-hub/pull/159) Keep several course plans and list them on /plans
+- [#158](https://github.com/Waldo0926/monash-hub/pull/158) Redesign the course map: year bars, unit cards, progress ring
+- [#157](https://github.com/Waldo0926/monash-hub/pull/157) Fix: store the SCA band as a bare number
+- [#156](https://github.com/Waldo0926/monash-hub/pull/156) Feat/unit page refresh
+- [#155](https://github.com/Waldo0926/monash-hub/pull/155) Feat: preview a unit and check that it fits before adding it to the plan
+- [#154](https://github.com/Waldo0926/monash-hub/pull/154) Feat: show the units that come after a unit, on its page and under the tree
+- [#153](https://github.com/Waldo0926/monash-hub/pull/153) Fix: questions asked on a unit page now know which unit they are about
+
+### 2026-10-11
+
+- [#152](https://github.com/Waldo0926/monash-hub/pull/152) Docs: crawling policy names MonashHubBot, robots.txt and the 429 wait
+
+### 2026-10-10
+
+- [#151](https://github.com/Waldo0926/monash-hub/pull/151) Deploy the commit CI tested and roll back when the API stays down
+- [#150](https://github.com/Waldo0926/monash-hub/pull/150) Crawler: identify itself, read robots.txt, honour Retry-After; remove the unofficial Google engine
+- [#149](https://github.com/Waldo0926/monash-hub/pull/149) Frontend: typecheck and unit tests in CI, caught failures, real 404s, plan import validation
+- [#148](https://github.com/Waldo0926/monash-hub/pull/148) Community moderation edge cases, verification attempt accounting, atomic throttling
+
+### 2026-10-09
+
+- [#147](https://github.com/Waldo0926/monash-hub/pull/147) Docs match the code, badges on every README, rate limit reads of the guarded API paths
+
+### 2026-10-05
+
+- [#146](https://github.com/Waldo0926/monash-hub/pull/146) Light footer: match the rest of the site instead of a deep navy block
+
+### 2026-10-04
+
+- [#145](https://github.com/Waldo0926/monash-hub/pull/145) /ask: name the guide page of an FAQ answer
+- [#144](https://github.com/Waldo0926/monash-hub/pull/144) Search: curated tags and current-year pages first among official pages
+- [#143](https://github.com/Waldo0926/monash-hub/pull/143) Faculty teach-out notices for closing units
+- [#142](https://github.com/Waldo0926/monash-hub/pull/142) Degree pages: no leftover English, and which Handbook year to read
+- [#141](https://github.com/Waldo0926/monash-hub/pull/141) Degree lines for dropped units keep their name from another year
+- [#140](https://github.com/Waldo0926/monash-hub/pull/140) Fix untranslated Chinese on degree, area of study, guide and unit pages
+- [#139](https://github.com/Waldo0926/monash-hub/pull/139) Home page redesign: key dates, faculties, one visual voice
+
+### 2026-10-02
+
+- [#138](https://github.com/Waldo0926/monash-hub/pull/138) Titles: campus suffix kept out of the model; Chinese queries rank by Chinese title
+- [#137](https://github.com/Waldo0926/monash-hub/pull/137) Search: a page titled with the whole query comes first
+- [#136](https://github.com/Waldo0926/monash-hub/pull/136) Student Pass is 学生签证; guides keep the seed list's title; no shared titles
+- [#135](https://github.com/Waldo0926/monash-hub/pull/135) Search: read a campus in the question (马莫 / 澳莫)
+- [#134](https://github.com/Waldo0926/monash-hub/pull/134) LLM engine: a content-filter refusal fails one string, not the run
+- [#133](https://github.com/Waldo0926/monash-hub/pull/133) Handbook year picker on unit, degree and graph pages
+- [#132](https://github.com/Waldo0926/monash-hub/pull/132) Translate every Handbook year's English; only new sentences reach the model
+- [#131](https://github.com/Waldo0926/monash-hub/pull/131) Fix deploy: let a registered page follow its seed to a new address
+- [#130](https://github.com/Waldo0926/monash-hub/pull/130) Planner: check each unit against its own year's Handbook; graph opens on FIT2086
+- [#129](https://github.com/Waldo0926/monash-hub/pull/129) Fall back to the last Handbook that lists a unit the current one dropped
+- [#128](https://github.com/Waldo0926/monash-hub/pull/128) Coverage: leave out the Monash Online support page (Cloudflare challenge)
+- [#127](https://github.com/Waldo0926/monash-hub/pull/127) Campus from page text; coverage tooling in the repo; sign-in pages listed, not copied
+- [#126](https://github.com/Waldo0926/monash-hub/pull/126) Official pages: whole student sites (Monash Malaysia first), campus filter
+- [#125](https://github.com/Waldo0926/monash-hub/pull/125) Fix main: 被劝退 routes to the unsatisfactory-progress page
+- [#124](https://github.com/Waldo0926/monash-hub/pull/124) Official pages: hurdles, supplementary assessment, progress, appeals, graduation
+- [#123](https://github.com/Waldo0926/monash-hub/pull/123) Scheduled refresh: translate changed official pages with the configured engine
+- [#122](https://github.com/Waldo0926/monash-hub/pull/122) Polish: discipline as a field or a way of working is not 纪律
+- [#121](https://github.com/Waldo0926/monash-hub/pull/121) Fix the strings that failed in the unit pass
+
+### 2026-10-01
+
+- [#120](https://github.com/Waldo0926/monash-hub/pull/120) Polish model Chinese: 课程单元, 门学分, 您
+- [#119](https://github.com/Waldo0926/monash-hub/pull/119) Translate units: every Handbook year's English into the one row per code
+- [#118](https://github.com/Waldo0926/monash-hub/pull/118) LLM engine: a translation that begins 这是 is a translation
+- [#117](https://github.com/Waldo0926/monash-hub/pull/117) Translate: --workers for remote engines
+- [#116](https://github.com/Waldo0926/monash-hub/pull/116) LLM engine: glossary in the prompt, and check what comes back
+- [#115](https://github.com/Waldo0926/monash-hub/pull/115) Translate: --engine llm (free Zhipu glm-4-flash by default)
+- [#114](https://github.com/Waldo0926/monash-hub/pull/114) Translate: --engine google-cloud (Cloud Translation API with a key)
+- [#113](https://github.com/Waldo0926/monash-hub/pull/113) Google engine: pace at 1.5s and sit out a 429 for minutes
+- [#112](https://github.com/Waldo0926/monash-hub/pull/112) Apply a map of renderings to stored machine rows
+- [#111](https://github.com/Waldo0926/monash-hub/pull/111) Seed: one course code, two Handbook years, one row; opt-in Google engine
+- [#110](https://github.com/Waldo0926/monash-hub/pull/110) Give degree structure and Handbook boilerplate one reviewed Chinese wording
+
+### 2026-09-28
+
+- [#109](https://github.com/Waldo0926/monash-hub/pull/109) Link previews for LinkedIn and other sites
+
+### 2026-09-27
+
+- [#108](https://github.com/Waldo0926/monash-hub/pull/108) Tell people to look in the spam folder for their code
+- [#106](https://github.com/Waldo0926/monash-hub/pull/106) Faculty course maps, and notice when next year's Handbook is out
+- [#105](https://github.com/Waldo0926/monash-hub/pull/105) Retire Handbook units and degrees that Monash has withdrawn
+- [#104](https://github.com/Waldo0926/monash-hub/pull/104) Close your account, report with a reason, and a moderation queue
+- [#103](https://github.com/Waldo0926/monash-hub/pull/103) Translate changed official pages after each scheduled refresh
+- [#102](https://github.com/Waldo0926/monash-hub/pull/102) Account safety, anonymity leaks and forum integrity
+- [#101](https://github.com/Waldo0926/monash-hub/pull/101) Fix FAQ mismatches and make search bilingual
+- [#100](https://github.com/Waldo0926/monash-hub/pull/100) fix: recognise unit codes written against Chinese text
+
+### 2026-09-23
+
+- [#99](https://github.com/Waldo0926/monash-hub/pull/99) docs: sync README with current production stack
+
+### 2026-09-17
+
+- [#98](https://github.com/Waldo0926/monash-hub/pull/98) Fix upsert_unit crash on a content hash reverting to older history
+- [#97](https://github.com/Waldo0926/monash-hub/pull/97) Scope crawler.translate.run to specific unit codes
+- [#96](https://github.com/Waldo0926/monash-hub/pull/96) Fix Handbook enrolment_rules metadata leaking into rule text (FIT1055 self-prohibition)
+- [#95](https://github.com/Waldo0926/monash-hub/pull/95) docs: align README intro with homepage hero copy
+
+### 2026-09-15
+
+- [#94](https://github.com/Waldo0926/monash-hub/pull/94) Deploy latest main before running production script
+- [#93](https://github.com/Waldo0926/monash-hub/pull/93) Verify MTH2051 data repair during deploy
+- [#92](https://github.com/Waldo0926/monash-hub/pull/92) Fix missing Handbook prerequisite graphs
+- [#91](https://github.com/Waldo0926/monash-hub/pull/91) style: rebalance footer feature navigation
+- [#90](https://github.com/Waldo0926/monash-hub/pull/90) style: rebalance desktop header navigation
+- [#89](https://github.com/Waldo0926/monash-hub/pull/89) style: refine homepage hero and popular searches
+- [#88](https://github.com/Waldo0926/monash-hub/pull/88) style: polish primary navigation and guide cards
+- [#87](https://github.com/Waldo0926/monash-hub/pull/87) docs: add copyright notice to site footer
+- [#86](https://github.com/Waldo0926/monash-hub/pull/86) docs: clarify proprietary copyright and usage terms
+- [#85](https://github.com/Waldo0926/monash-hub/pull/85) chore: prepare repository for public release
+
+### 2026-09-12
+
+- [#84](https://github.com/Waldo0926/monash-hub/pull/84) chore: make English the default README, add status badges
+- [#83](https://github.com/Waldo0926/monash-hub/pull/83) chore: add site status badges to README
+- [#82](https://github.com/Waldo0926/monash-hub/pull/82) chore: add automatic production deployment
+
+### 2026-09-01
+
+- [#81](https://github.com/Waldo0926/monash-hub/pull/81) Rebalance header search and contributor credits / 优化页头搜索与贡献者署名
+- [#80](https://github.com/Waldo0926/monash-hub/pull/80) Polish primary navigation and footer / 优化主导航与页脚
 
 ### 2026-08-31
 
