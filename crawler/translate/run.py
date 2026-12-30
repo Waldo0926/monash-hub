@@ -128,8 +128,15 @@ def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
 # A reading list is mostly citations, and a book title is looked up in English.
 # What is worth translating is the faculty's own advice around it ("There are
 # required texts for this unit..."), which talks to the student.
-_ADVICE = re.compile(r"\b(?:you|your|this unit|students?|there (?:is|are|may))\b", re.I)
-_CITATION = re.compile(r"\(\d{4}[a-z]?\)|\bISBN\b|\b\d+(?:st|nd|rd|th) ed\b|\bedn?\.", re.I)
+# So does a line about where the material is ("Readings will be provided via Moodle").
+_ADVICE = re.compile(
+    r"\b(?:you|your|this unit|students?|there (?:is|are|may)|moodle|no required"
+    r"|(?:is|are|be) (?:\w+ )?(?:available|provided|supplied|required|recommended|listed))\b",
+    re.I,
+)
+_CITATION = re.compile(
+    r"\(\d{4}[a-z]?\)|\bISBN\b|\b\d+(?:st|nd|rd|th) ed(?:ition|n)?\b|\bedn?\.", re.I
+)
 
 
 def resource_prose(text: str) -> bool:

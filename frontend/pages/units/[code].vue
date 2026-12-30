@@ -800,7 +800,7 @@ useHead(() => ({
                       {{ $t('unit.allOfferings') }}
                     </p>
                     <ul v-else-if="c.offering_labels?.length" class="contact-scopes tiny muted">
-                      <li v-for="(label, li) in c.offering_labels" :key="li">{{ label }}</li>
+                      <li v-for="(label, li) in (c.offering_labels_text || c.offering_labels)" :key="li">{{ label }}</li>
                     </ul>
                     <p v-else-if="c.offerings?.length" class="tiny muted contact-scope mono">
                       {{ c.offerings.join(', ') }}

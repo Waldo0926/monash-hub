@@ -2766,4 +2766,23 @@ STRUCTURE_ZH: dict[str, str] = {
         "如果证明你所在机构成立及其独立法律地位的法律文件不是英文，必须附上译文。其他文件可以上传原文证明材料的副本，如有英文译文请一并附上。如果没有译文，请为该文件提供一份英文说明，概述文件内容。受邀提交完整申请书的申请者，可能需要按要求提供证明材料或机构文件的公证译文。",
     "Abstract: This study explores perspect ives of HIV and TB patients in Indonesi a on electron ic health records (EHRs) and alternat ive data governan ce. It prioriti zes inclusiv e options, addressi ng concerns about data security, privacy, and discrimi nation during the PeduliLi ndungi to SATUSEHA T full data migratio n. The research follows social innovati on principl es, emphasiz ing communit y engageme nt to inform policyma kers, advocate for patient agency in data governan ce, and foster equitabl e healthca re outcome.":
         "摘要：本研究探讨印度尼西亚的 HIV 和结核病（TB）患者对电子健康记录（EHR）和替代性数据治理的看法。研究重视包容性的方案，回应从 PeduliLindungi 向 SATUSEHAT 全面迁移数据期间有关数据安全、隐私和歧视的担忧。研究遵循社会创新原则，强调通过社区参与为政策制定者提供依据，倡导患者在数据治理中的自主权，并促进公平的医疗结果。",
+    # Reading list notes and attendance modes that unit pages still showed in English.
+    "See Moodle for details about required resources.":
+        "所需学习资源详见 Moodle。",
+    "Please visit the unit Moodle site for further information.":
+        "更多信息请查看本课程的 Moodle 页面。",
+    "See the Moodle unit page for prescribed and recommended resources.":
+        "指定和推荐的学习资源请查看本课程的 Moodle 页面。",
+    "Materials available on the unit's Moodle site.":
+        "学习材料可在本课程的 Moodle 页面获取。",
+    "No required resources":
+        "无必需的学习资源",
+    "Teaching mostly conducted outside of a classroom/campus environment (IMMERSIVE)":
+        "教学大多在教室/校园之外进行（IMMERSIVE）",
+    "Teaching is held online, in the evening and in a block period (ONL-EV-BLK)":
+        "线上晚间授课，集中在一个时段内（ONL-EV-BLK）",
+    "Teaching activities are on-campus, evening and in a block period (ON-EV-BLK)":
+        "校内晚间授课，集中在一个时段内（ON-EV-BLK）",
+    "Activities scheduled as a mix of on-campus and online evening activities in a block (BLD-BLK-EV)":
+        "校内与线上晚间活动混合安排，集中在一个时段内（BLD-BLK-EV）",
 }
