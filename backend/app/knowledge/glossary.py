@@ -3454,7 +3454,9 @@ def is_critical(written: str) -> bool:
 # "extensions" as 延期. The singular stays pinned; the plural is left to the
 # model, which reads it from context.
 AMBIGUOUS_PLURALS = frozenset(
-    {"intermediate", "exchange", "introduction", "extension", "pathology", "architecture"}
+    {"intermediate", "exchange", "introduction", "extension", "pathology", "architecture",
+     # "Eligibility criteria and exclusions": never a student being removed.
+     "exclusion"}
 )
 
 
@@ -3543,6 +3545,51 @@ HANDBOOK_TERMS: dict[str, dict[str, str]] = {
     "On-campus": {"zh": "校内授课", "ja": "対面授業", "ko": "대면 수업"},
     "Off-campus": {"zh": "校外授课", "ja": "遠隔授業", "ko": "원격 수업"},
 }
+
+# "Exclusion" is a student being removed from the University only when the
+# sentence is about that. Pinned everywhere, it turned "racisms and exclusion"
+# into 种族主义和退学处理, the inclusion-exclusion principle into 容斥原理-退学处理,
+# and a visa's three-year exclusion period into time expelled. Measured over the
+# 66 live strings with the word in them, about half meant something else, every
+# one on a unit page included. So it is pinned only beside a sign of the
+# disciplinary or progress process, and left to the model otherwise.
+_EXCLUDED_STUDENT = re.compile(
+    r"\b(?:suspen(?:ded|sion)|appeals?|hearings?|penalt(?:y|ies)|unsatisfactory|"
+    r"your exclusion|risk of exclusion|exclusion, discipline|recommended actions)\b"
+    r"|\bexclusion from (?:the |your )?(?:university|monash|course|degree)\b"
+    r"|^\W*exclusion\W*(?:$|:)",
+    re.IGNORECASE,
+)
+_OTHER_EXCLUSION = re.compile(
+    r"\binclusion\b|\bexclusion (?:of|period)\b", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.!?]\s|\n")
+
+
+def _other_sense(match: re.Match[str]) -> bool:
+    """Whether this is the everyday word rather than the agreed term."""
+    if match.group(1).lower() not in _EXCLUSION_FORMS:
+        return False
+    text = match.string
+    start = max((m.end() for m in _SENTENCE_END.finditer(text, 0, match.start())), default=0)
+    end = _SENTENCE_END.search(text, match.end())
+    sentence = text[start:end.start() if end else len(text)]
+    return bool(_OTHER_EXCLUSION.search(sentence)) or not _EXCLUDED_STUDENT.search(sentence)
+
+
+_EXCLUSION_FORMS = frozenset({"exclusion", "exclusion's", "exclusion\u2019s"})
+
+
+def misread_exclusion(source: str, translated: str) -> bool:
+    """Whether a translation expels a student the English does not mention."""
+    agreed = set(TERMS["exclusion"].values())
+    if not any(wording in translated for wording in agreed):
+        return False
+    return not any(
+        wording in agreed
+        for locale in LOCALES
+        for _written, wording in terms_in(source, locale)
+    )
+
 
 #: Scope names accepted by ``protect`` and ``terms_in``.
 GENERAL = "general"
@@ -3848,7 +3895,7 @@ def protect(
 
     def swap(match: re.Match[str]) -> str:
         translated = terms[forms[match.group(1).lower()]].get(locale)
-        if not translated:
+        if not translated or _other_sense(match):
             return match.group(0)
         replacements.append(translated)
         return placeholder(len(replacements) - 1, mask)
@@ -3870,7 +3917,7 @@ def terms_in(text: str, locale: str, *, scope: str = GENERAL) -> list[tuple[str,
     def note(match: re.Match[str]) -> str:
         written = match.group(1)
         agreed = terms[forms[written.lower()]].get(locale)
-        if agreed and written.lower() not in seen:
+        if agreed and written.lower() not in seen and not _other_sense(match):
             seen.add(written.lower())
             found.append((written, agreed))
         return match.group(0)

@@ -239,3 +239,41 @@ def test_counts_made_by_these_checks_still_stop_a_retry(db):
 ])
 def test_a_list_entry_that_is_only_codes_is_not_a_missed_sentence(source, words):
     assert has_words(source) is words
+
+
+def test_exclusion_is_expulsion_only_where_the_sentence_says_so():
+    from app.knowledge.glossary import HANDBOOK, TERMS, protect, terms_in
+
+    expelled = TERMS["exclusion"]["zh"]
+
+    def pinned(text: str) -> bool:
+        found = expelled in [agreed for _written, agreed in terms_in(text, "zh")]
+        # Both engines have to agree: one is given the terms, one the masks.
+        assert found == (expelled in protect(text, "zh")[1])
+        return found
+
+    for text in (
+        "Exclusion",
+        "Exclusion: Implications for international students",
+        "Cheating could result in suspension or exclusion from the University.",
+        "the date of your exclusion",
+        "exclusion due to unsatisfactory academic progress",
+        "provide advice about appeals against exclusion.",
+    ):
+        assert pinned(text), text
+        assert stored_ok(text, expelled), text
+    for text in (
+        "While some are welcomed, others encounter racisms and exclusion.",
+        "the principle of inclusion-exclusion, Mobius inversion",
+        "may result in exclusion from the laboratory class.",
+        "you may have a three-year exclusion period imposed",
+        "Eligibility criteria and exclusions",
+        "You can appeal the result. The unit covers poverty and exclusion.",
+    ):
+        assert not pinned(text), text
+        # Stored before the rule: translated again on the next run.
+        assert not stored_ok(text, f"某某{expelled}"), text
+        assert stored_ok(text, "某某排斥"), text
+
+    assert ("discipline", "学科") in terms_in(
+        "exclusion in the discipline", "zh", scope=HANDBOOK)
