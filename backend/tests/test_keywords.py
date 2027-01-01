@@ -19,8 +19,6 @@ from app.search.keywords import classify_intent, extract_unit_codes, is_subjecti
         ("问一下FIT2102的先修课", ["FIT2102"]),
         ("请问FIT2004有期末考试吗", ["FIT2004"]),
         ("FIT2004和FIT2014哪个难", ["FIT2004", "FIT2014"]),
-        ("FIT2102에 기말시험이 있나요?", ["FIT2102"]),
-        ("FIT2102に試験はありますか", ["FIT2102"]),
         ("fit 2102", ["FIT2102"]),
         ("FIT-2102", ["FIT2102"]),
         ("ABCDE2102", []),

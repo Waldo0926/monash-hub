@@ -174,11 +174,11 @@ would mean a live connection per open tab for the whole session.
 
 ## Interface languages
 
-English, 简体中文, 日本語 and 한국어, switched from the header, remembered in a
+English and 简体中文, switched from the header, remembered in a
 cookie, resolved during SSR so the server and the browser render the same
 markup.
 
-There is no i18n library: `frontend/i18n/index.ts` is four plain objects and a
+There is no i18n library: `frontend/i18n/index.ts` is two plain objects and a
 `translate()` that substitutes `{name}` placeholders, wired to `$t` by a plugin.
 The app has no plural rules worth the dependency and formats its one date by
 hand in UTC.

@@ -360,3 +360,10 @@ def test_more_of_the_page_in_the_query_decides_between_equal_titles(db):
     assert (found[0].unit_code, total) == ("FIT1002", 2)
     found, total = service.search_units(db, "量子纠缠", year=2026, limit=1, offset=1)
     assert (found[0].unit_code, total) == ("FIT1001", 2)
+
+
+def test_ordinary_chinese_words_still_mean_something_to_search():
+    from app.search.chinese import concept_runs
+
+    for word, english in (("科目", "units"), ("海外留学", "study abroad"), ("不合格", "Fail")):
+        assert concept_runs(word) == [(word, (english,))]

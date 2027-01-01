@@ -33,11 +33,10 @@ const formatted = computed(() => {
   const date = parsed.value
   if (!date) return null
   const [y, m, d] = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()]
-  if (locale.value === 'zh' || locale.value === 'ja') return `${y}年${m}月${d}日`
-  if (locale.value === 'ko') return `${y}년 ${m}월 ${d}일`
+  if (locale.value === 'zh') return `${y}年${m}月${d}日`
   return `${d} ${MONTHS[m - 1]} ${y} UTC`
 })
-const colon = computed(() => (locale.value === 'zh' || locale.value === 'ja') ? '：' : ': ')
+const colon = computed(() => locale.value === 'zh' ? '：' : ': ')
 
 const isStale = ref(false)
 onMounted(() => {

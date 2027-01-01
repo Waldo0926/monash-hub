@@ -97,7 +97,7 @@ def test_a_double_degree_is_all_or_nothing():
     ) is None
 
 
-@pytest.mark.parametrize("locale", ["zh", "ja", "ko"])
+@pytest.mark.parametrize("locale", ["zh"])
 def test_every_award_and_qualifier_is_written_in_every_locale(locale):
     from app.knowledge.degrees import AWARDS, DISCIPLINES, QUALIFIERS
     for table, name in ((AWARDS, "award"), (DISCIPLINES, "discipline"), (QUALIFIERS, "qualifier")):

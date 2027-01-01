@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 
-LOCALES = ("zh", "ja", "ko")
+LOCALES = ("zh",)
 
 # Exact title translations reviewed against the official English source.
 #
@@ -90,11 +90,11 @@ ZH_TITLE_OVERRIDES: dict[str, str] = {
 
 #: English qualifier -> what it becomes, written after the topic.
 QUALIFIERS: dict[str, dict[str, str]] = {
-    "Introduction to": {"zh": "导论", "ja": "入門", "ko": "개론"},
-    "An introduction to": {"zh": "导论", "ja": "入門", "ko": "개론"},
-    "Foundations of": {"zh": "基础", "ja": "の基礎", "ko": "기초"},
-    "Fundamentals of": {"zh": "基础", "ja": "の基礎", "ko": "기초"},
-    "Principles of": {"zh": "原理", "ja": "の原理", "ko": "원리"},
+    "Introduction to": {"zh": "导论"},
+    "An introduction to": {"zh": "导论"},
+    "Foundations of": {"zh": "基础"},
+    "Fundamentals of": {"zh": "基础"},
+    "Principles of": {"zh": "原理"},
 }
 
 _ALTERNATION = "|".join(

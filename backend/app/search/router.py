@@ -41,8 +41,8 @@ from app.search.normalise import fold
 # Students name campuses in either language, and a Chinese question about the
 # Malaysia offering has to reach the same answer as the English one.
 CAMPUS_ALIASES: dict[str, tuple[str, ...]] = {
-    "Malaysia": ("malaysia", "马来西亚", "马校", "大马", "マレーシア", "말레이시아"),
-    "Clayton": ("clayton", "克莱顿", "クレイトン", "클레이턴", "클레이튼"),
+    "Malaysia": ("malaysia", "马来西亚", "马校", "大马"),
+    "Clayton": ("clayton", "克莱顿"),
     "Caulfield": ("caulfield", "考菲尔德"),
     "Peninsula": ("peninsula",),
     "Parkville": ("parkville",),
@@ -940,20 +940,6 @@ def _unit_suggestions(code: str, locale: str | None = None) -> list[str]:
     one uses a word ``INTENT_KEYWORDS`` knows in that language - the tests ask
     every one of them back.
     """
-    if locale == "ja":
-        return [
-            f"{code} に期末試験はありますか？",
-            f"{code} の履修条件は何ですか？",
-            f"{code} はマレーシアで開講されますか？",
-            f"{code} の学習時間はどのくらいですか？",
-        ]
-    if locale == "ko":
-        return [
-            f"{code}에 기말시험이 있나요?",
-            f"{code}의 선수과목은 무엇인가요?",
-            f"{code}는 말레이시아에서 개설되나요?",
-            f"{code}의 학습량은 어느 정도인가요?",
-        ]
     if locale == "zh":
         return [
             f"{code} 有期末考试吗？",

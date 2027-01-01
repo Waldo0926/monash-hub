@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 const text = readFileSync(new URL('../i18n/index.ts', import.meta.url), 'utf8')
 const start = text.indexOf('const zh: Messages = {')
-const end = text.indexOf('const ja: Messages')
+const end = text.indexOf('export const MESSAGES')
 if (start < 0 || end <= start) throw new Error('Chinese section not found')
 const section = text.slice(start, end)
 const issues = []

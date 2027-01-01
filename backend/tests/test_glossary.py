@@ -227,12 +227,6 @@ def test_a_double_degree_level_is_translated_half_by_half(value, expected):
     assert whole_value(value, "zh") == expected
 
 
-def test_term_and_semester_are_different_words_in_korean():
-    # Both used to be N학기, so Term 1 and First semester read the same.
-    assert whole_value("Term 1", "ko") != whole_value("First semester", "ko")
-    assert whole_value("Teaching period 1", "ko") != whole_value("First semester", "ko")
-
-
 def test_a_lost_placeholder_is_detectable():
     """The model sometimes transliterates the token instead of copying it.
 
@@ -341,8 +335,8 @@ def test_the_frontend_dictionary_agrees_with_the_glossary():
     ).read_text(encoding="utf-8")
 
     disagree = {}
-    blocks = re.findall(r"const (zh|ja|ko)\w*: Dictionary = \{(.*?)\n\}", source, re.S)
-    assert {locale for locale, _ in blocks} == {"zh", "ja", "ko"}
+    blocks = re.findall(r"const (zh)\w*: Dictionary = \{(.*?)\n\}", source, re.S)
+    assert {locale for locale, _ in blocks} == {"zh"}
     for locale, body in blocks:
         for key, written in re.findall(r"\n\s*'([^']+)':\s*'([^']*)'", body):
             agreed = ENUMS.get(key, {}).get(locale)
@@ -473,7 +467,7 @@ def test_a_partner_degree_is_the_other_half_of_a_double_degree():
     assert "另一个学位" in agreed
 
 
-@pytest.mark.parametrize("locale", ["zh", "ja", "ko"])
+@pytest.mark.parametrize("locale", ["zh"])
 def test_every_scoped_term_is_translated_into_every_locale(locale):
     for term, renderings in STRUCTURE_TERMS.items():
         assert renderings.get(locale), f"{term} has no {locale}"

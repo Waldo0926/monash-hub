@@ -15,8 +15,7 @@ enough for search: 簽證 becomes 签证 and matches. Converting a sentence for
 display would need phrase rules (OpenCC has them); matching does not.
 
 The same fold is applied to both sides wherever a query is compared with a
-curated word list, so a Japanese keyword like 試験 is folded the same way as
-the Japanese query it has to meet.
+curated word list.
 """
 from __future__ import annotations
 

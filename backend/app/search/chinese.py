@@ -37,19 +37,17 @@ from app.knowledge import glossary
 from app.search import synonyms
 from app.search.normalise import fold
 
-# CJK ideographs, plus the kana and Hangul the other two locales need. A query
+# CJK ideographs. A query
 # with any of these cannot be served by the English text search config.
 CJK = re.compile(
-    r"[぀-ヿ"      # hiragana, katakana
-    r"㐀-䶿"       # CJK extension A
-    r"一-鿿"       # CJK unified ideographs
-    r"가-힯]"      # Hangul syllables
+    r"[㐀-䶿"       # CJK extension A
+    r"一-鿿]"      # CJK unified ideographs
 )
 
 # Runs of CJK inside a translation, so "census date（学籍统计日）" yields the
 # Chinese half without the English that is already searchable on its own.
 CJK_RUN = re.compile(
-    r"[぀-ヿ㐀-䶿一-鿿가-힯]{2,}"
+    r"[㐀-䶿一-鿿]{2,}"
 )
 
 # Below this a "run" is a single character doing duty as a particle, and it
@@ -76,16 +74,13 @@ def _reverse_index() -> tuple[tuple[str, tuple[str, ...]], ...]:
        needed these, so the glossary cannot know them.
     2. The glossary, read backwards - so a term added for the translator is
        searchable the same day without anyone remembering to add it here too.
-       Japanese and Korean come from here as well: the glossary carries all
-       three locales and the reverse lookup does not care which one it is.
 
     Longest first because 学籍统计日 must win over 学籍.
     """
     pairs: dict[str, list[str]] = {}
 
     def add(run: str, english: str) -> None:
-        # Folded like the query will be: a Japanese 試験 has to meet the
-        # 試験 a reader typed after both went through the same fold.
+        # Folded like the query will be.
         alternatives = pairs.setdefault(fold(run), [])
         if english not in alternatives:
             alternatives.append(english)
@@ -96,16 +91,12 @@ def _reverse_index() -> tuple[tuple[str, tuple[str, ...]], ...]:
 
     glossary_pairs: dict[str, str] = {}
     for source, translations in ((*glossary.TERMS.items(), *glossary.ENUMS.items())):
-        for locale in ("zh", "ja", "ko"):
-            written = translations.get(locale)
-            if not written:
+        for run in CJK_RUN.findall(translations.get("zh") or ""):
+            if len(run) < MIN_RUN:
                 continue
-            for run in CJK_RUN.findall(written):
-                if len(run) < MIN_RUN:
-                    continue
-                # First writer wins: TERMS is iterated before ENUMS, and a term
-                # is the more specific of the two.
-                glossary_pairs.setdefault(run, source)
+            # First writer wins: TERMS is iterated before ENUMS, and a term
+            # is the more specific of the two.
+            glossary_pairs.setdefault(run, source)
     for run, english in glossary_pairs.items():
         # A curated search synonym is the better authority for a word it
         # covers. The glossary maps 退课 to "discontinue" because that is how

@@ -75,7 +75,7 @@ def test_a_title_that_is_not_this_shape_is_left_alone():
         assert compose(name, "zh", tr) is None, name
 
 
-@pytest.mark.parametrize("locale", ["zh", "ja", "ko"])
+@pytest.mark.parametrize("locale", ["zh"])
 def test_every_qualifier_is_written_in_every_locale(locale):
     from app.knowledge.titles import QUALIFIERS
     for qualifier, renderings in QUALIFIERS.items():

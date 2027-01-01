@@ -46,7 +46,6 @@ def test_the_same_numbers_are_kept(source, translated):
 def test_the_models_apology_is_not_a_translation():
     assert refused("Meeting ID: 89367936761", "很抱歉，我无法提供该会议的链接。")
     assert refused("Next", "I'm sorry, I can't help with that.")
-    assert refused("Next", "申し訳ありませんが、翻訳できません。")
     # The English apologising is translated as an apology.
     assert not refused("Sorry, this page cannot be found", "很抱歉，找不到此页面")
     # 无法 on its own is an ordinary word.

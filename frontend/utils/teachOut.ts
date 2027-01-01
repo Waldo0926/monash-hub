@@ -6,9 +6,7 @@
  * returned exactly as published rather than paraphrased.
  */
 const LABELS: Record<string, { gone: string; renamed: string; last: (year: string, period: string) => string }> = {
-  zh: { gone: '不再开设', renamed: '已更名', last: (y, p) => `最后一次开设：${y} ${p}` },
-  ja: { gone: '開講終了', renamed: '名称変更', last: (y, p) => `最終開講：${y} ${p}` },
-  ko: { gone: '개설 종료', renamed: '명칭 변경', last: (y, p) => `마지막 개설: ${y} ${p}` }
+  zh: { gone: '不再开设', renamed: '已更名', last: (y, p) => `最后一次开设：${y} ${p}` }
 }
 
 export function teachOutLabel(change: string, locale: string): string {

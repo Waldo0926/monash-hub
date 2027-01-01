@@ -320,7 +320,7 @@ def test_key_dates_source_titles_follow_the_language(client, db, on_4_october):
 
     assert titles(locale="zh") == {"学籍统计日"}
     assert titles() == {"Census dates"}
-    # No Japanese row yet: the English title, not an empty link.
+    # A language the site does not offer: the English title, not an empty link.
     assert titles(locale="ja") == {"Census dates"}
 
 

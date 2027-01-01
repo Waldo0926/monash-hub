@@ -70,7 +70,7 @@ export function feeTitle(row: Pick<FeeRow, 'title' | 'title_zh'>, locale: string
   return locale === 'zh' && row.title_zh ? row.title_zh : row.title
 }
 
-/** Notes are written in English and Chinese. Japanese and Korean get the English. */
+/** Notes are written in English and Chinese. */
 export function feeNote(note: FeeRow['note'], locale: string): string {
   if (!note) return ''
   return locale === 'zh' ? note.zh : note.en

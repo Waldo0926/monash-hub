@@ -44,10 +44,10 @@ def current_admin(user: User = Depends(current_user)) -> User:
     return user
 
 
-# The four interface languages. An unknown value is treated as "no translation"
+# The two interface languages. An unknown value is treated as "no translation"
 # rather than rejected: a stale bookmark with ?locale=fr should show the page in
 # English, not a 422.
-LOCALES = ("en", "zh", "ja", "ko")
+LOCALES = ("en", "zh")
 
 
 def requested_locale(locale: str | None = Query(None, pattern="^[A-Za-z-]{0,16}$")) -> str | None:
