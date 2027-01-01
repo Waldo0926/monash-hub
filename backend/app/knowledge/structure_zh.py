@@ -2785,4 +2785,94 @@ STRUCTURE_ZH: dict[str, str] = {
         "校内晚间授课，集中在一个时段内（ON-EV-BLK）",
     "Activities scheduled as a mix of on-campus and online evening activities in a block (BLD-BLK-EV)":
         "校内与线上晚间活动混合安排，集中在一个时段内（BLD-BLK-EV）",
+    # Notes that name a book: the title stays as published.
+    "Daniel V Schroeder's \"An introduction to thermal physics \" is prescribed for the Thermal Physics topic.":
+        "Daniel V Schroeder 的 \"An introduction to thermal physics\" 是热物理（Thermal Physics）专题的指定教材。",
+    "David J. Griffiths' \"Introduction to Electrodynamics\", 4th edition, is recommended for the Electromagnetism topic.":
+        "电磁学（Electromagnetism）专题推荐使用 David J. Griffiths 的 \"Introduction to Electrodynamics\"（第 4 版）。",
+    "Eugene Hecht's \"Optics\", 5th edition, is recommended for the Optics topic.":
+        "光学（Optics）专题推荐使用 Eugene Hecht 的 \"Optics\"（第 5 版）。",
+    # Reading list notes the model got wrong or worded badly in a trial of all of them.
+    "Laboratory coat":
+        "实验服",
+    "• Laboratory coat":
+        "• 实验服",
+    "• laboratory coat":
+        "• 实验服",
+    "Laboratory safety glasses":
+        "实验用护目镜",
+    "• Laboratory safety glasses":
+        "• 实验用护目镜",
+    "Laboratory coat, safety glasses":
+        "实验服、护目镜",
+    "Laboratory safety glasses, lab coat, closed-toe footwear.":
+        "实验用护目镜、实验服、包头鞋。",
+    "Lab coats for all laboratory classes.":
+        "所有实验课都需要实验服。",
+    "Fully enclosed shoes":
+        "全包覆的鞋子",
+    "• Fully enclosed shoes":
+        "• 全包覆的鞋子",
+    "• laboratory log book/notebook":
+        "• 实验记录本",
+    "Laboratory workbook":
+        "实验练习册",
+    "• Workshop and laboratory materials":
+        "• 工作坊和实验材料",
+    "You are required to provide a laboratory gown and safety glasses. Additionally, fully enclosed footwear must be worn in laboratories. Failure to wear appropriate personal protective equipment may result in exclusion from the laboratory class.":
+        "你必须自备实验服和护目镜。此外，在实验室内必须穿全包覆的鞋子。未穿戴适当的个人防护装备，可能会被禁止参加该次实验课。",
+    "Prescribed text:":
+        "指定教材：",
+    "Prescribed texts:":
+        "指定教材：",
+    "Prescribed text(s) and readings":
+        "指定教材和阅读材料",
+    "Prescribed text(s) and readings.":
+        "指定教材和阅读材料。",
+    "Prescribed textbook: Vander’s Human Physiology (by Widmaier, Raff and Strang).":
+        "指定教材：Vander’s Human Physiology（作者 Widmaier、Raff 和 Strang）。",
+    "To be advised during the course.":
+        "开课期间另行通知。",
+    "Varies depending on the topic. To be advised during the course.":
+        "视主题而定，开课期间另行通知。",
+    "Varies depending on the project and host organisation. To be advised during the course.":
+        "视项目和接收机构而定，开课期间另行通知。",
+    "Other readings to be advised during the course.":
+        "其他阅读材料在开课期间另行通知。",
+    "Readings to be advised during the course":
+        "阅读材料在开课期间另行通知",
+    "Plus the papers assigned to each week.":
+        "以及每周指定的论文。",
+    "The numerical methods part of the course is based on selected chapters from the following two books:":
+        "课程中的数值方法部分以下面两本书的部分章节为基础：",
+    "The following textbooks are available at the library and may prove useful if you want additional resources beyond the course notes. It is not recommended that you buy them unless you find that you need your own copy.":
+        "以下教材可在图书馆借阅，如果你想在课程讲义之外找更多资料，可能会有帮助。除非你觉得需要自己有一本，否则不建议购买。",
+    "Access to textbooks for the course, most of which come in an eBook format":
+        "能够使用课程教材，其中大部分是电子书",
+    "Online Statistics: An interactive multimedia course of study is an introductory-level statistics book developed by Rice University, Houston USA":
+        "Online Statistics: An interactive multimedia course of study 是美国休斯顿莱斯大学编写的统计学入门教材",
+    "Discipline is a Melbourne-based publisher and contemporary art journal edited by Nicholas Croggon, David Homewood, and Helen Hughes. It has a focus on longer, research-based essays, interviews and artist pages.":
+        "Discipline 是墨尔本的一家出版机构和当代艺术期刊，由 Nicholas Croggon、David Homewood 和 Helen Hughes 编辑，侧重篇幅较长的研究型文章、访谈和艺术家专页。",
+    "Q Manual Copies of this manual can be purchased at the bookshop or accessed online.":
+        "Q Manual：可在书店购买，也可在线查阅。",
+    "Q Manual this manual can be purchased at the bookshop or accessed online at URL: http://www.buseco.monash.edu.au/publications/qmanual/qmanual.pdf":
+        "Q Manual：可在书店购买，也可在线查阅：http://www.buseco.monash.edu.au/publications/qmanual/qmanual.pdf",
+    "Q Manual - this manual can be purchased at the bookshop or accessed online at URL: http://www.buseco.monash.edu.au/publications/qmanual/qmanual.pdf":
+        "Q Manual：可在书店购买，也可在线查阅：http://www.buseco.monash.edu.au/publications/qmanual/qmanual.pdf",
+    "(1) For ongoing current issues, the CE will prepare tailored subject readings, case studies, and materials on legislative developments;":
+        "(1) 对于持续出现的时事议题，课程负责人（CE）会准备专门的阅读材料、案例研究和立法动态资料；",
+    "---available at the library e-book":
+        "---图书馆有电子书",
+    "An engineering-approved calculator for invigilated exams":
+        "监考考试需使用工程学院批准的计算器",
+    "Aspen Plus & Excel on MOVE and VISIO in the computer lab":
+        "MoVE 上的 Aspen Plus 和 Excel，以及计算机实验室里的 VISIO",
+    "BYOD for workshops":
+        "工作坊需自带设备（BYOD）",
+    "BYOD laptop or tablet.":
+        "自带笔记本电脑或平板电脑（BYOD）。",
+    "• Lecture notes and practice class question set (Both PDFs and videos)":
+        "• 讲义和练习课题目（PDF 和视频都有）",
+    "We will be practising Open educational resources (OER) as textbook for this unit.":
+        "本课程以开放教育资源（OER）作为教材。",
 }

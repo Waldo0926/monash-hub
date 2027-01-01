@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from app.knowledge.faq_seed import MALAYSIA_PAGES
+from app.knowledge.reading_list import is_note, notes
 from app.knowledge.translations import Translation, translate_blocks, translated_headings
 from app.models.community import CommunityAnswer, CommunityPost
 from app.models.curriculum import AreaOfStudy, Course
@@ -175,12 +176,25 @@ def _links(text: str) -> set[str]:
 
 
 def _resource(item: str, tr: Translation) -> str:
-    """A reading-list line. Its links are what the page makes clickable, so a
-    translation that lost or changed one is not used."""
-    translated = tr.string(item)
-    if not translated or translated == item or _links(item) - _links(translated):
-        return item
-    return translated
+    """A reading-list entry. Its links are what the page makes clickable, so a
+    translation that lost or changed one is not used. An entry with no
+    translation of its own has its notes translated and its citations kept."""
+    def kept(text: str) -> str:
+        translated = tr.string(text)
+        if not translated or _links(text) - _links(translated):
+            return text
+        return translated
+
+    # By line first when citations are mixed in: an older translation of the
+    # whole entry may still be stored, with the book titles translated too.
+    by_line = "\n".join(
+        line.replace(line.strip(), kept(line.strip())) if is_note(line) else line
+        for line in item.split("\n")
+    )
+    if by_line != item and notes(item) != [item.strip()]:
+        return by_line
+    whole = kept(item)
+    return whole if whole != item else by_line
 
 
 def _offering_label(label: str, tr: Translation) -> str:

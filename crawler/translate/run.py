@@ -25,13 +25,13 @@ import argparse
 import hashlib
 import logging
 import os
-import re
 import time
 from collections import Counter
 from collections.abc import Iterable, Iterator
 
 from app.core.db import SessionLocal
 from app.knowledge.glossary import GENERAL, HANDBOOK, LOCALES, STRUCTURE
+from app.knowledge.reading_list import notes as reading_notes
 from app.models.curriculum import AreaOfStudy, Course, CurriculumContainer
 from app.models.handbook import Unit, UnitRequisiteGroup
 from app.models.knowledge import FaqEntry, OfficialPage
@@ -128,27 +128,10 @@ def unit_strings(unit: Unit, *, long_prose: bool) -> list[str]:
             strings += _paragraphs(assessment.hurdle_detail)
             strings.append(assessment.offering_scope)
         for group in unit.learning_resources or []:
-            strings += [item for item in group.get("items") or [] if resource_prose(item)]
+            for item in group.get("items") or []:
+                strings += reading_notes(item)
 
     return [s for s in strings if s and s.strip()]
-
-
-# A reading list is mostly citations, and a book title is looked up in English.
-# What is worth translating is the faculty's own advice around it ("There are
-# required texts for this unit..."), which talks to the student.
-# So does a line about where the material is ("Readings will be provided via Moodle").
-_ADVICE = re.compile(
-    r"\b(?:you|your|this unit|students?|there (?:is|are|may)|moodle|no required"
-    r"|(?:is|are|be) (?:\w+ )?(?:available|provided|supplied|required|recommended|listed))\b",
-    re.I,
-)
-_CITATION = re.compile(
-    r"\(\d{4}[a-z]?\)|\bISBN\b|\b\d+(?:st|nd|rd|th) ed(?:ition|n)?\b|\bedn?\.", re.I
-)
-
-
-def resource_prose(text: str) -> bool:
-    return bool(_ADVICE.search(text)) and not _CITATION.search(text)
 
 
 def _paragraphs(text: str | None) -> list[str]:

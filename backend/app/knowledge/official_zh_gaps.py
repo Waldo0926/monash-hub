@@ -18,6 +18,11 @@ up to the same point.
 from __future__ import annotations
 
 OFFICIAL_ZH_GAPS: dict[str, dict[str, str]] = {
+    "before-leaving-travel-arrangements": {
+        "If you’re an Australia Awards Scholarship student, you must arrive on time to attend the compulsory Introductory Academic Program. The Australia Awards post in your home country will arrange your flights to Australia. See plan your arrival for details.":
+            "如果你是 Australia Awards 奖学金学生，必须按时抵达，参加必修的入门学术课程（Introductory Academic Program）。你所在国家的 Australia Awards 办事处会为你安排飞往澳大利亚的航班。详情见抵达安排。",
+        "plan your arrival": "抵达安排",
+    },
     "2022-graduate": {
         "2022\n\nGraduate Certificate\n\n• B4004 - Graduate Certificate of Indigenous Business Leadership\n• B4005 - Graduate Certificate of Project Management\n• B4006 - Graduate Certificate of Business Management\n• B4007 - Graduate Certificate of Business Innovation\n• B4008 - Graduate Certificate of Analytics\n• B4009 - Graduate Certificate of Business Administration (Digital)\n• B4012 - Graduate Certificate of ":
             "2022\n\n研究生证书\n\n• B4004 - 原住民商业领导力研究生证书\n• B4005 - 项目管理研究生证书\n• B4006 - 商业管理研究生证书\n• B4007 - 商业创新研究生证书\n• B4008 - 分析学研究生证书\n• B4009 - 工商管理（数字化）研究生证书\n• B4012 - ……研究生证书",
