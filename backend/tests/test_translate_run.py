@@ -107,19 +107,36 @@ def test_the_campus_in_a_title_is_never_the_models_to_translate():
     assert _campus_title_ok("Results", "成绩", "zh")
 
 
-def test_reading_list_advice_is_translated_and_citations_are_not():
-    from crawler.translate.run import resource_prose
+def test_reading_list_notes_are_translated_and_citations_are_not():
+    from app.knowledge.reading_list import is_note, notes
 
-    assert resource_prose(
+    for note in (
         "There are required texts for this unit. Required texts are usually available "
-        "for purchase through the University Bookstore (https://example.com)"
-    )
-    assert resource_prose("This unit requires access to a laptop that meets minimum specifications")
-    assert resource_prose("Readings will be provided via Moodle.")
-    assert resource_prose("Prescribed textbook is available from the library.")
-    assert not resource_prose("Szeliski, Computer Vision (2nd Edition). The book is freely available.")
-    assert not resource_prose("Cormen, T. (2009). Introduction to Algorithms. MIT Press.")
-    assert not resource_prose("The Python Tutorial https://docs.python.org/3/tutorial/")
+        "for purchase through the University Bookstore (https://example.com)",
+        "This unit requires access to a laptop that meets minimum specifications",
+        "Readings will be provided via Moodle.",
+        "Pre-class materials, such as recorded videos and lecture notes.",
+        "This can be purchased as an eText - refer to http://www.example.com",
+        "A faculty-approved calculator",
+        "• Closed toe shoes",
+        "You may use the 7th, 6th or 5th edition.",
+    ):
+        assert is_note(note), note
+    for title in (
+        "Cormen, T. (2009). Introduction to Algorithms. MIT Press.",
+        "The Python Tutorial https://docs.python.org/3/tutorial/",
+        "Callister, Materials Science and Engineering (2nd Edition)",
+        "Stewart, Calculus: Early Transcendentals (any edition is fine)",
+        "Journal of small business management",
+        "students/study-resources/qmanual.pdf",
+    ):
+        assert not is_note(title), title
+
+    assert notes("Lab coat\nSafety glasses for the laboratory") == [
+        "Lab coat\nSafety glasses for the laboratory"]
+    assert notes("Keith, D.A. (2017) Australian vegetation.\n\nClass copies will be available.") == [
+        "Class copies will be available."]
+    assert notes("Keith, D.A. (2017) Australian vegetation.") == []
 
 
 def test_up_to_date_checks_translator_for_resumable_upgrade(db):

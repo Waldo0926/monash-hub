@@ -896,3 +896,35 @@ def test_the_offerings_an_activity_is_for_are_translated():
     # The page hides this one, and knows it by its English.
     assert _scope("• Applies to all offerings", tr) == "• Applies to all offerings"
     assert _scope(None, tr) is None
+
+
+def test_the_notes_in_a_mixed_entry_are_translated_and_the_citation_is_kept():
+    from app.api.serializers import _resource
+
+    book = "Loftus, J. (2020). Financial reporting. Milton: John Wiley and Sons."
+    note = "This can be purchased as an eText - refer to http://www.example.com"
+    tr = translations.Translation("zh")
+    tr.strings.update({note: "可购买电子教材，见 http://www.example.com", book: "洛夫特斯"})
+    assert _resource(f"{book}\n\n{note}", tr) == (
+        f"{book}\n\n可购买电子教材，见 http://www.example.com")
+    # An older translation of the whole entry gives way to the one by line.
+    tr.strings[f"{book}\n\n{note}"] = "整条旧译文 http://www.example.com"
+    assert _resource(f"{book}\n\n{note}", tr).startswith(book)
+    del tr.strings[f"{book}\n\n{note}"]
+    # A note whose link went missing stays as published, like a whole entry.
+    tr.strings[note] = "可购买电子教材"
+    assert _resource(f"{book}\n\n{note}", tr) == f"{book}\n\n{note}"
+
+
+def test_the_travel_guide_links_its_chinese_words():
+    from app.knowledge.official_zh_gaps import OFFICIAL_ZH_GAPS
+
+    tr = translations.Translation("zh")
+    tr.strings.update(OFFICIAL_ZH_GAPS["before-leaving-travel-arrangements"])
+    source = next(k for k in tr.strings if k.startswith("If you"))
+    before, after = source.split("plan your arrival")
+    link = {"text": "plan your arrival", "url": "https://example.com"}
+    spans = translations.translate_blocks(
+        [{"type": "paragraph", "spans": [{"text": before}, link, {"text": after}]}], tr)[0]["spans"]
+    assert [s["text"] for s in spans if s.get("url")] == ["抵达安排"]
+    assert "plan your arrival" not in "".join(s["text"] for s in spans)
