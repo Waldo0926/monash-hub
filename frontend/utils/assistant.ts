@@ -28,9 +28,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/marks',
     words: [
       'wam', 'gpa', 'grade point', 'average mark', 'weighted average', 'calculator',
-      '均分', '平均分', '绩点', '算分', '计算器', '算成绩',
-      '平均点', 'gpa計算',
-      '평점', '학점 계산', '계산기'
+      '均分', '平均分', '绩点', '算分', '计算器', '算成绩'
     ]
   },
   {
@@ -39,9 +37,7 @@ export const SITE_TOOLS: SiteTool[] = [
     words: [
       'study plan', 'course plan', 'course map', 'plan my degree', 'plan my course', 'plan my units',
       'planner', 'which units should i take',
-      '选课规划', '学习计划', '选课计划', '排课', '规划', '课表规划',
-      '履修計画', '履修プラン',
-      '수강 계획', '학습 계획'
+      '选课规划', '学习计划', '选课计划', '排课', '规划', '课表规划'
     ]
   },
   {
@@ -49,9 +45,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/tree',
     words: [
       'unit tree', 'prerequisite tree', 'prereq tree', 'prerequisite map', 'unlocks',
-      '先修图', '先修树', '课程树', '解锁',
-      '前提科目マップ', '科目ツリー',
-      '선수과목 지도', '과목 트리'
+      '先修图', '先修树', '课程树', '解锁'
     ]
   },
   {
@@ -60,9 +54,7 @@ export const SITE_TOOLS: SiteTool[] = [
     words: [
       'degree structure', 'degree requirements', 'course structure', 'major', 'majors',
       'specialisation', 'specialization', 'minor',
-      '学位结构', '学位要求', '专业方向', '主修', '辅修',
-      '学位プログラム', '専攻',
-      '학위 구조', '전공'
+      '学位结构', '学位要求', '专业方向', '主修', '辅修'
     ]
   },
   {
@@ -70,9 +62,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/units',
     words: [
       'browse units', 'all units', 'unit list', 'find a unit', 'elective', 'electives',
-      '找课', '课程列表', '选修课', '选修',
-      '選択科目', '科目一覧',
-      '선택 과목', '과목 목록'
+      '找课', '课程列表', '选修课', '选修'
     ]
   },
   {
@@ -80,9 +70,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/guides?category=exchange',
     words: [
       'exchange', 'study abroad',
-      '交换', '海外交换', '出国交换', '交換',
-      '交換留学',
-      '교환학생', '교환'
+      '交换', '海外交换', '出国交换', '交換'
     ]
   },
   {
@@ -90,9 +78,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/guides',
     words: [
       'guide', 'guides', 'official guide',
-      '指南', '攻略',
-      'ガイド',
-      '가이드'
+      '指南', '攻略'
     ]
   },
   {
@@ -100,9 +86,7 @@ export const SITE_TOOLS: SiteTool[] = [
     to: '/community',
     words: [
       'community', 'forum', 'ask students', 'ask other students', 'post a question', 'seniors',
-      '社区', '论坛', '发帖', '问学长', '问学姐', '学长', '学姐',
-      'コミュニティ', '先輩',
-      '커뮤니티', '선배'
+      '社区', '论坛', '发帖', '问学长', '问学姐', '学长', '学姐'
     ]
   },
   {
@@ -113,9 +97,7 @@ export const SITE_TOOLS: SiteTool[] = [
       'exam period', 'results release', 'public holiday', 'allocate+ dates', 'allocate dates',
       'preference entry', 'when does wes open', 'wes opens',
       '重要日期', '校历', '学校日历', '考试周', '复习周', '出成绩', '公布成绩', '公共假期', '放假',
-      '选课时间', '什么时候选课', '排课时间', '调课时间', 'allocate 什么时候', 'wes 什么时候',
-      '重要な日程', '学年暦', '試験期間', '成績発表',
-      '주요 일정', '학사 일정', '시험 기간', '성적 발표'
+      '选课时间', '什么时候选课', '排课时间', '调课时间', 'allocate 什么时候', 'wes 什么时候'
     ]
   },
   {

@@ -5,8 +5,7 @@
  * Written from what the code actually stores, so it has to change when that
  * does: the User model, the throttle table, the browser's localStorage, the
  * Google sign-in cookie, and the services a request is passed on to (email,
- * the 马莫百科 bot, Google) and the locale cookie. Chinese and English; Japanese and Korean readers
- * get the English text rather than an unreviewed translation.
+ * the 马莫百科 bot, Google) and the locale cookie. Chinese and English.
  */
 const { $t } = useNuxtApp()
 const { cnReadonly } = useSiteMode()

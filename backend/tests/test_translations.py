@@ -59,9 +59,8 @@ def test_a_persons_wording_beats_the_glossary():
     assert tr.value("Psychology") == "心理学（人工）"
 
 
-def test_japanese_and_korean_get_closed_list_values_with_no_rows_at_all():
-    assert translations.Translation("ja").value("Department of Accounting") == "会計学科"
-    assert translations.Translation("ko").value("First semester") == "1학기"
+def test_closed_list_values_need_no_rows_at_all():
+    assert translations.Translation("zh").value("Department of Accounting") == "会计系"
     assert translations.Translation("").value("First semester") == "First semester"
 
 
@@ -372,15 +371,6 @@ def test_click_here_with_its_full_stop_inside_the_link():
         {english: "要了解如何登录打印机，请点击这里。"},
     )
     assert [s["text"] for s in spans if s.get("url")] == ["点击这里"]
-
-
-def test_click_here_in_japanese_and_korean():
-    spans = [{"text": "Click here", "url": PDF}, {"text": " for the complete guide on printing credit top-up"}]
-    english = "Click here for the complete guide on printing credit top-up"
-    ja = _translated_paragraph(spans, {english: "印刷クレジットのチャージ方法はこちらをクリックしてください"}, "ja")
-    ko = _translated_paragraph(spans, {english: "인쇄 크레딧 충전 가이드는 여기를 클릭하세요"}, "ko")
-    assert [s["text"] for s in ja if s.get("url")] == ["こちらをクリック"]
-    assert [s["text"] for s in ko if s.get("url")] == ["여기를 클릭"]
 
 
 def test_click_here_is_still_dropped_when_the_translation_never_says_it():

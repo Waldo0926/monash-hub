@@ -329,7 +329,7 @@ async function copyWechatId() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  // Enter sends, Shift+Enter is a new line. A Chinese or Japanese IME uses
+  // Enter sends, Shift+Enter is a new line. A Chinese IME uses
   // Enter to pick a word, and that press must not send half a question.
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault()

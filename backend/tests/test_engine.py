@@ -477,65 +477,20 @@ def test_a_cell_with_no_words_never_reaches_the_engine():
         assert engine.text(cell) is None
 
 
-def test_korean_keeps_the_spaces_between_words():
-    """The space-joining rule was meant for Chinese and Japanese. Run over
-    Korean it wrote 졸업신청을해야하나요?"""
+def test_a_restored_term_leaves_no_space_in_chinese():
     from crawler.translate.engine import _tidy
 
-    assert _tidy("졸업 신청을 해야 하나요?", "ko") == "졸업 신청을 해야 하나요?"
-    assert _tidy("수강 철회 마감일(census date)은 마지막 날입니다.", "ko") == (
-        "수강 철회 마감일(census date)은 마지막 날입니다."
-    )
-    # Chinese and Japanese still lose the space a restored term leaves behind.
     assert _tidy("会计 基础", "zh") == "会计基础"
-    assert _tidy("履修取消 期限", "ja") == "履修取消期限"
 
 
 def test_month_and_year_are_written_year_first():
     from crawler.translate.engine import _tidy
 
-    assert _tidy("12月2026年から自動的に授与されます。", "ja") == "2026年12月から自動的に授与されます。"
     assert _tidy("从12月2026年起", "zh") == "从2026年12月起"
-    assert _tidy("12월 2026년부터", "ko") == "2026년 12월부터"
-    assert _tidy("2026年12月1日", "ja") == "2026年12月1日"
+    assert _tidy("2026年12月1日", "zh") == "2026年12月1日"
 
 
 def test_a_term_is_not_followed_by_the_models_own_word_for_it():
-    """"the Malaysia campus" came back as マレーシアキャンパスキャンパス."""
-    # "Malaysia campus" is one term now; the model still adds its own キャンパス.
-    engine = translator(lambda text: text.replace("Students at the Zqa", "Zqaキャンパスの学生"))
-    engine.locale = "ja"
-    assert engine.text("Students at the Malaysia campus") == "マレーシアキャンパスの学生"
-
-
-def test_a_verb_term_is_a_noun_the_model_can_conjugate():
-    """With 履修取消する in the glossary the model added its own する."""
-    engine = translator(lambda text: "Zqbを Zqaすることができます。")
-    engine.locale = "ja"
-    assert engine.text("You can withdraw from a unit.") == "科目を履修取消することができます。"
-
-
-def test_japanese_with_chinese_in_it_keeps_the_english():
-    engine = translator(lambda text: "缺席した場合はどうなりますか？")
-    engine.locale = "ja"
-    assert engine.text("What happens if I am absent?") is None
-
-
-def test_a_korean_term_gets_the_particle_its_last_syllable_needs():
-    """The model picks the particle for its own word, and the glossary puts a
-    different one back: 과목를, 요건는."""
-    from crawler.translate.engine import _particles
-
-    terms = ["필수 통과 요건", "과목", "점수", "추가 평가(additional assessment)", "WES"]
-    assert _particles(
-        "필수 통과 요건는 과목를 듣고 점수이 높으면 추가 평가(additional assessment)을 받습니다.",
-        terms,
-    ) == "필수 통과 요건은 과목을 듣고 점수가 높으면 추가 평가(additional assessment)를 받습니다."
-    # A particle that is already right, a copula and a Latin term are left alone.
-    assert _particles("과목이다. 과목은 WES가 아니라 WES이", terms) == "과목이다. 과목은 WES가 아니라 WES이"
-
-
-def test_korean_particles_are_fixed_after_a_term_is_restored():
-    engine = translator(lambda text: "Zqb를 Zqa할 수 있습니다.")
-    engine.locale = "ko"
-    assert engine.text("You can withdraw from a unit.") == "과목을 철회할 수 있습니다."
+    # "Malaysia campus" is one term; the model still adds its own 校区.
+    engine = translator(lambda text: text.replace("Students at the Zqa", "Zqa校区的学生"))
+    assert engine.text("Students at the Malaysia campus") == "马来西亚校区的学生"

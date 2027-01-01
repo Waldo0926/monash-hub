@@ -183,31 +183,13 @@ def test_every_sentence_of_ours_carries_a_translation_key(client, seeded):
                 assert len(block["column_keys"]) == len(block["columns"])
 
 
-@pytest.mark.parametrize("locale", ["en", "zh", "ja", "ko"])
+@pytest.mark.parametrize("locale", ["en", "zh"])
 def test_unit_suggestions_follow_the_language_and_still_route(client, seeded, locale):
     body = ask(client, "FIT2102", locale)
     for suggestion in body["suggestions"]:
         follow = ask(client, suggestion, locale)
         assert follow["answer_type"].startswith("handbook_"), suggestion
         assert follow["answer_type"] != "handbook_overview", suggestion
-
-
-@pytest.mark.parametrize(
-    "question,answer_type",
-    [
-        # The unit page's own chips, in every interface language.
-        ("FIT2102 に期末試験はありますか？", "handbook_assessment"),
-        ("FIT2102 の履修条件は何ですか？", "handbook_requisite"),
-        ("FIT2102 はマレーシアで開講されますか？", "handbook_offering"),
-        ("FIT2102 の担当者は誰ですか？", "handbook_contacts"),
-        ("FIT2102에 기말시험이 있나요?", "handbook_assessment"),
-        ("FIT2102의 선수과목은 무엇인가요?", "handbook_requisite"),
-        ("FIT2102는 말레이시아에서 개설되나요?", "handbook_offering"),
-        ("FIT2102의 담당 교수 연락처가 무엇인가요?", "handbook_contacts"),
-    ],
-)
-def test_japanese_and_korean_questions_route(client, seeded, question, answer_type):
-    assert ask(client, question)["answer_type"] == answer_type
 
 
 # --- unit codes ------------------------------------------------------------------

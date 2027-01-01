@@ -32,7 +32,7 @@ RUN apt-get update \
 # Translation models, baked in rather than downloaded per run: a `compose run`
 # container is thrown away each time, so otherwise every batch would re-fetch a
 # hundred megabytes before it could start.
-ARG TRANSLATION_LOCALES="zh ja ko"
+ARG TRANSLATION_LOCALES="zh"
 RUN TRANSLATION_LOCALES="$TRANSLATION_LOCALES" python - <<'PY'
 import os
 import argostranslate.package as package

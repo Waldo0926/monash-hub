@@ -87,41 +87,11 @@ SYSTEM_ZH = (
     "never write 课程课程. " + _COMMON
 )
 
-# Japanese and Korean only began to be translated with this engine in October
-# 2026; before that it refused any locale but Chinese and the passes for them
-# stopped at once.
-SYSTEM_JA = (
-    "You translate text from a university Handbook and student guides from English "
-    "into natural, polite Japanese (です/ます) for students. Rules: output ONLY the "
-    "translation, with no preface, notes or quotation marks; keep tokens made of "
-    "letters such as Zqa, Zqb, Qxa, Xya, #a# exactly as written and in place; keep "
-    "unit codes (FIT1008), numbers, percentages, URLs and email addresses exactly; "
-    "keep line breaks and bullet characters; keep names of systems and forms (WES, "
-    "Moodle) in English. Say '24 単位' for credit points and '科目' for units. "
-    "Write Japanese only, never Chinese words or Simplified characters ('欠席', not "
-    "'缺席'). Write dates year first ('2026年12月'). A GLOSSARY wording may be a noun "
-    "standing for an English verb: add する to it, and do not repeat any part of it. "
-    + _COMMON
-)
-
-SYSTEM_KO = (
-    "You translate text from a university Handbook and student guides from English "
-    "into natural Korean in the polite style (합니다/하세요) for students. Rules: output "
-    "ONLY the translation, with no preface, notes or quotation marks; keep tokens made "
-    "of letters such as Zqa, Zqb, Qxa, Xya, #a# exactly as written and in place; keep "
-    "unit codes (FIT1008), numbers, percentages, URLs and email addresses exactly; "
-    "keep line breaks and bullet characters; keep names of systems and forms (WES, "
-    "Moodle) in English. Say '24학점' for credit points and '과목' for units. "
-    "Space words as Korean is normally spaced. Write dates year first ('2026년 12월'). "
-    "A GLOSSARY wording may be a noun standing for an English verb: add 하다 in the "
-    "right form, and do not repeat any part of it. " + _COMMON
-)
-
-SYSTEMS = {"zh": SYSTEM_ZH, "ja": SYSTEM_JA, "ko": SYSTEM_KO}
+SYSTEMS = {"zh": SYSTEM_ZH}
 SYSTEM = SYSTEM_ZH
 
 _PREFACE = re.compile(
-    r"^\s*(?:以下是|翻译如下|译文[:：]|翻译[:：]|以下は|翻訳[:：]|訳[:：]|다음은|번역[:：]"
+    r"^\s*(?:以下是|翻译如下|译文[:：]|翻译[:：]"
     r"|Here is|Translation:)"
 )
 

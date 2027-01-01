@@ -203,6 +203,25 @@ ZH_ADMIN_TERMS: dict[str, tuple[str, ...]] = {
 }
 
 ZH_FIELD_TERMS: dict[str, tuple[str, ...]] = {
+    # --- ordinary words the glossary writes another way ----------------------
+    "科目": ("units",),
+    "必修科目": ("core unit",),
+    "基础科目": ("foundation studies",),
+    "讲义": ("lecture",),
+    "合格": ("Pass",),
+    "不合格": ("Fail",),
+    "剽窃": ("plagiarism",),
+    "入门": ("introduction",),
+    "在学证明": ("Confirmation of Enrolment",),
+    "成绩证明书": ("academic transcript",),
+    "学习时间": ("workload",),
+    "申请方法": ("How to apply",),
+    "国内学生": ("domestic student",),
+    "公众卫生": ("public health",),
+    "工学": ("engineering",),
+    "看护学": ("nursing",),
+    "海外留学": ("study abroad",),
+    "交换留学": ("exchange",),
     # --- degree levels ------------------------------------------------------
     "本科": ("bachelor", "undergraduate"),
     "学士": ("bachelor",),

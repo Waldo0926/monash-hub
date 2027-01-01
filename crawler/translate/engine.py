@@ -48,7 +48,7 @@ from app.knowledge.unit_title_baseline import ZH_TITLE_BASELINE
 log = logging.getLogger(__name__)
 
 # Model packages published by the Argos index, per target language.
-SUPPORTED = ("zh", "ja", "ko")
+SUPPORTED = ("zh",)
 
 # Sentences the model reliably mangles, or that should not be translated at all.
 _SKIP = re.compile(
@@ -77,7 +77,7 @@ _CODE = re.compile(r"^[A-Z][A-Z0-9]{0,4}$")
 _CODED_TITLE = re.compile(r"^([A-Z]{3}\d{4})\s+(\S.*)$")
 
 # "Exercise/s", "In class test/s", "unit(s)": the Handbook's way of saying one
-# or more. Chinese, Japanese and Korean do not mark number, so the marker is
+# or more. Chinese does not mark number, so the marker is
 # dropped before translating. Left in, ATS3147's "Exercise/s" missed the closed
 # list value "Exercise" and the model handed back 练习/s. A rate such as "bits/s"
 # or "km/s" is a unit of measure, not a plural, and keeps its slash.
@@ -85,7 +85,7 @@ _PLURAL_MARK = re.compile(
     r"(?<=[A-Za-z]{3})(?<!bit)(?<!bits)(?<!byte)(?<!bytes)(?:/s|\(s\))(?![A-Za-z0-9])"
 )
 # The same marker left behind in a translation, after a CJK character.
-_PLURAL_DEBRIS = re.compile(r"(?<=[㐀-䶿一-鿿぀-ヿ가-힯])\s*(?:/s|\(s\)|（s）)(?![A-Za-z0-9])")
+_PLURAL_DEBRIS = re.compile(r"(?<=[㐀-䶿一-鿿])\s*(?:/s|\(s\)|（s）)(?![A-Za-z0-9])")
 _LINES = re.compile(r"(\s*\n\s*)")
 # "4 Currently TOEFL Essentials is not accepted": the number of a footnote, or
 # its asterisk, in front of a line. The model drops it, so it is put back by hand.
@@ -139,8 +139,8 @@ _TRAILING_BRACKET = re.compile(
     r"[（(]([^（(]*(?:[（(][^）)]*[）)])?[^（(]*)[）)]{1,2}\s*[.。]?\s*$"
 )
 _LANGUAGE_NAMES = frozenset({
-    "英语", "英文", "英語", "中文", "中文简体", "简体中文", "繁体中文",
-    "日语", "日本語", "韩语", "한국어",
+    "英语", "英文", "中文", "中文简体", "简体中文", "繁体中文",
+    "日语", "韩语",
 })
 _LANGUAGE_WORDS = re.compile(r"English|Chinese|Mandarin|Japanese|Korean|language", re.I)
 
@@ -185,20 +185,11 @@ def _unsigned(text: str, source: str) -> str:
 
 
 # Argos emits ASCII punctuation into CJK text, which reads as a foreign body in
-# a Chinese or Japanese sentence. Korean uses ASCII punctuation, so it is left
-# alone.
+# a Chinese sentence.
 _PUNCTUATION = {
     "zh": {",": "，", ";": "；", ":": "：", "?": "？", "!": "！", "(": "（", ")": "）"},
-    "ja": {",": "、", ";": "；", ":": "：", "?": "？", "!": "！", "(": "（", ")": "）"},
 }
-_CJK = r"㐀-䶿一-鿿぀-ヿ가-힯"
-# The scripts that do not space words. Korean does: the version of the rules
-# below that used _CJK took every space out of the Korean FAQ.
-_UNSPACED = r"㐀-䶿一-鿿぀-ヿ"
-
-# Characters that only exist in Simplified Chinese. A Japanese answer holding
-# one has Chinese in it - 缺席 for 欠席 - and the English is better than that.
-_SIMPLIFIED = re.compile("[们这说门为课时际认设计请让给选读须应该还进过对发现关题问员务缺么吗呢]")
+_CJK = r"㐀-䶿一-鿿"
 
 # Monash writes the curly apostrophe and the model was trained on the straight
 # one. Measured over the sentences that were failing on the live guides,
@@ -210,22 +201,16 @@ _CURLY = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
 # What the model produces when it has given up on a string and started
 # inventing. 兹卡 is its transliteration of the Zqa mask token and no Monash
 # page is about Zika; a run of one repeated letter is not a word in any of the
-# four languages. M6024's "SPECIALISATIONS AVAILABLE" came back as
+# two languages. M6024's "SPECIALISATIONS AVAILABLE" came back as
 # 专业方向 AVALALLILL（兹卡 AVALLLLL）.
 _INVENTED = re.compile(r"兹卡|\b\w*([A-Za-z])\1{3,}\w*\b")
-
-
-def _wrong_script(result: str, locale: str) -> bool:
-    """Whether a Japanese translation slipped into Chinese."""
-    return locale == "ja" and bool(_SIMPLIFIED.search(result))
 
 
 def _undouble(text: str, wordings: Iterable[str]) -> str:
     """Drop the word the model wrote again after an agreed term.
 
-    The model translates the English around a term as well as the term: "the
-    Malaysia campus" came back as マレーシアキャンパスキャンパス, the agreed
-    マレーシアキャンパス followed by its own キャンパス.
+    The model translates the English around a term as well as the term, so the
+    agreed wording can be followed by the model's own word for its last part.
     """
     for wording in wordings:
         for size in range(len(wording) - 1, 1, -1):
@@ -234,51 +219,6 @@ def _undouble(text: str, wordings: Iterable[str]) -> str:
                 continue
             text = re.sub(re.escape(wording) + r"[ \t]?" + re.escape(tail), wording, text)
     return text
-
-
-# Korean particles that change with the noun before them: the first after a
-# final consonant, the second after a vowel. The model picks the particle for
-# the word it would have written, and the glossary puts a different word back -
-# 과목를, 요건는. 으로/로 is left alone because ㄹ takes 로 and the rule is not
-# worth getting wrong.
-_PARTICLES = (("은", "는"), ("이", "가"), ("을", "를"), ("과", "와"))
-_PARTICLE = re.compile(
-    "(" + "|".join(p for pair in _PARTICLES for p in pair) + r")(?=$|[\s.,!?;:)」』])"
-)
-
-
-def _batchim(word: str) -> bool | None:
-    """Whether a Korean word ends in a consonant. ``None`` when it does not end
-    in Hangul at all, so the particle is the model's call.
-
-    A bracketed English gloss does not count: 평가(additional assessment) takes
-    the particle for 평가.
-    """
-    word = re.sub(r"\s*\([^()]*\)$", "", word.strip())
-    if not word or not "가" <= word[-1] <= "힣":
-        return None
-    return (ord(word[-1]) - 0xAC00) % 28 != 0
-
-
-def _particles(text: str, wordings: Iterable[str]) -> str:
-    """Give each agreed Korean term the particle its last syllable needs."""
-    for wording in wordings:
-        final = _batchim(wording)
-        if final is None:
-            continue
-
-        def fix(match: re.Match[str], wording: str = wording, final: bool = final) -> str:
-            pair = next(pair for pair in _PARTICLES if match.group(1) in pair)
-            return wording + pair[0 if final else 1]
-
-        text = re.sub(re.escape(wording) + _PARTICLE.pattern, fix, text)
-    return text
-
-
-def _settle(text: str, wordings: list[str], locale: str) -> str:
-    """Fix what goes wrong around a term that has just been put back."""
-    text = _undouble(text, wordings)
-    return _particles(text, wordings) if locale == "ko" else text
 
 
 def _invented(result: str, source: str) -> bool:
@@ -544,7 +484,7 @@ class Translator:
             # but still something to tidy: the space that separated the English
             # words is left sitting between two Chinese ones, and "Accounting
             # fundamentals" came out as 会计 基础.
-            result = _tidy(_settle(restore(masked, terms), terms, self.locale), self.locale)
+            result = _tidy(_undouble(restore(masked, terms), terms), self.locale)
         elif _CODE.match(source):
             # A grade code on its own. Checked after the glossary, so a term
             # that happens to look like one - WAM - still gets its agreed
@@ -597,7 +537,7 @@ class Translator:
                 # the finished sentence has a Chinese one, and leave the comma
                 # alone.
                 result = _tidy(
-                    _settle(restore(translated, terms, mask), terms, self.locale), self.locale
+                    _undouble(restore(translated, terms, mask), terms), self.locale
                 )
 
         result = _unsigned(result.strip(), source)
@@ -616,8 +556,6 @@ class Translator:
         """Which of the last checks a finished translation fails, or ``None``."""
         if _invented(result, source):
             return "invented word"
-        if _wrong_script(result, self.locale):
-            return "wrong script"
         # A "translation" identical to the source is not one. Storing it would
         # mean the reader sees English behind a banner promising Chinese.
         if result == source:
@@ -641,7 +579,7 @@ class Translator:
         if check := llm.unfaithful(source, reply, terms):
             self._reject(source, check, reply)
             return None
-        return _settle(reply, [agreed for _english, agreed in terms], self.locale)
+        return _undouble(reply, [agreed for _english, agreed in terms])
 
     def _ask(self, text: str) -> str:
         """Hand a string to the model in the punctuation it was trained on."""
@@ -989,24 +927,22 @@ def _tidy(text: str, locale: str) -> str:
         text,
     )
     # Two CJK words with a space between them is an artefact of putting a
-    # glossary term back where a placeholder was; Chinese and Japanese do not
+    # glossary term back where a placeholder was; Chinese does not
     # space words. A space between Latin and CJK is correct and stays
     # ("Monash 大学"), and so is one before a digit ("第 2 级").
-    text = re.sub(rf"(?<=[{_UNSPACED}])[ \t]+(?=[{_UNSPACED}])", "", text)
+    text = re.sub(rf"(?<=[{_CJK}])[ \t]+(?=[{_CJK}])", "", text)
     # A space against CJK punctuation is not - on either side of it. The
     # closing bracket of an agreed term ("WAM（加权平均分）") is the common
     # case: the term goes back in where a Latin word was, and the space that
     # followed the Latin word stays behind.
     text = re.sub(r"[ \t]+(?=[，。、；：？！）])", "", text)
-    text = re.sub(rf"(?<=[，。、；：？！）])[ \t]+(?=[{_UNSPACED}])", "", text)
+    text = re.sub(rf"(?<=[，。、；：？！）])[ \t]+(?=[{_CJK}])", "", text)
     text = re.sub(r"(?<=（)[ \t]+", "", text)
     text = re.sub(r"[ \t]{2,}", " ", text).strip()
     text = polish_zh(text) if locale == "zh" else text
     # Year before month. The model wrote "December 2026" as 12月2026年.
-    if locale in ("zh", "ja"):
+    if locale == "zh":
         text = re.sub(r"(?<!\d)(\d{1,2})月[ \t]*(\d{4})年", r"\2年\1月", text)
-    elif locale == "ko":
-        text = re.sub(r"(?<!\d)(\d{1,2})월[ \t]*(\d{4})년", r"\2년 \1월", text)
     # A term put back next to the word the model wrote for it: 课程课程.
     text = re.sub(r"(学位课程|课程)\1+", r"\1", text)
     # An English plural marker the model copied after a translated word.

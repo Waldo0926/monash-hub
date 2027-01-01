@@ -254,7 +254,7 @@ def translate_strings(translator: Translator, wanted: list[str],
     parts = [part for s in wanted if s in labels for part in labels[s]]
     done = translator.many(plain + parts)
     strings = {s: done[s] for s in plain if s in done}
-    colon = {"zh": "：", "ja": "：", "ko": ": "}.get(translator.locale, ": ")
+    colon = "：" if translator.locale == "zh" else ": "
     for joined in wanted:
         if joined in labels:
             label, rest = labels[joined]
@@ -708,7 +708,7 @@ def translate_official(
 #: international students (Monash Malaysia)", it returned
 #: 常见问题解答（新国际学生（Monash Malaysia（马来西亚校区））学生）.
 CAMPUS_SUFFIX = " (Monash Malaysia)"
-CAMPUS_SUFFIX_ZH = {"zh": "（马来西亚校区）", "ja": "（マレーシア校）", "ko": "(말레이시아 캠퍼스)"}
+CAMPUS_SUFFIX_ZH = {"zh": "（马来西亚校区）"}
 
 
 def translate_title(translator: Translator, title: str, locale: str) -> str | None:

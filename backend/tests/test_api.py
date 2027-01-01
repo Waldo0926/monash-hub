@@ -489,7 +489,8 @@ def test_a_guide_names_its_publisher_in_the_readers_language(client, db):
 
     assert name() == "Monash University Malaysia"
     assert name("zh") == "Monash 大学马来西亚校区"
-    assert name("ko") == "Monash 대학교 말레이시아 캠퍼스"
+    # A language the site does not offer gets the English.
+    assert name("ko") == "Monash University Malaysia"
 
 
 def test_guides_narrow_to_one_campus(client, db):
@@ -792,8 +793,6 @@ def test_filter_labels_come_from_the_glossary_in_every_language(client, facultie
     # Not in the glossary: no label, and the page falls back to the English.
     assert "Department of Data Science and AI" not in zh["labels"]
 
-    ja = client.get("/api/v1/units/filters", params={"year": 2026, "locale": "ja"}).json()
-    assert ja["labels"]["Faculty of Engineering"] == "工学部"
     assert client.get("/api/v1/units/filters", params={"year": 2026}).json()["labels"] == {}
 
 

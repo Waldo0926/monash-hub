@@ -52,7 +52,7 @@ HTTP_422_UNPROCESSABLE = 422
 
 NICKNAME_MIN = 3
 NICKNAME_MAX = 48
-# Letters (including CJK, so a Chinese or Japanese nickname is allowed), digits,
+# Letters (including CJK, so a Chinese nickname is allowed), digits,
 # and the three separators people expect. No spaces, no punctuation that can be
 # used to impersonate another nickname.
 NICKNAME_ALLOWED = re.compile(r"^[\w.\-]+$", re.UNICODE)

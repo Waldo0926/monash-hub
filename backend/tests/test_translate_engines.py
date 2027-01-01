@@ -258,17 +258,11 @@ def test_polish_turns_discipline_the_academic_sense_into_xueke_and_leaves_conduc
     assert polish_zh("正式纪律处分") == "正式纪律处分"
 
 
-def test_japanese_and_korean_get_their_own_prompt():
-    """The engine refused every locale but Chinese, so the Japanese and Korean
-    passes the scheduled refresh started stopped at once."""
+def test_only_chinese_has_a_prompt():
     from crawler.translate.llm import LLMModel
 
-    for locale, marker in (("ja", "Japanese"), ("ko", "Korean")):
-        opener = Opener([chat("こんにちは")])
-        model = LLMModel(locale, url="http://x/v4", key="K", model="m", opener=opener,
-                         sleep=lambda _s: None)
-        model("hello")
-        assert marker in json.loads(opener.last)["messages"][0]["content"]
+    with pytest.raises(ValueError):
+        LLMModel("ja", url="http://x/v4", key="K", model="m")
 
 
 def test_a_question_is_sent_as_text_to_translate():

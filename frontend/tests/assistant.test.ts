@@ -9,8 +9,6 @@ describe('matchTools', () => {
     expect(ids('How is WAM calculated?')).toContain('marks')
     expect(ids('WAM 怎么算')).toContain('marks')
     expect(ids('ＷＡＭ 怎么算')).toContain('marks')
-    expect(ids('GPA計算の方法')).toContain('marks')
-    expect(ids('평점 계산은 어떻게 하나요')).toContain('marks')
   })
 
   it('points planning questions at the course map', () => {

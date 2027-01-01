@@ -145,128 +145,6 @@ export const KEY_DATE_TEXT = {
     showHolidays: '显示学校休息日',
     month: (y: number, m: number) => `${y}年${m}月`,
     count: (n: number) => `接下来 ${n} 项`
-  },
-  ja: {
-    title: '重要な日程',
-    campus: { malaysia: 'マレーシア', australia: 'オーストラリア' },
-    kind: {
-      orientation: 'オリエンテーション週間',
-      teaching_start: '授業開始',
-      mid_break: '中間休暇',
-      census: 'Census date（在籍確定日）',
-      add_unit: '科目追加の最終日',
-      fees_due: '学費納入期限',
-      withdraw: 'Withdrawn で履修取消できる最終日、以降は Withdrawn Fail',
-      teaching_end: '授業終了、履修取消の最終日',
-      exam_timetable: '期末試験時間割の公開',
-      swot_vac: '試験準備期間 Swot vac',
-      exams: '期末評価',
-      results: '成績発表',
-      deferred_timetable: '追試験・再試験時間割の公開',
-      deferred_exams: '追試験・再試験期間',
-      deferred_results: '追試験・再試験の成績発表',
-      rescheduled_exams: '再振替追試験期間',
-      transfer_open: '豪州キャンパス転籍申請開始',
-      transfer_close: '豪州キャンパス転籍申請締切',
-      graduation_apply_open: '卒業申請開始',
-      graduation_apply_close: '卒業申請締切',
-      graduation_ceremony: '卒業式',
-      me_apply_close: 'Monash English 留学生申請締切',
-      me_visa_close: 'Monash English 学生ビザ申請締切',
-      me_start: 'Monash English オリエンテーション・開講',
-      holiday: '大学休業日',
-      allocate_pref_open: 'Allocate+ 希望時間の登録開始',
-      allocate_pref_close: 'Allocate+ 希望時間の登録締切',
-      allocate_adjust_open: 'Allocate+ 時間割の調整開始',
-      allocate_adjust_close: 'Allocate+ 時間割の調整締切',
-      wes_open: 'WES 履修登録開始（初回登録）',
-      reenrol: 'WES 継続登録（翌年度の履修登録）',
-      reenrol_late: 'WES 継続登録の遅延期間（延滞料あり）'
-    } as Record<string, string>,
-    period: {
-      'S1-01': '第1学期',
-      'S2-01': '第2学期',
-      'OCT-MY-01': '10月入学',
-      ME: 'Monash English'
-    } as Record<string, string>,
-    today: '今日',
-    inDays: (n: number) => (n === 1 ? '明日' : `${n} 日後`),
-    daysAway: () => '日後',
-    underway: '実施中',
-    source: '出典',
-    checked: '確認日',
-    empty: '日程を取得できません。下に公式ページのリンクがあります。',
-    switcher: 'キャンパス',
-    viewAll: 'すべての日程',
-    pageTitle: '重要な日程',
-    pageLead: '主な学期の Census、履修取消、Allocate+ の時間割、WES の履修登録、試験準備期間、試験、成績発表の日程と大学休業日です。Monash の公式日程ページから読み取っています。',
-    periods: { malaysia: '第1学期、第2学期、10月入学', australia: '第1学期、第2学期' },
-    periodsLabel: '表示している学期：',
-    otherPeriods: '夏期、冬期、Monash Online などほかの学期は下の公式ページを見てください。',
-    showHolidays: '大学休業日も表示',
-    month: (y: number, m: number) => `${y}年${m}月`,
-    count: (n: number) => `今後 ${n} 件`
-  },
-  ko: {
-    title: '주요 일정',
-    campus: { malaysia: '말레이시아', australia: '호주' },
-    kind: {
-      orientation: '오리엔테이션 주간',
-      teaching_start: '학기 개강',
-      mid_break: '중간 방학',
-      census: 'Census date(등록 확정일)',
-      add_unit: '수강 추가 마감일',
-      fees_due: '등록금 납부 마감일',
-      withdraw: 'Withdrawn으로 철회할 수 있는 마지막 날, 이후에는 Withdrawn Fail',
-      teaching_end: '수업 종료, 수강 철회 마감일',
-      exam_timetable: '기말 시험 시간표 발표',
-      swot_vac: '시험 준비 기간 Swot vac',
-      exams: '기말 평가',
-      results: '성적 발표',
-      deferred_timetable: '연기·보충 시험 시간표 발표',
-      deferred_exams: '연기·보충 시험 기간',
-      deferred_results: '연기·보충 시험 성적 발표',
-      rescheduled_exams: '재조정 연기 시험 기간',
-      transfer_open: '호주 캠퍼스 편입 신청 시작',
-      transfer_close: '호주 캠퍼스 편입 신청 마감',
-      graduation_apply_open: '졸업 신청 시작',
-      graduation_apply_close: '졸업 신청 마감',
-      graduation_ceremony: '졸업식',
-      me_apply_close: 'Monash English 유학생 지원 마감',
-      me_visa_close: 'Monash English 학생 비자 신청 마감',
-      me_start: 'Monash English 오리엔테이션 및 개강',
-      holiday: '대학 휴무일',
-      allocate_pref_open: 'Allocate+ 선호 시간 입력 시작',
-      allocate_pref_close: 'Allocate+ 선호 시간 입력 마감',
-      allocate_adjust_open: 'Allocate+ 시간표 조정 시작',
-      allocate_adjust_close: 'Allocate+ 시간표 조정 마감',
-      wes_open: 'WES 수강 신청 시작(첫 등록)',
-      reenrol: 'WES 재등록(다음 학년도 수강 신청)',
-      reenrol_late: 'WES 늦은 재등록(연체료 부과)'
-    } as Record<string, string>,
-    period: {
-      'S1-01': '1학기',
-      'S2-01': '2학기',
-      'OCT-MY-01': '10월 입학',
-      ME: 'Monash English'
-    } as Record<string, string>,
-    today: '오늘',
-    inDays: (n: number) => (n === 1 ? '내일' : `${n}일 후`),
-    daysAway: () => '일 후',
-    underway: '진행 중',
-    source: '출처',
-    checked: '확인일',
-    empty: '지금은 일정을 불러올 수 없습니다. 아래에 공식 페이지 링크가 있습니다.',
-    switcher: '캠퍼스',
-    viewAll: '전체 일정',
-    pageTitle: '주요 일정',
-    pageLead: '주요 학기의 Census, 수강 철회, Allocate+ 시간표, WES 수강 신청, 시험 준비 기간, 시험, 성적 발표 일정과 대학 휴무일입니다. Monash 공식 일정 페이지에서 읽어 옵니다.',
-    periods: { malaysia: '1학기, 2학기, 10월 입학', australia: '1학기, 2학기' },
-    periodsLabel: '표시하는 학기: ',
-    otherPeriods: '하계, 동계, Monash Online 등 다른 학기는 아래 공식 페이지를 확인하세요.',
-    showHolidays: '대학 휴무일도 표시',
-    month: (y: number, m: number) => `${y}년 ${m}월`,
-    count: (n: number) => `앞으로 ${n}건`
   }
 }
 export type KeyDateLang = keyof typeof KEY_DATE_TEXT
@@ -298,55 +176,7 @@ const HOLIDAYS_ZH: [RegExp, string][] = [
   [/grand final/i, 'AFL 总决赛前一天']
 ]
 
-const HOLIDAYS_JA: [RegExp, string][] = [
-  [/silver jubilee/i, 'セランゴール州スルタン即位25周年'],
-  [/birthday of the sultan/i, 'セランゴール州スルタン誕生日'],
-  [/deepavali/i, 'ディパバリ Deepavali'],
-  [/christmas/i, 'クリスマス'],
-  [/boxing day/i, 'ボクシング・デー'],
-  [/new year's day/i, '元日'],
-  [/chinese new year/i, '旧正月'],
-  [/thaipusam/i, 'タイプーサム'],
-  [/nuzul/i, 'ヌズル・アル＝クルアーン'],
-  [/aidilfitri/i, 'ハリラヤ・プアサ'],
-  [/hari raya haji/i, 'ハリラヤ・ハジ'],
-  [/labour day/i, 'メーデー'],
-  [/wesak/i, 'ウェサック・デー'],
-  [/king's birthday/i, '国王誕生日'],
-  [/awal muharram/i, 'イスラム暦新年'],
-  [/prophet muhammad/i, '預言者ムハンマド生誕祭'],
-  [/national day/i, '独立記念日'],
-  [/malaysia day/i, 'マレーシア・デー'],
-  [/good friday/i, '聖金曜日'],
-  [/easter/i, 'イースター'],
-  [/anzac/i, 'Anzac Day'],
-  [/grand final/i, 'AFL グランドファイナル前日']
-]
-const HOLIDAYS_KO: [RegExp, string][] = [
-  [/silver jubilee/i, '슬랑오르 술탄 즉위 25주년'],
-  [/birthday of the sultan/i, '슬랑오르 술탄 탄신일'],
-  [/deepavali/i, '디파발리 Deepavali'],
-  [/christmas/i, '크리스마스'],
-  [/boxing day/i, '박싱 데이'],
-  [/new year's day/i, '신정'],
-  [/chinese new year/i, '설날'],
-  [/thaipusam/i, '타이푸삼'],
-  [/nuzul/i, '쿠란 계시일'],
-  [/aidilfitri/i, '하리 라야 푸아사'],
-  [/hari raya haji/i, '하리 라야 하지'],
-  [/labour day/i, '노동절'],
-  [/wesak/i, '웨삭 데이'],
-  [/king's birthday/i, '국왕 탄신일'],
-  [/awal muharram/i, '이슬람력 새해'],
-  [/prophet muhammad/i, '예언자 무함마드 탄신일'],
-  [/national day/i, '독립기념일'],
-  [/malaysia day/i, '말레이시아의 날'],
-  [/good friday/i, '성금요일'],
-  [/easter/i, '부활절'],
-  [/anzac/i, 'Anzac Day'],
-  [/grand final/i, 'AFL 그랜드 파이널 전날']
-]
-const HOLIDAYS: Partial<Record<KeyDateLang, [RegExp, string][]>> = { zh: HOLIDAYS_ZH, ja: HOLIDAYS_JA, ko: HOLIDAYS_KO }
+const HOLIDAYS: Partial<Record<KeyDateLang, [RegExp, string][]>> = { zh: HOLIDAYS_ZH }
 
 const ITEM_NAME_ZH: Record<string, string> = {
   April: '4月毕业季',
@@ -434,17 +264,11 @@ export function keyDateRange(item: KeyDate, lang: KeyDateLang, today: string | u
   const b = item.end ? parts(item.end) : null
   const thisYear = parts(today ?? item.date).y
   const withYear = a.y !== thisYear || (b !== null && b.y !== thisYear)
-  if (lang === 'zh' || lang === 'ja') {
+  if (lang === 'zh') {
     const yr = (p: typeof a) => (withYear ? `${p.y}年` : '')
     if (!b) return `${yr(a)}${a.m}月${a.d}日`
     if (a.m === b.m && a.y === b.y) return `${yr(a)}${a.m}月${a.d}–${b.d}日`
     return `${yr(a)}${a.m}月${a.d}日–${a.y === b.y ? '' : yr(b)}${b.m}月${b.d}日`
-  }
-  if (lang === 'ko') {
-    const yr = (p: typeof a) => (withYear ? `${p.y}년 ` : '')
-    if (!b) return `${yr(a)}${a.m}월 ${a.d}일`
-    if (a.m === b.m && a.y === b.y) return `${yr(a)}${a.m}월 ${a.d}–${b.d}일`
-    return `${yr(a)}${a.m}월 ${a.d}일 – ${a.y === b.y ? '' : yr(b)}${b.m}월 ${b.d}일`
   }
   const yr = (p: typeof a) => (withYear ? ` ${p.y}` : '')
   if (!b) return `${a.d} ${MONTHS_EN[a.m - 1]}${yr(a)}`
@@ -459,6 +283,5 @@ export function checkedOnLabel(
   const times = sources.map(s => s.last_checked).filter(Boolean) as string[]
   if (!times.length) return ''
   const p = parts(times.sort().at(-1)!.slice(0, 10))
-  if (lang === 'ko') return `${p.m}월 ${p.d}일`
   return lang === 'en' ? `${p.d} ${MONTHS_EN[p.m - 1]}` : `${p.m}月${p.d}日`
 }

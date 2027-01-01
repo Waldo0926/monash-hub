@@ -29,9 +29,8 @@ describe('zhWrap', () => {
     expect(parts('查课程、查政策、排选课', true)).toEqual(['查课程、', '查政策、', '排选课'])
   })
 
-  it('leaves English, Japanese, short and already treated text alone', () => {
+  it('leaves English, short and already treated text alone', () => {
     expect(needsWrap('Special consideration')).toBe(false)
-    expect(needsWrap('すべての日程を見る')).toBe(false)
     expect(needsWrap('全部日期')).toBe(false)
     expect(needsWrap(`课程${ZWSP}查询工具`)).toBe(false)
   })

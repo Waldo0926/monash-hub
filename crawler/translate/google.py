@@ -26,7 +26,7 @@ from crawler.translate.errors import MAX_CONSECUTIVE_FAILURES, Blocked
 
 log = logging.getLogger(__name__)
 
-TARGETS = {"zh": "zh-CN", "ja": "ja", "ko": "ko"}
+TARGETS = {"zh": "zh-CN"}
 _RETRIES = 4
 
 

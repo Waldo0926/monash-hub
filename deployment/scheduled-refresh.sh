@@ -16,7 +16,7 @@
 # the same upstream, and neither is urgent enough to run beside the other.
 #
 # Translation runs after the crawl lock is released, under a lock of its own
-# (shared with translate.sh). The first Japanese and Korean fill takes hours,
+# (shared with translate.sh). A first fill takes hours,
 # and while it held the crawl lock the 02:26 Handbook refresh saw it and
 # skipped itself, leaving the week's crawl undone.
 set -euo pipefail

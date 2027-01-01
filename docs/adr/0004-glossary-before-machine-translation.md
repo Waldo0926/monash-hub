@@ -4,8 +4,7 @@ Status: Accepted (written down 2026-10, for a decision made earlier)
 
 ## Context
 
-The site is read mostly by Chinese-speaking students and also offers
-Japanese and Korean. Handbook fields and official guide text have to be
+The site is read mostly by Chinese-speaking students. Handbook fields and official guide text have to be
 translated: several thousand units and several hundred pages, refreshed as
 Monash changes them. Paid translation APIs price that out of a student
 project. Argos Translate (OPUS-MT on CTranslate2) runs locally for free and
@@ -32,8 +31,6 @@ which it is showing. Student posts are never translated.
   adding a term, and the fix applies to every page on the next run.
 - A human translation can take over from a machine one without deleting
   anything, so the two never fight.
-- Japanese and Korean are a lower bar than Chinese by decision: machine
-  output behind the same glossary, with no routine human review.
 
 ## Revisit when
 

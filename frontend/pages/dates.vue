@@ -21,7 +21,7 @@ import { buildKeyDatesIcs } from '~/utils/calendarIcs'
 
 const config = useRuntimeConfig()
 const { locale } = useLocale()
-const lang = computed(() => (['zh', 'ja', 'ko'].includes(locale.value) ? locale.value : 'en') as KeyDateLang)
+const lang = computed(() => locale.value as KeyDateLang)
 const t = computed(() => KEY_DATE_TEXT[lang.value])
 
 const campus = useCookie<'malaysia' | 'australia'>('mh_home_campus', {

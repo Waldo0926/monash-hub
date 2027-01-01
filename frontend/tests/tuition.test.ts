@@ -17,14 +17,14 @@ describe('feeTitle and feeNote', () => {
 
   it('uses the Chinese name only in Chinese', () => {
     expect(feeTitle(row, 'zh')).toBe('计算机科学学士')
-    expect(feeTitle(row, 'ja')).toBe('Bachelor of Computer Science')
+    expect(feeTitle(row, 'en')).toBe('Bachelor of Computer Science')
     expect(feeTitle({ ...row, title_zh: null }, 'zh')).toBe('Bachelor of Computer Science')
   })
 
   it('falls back to the English note outside Chinese', () => {
     const note = { en: 'Two plus two.', zh: '2+2。' }
     expect(feeNote(note, 'zh')).toBe('2+2。')
-    expect(feeNote(note, 'ko')).toBe('Two plus two.')
+    expect(feeNote(note, 'en')).toBe('Two plus two.')
     expect(feeNote(null, 'zh')).toBe('')
   })
 })
