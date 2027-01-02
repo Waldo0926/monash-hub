@@ -2587,7 +2587,7 @@ def _everyday(match: re.Match[str], forms: dict[str, str]) -> bool:
         return True
     if sense.everyday_sentence and sense.everyday_sentence.search(sentence):
         return True
-    return bool(sense.term_sentence) and not sense.term_sentence.search(sentence)
+    return sense.term_sentence is not None and not sense.term_sentence.search(sentence)
 
 
 def misread_sense(source: str, translated: str) -> bool:
