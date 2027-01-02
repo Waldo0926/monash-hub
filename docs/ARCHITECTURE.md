@@ -202,6 +202,13 @@ closed list never reaches the model at all. A term inside a sentence is swapped
 for a letter placeholder (digits get rewritten by the model, letters survive)
 and restored afterwards.
 
+A few terms are also everyday words: "trade mark", "offering support",
+"examination of the principles", "results of the experiment", "withdraw cash".
+`SENSES` in the same file says which wording around the word makes it the
+everyday one. There the term is not applied and the model translates the word
+from its sentence. A stored translation that has the term's wording for an
+everyday use is translated again, at most three times.
+
 Human and machine rows sit side by side in `content_translations` with a
 `provenance` column. The human one wins on read, so translating a page properly
 later simply takes over from the machine without deleting anything, and the

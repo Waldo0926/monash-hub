@@ -27,6 +27,7 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 
 LOCALES = ("zh",)
 
@@ -2419,48 +2420,201 @@ HANDBOOK_TERMS: dict[str, dict[str, str]] = {
     "Off-campus": {"zh": "校外授课"},
 }
 
-# "Exclusion" is a student being removed from the University only when the
-# sentence is about that. Pinned everywhere, it turned "racisms and exclusion"
-# into 种族主义和退学处理, the inclusion-exclusion principle into 容斥原理-退学处理,
-# and a visa's three-year exclusion period into time expelled. Measured over the
-# 66 live strings with the word in them, about half meant something else, every
-# one on a unit page included. So it is pinned only beside a sign of the
-# disciplinary or progress process, and left to the model otherwise.
-_EXCLUDED_STUDENT = re.compile(
-    r"\b(?:suspen(?:ded|sion)|appeals?|hearings?|penalt(?:y|ies)|unsatisfactory|"
-    r"your exclusion|risk of exclusion|exclusion, discipline|recommended actions)\b"
-    r"|\bexclusion from (?:the |your )?(?:university|monash|course|degree)\b"
-    r"|^\W*exclusion\W*(?:$|:)",
-    re.IGNORECASE,
+@dataclass(frozen=True)
+class Sense:
+    """When an English word is the agreed term, and when it is everyday English.
+
+    A term is pinned to one Chinese wording wherever it is found. For a word
+    with a second meaning that put the wrong one in the sentence: "mark you as
+    course complete" became 以便分数你, "examination of the principles" 对原理的考试.
+    A word left unpinned is not left in English. The model translates it from
+    the sentence, which it does well when nothing forces its hand.
+
+    ``everyday``: wording around the word itself. A match that covers the word
+    means it is not the term.
+    ``everyday_sentence``: the same, found anywhere in its sentence.
+    ``term_sentence``: when given, the word is the term only if its sentence
+    matches this. Without it the word is the term unless shown otherwise.
+
+    Keep the patterns to wording seen on the site, and add each with a test.
+    Patterns ignore case; write ``(?-i:...)`` around a part that must not.
+    """
+
+    everyday: re.Pattern[str] | None = None
+    everyday_sentence: re.Pattern[str] | None = None
+    term_sentence: re.Pattern[str] | None = None
+
+
+def _words(*patterns: str) -> re.Pattern[str]:
+    return re.compile("|".join(rf"(?:{pattern})" for pattern in patterns), re.IGNORECASE)
+
+
+#: After "offering" the noun: "the S1 offering will", "offering (S2-01)". Any
+#: other word after it is what somebody is offering.
+_AFTER_OFFERING = (
+    r"in|within|will|to|based|is|are|was|at|of|for|from|and|or|on|as|only|dates?|information|details?|"
+    r"codes?|differs?|may|must|that|with|by|via|where|which|during|can|has|have|under|pages?|"
+    r"sections?|lists?|listing|periods?|semesters?|years?|if|when|but|s|[a-z]\d?"
 )
-_OTHER_EXCLUSION = re.compile(
-    r"\binclusion\b|\bexclusion (?:of|period)\b", re.IGNORECASE)
+
+#: By glossary entry. Plurals and possessives follow their entry.
+SENSES: dict[str, Sense] = {
+    # Expulsion only beside a sign of the disciplinary or progress process.
+    # Of the 66 live strings with the word, about half meant something else:
+    # "racisms and exclusion", inclusion-exclusion, a visa's exclusion period.
+    "exclusion": Sense(
+        everyday_sentence=_words(r"\binclusion\b", r"\bexclusion (?:of|period)\b"),
+        term_sentence=_words(
+            r"\b(?:suspen(?:ded|sion)|appeals?|hearings?|penalt(?:y|ies)|unsatisfactory|"
+            r"your exclusion|risk of exclusion|exclusion, discipline|recommended actions)\b",
+            r"\bexclusion from (?:the |your )?(?:university|monash|course|degree)\b",
+            r"^\W*exclusion\W*(?:$|:)",
+        ),
+    ),
+    "mark": Sense(everyday=_words(
+        # "Marks you as course complete". Not "the marks you achieve".
+        r"\bmarks? (?:you|them|him|her|it) (?:as|course|complete|present|absent|off|down)\b",
+        r"\bmarks? (?:[\w'’-]+ ){0,3}as (?:complete|read|done|attended|present|absent)\b",
+        r"\b(?:trade|bite|question|quotation|suction|punctuation|exclamation|speech|tick|check|"
+        r"stretch|water)[- ]?marks?\b",
+        r"\bmarks?[- ](?:making|ups?\b)",
+        r"\bmarks, channels\b",
+        # "marks the beginning of", "marks 25 years". Not "marks the tutor gave".
+        r"\bmarks? (?:the|a|an|our|its) (?:[\w'’-]+ ){0,2}(?:start|beginning|end|anniversary|"
+        r"milestone|occasion|completion|launch|opening|transition|first|importance)\b",
+        r"\bmarks \d+ years\b",
+        r"\b(?:make|makes|made|making|leave|left) (?:a|an|his|her|its|our|their|your) "
+        r"(?:\w+ )?mark\b",
+        # The verb: "examiners have 4-6 weeks to mark the submission".
+        r"\b(?:to|will|must|should|may|can|cannot|who|staff|examiners?|tutors?|lecturers?) "
+        r"mark (?:the|a|an|your|their|each|all|this|these|any|and grade)\b",
+        # A person. Title case alone is not enough: "Mark Requirements".
+        r"\b(?:Dr|Prof|Professor|Mr)\.? (?-i:Mark)\b",
+    )),
+    "offering": Sense(everyday=_words(
+        r"\b(?:is|are|be|been|was|were|by|while|thus|began|begin|begins|start|starts|started|stop|"
+        r"stopped|currently|now|also|['’]re) offering(?= \w)",
+        r"(?<!\bunit )(?<!\bone )(?<!\btwo )(?<!\beach )(?<!\bthis )(?<!\bfinal )(?<!\bsemester )"
+        rf"\boffering (?!(?:{_AFTER_OFFERING})\b)[a-z]",
+        r"\b(?:services?|products?|digital|security|technology|customers?|market|exceptional|"
+        r"experience|competing|commercial|business|sellers['’]?|value) offerings?\b",
+        r"\b(?:deliver|delivering|exchanging|communicating)(?: and \w+)? offerings\b",
+        r"\bofferings that (?:meet|have|create|add)\b",
+    )),
+    "examination": Sense(everyday=_words(
+        # "An examination of the principles", but not "of theses" or "of units".
+        r"\bexaminations? of (?!(?:(?:the|a|an|your|this|these|all|each|any) )?"
+        r"(?:[\w'’-]+ )?(?:thes[ie]s|units?|candidates?|students?|coursework|subjects?)\b)",
+        r"\b(?<!structured )(?<!written and )(?:physical|clinical|critical|ultrasound|ct|mri|"
+        r"medical|health|dental|forensic|"
+        r"radiographic|sonographic|radiological|imaging|detailed|close|careful|thorough|"
+        r"scientific|documents?|post-?mortem|otoscopic|neurological|musculoskeletal|abdominal|"
+        r"breast|chest|eye|patient|mental state|state|fraud|self|doctor['’]s|microscopic|"
+        r"cross|re)[- ]examinations?\b(?!\s*\((?:osce|approx|\d))",
+        r"\bexaminations? (?:techniques?|findings|procedures?|couch|gloves)\b",
+    )),
+    # Grades when the sentence is about a student's record, findings otherwise.
+    "results": Sense(
+        everyday=_words(
+            r"\b(?:interpret|analys|analyz|communicat|disseminat|present|report|discuss|evaluat|"
+            r"synthesi[sz]|summari[sz]|visuali[sz]|integrat|translat|relat|generat|produc|"
+            r"combin|critiqu)(?:e|es|ed|s|ing|ation|ations|ation of)? "
+            r"(?:(?!exam|semester|unit|official|final|academic|ielts|toefl|school)[\w'’-]+,? ){0,4}"
+            r"results\b(?! released)",
+            r"\b(?:preliminary|experimental|research|statistical|laboratory|lab|"
+            r"mathematical|approximation|theoretical|key|main|analysis|scientific|diagnostic|"
+            r"models?|biostatistical|unexpected|fundamental|legal|search|survey|pathology|imaging|"
+            r"numerical|empirical|quantitative|qualitative|study|project|investigation|"
+            r"computational|simulation|clinical|negative|positive|significant|business) results\b",
+            r"\bresults of (?:(?:the|a|an|their|these|this|such|your|any) )?(?:[\w'’-]+ ){0,2}"
+            r"(?:analys[ei]s|experiments?|research|stud(?:y|ies)|investigations?|surveys?|tests?|"
+            r"projects?|data|models?|calculations?|simulations?|measurements?|searches|evaluation)\b",
+            r"\bresults (?:suggest|show|indicate|demonstrate|reveal|obtained from|will appear|"
+            r"to (?:a|an|the|both|specific|specialist|various|different) )",
+            # The verb: "a late form that results in a fail".
+            r"\b(?:that|which|this|it|often|usually|typically|and|also) results (?:in|from)\b",
+            r"\bresults in (?:a|an|the (?:loss|formation|production|development|creation|"
+            r"submission))\b",
+        ),
+        term_sentence=_words(
+            r"\b(?:exams?|examinations?|semesters?|released?|transcripts?|gpa|wam|grades?|grading|"
+            r"marks?|assessments?|academic|official|unofficial|thesis|mba|school|university|ielts|"
+            r"toefl|pte|atar|vce|spm|stpm|uec|a-levels?|ib|qualifications?|units?|enrol\w*|"
+            r"deferred|supplementary|withheld|wes|publish\w*|scored|graded|statement|applications?|admissions?|entry|"
+            r"teaching periods?|progress|credit|graduat\w*|scholarships?|students?)\b",
+            r"\b(?:my|your|their|final) results\b",
+            r"^\W*(?:[\w'’-]+\W+){0,2}results\W*$",
+        ),
+    ),
+}
+_MONEY_OR_CARE = _words(
+    r"\bwithdraw(?:als?)?\W+(?:[\w'’-]+\W+){0,3}(?:cash|money|funds?|savings|consent|atms?)\b",
+    r"\b(?:cash|epf|kwsp|drug|alcohol|opioid|nicotine|substance|atm|daily|overseas|safe|social) "
+    r"withdrawals?\b",
+    r"\bwithdrawals? (?:limits?|symptoms?|management|syndrome|disbursement)\b",
+    r"\bwithdraw (?:(?:the|your|an|this|any|my|their|its) )?"
+    r"(?:offers?|applications?|submissions?|complaints?|appeals?|requests?|scholarships?)\b",
+    # The University taking something away, not a student leaving it.
+    r"\bright to (?:[\w'’-]+,? ){0,6}withdraw\b",
+)
+SENSES["withdraw"] = SENSES["withdrawal"] = Sense(everyday=_MONEY_OR_CARE)
+SENSES["marks"] = SENSES["mark"]
+SENSES["offerings"] = SENSES["offering"]
+
 _SENTENCE_END = re.compile(r"[.!?]\s|\n")
+_WORD = re.compile(r"[a-z]+")
+_PLURALS_NOT_TERMS = frozenset(f"{term}s" for term in SENSES if term in AMBIGUOUS_PLURALS)
 
 
-def _other_sense(match: re.Match[str]) -> bool:
+_SENSE_WORD = re.compile(rf"\b(?:{'|'.join(SENSES)})", re.IGNORECASE)
+_SENSE_WORDING = re.compile("|".join(
+    sorted({re.escape(wording) for term in SENSES for wording in TERMS[term].values()})))
+
+
+def _everyday(match: re.Match[str], forms: dict[str, str]) -> bool:
     """Whether this is the everyday word rather than the agreed term."""
-    if match.group(1).lower() not in _EXCLUSION_FORMS:
+    sense = SENSES.get(forms.get(match.group(1).lower(), ""))
+    if sense is None:
         return False
     text = match.string
     start = max((m.end() for m in _SENTENCE_END.finditer(text, 0, match.start())), default=0)
     end = _SENTENCE_END.search(text, match.end())
     sentence = text[start:end.start() if end else len(text)]
-    return bool(_OTHER_EXCLUSION.search(sentence)) or not _EXCLUDED_STUDENT.search(sentence)
+    at, to = match.start(1) - start, match.end(1) - start
+    if sense.everyday and any(
+        m.start() < to and m.end() > at for m in sense.everyday.finditer(sentence)
+    ):
+        return True
+    if sense.everyday_sentence and sense.everyday_sentence.search(sentence):
+        return True
+    return sense.term_sentence is not None and not sense.term_sentence.search(sentence)
 
 
-_EXCLUSION_FORMS = frozenset({"exclusion", "exclusion's", "exclusion\u2019s"})
+def misread_sense(source: str, translated: str) -> bool:
+    """Whether a translation has the agreed wording of a term for an everyday word.
 
-
-def misread_exclusion(source: str, translated: str) -> bool:
-    """Whether a translation expels a student the English does not mention."""
-    agreed = set(TERMS["exclusion"].values())
-    if not any(wording in translated for wording in agreed):
+    Only when nothing in the English asks for that wording: a sentence with the
+    word in both senses is right to have it once.
+    """
+    # Every stored string is asked this every night, and the full pattern is the
+    # whole glossary: first whether the wording and the word are there at all.
+    if not _SENSE_WORDING.search(translated) or not _SENSE_WORD.search(source):
         return False
-    return not any(
-        wording in agreed
-        for locale in LOCALES
-        for _written, wording in terms_in(source, locale)
+    forms, pattern, terms = _matcher(GENERAL)
+    everyday: set[str] = set()
+    for match in pattern.finditer(source):
+        if _everyday(match, forms):
+            everyday.update(terms[forms[match.group(1).lower()]].values())
+    for word in _WORD.findall(source.lower()):
+        # "Exclusions": a plural that is never the term, so it is not a form.
+        if word in _PLURALS_NOT_TERMS:
+            everyday.update(terms[word[:-1]].values())
+    if not any(wording in translated for wording in everyday):
+        return False
+    wanted = [agreed for locale in LOCALES for _written, agreed in terms_in(source, locale)]
+    return any(
+        wording in translated and not any(wording in agreed for agreed in wanted)
+        for wording in everyday
     )
 
 
@@ -2766,7 +2920,7 @@ def protect(
 
     def swap(match: re.Match[str]) -> str:
         translated = terms[forms[match.group(1).lower()]].get(locale)
-        if not translated or _other_sense(match):
+        if not translated or _everyday(match, forms):
             return match.group(0)
         replacements.append(translated)
         return placeholder(len(replacements) - 1, mask)
@@ -2788,7 +2942,7 @@ def terms_in(text: str, locale: str, *, scope: str = GENERAL) -> list[tuple[str,
     def note(match: re.Match[str]) -> str:
         written = match.group(1)
         agreed = terms[forms[written.lower()]].get(locale)
-        if agreed and written.lower() not in seen and not _other_sense(match):
+        if agreed and written.lower() not in seen and not _everyday(match, forms):
             seen.add(written.lower())
             found.append((written, agreed))
         return match.group(0)

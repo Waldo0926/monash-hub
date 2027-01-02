@@ -174,3 +174,20 @@ def test_a_broken_translation_is_dropped_when_its_retry_fails(db):
     db.commit()
     # English is shown instead, which is what AGENTS.md asks for.
     assert _data(db)["strings"] == {"Overview.": "概述。"}
+
+
+def test_a_wrong_sense_the_model_repeats_is_kept_and_given_up_on(db):
+    from app.models.translation import UNIT
+
+    from crawler.translate.run import MAX_RETRIES, _to_retry, store
+
+    source = "Interpret the results of data analysis"
+    _row(db, {source: "解释数据分析的成绩"})
+    for _ in range(MAX_RETRIES):
+        assert _to_retry(db, "zh", UNIT, "ATS3147", [source]) == [source]
+        store(db, locale="zh", target_type=UNIT, target_key="ATS3147",
+              strings={source: "解读数据分析的成绩"}, source_hash="h",
+              scope="fields=all+full-handbook", attempted=[source])
+        db.commit()
+    assert _to_retry(db, "zh", UNIT, "ATS3147", [source]) == []
+    assert _data(db)["strings"] == {source: "解读数据分析的成绩"}
