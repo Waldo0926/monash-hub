@@ -79,7 +79,9 @@ export function getRobotsDisallowPaths(opts: SiteModePolicyOptions): string[] {
     '/notifications',
     '/moderation',
     '/search',
-    ...(opts.cnReadonly ? ['/community', '/school'] : []),
+    '/tree?',
+    '/units/compare?',
+    ...(opts.cnReadonly ? ['/community', '/school'] : ['/community?']),
     ...(opts.showConsulting ? [] : ['/exchange'])
   ]
 }
