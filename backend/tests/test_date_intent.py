@@ -108,6 +108,10 @@ SAMPLE_COLLECTED = {
         ("这学期有哪些截止日期", "census", None, None),
         ("key deadlines", "census", None, None),
         ("When do results come out?", "results", None, None),
+        ("想知道什么时候开学", "teaching_start", None, None),
+        ("我想问什么时候放假", "holiday", None, None),
+        ("开斋节放几天假", "holiday", None, None),
+        ("when is the last day of exams", "exams", None, None),
     ],
 )
 def test_detect_date_query_recognises_zh_and_en_calendar_questions(
@@ -173,6 +177,14 @@ def test_detect_date_query_recognises_zh_and_en_calendar_questions(
 )
 def test_detect_date_query_ignores_unit_policy_and_non_date_questions(query: str):
     assert date_intent.detect_date_query(query) is None
+
+
+def test_detect_date_query_recognises_named_holiday_duration():
+    dq = date_intent.detect_date_query("开斋节放几天假")
+    assert dq is not None
+    assert dq.kinds == ("holiday",)
+    assert dq.holidays == ("aidilfitri",)
+    assert dq.campus == "malaysia"
 
 
 def test_faq_seeds_are_not_intercepted_except_results_release():

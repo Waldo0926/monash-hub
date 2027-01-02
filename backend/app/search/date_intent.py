@@ -34,7 +34,7 @@ DATE_WHEN = (
     "选课时间", "排课时间", "考试时间", "开学时间", "放假时间", "缴费时间", "交费时间", "毕业时间",
     "截止日期", "截止日", "截止", "开始", "开放", "关闭", "结束",
     "公布", "发布", "还有多久", "还有几天",
-    "when", "date", "dates", "deadline", "deadlines", "schedule", "calendar",
+    "when", "date", "dates", "deadline", "deadlines", "schedule", "calendar", "last day",
     "start", "starts", "starting", "begin", "begins", "end", "ends", "open", "opens",
     "close", "closes", "due", "release", "released", "come out", "comes out",
     "period", "upcoming", "next",
@@ -138,7 +138,8 @@ HOLIDAYS_ZH: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 )
 
 HOLIDAY_OFF = (
-    "放假", "休息", "关门", "开门", "上课", "有课", "上学", "几天假", "closed", "day off",
+    "放假", "放几天假", "休息", "关门", "开门", "上课", "有课", "上学", "几天假",
+    "closed", "day off",
 )
 
 DEADLINES = (
@@ -274,7 +275,7 @@ _DATE_YEAR = re.compile(
 # are accepted; any leftover word (an unfamiliar topic, rule, fee, duration,
 # appeal, or external exam) causes fullmatch to fail and returns None.
 _ZH_SCOPE_AND_FILLERS = (
-    "请问", "想问", "问下", "问一下", "一下", "帮我", "查", "看看",
+    "请问", "我想问", "我想知道", "想知道", "想问", "问下", "问一下", "一下", "帮我", "查", "看看",
     "马莫", "莫纳什", "马来西亚", "马来", "马校", "大马", "澳洲", "澳大利亚", "澳莫",
     "校区", "学校", "大学", "我们",
     "今年", "明年", "后年", "这学期", "本学期", "下学期", "下个学期", "新学期", "这学年",
@@ -299,7 +300,7 @@ _EN_SCOPE_AND_FILLERS = (
     "start", "starts", "starting", "begin", "begins", "end", "ends",
     "open", "opens", "close", "closes", "come", "comes", "out",
     "release", "released", "due", "period", "periods",
-    "final", "mid", "public", "day", "off", "closed",
+    "final", "mid", "public", "last day", "day", "off", "closed",
     "is", "are", "do", "does", "will", "the", "a", "an", "for", "of", "in", "at", "on", "to",
     "my", "our", "please",
 )
