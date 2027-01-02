@@ -183,3 +183,178 @@ def test_units_named_in_nested_rules_are_sent_for_translation():
     strings = unit_strings(unit, long_prose=False)
     assert "Principles of marketing" in strings
     assert "Marketing theory and practice" in strings
+
+
+# --- C3: multi-year courses must not churn on every run ----------------------
+
+def test_translate_curriculum_skips_unchanged_multi_year_courses_unit(monkeypatch):
+    """Two Handbook years of one course share one translation row.
+
+    Without grouping by code and stamping with years_marker, the two years
+    overwrite each other's source_hash on every run so unchanged multi-year
+    courses are re-processed every night.
+    """
+    from types import SimpleNamespace
+
+    from app.models.curriculum import AreaOfStudy, Course
+
+    from crawler.translate import run as tr_run
+
+    courses = [
+        SimpleNamespace(
+            id=1, course_code="C2001", academic_year=2026, title="Bachelor of Computer Science",
+            aqf_level=None, course_type="Single", faculty="Faculty of Information Technology",
+            school=None, campuses=["Malaysia"], overview="Course overview for 2026.",
+            content_hash="hash-c2001-2026", is_active=True,
+        ),
+        SimpleNamespace(
+            id=2, course_code="C2001", academic_year=2027, title="Bachelor of Computer Science",
+            aqf_level=None, course_type="Single", faculty="Faculty of Information Technology",
+            school=None, campuses=["Malaysia"], overview="Course overview for 2027.",
+            content_hash="hash-c2001-2027", is_active=True,
+        ),
+    ]
+    aos_rows = [
+        SimpleNamespace(
+            id=10, aos_code="DATASCI11", academic_year=2026, title="Data science",
+            aos_type="Major", study_level="Undergraduate",
+            faculty="Faculty of Information Technology", school=None,
+            overview="Data science major overview 2026.",
+            content_hash="hash-ds-2026", is_active=True,
+        ),
+        SimpleNamespace(
+            id=11, aos_code="DATASCI11", academic_year=2027, title="Data science",
+            aos_type="Major", study_level="Undergraduate",
+            faculty="Faculty of Information Technology", school=None,
+            overview="Data science major overview 2027.",
+            content_hash="hash-ds-2027", is_active=True,
+        ),
+    ]
+    stored: dict[tuple[str, str], dict] = {}
+
+    class _FakeDB:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def scalars(self, stmt):
+            text = str(stmt)
+            if "FROM courses" in text:
+                return list(courses)
+            if "FROM areas_of_study" in text:
+                return list(aos_rows)
+            return []
+
+        def commit(self):
+            pass
+
+    monkeypatch.setattr(tr_run, "SessionLocal", lambda: _FakeDB())
+
+    def fake_meta(db, locale, target_type, target_key):
+        row = stored.get((target_type, target_key))
+        if not row:
+            return None
+        return (row["source_hash"], row["note"], row["translator"])
+
+    def fake_stored_strings(db, locale, target_type, target_key, *, own=False):
+        row = stored.get((target_type, target_key))
+        return dict(row["strings"]) if row else {}
+
+    def fake_up_to_date(
+        db, locale, target_type, target_key, source_hash, scope="", *, translator=None
+    ):
+        meta = fake_meta(db, locale, target_type, target_key)
+        if not meta:
+            return False
+        if translator is not None and meta[2] != translator:
+            return False
+        return meta[0] == source_hash and (meta[1] or "") == scope
+
+    def fake_to_retry(db, locale, target_type, target_key, wanted):
+        have = fake_stored_strings(db, locale, target_type, target_key)
+        return [s for s in dict.fromkeys(wanted) if s not in have]
+
+    def fake_store(db, *, locale, target_type, target_key, strings, source_hash, scope="",
+                   attempted=(), rejections=None):
+        prev = stored.get((target_type, target_key), {"strings": {}})
+        stored[(target_type, target_key)] = {
+            "strings": {**prev["strings"], **strings},
+            "source_hash": source_hash,
+            "note": scope or None,
+            "translator": tr_run.TRANSLATOR_NAME,
+        }
+
+    monkeypatch.setattr(tr_run, "_stored_meta", fake_meta)
+    monkeypatch.setattr(tr_run, "_stored_strings", fake_stored_strings)
+    monkeypatch.setattr(tr_run, "_up_to_date", fake_up_to_date)
+    monkeypatch.setattr(tr_run, "_to_retry", fake_to_retry)
+    monkeypatch.setattr(tr_run, "store", fake_store)
+    _ = (Course, AreaOfStudy)
+
+    calls: list[str] = []
+    engine = _translator(calls)
+    first = tr_run.translate_curriculum(engine, refresh=False)
+    assert first["translated"] == 2
+    assert first["skipped"] == 0
+
+    calls_second: list[str] = []
+    engine_second = _translator(calls_second)
+    second = tr_run.translate_curriculum(engine_second, refresh=False)
+    assert second["translated"] == 0
+    assert second["skipped"] == 2
+    assert calls_second == []
+
+
+def test_translate_curriculum_skips_unchanged_multi_year_courses_db(db, monkeypatch):
+    from app.models.curriculum import AreaOfStudy, Course
+
+    from crawler.translate import run as tr_run
+
+    db.add_all([
+        Course(
+            course_code="C2001", academic_year=2026, title="Bachelor of Computer Science",
+            overview="Computer science degree overview 2026.",
+            source_url="https://handbook.monash.edu/2026/courses/C2001",
+            content_hash="hash-c2001-2026", is_active=True,
+        ),
+        Course(
+            course_code="C2001", academic_year=2027, title="Bachelor of Computer Science",
+            overview="Computer science degree overview 2027.",
+            source_url="https://handbook.monash.edu/2027/courses/C2001",
+            content_hash="hash-c2001-2027", is_active=True,
+        ),
+        AreaOfStudy(
+            aos_code="DATASCI11", academic_year=2026, title="Data science",
+            overview="Data science major 2026.",
+            source_url="https://handbook.monash.edu/2026/aos/DATASCI11",
+            content_hash="hash-ds-2026", is_active=True,
+        ),
+        AreaOfStudy(
+            aos_code="DATASCI11", academic_year=2027, title="Data science",
+            overview="Data science major 2027.",
+            source_url="https://handbook.monash.edu/2027/aos/DATASCI11",
+            content_hash="hash-ds-2027", is_active=True,
+        ),
+    ])
+    db.commit()
+
+    class _KeepOpenSession:
+        def __enter__(self):
+            return db
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(tr_run, "SessionLocal", lambda: _KeepOpenSession())
+
+    first = tr_run.translate_curriculum(_translator([]), refresh=False)
+    assert first["translated"] == 2
+    assert first["skipped"] == 0
+
+    calls_second: list[str] = []
+    second = tr_run.translate_curriculum(_translator(calls_second), refresh=False)
+    assert second["translated"] == 0
+    assert second["skipped"] == 2
+    assert calls_second == []

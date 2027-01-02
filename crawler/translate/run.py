@@ -735,6 +735,14 @@ def _campus_title_ok(title: str, translated: str, locale: str) -> bool:
         and translated.count(suffix) == 1
 
 
+def _group_by_code(rows: list, code_attr: str) -> list[tuple[str, list]]:
+    """Group active curriculum rows by code, preserving newest-year-first order."""
+    grouped: dict[str, list] = {}
+    for row in rows:
+        grouped.setdefault(getattr(row, code_attr), []).append(row)
+    return list(grouped.items())
+
+
 def translate_curriculum(
     translator: Translator, *, refresh: bool, upgrade: bool = False
 ) -> dict:
@@ -758,22 +766,35 @@ def translate_curriculum(
                 if model is Course
                 else CurriculumContainer.area_of_study_id
             )
-            for row in db.scalars(select(model).where(model.is_active)):
-                key = getattr(row, code_attr)
-                marker = row.content_hash or ""
+            code_col = getattr(model, code_attr)
+            all_rows = list(
+                db.scalars(
+                    select(model)
+                    .where(model.is_active)
+                    .order_by(code_col, model.academic_year.desc())
+                )
+            )
+            for key, rows in _group_by_code(all_rows, code_attr):
+                # Group all Handbook years of a course/AOS into one stamp, matching
+                # translate_units. Stamping one year at a time made multi-year codes
+                # overwrite each other's source_hash and re-process every night.
+                marker = years_marker([row.content_hash for row in rows])
                 meta = _stored_meta(db, locale, target_type, key)
                 if _keep(meta):
                     summary["skipped"] += 1
                     continue
                 same_engine = meta is not None and meta[2] == TRANSLATOR_NAME
-                containers = list(
-                    db.scalars(
-                        select(CurriculumContainer)
-                        .where(owner == row.id)
-                        .order_by(CurriculumContainer.id)
+                wanted_all: list[str] = []
+                for row in rows:
+                    containers = list(
+                        db.scalars(
+                            select(CurriculumContainer)
+                            .where(owner == row.id)
+                            .order_by(CurriculumContainer.id)
+                        )
                     )
-                )
-                wanted = collect(row, containers)
+                    wanted_all.extend(collect(row, containers))
+                wanted = list(dict.fromkeys(wanted_all))
                 if not refresh and marker and _up_to_date(
                     db, locale, target_type, key, marker,
                     translator=TRANSLATOR_NAME if upgrade else None,
@@ -783,9 +804,6 @@ def translate_curriculum(
                         summary["skipped"] += 1
                         continue
                     summary["retried"] += 1
-                # Each Handbook year is its own row here and they share one stored
-                # map, so the years take turns looking out of date. Priming keeps
-                # that from costing a model call per sentence every run.
                 if not refresh and (not upgrade or same_engine):
                     translator.prime(
                         _stored_strings(db, locale, target_type, key, own=upgrade)
