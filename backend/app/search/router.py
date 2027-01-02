@@ -24,12 +24,12 @@ from typing import Any
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.knowledge import teach_out, translations
+from app.knowledge import key_dates, teach_out, translations
 from app.knowledge.faq_seed import MALAYSIA_PAGES
 from app.models.handbook import Unit
 from app.models.knowledge import OfficialPage
 from app.models.translation import FAQ_ENTRY
-from app.search import service
+from app.search import date_intent, service
 from app.search.keywords import (
     UNIT_CODE_RE,
     classify_intent,
@@ -826,6 +826,18 @@ def answer(
         )
         base["fallback"] = {"ask_community": True}
         return base
+
+    # No unit code: answer calendar questions directly from the indexed key
+    # dates when matching rows exist; otherwise fall through unchanged.
+    date_query = date_intent.detect_date_query(query, default_campus=campus)
+    if date_query is not None:
+        collected = key_dates.collect(db, date_query.campus, limit=180)
+        date_payload = date_intent.build_key_dates_answer(
+            collected, date_query, locale=locale, official_caveat=OFFICIAL_CAVEAT
+        )
+        if date_payload is not None:
+            base.update(date_payload)
+            return base
 
     # No unit code: the curated FAQ, when one genuinely covers the question.
     if confident:

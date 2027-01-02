@@ -443,3 +443,122 @@ def test_course_maps_are_findable(client, seeded, query):
     body = ask(client, query, "zh")
     assert body["answer_type"] == "official_search"
     assert any(slug.endswith("course-maps") for slug in page_slugs(body))
+
+
+@pytest.fixture
+def seeded_with_dates(seeded, monkeypatch):
+    from app.knowledge import key_dates
+    from app.models.knowledge import OfficialPage
+
+    pages = {
+        p.slug: p
+        for p in seeded.query(OfficialPage).filter(
+            OfficialPage.slug.in_([
+                key_dates.CENSUS,
+                key_dates.FINALS,
+                key_dates.PRINCIPAL["malaysia"],
+            ])
+        )
+    }
+    pages[key_dates.CENSUS].blocks = [
+        {
+            "type": "table",
+            "columns": ["Period", "Dates", "Census", "WD", "Last day WD", "End"],
+            "rows": [
+                [
+                    "Semester one (S1-01)",
+                    "1 Mar – 25 Jun 2027",
+                    "31 Mar 2027",
+                    "1 Apr 2027",
+                    "11 May 2027",
+                    "28 May 2027",
+                ],
+                [
+                    "Semester two (S2-01)",
+                    "26 Jul – 19 Nov 2027",
+                    "31 Aug 2027",
+                    "1 Sep 2027",
+                    "4 Oct 2027",
+                    "22 Oct 2027",
+                ],
+            ],
+        }
+    ]
+    pages[key_dates.FINALS].blocks = [
+        {
+            "type": "table",
+            "rows": [
+                [
+                    "Semester one (S1-01)",
+                    "31 May – 4 Jun 2027",
+                    "19 Apr 2027",
+                    "7–25 Jun 2027",
+                    "12 Jul 2027",
+                ],
+            ],
+        }
+    ]
+    pages[key_dates.PRINCIPAL["malaysia"]].blocks = [
+        {
+            "type": "table",
+            "rows": [
+                ["Day", "Date", "Description"],
+                ["February 2027", "", ""],
+                ["Mon", "22", "Orientation starts: Semester One (S1-01)"],
+                ["Fri", "26", "Orientation ends: Semester One (S1-01)"],
+                ["April", "", ""],
+                ["Mon", "12", "Mid-semester break: begins for Semester One (S1-01)"],
+                ["Fri", "16", "Mid-semester break: ends for Semester One (S1-01)"],
+                ["May", "", ""],
+                ["Sat", "1", "University closed: Labour Day"],
+            ],
+        }
+    ]
+    seeded.commit()
+
+    real_collect = key_dates.collect
+    fixed_now = datetime(2027, 1, 2, tzinfo=UTC)
+    monkeypatch.setattr(
+        key_dates,
+        "collect",
+        lambda db, campus, limit=6, now=None: real_collect(
+            db, campus, limit=limit, now=now or fixed_now
+        ),
+    )
+    return seeded
+
+
+@pytest.mark.parametrize(
+    ("query", "locale", "expected_snippet"),
+    [
+        ("什么时候放假", "zh", "2027年4月12日"),
+        ("什么时候开学", "zh", "2027年2月22日"),
+        ("期末考试时间", "zh", "2027年6月7日"),
+        ("27S1 开学时间", "zh", "2027年3月1日"),
+        ("when are the holidays", "en", "12 Apr 2027"),
+        ("when does semester start", "en", "22 Feb 2027"),
+        ("final exam dates", "en", "7 Jun 2027"),
+        ("27S1 start date", "en", "1 Mar 2027"),
+    ],
+)
+def test_date_questions_answer_directly_from_key_dates(
+    client, seeded_with_dates, query, locale, expected_snippet
+):
+    body = ask(client, query, locale)
+    assert body["answer_type"] == "key_dates"
+    assert body["applies_to"] == "malaysia"
+    assert body["sources"]
+    table = next(b for b in body["blocks"] if b["type"] == "table")
+    assert any(expected_snippet in row["date"] for row in table["rows"])
+    assert any(b["type"] == "link" and b["to"] == "/dates" for b in body["blocks"])
+
+
+def test_unit_exam_question_still_uses_handbook_answer(client, seeded_with_dates):
+    body = ask(client, "FIT2102 什么时候考试", "zh")
+    assert body["answer_type"] == "handbook_assessment"
+    assert body["unit_code"] == "FIT2102"
+
+
+def test_date_question_falls_back_when_no_date_rows_exist(client, seeded):
+    body = ask(client, "什么时候放假", "zh")
+    assert body["answer_type"] != "key_dates"
