@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkedOnLabel, keyDateLabel, keyDateRange, type KeyDate } from '../utils/keyDates'
+import { checkedOnLabel, keyDateLabel, keyDateRange, keyDateWeekOf, type KeyDate } from '../utils/keyDates'
 import { matchTools } from '../utils/assistant'
 
 const item = (over: Partial<KeyDate>): KeyDate => ({
@@ -45,6 +45,13 @@ describe('key date wording', () => {
     expect(checkedOnLabel(sources, 'zh')).toBe('10月20日')
     expect(checkedOnLabel(sources, 'en')).toBe('20 Oct')
     expect(checkedOnLabel([], 'en')).toBe('')
+  })
+
+  it('builds the Monday-to-Sunday week for an ISO date without clashing with mySchool.weekOf', () => {
+    const days = keyDateWeekOf('2027-01-02')
+    expect(days).toHaveLength(7)
+    expect(days[0]).toEqual({ iso: '2026-12-28', day: 28 })
+    expect(days[6]).toEqual({ iso: '2027-01-03', day: 3 })
   })
 })
 

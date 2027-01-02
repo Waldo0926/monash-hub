@@ -8,7 +8,7 @@
  * right one. Holidays do not take the headline, only the lines under it.
  */
 import {
-  KEY_DATE_TEXT, dayNumber, keyDateLabel, keyDateRange, keyDateShort, weekOf, weekdayName,
+  KEY_DATE_TEXT, dayNumber, keyDateLabel, keyDateRange, keyDateShort, keyDateWeekOf, weekdayName,
   type KeyDate, type KeyDates
 } from '~/utils/keyDates'
 
@@ -44,7 +44,7 @@ function isPast(item: KeyDate) {
 }
 const range = (item: KeyDate) => keyDateRange(item, lang.value, props.data?.today)
 
-const week = computed(() => (props.data ? weekOf(props.data.today) : []))
+const week = computed(() => (props.data ? keyDateWeekOf(props.data.today) : []))
 const options = ['malaysia', 'australia'] as const
 </script>
 
