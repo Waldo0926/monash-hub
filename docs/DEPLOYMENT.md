@@ -124,6 +124,7 @@ python3 -m venv venv
 PLAYWRIGHT_BROWSERS_PATH=$PWD/ms-playwright venv/bin/pip install playwright
 PLAYWRIGHT_BROWSERS_PATH=$PWD/ms-playwright venv/bin/python -m playwright install --with-deps chromium
 echo 'SERVER=my-vps' > /etc/monash-hub-harvest.env      # an ssh host that logs in as the server's root
+echo 'SOURCE=home-server' >> /etc/monash-hub-harvest.env # this machine's name, the host name by default
 sudo install -m 644 repo/deployment/systemd/monash-hub-harvest.* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now monash-hub-harvest.timer
@@ -133,6 +134,19 @@ journalctl -u monash-hub-harvest -f
 
 It runs weekly on Wednesday at about 03:00 (host local time). The script pulls the repository and installs
 the pinned packages itself, so the seed list stays the server's.
+
+Create the virtual environment at the path it will stay at. It cannot be moved or
+copied: its scripts keep the old path. To change the path, make a new one there.
+The script checks this first and stops with the command to run.
+
+Add the same name to `OFFICIAL_HARVEST_SOURCES` in the server's `.env`. Each listed
+machine has to finish a run within `OFFICIAL_HARVEST_MAX_HOURS`, or the server
+mails its name, again every seven days. A machine that does not use
+`harvest-relay.sh` reports for itself after storing its pages:
+
+```bash
+ssh my-vps /opt/monash-hub/repo/deployment/harvest-sources.sh seen laptop
+```
 
 Install or update them:
 
