@@ -1,7 +1,7 @@
 """Backup freshness checks and temporary-database restore-drill verification.
 
     python -m app.core.backup_check freshness --backup-dir /opt/monash-hub/backups
-    python -m app.core.backup_check verify-db --database-url postgresql+psycopg://...
+    python -m app.core.backup_check verify-db --database-name monashhub_drill_20270102
 
 The restore drill only inspects a temporary scratch database whose name starts
 with ``monashhub_drill_`` (unless ``--allow-db-name`` is explicitly set for
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
 from dataclasses import asdict, dataclass, field
@@ -34,6 +35,16 @@ REQUIRED_TABLES: tuple[str, ...] = (
     "content_translations",
     "community_posts",
 )
+# Core content and account tables must not be empty in a healthy backup.
+# community_posts is allowed to be 0.
+DEFAULT_MIN_ROWS: dict[str, int] = {
+    "users": 1,
+    "units": 1,
+    "courses": 1,
+    "official_pages": 1,
+    "faq_entries": 1,
+    "content_translations": 1,
+}
 
 
 @dataclass(frozen=True)
@@ -62,6 +73,26 @@ def is_safe_drill_db_name(db_name: str | None) -> bool:
     if not db_name:
         return False
     return db_name.startswith(DRILL_DB_PREFIX) and len(db_name) > len(DRILL_DB_PREFIX)
+
+
+def build_drill_database_url(
+    database_name: str,
+    *,
+    base_url: str | None = None,
+    allow_any_db_name: bool = False,
+) -> str:
+    """Build a scratch DB URL from the container's DATABASE_URL without passing secrets on argv."""
+    if not allow_any_db_name and not is_safe_drill_db_name(database_name):
+        raise ValueError(
+            f"Refusing to run restore drill against database {database_name!r}; "
+            f"expected a temporary database prefixed with {DRILL_DB_PREFIX!r}."
+        )
+    raw_base = base_url or os.environ.get("DATABASE_URL")
+    if not raw_base:
+        from app.core.config import get_settings
+
+        raw_base = get_settings().database_url
+    return make_url(raw_base).set(database=database_name).render_as_string(hide_password=False)
 
 
 def _gzip_readable(path: Path) -> bool:
@@ -189,12 +220,16 @@ def verify_restored_database(
     finally:
         engine.dispose()
 
+    effective_min_rows = dict(DEFAULT_MIN_ROWS)
+    if min_rows:
+        effective_min_rows.update(min_rows)
+
     errors: list[str] = []
     if len(tables) < min_tables:
         errors.append(f"expected at least {min_tables} tables, found {len(tables)}")
     if missing:
         errors.append(f"missing required tables: {', '.join(missing)}")
-    for table, minimum in (min_rows or {}).items():
+    for table, minimum in effective_min_rows.items():
         actual = row_counts.get(table)
         if actual is None:
             errors.append(f"cannot check min_rows for missing table {table}")
@@ -237,7 +272,15 @@ def main(argv: list[str] | None = None) -> int:
     p_fresh.add_argument("--notify", action="store_true")
 
     p_verify = sub.add_parser("verify-db", help="Verify table count and key rows in a scratch DB")
-    p_verify.add_argument("--database-url", required=True)
+    db_target = p_verify.add_mutually_exclusive_group(required=True)
+    db_target.add_argument(
+        "--database-name",
+        help="Temporary scratch DB name (reuses DATABASE_URL credentials from container env)",
+    )
+    db_target.add_argument(
+        "--database-url",
+        help="Full SQLAlchemy URL for local/test use (avoid passing passwords on server argv)",
+    )
     p_verify.add_argument("--min-tables", type=int, default=len(REQUIRED_TABLES))
     p_verify.add_argument("--min-rows", action="append", default=[], metavar="TABLE=COUNT")
     p_verify.add_argument("--allow-db-name", action="store_true")
@@ -267,8 +310,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result.ok else 1
 
     min_rows = _parse_min_rows(args.min_rows)
+    target_url = (
+        build_drill_database_url(args.database_name, allow_any_db_name=args.allow_db_name)
+        if args.database_name
+        else args.database_url
+    )
     drill = verify_restored_database(
-        args.database_url,
+        target_url,
         min_tables=args.min_tables,
         min_rows=min_rows,
         allow_any_db_name=args.allow_db_name,

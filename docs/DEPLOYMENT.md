@@ -348,10 +348,15 @@ restored without touching the live `monashhub` database:
   once every 24 hours).
 - `deployment/backup-drill.sh` restores the newest dump (or a specified path)
   into a disposable temporary database named `monashhub_drill_<timestamp>_<pid>`,
-  runs `python -m app.core.backup_check verify-db` to check total table count
-  and core row counts (`users`, `units`, `courses`, `official_pages`,
-  `faq_entries`, `content_translations`, `community_posts`), and always drops
-  the temporary database on exit via a `trap`.
+  runs `python -m app.core.backup_check verify-db --database-name "$tmp_db"`
+  (reusing the `api` container's own `DATABASE_URL` credentials so no database
+  password appears in process arguments) to verify total table count and
+  minimum row counts (`MIN_ROWS_USERS=1`, `MIN_ROWS_UNITS=100`,
+  `MIN_ROWS_COURSES=1`, `MIN_ROWS_OFFICIAL_PAGES=100`,
+  `MIN_ROWS_FAQ_ENTRIES=1`, `MIN_ROWS_CONTENT_TRANSLATIONS=1000`;
+  `community_posts` may be 0), sends an alert via `app.core.notify` on gzip,
+  restore, or verification failure, and always drops the temporary database on
+  exit via a `trap`.
 
 Install and enable both timers alongside the daily backup timer:
 
