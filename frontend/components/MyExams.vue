@@ -66,7 +66,7 @@ function toCalendar(exam: OwnExam) {
     </div>
 
     <form v-if="form" class="form" @submit.prevent="submit">
-      <label>{{ $t('exams.code') }}<input ref="first" v-model="form.code" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="FIT1008"></label>
+      <label>{{ $t('exams.code') }}<input ref="first" v-model="form.code" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="FIT2102"></label>
       <label>{{ $t('exams.kind') }}<select v-model="form.kind"><option v-for="k in EXAM_KINDS" :key="k" :value="k">{{ $t(`exams.${k}`) }}</option></select></label>
       <label>{{ $t('exams.date') }}<input v-model="form.date" type="date"></label>
       <label>{{ $t('exams.time') }}<input v-model="form.time" type="time"></label>

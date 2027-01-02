@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
             v-model="query"
             type="search"
             class="palette-input"
-            :placeholder="zh ? '输入课程代码（如FIT2004）、学位、政策或工具名…' : 'Type a unit code (FIT2004), guide or tool…'"
+            :placeholder="zh ? '输入课程代码（如FIT2102）、学位、政策或工具名…' : 'Type a unit code (FIT2102), guide or tool…'"
             autocomplete="off"
             @keydown="onInputKey"
           >
