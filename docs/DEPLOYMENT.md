@@ -336,6 +336,22 @@ gunzip -c monashhub-<stamp>.sql.gz | docker compose -p monash-hub exec -T postgr
   psql -U monashhub -d monashhub
 ```
 
+## Auth table cleanup
+
+`deployment/prune-auth.sh` runs `python -m app.core.prune_auth` inside the `api`
+container to delete expired rows from `auth_throttle` (older than 2 days by
+default) and `email_verification_codes` (older than 30 days by default). The
+auth endpoints also run a probabilistic 1 in 200 cleanup, while the daily timer
+ensures expired rows are removed even during quiet periods, shortly before the
+04:40 database backup.
+
+```bash
+sudo install -m 644 deployment/systemd/monash-hub-prune-auth.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monash-hub-prune-auth.timer
+./deployment/prune-auth.sh
+```
+
 ## Verification
 
 Useful checks include:

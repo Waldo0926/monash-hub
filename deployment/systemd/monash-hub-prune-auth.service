@@ -1,0 +1,10 @@
+# Daily cleanup of expired auth rate-limit and verification code rows.
+# Installed to /etc/systemd/system/ (see docs/DEPLOYMENT.md).
+[Unit]
+Description=Prune expired Monash Hub auth throttle and verification code rows
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monash-hub/repo/deployment/prune-auth.sh
+Nice=10

@@ -154,7 +154,12 @@ def clear(db: Session, limit: Limit, key: str) -> None:
         AuthThrottle.kind == limit.kind, AuthThrottle.key == key))
 
 
-def prune(db: Session, older_than_days: int = 2) -> int:
+DEFAULT_RETENTION_DAYS = 2
+
+
+def prune(db: Session, older_than_days: int = DEFAULT_RETENTION_DAYS) -> int:
+    if older_than_days < 1:
+        raise ValueError("older_than_days must be at least 1")
     cutoff = _now() - timedelta(days=older_than_days)
     result = db.execute(delete(AuthThrottle).where(AuthThrottle.created_at < cutoff))
     db.commit()

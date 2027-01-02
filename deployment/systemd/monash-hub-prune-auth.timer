@@ -1,0 +1,13 @@
+# Daily cleanup of expired rate-limit and verification rows, shortly before the
+# 04:40 database backup (host local time).
+[Unit]
+Description=Prune expired Monash Hub auth throttle and verification code rows daily
+
+[Timer]
+OnCalendar=*-*-* 04:15:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=monash-hub-prune-auth.service
+
+[Install]
+WantedBy=timers.target
