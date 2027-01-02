@@ -1,0 +1,12 @@
+# Runs daily at 06:00 (after the 04:40 backup) to alert on stale backups.
+[Unit]
+Description=Check Monash Hub database backup freshness daily
+
+[Timer]
+OnCalendar=*-*-* 06:00:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=monash-hub-backup-check.service
+
+[Install]
+WantedBy=timers.target

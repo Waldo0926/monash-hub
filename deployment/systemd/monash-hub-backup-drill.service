@@ -1,0 +1,9 @@
+# Weekly restore drill against a disposable scratch database.
+[Unit]
+Description=Run Monash Hub backup restore drill on a temporary database
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monash-hub/repo/deployment/backup-drill.sh
+Nice=15

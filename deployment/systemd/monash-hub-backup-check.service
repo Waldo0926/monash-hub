@@ -1,0 +1,9 @@
+# Daily check that the newest database backup is valid and under 36 hours old.
+[Unit]
+Description=Check Monash Hub database backup freshness
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monash-hub/repo/deployment/check-backup-freshness.sh
+Nice=10
