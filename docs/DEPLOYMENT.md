@@ -398,3 +398,128 @@ slack. This threshold concerns delivery age; a partial harvest still reports
 failed pages. A refused request does not by itself prove an IP ban. Ask Monash
 ITS to review the source IP, UTC timestamp, URL, User-Agent and any request ID;
 do not rotate addresses to get around a refusal.
+
+## Full-server migration runbook
+
+Current host expiry date: to be confirmed by the operator (到期日：待本人确认;
+check the hosting provider billing panel before deciding whether to renew or
+migrate).
+
+### Shared-host service inventory and measured sizing
+
+The production server hosts more than Monash Hub. Audit every active systemd
+unit, Docker Compose project, nginx site, and TLS certificate before cutting
+over. Measured memory usage on the existing host:
+
+| Service | Measured memory | Notes |
+| --- | --- | --- |
+| Monash Hub (`api`, `web`, `postgres`) | `api` ~0.5 GB (plus `web` and PostgreSQL) | Docker Compose project `monash-hub`, `/opt/monash-hub/avatars/`, `/srv/mamo/app/`, systemd timers |
+| WeChat Q&A bot (`wechat-bot`) | 2.2 to 2.4 GB resident, 2.8 GB peak | Python process plus SQLite knowledge base and local embedding/rerank models; see `wechat-bot/docs/OPERATIONS.md` |
+| WeChat client container | ~1.6 GB | Runs alongside the bot for group chat integration |
+| Other host nginx sites and certs | Minimal | Audit `/etc/nginx/sites-enabled/` and `/etc/letsencrypt/live/`; do not carry over retired domains |
+
+Plan the target machine with at least 8 GB RAM and 4 vCPUs (plus swap) if all
+services stay on one host, or split the bot and WeChat container onto a
+separate machine. Keep real IP addresses, credentials, private keys, and
+internal hostnames outside Git at all times.
+
+### Migration order and estimated downtime
+
+- **Pre-staging (0 downtime):** prepare `<new-server>`, install Docker,
+  nginx, and certbot, copy `.env` and static assets, rehearse a database
+  restore from a recent dump, and verify the stack locally over loopback.
+- **Cutover window (estimated 5 to 15 minutes of read-only or brief downtime):**
+  1. Freeze writes on `<old-server>` (stop `monash-hub` `api` container or
+     return maintenance 503 for write routes) and pause Monash Hub timers so no
+     new posts, accounts, or crawl writes occur after the final dump.
+  2. Take a final database dump and copy it to `<new-server>`.
+  3. Restore the final dump into `<new-server>`, start the Monash Hub stack,
+     and run `deployment/smoke.sh` against loopback.
+  4. Migrate `wechat-bot` (see `wechat-bot/docs/OPERATIONS.md`) after Monash
+     Hub is up, because the bot queries Monash Hub's API.
+  5. Switch DNS records to `<new-server-ip>` and obtain/verify TLS
+     certificates.
+  6. Update GitHub Actions deploy secrets and off-site harvest/backup targets.
+
+### Step-by-step Monash Hub migration
+
+1. **Lower DNS TTL (24 hours ahead):** reduce the DNS TTL for
+   `monashhub.secureview.tech` (and any companion domains on the host) to 60 to
+   300 seconds so cutover and rollback propagate quickly.
+2. **Prepare `<new-server>`:**
+   - Install Docker Engine + Compose plugin, nginx, certbot, `acl`, and `git`.
+   - Create `/opt/monash-hub/{repo,backups,data,avatars,state}` and
+     `/srv/mamo/app`.
+   - Configure a read-only deploy key and clone `main` into
+     `/opt/monash-hub/repo`.
+3. **Transfer `.env` and host-persistent files:**
+   - Copy `/opt/monash-hub/repo/.env` securely from `<old-server>` to
+     `<new-server>` (`chmod 600 .env`) and review any host-dependent variables
+     (`SITE_URL`, `WXBOT_URL`, `ALERT_EMAIL`, `OFFICIAL_HARVEST_SOURCES`).
+   - Sync `/opt/monash-hub/avatars/` and `/srv/mamo/app/` from `<old-server>`
+     and grant nginx traversal on `/opt/monash-hub`:
+     ```bash
+     sudo setfacl -m u:www-data:x /opt/monash-hub
+     sudo -u www-data test -x /opt/monash-hub/avatars && echo ok
+     ```
+4. **Export and restore PostgreSQL:**
+   - On `<old-server>`, stop write traffic and timers, then run:
+     ```bash
+     cd /opt/monash-hub/repo && ./deployment/backup.sh
+     ```
+   - Copy the newest `/opt/monash-hub/backups/monashhub-*.sql.gz` to
+     `<new-server>:/opt/monash-hub/backups/` and verify `gzip -t`.
+   - On `<new-server>`, start only PostgreSQL (`docker compose -p monash-hub up -d postgres`),
+     restore into an empty database, then run `./deployment/deploy.sh`:
+     ```bash
+     gunzip -c /opt/monash-hub/backups/monashhub-<stamp>.sql.gz \
+       | docker compose -p monash-hub exec -T postgres psql -v ON_ERROR_STOP=1 -U monashhub -d monashhub
+     cd /opt/monash-hub/repo && ./deployment/deploy.sh
+     ```
+5. **Install nginx config and TLS certificates:**
+   - Install `deployment/nginx/monash-hub-limits.conf` and
+     `deployment/nginx/monash-hub-log.conf` into `/etc/nginx/conf.d/`.
+   - Obtain a TLS certificate for `monashhub.secureview.tech` with certbot
+     (issue fresh certs for active domains only; skip retired domains).
+   - Install `deployment/nginx/monash-hub.conf` (keeping `/avatars/` and
+     `/app/` blocks), test with `sudo nginx -t`, and reload nginx.
+6. **Install and enable systemd timers:**
+   - Copy the unit files from `deployment/systemd/` to `/etc/systemd/system/`:
+     `monash-hub-backup.*`, `monash-hub-backup-check.*`,
+     `monash-hub-backup-drill.*`, `monash-hub-prune-auth.*`,
+     `monash-hub-refresh@.service`, `monash-hub-refresh-official.timer`,
+     `monash-hub-refresh-handbook.timer`, and (if used) `monash-hub-translate.*`.
+   - Run `sudo systemctl daemon-reload` and enable each `.timer`, then confirm
+     with `systemctl list-timers 'monash-hub-*'`.
+   - Update any off-site harvest machine (`/etc/monash-hub-harvest.env`) and
+     off-site backup pull job (`SERVER=... deployment/pull-backup.sh`) to point
+     to `<new-server>`.
+7. **Update GitHub Actions deployment secrets:**
+   - In GitHub repository/environment settings, update `DEPLOY_HOST`,
+     `DEPLOY_USER`, `DEPLOY_PORT`, `DEPLOY_SSH_KEY`, and `DEPLOY_KNOWN_HOSTS`
+     to match `<new-server>`.
+   - Trigger a manual workflow dispatch or verify on the next `main` push that
+     automated deploys reach `<new-server>`.
+8. **Switch DNS and verify live traffic:**
+   - Update DNS A/AAAA records to `<new-server-ip>`.
+   - Run:
+     ```bash
+     ./deployment/smoke.sh --base https://monashhub.secureview.tech --commit "$(git rev-parse HEAD)"
+     curl -fsS https://monashhub.secureview.tech/api/health | python3 -m json.tool
+     ```
+   - Verify English and Chinese pages, search, `/api/v1/ask`, `/avatars/`,
+     `/app/download/MonashGuide.apk`, and community login/posting.
+
+### Rollback procedure
+
+Keep `<old-server>` intact (do not wipe volumes, `.env`, or nginx configs) for
+at least 7 days after cutover:
+
+1. Point DNS A/AAAA records back to `<old-server>`.
+2. Re-start the stopped Monash Hub containers and re-enable the systemd timers
+   on `<old-server>`.
+3. Revert the GitHub Actions deployment secrets (`DEPLOY_HOST`,
+   `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`) back to `<old-server>`.
+4. If any new user accounts or community posts were written on `<new-server>`
+   before rollback, dump `<new-server>` first so nothing is lost while
+   investigating the failure.
