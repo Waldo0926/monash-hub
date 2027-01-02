@@ -986,6 +986,18 @@ TERMS: dict[str, dict[str, str]] = {
     "dissertation": {
         "zh": "学位论文",
     },
+    # "Offer" alone came back as an admission offer: 贷款录取.
+    "loan offer": {
+        "zh": "贷款要约",
+    },
+    # Marked by examiners on paper. "Thesis examination" read as 论文考试, an exam
+    # about a thesis.
+    "thesis examination": {
+        "zh": "学位论文评审",
+    },
+    "examination exhibition": {
+        "zh": "评审展览",
+    },
     "thesis": {
         "zh": "学位论文",
     },
@@ -2490,6 +2502,13 @@ SENSES: dict[str, Sense] = {
         r"mark (?:the|a|an|your|their|each|all|this|these|any|and grade)\b",
         # A person. Title case alone is not enough: "Mark Requirements".
         r"\b(?:Dr|Prof|Professor|Mr)\.? (?-i:Mark)\b",
+        r"(?-i:\bMark (?:Balnaves|Gabriel)\b)",
+        # A day or an event: "mark World Mental Health Day", "mark these events".
+        r"\bmark (?:various )?world\b",
+        r"\bmark (?:these|this) (?:events?|dates?|occasions?|\d+[- ]year)\b",
+        r"\bmarks not (?:just|only)\b",
+        r"\bmark the recipients\b",
+        r"\bevery second marks\b",
     )),
     "offering": Sense(everyday=_words(
         r"\b(?:is|are|be|been|was|were|by|while|thus|began|begin|begins|start|starts|started|stop|"
@@ -2497,26 +2516,39 @@ SENSES: dict[str, Sense] = {
         r"(?<!\bunit )(?<!\bone )(?<!\btwo )(?<!\beach )(?<!\bthis )(?<!\bfinal )(?<!\bsemester )"
         rf"\boffering (?!(?:{_AFTER_OFFERING})\b)[a-z]",
         r"\b(?:services?|products?|digital|security|technology|customers?|market|exceptional|"
-        r"experience|competing|commercial|business|sellers['’]?|value) offerings?\b",
+        r"experience|competing|commercial|business|sellers['’]?|value|executive|supermarket|"
+        r"world-class|tailored|study) offerings?\b",
+        # "City offering a rich culture". Not "Summer offering A".
+        r"(?-i:\boffering an? [a-z]{2})",
+        r"\b(?:services|sessions|models),? (?:and )?offerings\b",
+        r"\bdisposing of offerings\b",
+        r"\bofferings, companies\b",
         r"\b(?:deliver|delivering|exchanging|communicating)(?: and \w+)? offerings\b",
         r"\bofferings that (?:meet|have|create|add)\b",
     )),
     "examination": Sense(everyday=_words(
         # "An examination of the principles", but not "of theses" or "of units".
-        r"\bexaminations? of (?!(?:(?:the|a|an|your|this|these|all|each|any) )?"
+        r"\b(?<!membership )examinations? of (?!(?:(?:the|a|an|your|this|these|all|each|any) )?"
         r"(?:[\w'’-]+ )?(?:thes[ie]s|units?|candidates?|students?|coursework|subjects?)\b)",
-        r"\b(?<!structured )(?<!written and )(?:physical|clinical|critical|ultrasound|ct|mri|"
-        r"medical|health|dental|forensic|"
+        r"\b(?<!structured )(?<!written and )(?<!apex )"
+        r"(?:physical|clinical|critical|ultrasound|ct|mri|medical|health|dental|forensic|"
         r"radiographic|sonographic|radiological|imaging|detailed|close|careful|thorough|"
         r"scientific|documents?|post-?mortem|otoscopic|neurological|musculoskeletal|abdominal|"
-        r"breast|chest|eye|patient|mental state|state|fraud|self|doctor['’]s|microscopic|"
+        r"breast|chest|eye|patient|mental stat(?:e|us)|musculo-skeletal|vascular|fluoroscopic|"
+        r"firearms|sexual assault|empirical|indicated|state|fraud|self|doctor['’]s|microscopic|"
         r"cross|re)[- ]examinations?\b(?!\s*\((?:osce|approx|\d))",
         r"\bexaminations? (?:techniques?|findings|procedures?|couch|gloves)\b",
+        r"\b(?:ct|mri)[- ]pre-examination\b",
+        r"\b(?:performing|performance of) examinations\b",
+        r"\bexamination on contemporary\b",
+        r"\bexamination, (?:identification|and documentation)\b",
+        r"\bculture under examination\b",
     )),
     # Grades when the sentence is about a student's record, findings otherwise.
     "results": Sense(
         everyday=_words(
-            r"\b(?:interpret|analys|analyz|communicat|disseminat|present|report|discuss|evaluat|"
+            r"\b(?<!employers )(?:interpret|analys|analyz|communicat|disseminat|present|report|"
+            r"discuss|evaluat|"
             r"synthesi[sz]|summari[sz]|visuali[sz]|integrat|translat|relat|generat|produc|"
             r"combin|critiqu)(?:e|es|ed|s|ing|ation|ations|ation of)? "
             r"(?:(?!exam|semester|unit|official|final|academic|ielts|toefl|school)[\w'’-]+,? ){0,4}"
@@ -2532,7 +2564,8 @@ SENSES: dict[str, Sense] = {
             r"\bresults (?:suggest|show|indicate|demonstrate|reveal|obtained from|will appear|"
             r"to (?:a|an|the|both|specific|specialist|various|different) )",
             # The verb: "a late form that results in a fail".
-            r"\b(?:that|which|this|it|often|usually|typically|and|also) results (?:in|from)\b",
+            r"\b(?:that|which|this|it|often|usually|typically|and|also) results (?:in|from)\b"
+            r"(?! the host institution)",
             r"\bresults in (?:a|an|the (?:loss|formation|production|development|creation|"
             r"submission))\b",
         ),
@@ -2541,27 +2574,45 @@ SENSES: dict[str, Sense] = {
             r"marks?|assessments?|academic|official|unofficial|thesis|mba|school|university|ielts|"
             r"toefl|pte|atar|vce|spm|stpm|uec|a-levels?|ib|qualifications?|units?|enrol\w*|"
             r"deferred|supplementary|withheld|wes|publish\w*|scored|graded|statement|applications?|admissions?|entry|"
-            r"teaching periods?|progress|credit|graduat\w*|scholarships?|students?)\b",
+            r"teaching periods?|progress|credit|graduat\w*|scholarships?|students?|applicants?|"
+            r"tafe|certificates?|host institution|marking|employers)\b",
+            r"\benglish (?:language )?tests?\b",
+            r"\bget better results\b",
+            r"\bachieving excellent results\b",
+            r"\bresults come out\b",
+            r"^\W*results (?:cancelled|and course completion|\(monash malaysia\))",
+            r"^\W*provision of [\w'’]+ results\W*$",
             r"\b(?:my|your|their|final) results\b",
             r"^\W*(?:[\w'’-]+\W+){0,2}results\W*$",
         ),
     ),
 }
 _MONEY_OR_CARE = _words(
-    r"\bwithdraw(?:als?)?\W+(?:[\w'’-]+\W+){0,3}(?:cash|money|funds?|savings|consent|atms?)\b",
+    r"\bwithdraw(?:s|ing|als?)?\W+(?:[\w'’-]+\W+){0,3}(?:cash|money|funds?|savings|consent|atms?)\b",
     r"\b(?:cash|epf|kwsp|drug|alcohol|opioid|nicotine|substance|atm|daily|overseas|safe|social) "
     r"withdrawals?\b",
     r"\bwithdrawals? (?:limits?|symptoms?|management|syndrome|disbursement)\b",
-    r"\bwithdraw (?:(?:the|your|an|this|any|my|their|its) )?"
-    r"(?:offers?|applications?|submissions?|complaints?|appeals?|requests?|scholarships?)\b",
+    r"\bwithdraw(?:s|ing)? (?:(?:the|your|an?|this|any|my|their|its) )?(?:new |previous )?"
+    r"(?:offers?|applications?|submissions?|complaints?|appeals?|requests?|scholarships?|"
+    r"loans?|participation)\b",
+    # A special arrangements application, on the exams page.
+    r"\bwithdraw it, select\b",
+    r"\bdetox \(withdrawal\b",
+    # An event a survival model waits for.
+    r"\bwithdrawal, sickness\b",
     # The University taking something away, not a student leaving it.
     r"\bright to (?:[\w'’-]+,? ){0,6}withdraw\b",
 )
+#: "Withdrawing" is not a form of the term, but the model gave it the same wording.
+_TAKING_BACK = _words(
+    r"\bwithdrawing (?:(?:the|your|an?|their) )?(?:applications?|offers?|consent)\b")
 SENSES["withdraw"] = SENSES["withdrawal"] = Sense(everyday=_MONEY_OR_CARE)
 SENSES["marks"] = SENSES["mark"]
 SENSES["offerings"] = SENSES["offering"]
 
-_SENTENCE_END = re.compile(r"[.!?]\s|\n")
+#: Not the full stop of "Dr. Mark Ng" or "e.g. results".
+_SENTENCE_END = re.compile(
+    r"(?<!\bDr)(?<!\bMr)(?<!\bProf)(?<!\be\.g)(?<!\bi\.e)[.!?]\s|\n", re.IGNORECASE)
 _WORD = re.compile(r"[a-z]+")
 _PLURALS_NOT_TERMS = frozenset(f"{term}s" for term in SENSES if term in AMBIGUOUS_PLURALS)
 
@@ -2609,6 +2660,8 @@ def misread_sense(source: str, translated: str) -> bool:
         # "Exclusions": a plural that is never the term, so it is not a form.
         if word in _PLURALS_NOT_TERMS:
             everyday.update(terms[word[:-1]].values())
+    if _TAKING_BACK.search(source):
+        everyday.update(terms["withdraw"].values())
     if not any(wording in translated for wording in everyday):
         return False
     wanted = [agreed for locale in LOCALES for _written, agreed in terms_in(source, locale)]

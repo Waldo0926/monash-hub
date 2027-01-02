@@ -18,6 +18,7 @@ TERM = {
         "Participation marks",
         "Achieve a minimum mark of 50% in the assessment task.",
         "the marks awarded for the first attempt",
+        "Your original mark. It is not changed.",
     ),
     "offering": (
         "Final offering S1 2027",
@@ -28,6 +29,7 @@ TERM = {
         "check the handbook for 2027 offerings.",
         "enrolling in the Semester One offering you must at least be enrolled in",
         "The semester 2 offering of this unit is open to students",
+        "students in Summer offering A attend on campus",
     ),
     "examination": (
         "Final examination (2 hours and 10 minutes)",
@@ -37,6 +39,8 @@ TERM = {
         "completion of the Written and Clinical Examination is sufficient.",
         "bring to an examination, or the type of examination",
         "Supplementary and special (deferred) examinations",
+        "You must pass all eight APEx clinical examinations.",
+        "sit for the membership examinations of the Royal Colleges in the United Kingdom",
     ),
     "results": (
         "Results",
@@ -46,6 +50,18 @@ TERM = {
         "IELTS/TOEFL test results (must be valid for two years)",
         "dates published in the official results calendar",
         "To have your results credited to your Monash course",
+        "When do results come out?",
+        "Results cancelled by Discipline Committee",
+        "Results and Course completion",
+        "Results (Monash Malaysia)",
+        "Provision of King's results",
+        "Verifying your English test results",
+        "documents in the course entry requirements (e.g. results, certificates, related employment)",
+        "applicants have ungraded TAFE results.",
+        "Preparation will also help you get better results.",
+        "prospective employers interpret your results.",
+        "results from the host institution may be released later",
+        "timely marking and results processing",
     ),
     "withdraw": (
         "If you wish to withdraw from a Global Study Tour",
@@ -53,6 +69,7 @@ TERM = {
         "Use WES to add or withdraw from most units.",
         "If you withdraw early from a unit",
         "To withdraw, ask for a refund to your bank account.",
+        "If you choose to withdraw for one or more units",
     ),
     "withdrawal": (
         "Census dates - unit withdrawal dates for all teaching periods",
@@ -74,6 +91,12 @@ EVERYDAY = {
         "the examiners have 4-6 weeks to mark the submission",
         "the opportunity to make their mark on the world",
         "soft tissue injury in relation to bite mark evidence",
+        "Dr. Mark Ng (Adjunct)",
+        "Prof. Mark Davis",
+        "Mark Gabriel Galinato",
+        "partnering with the WHO to mark World Mental Health Day",
+        "Mark these events in your calendar",
+        "This marks not just a new chapter",
     ),
     "offering": (
         "offering you direct exposure to the industry",
@@ -83,6 +106,11 @@ EVERYDAY = {
         "develop and deliver offerings that meet customer needs",
         "In 2024, we will begin offering ECP in our second clinical period",
         "by offering low-cost dispute resolution services",
+        "a vibrant and multicultural city offering a rich calendar",
+        "high impact executive offerings",
+        "acquiring, using or disposing of offerings",
+        "business models, offerings, and profitability",
+        "Monash's world-class offerings",
     ),
     "examination": (
         "an examination of the principles of equity",
@@ -91,6 +119,13 @@ EVERYDAY = {
         "Perform obstetric ultrasound examinations competently",
         "critical examination of the operation of criminal law",
         "fingerprints; ballistics; toolmarks; document examination",
+        "mental status examination, assessment of risk",
+        "adult sexual assault examinations",
+        "Firearms examination;ballistics and gunshot residue",
+        "CT pre-examination patient questionnaires",
+        "musculo-skeletal examinations",
+        "the popular culture under examination may include",
+        "performing examinations, evaluating normal and abnormal findings",
     ),
     "results": (
         "Interpret the results of data analysis",
@@ -100,6 +135,7 @@ EVERYDAY = {
         "Discuss results for a technical audience",
         "a suspension that results in a fail",
         "Your original research results will be presented orally",
+        "capable of achieving the results of the simulation",
     ),
     "withdraw": (
         "You may not use the Card to withdraw cash.",
@@ -107,6 +143,11 @@ EVERYDAY = {
         "You may withdraw your application anytime before the assessment.",
         "You may withdraw or transfer money using the machines.",
         "the right to add new elective offerings or withdraw any of the listed units",
+        "If someone withdraws their consent, stop",
+        "the reason for withdrawing your application",
+        "Monash may withdraw a loan offer",
+        "Monash Abroad may withdraw your participation",
+        "Monash will need to withdraw the new offer",
     ),
     "withdrawal": (
         "Daily withdrawal limit",
@@ -114,6 +155,8 @@ EVERYDAY = {
         "your bank may charge you a fee for overseas withdrawals.",
         "options and safe withdrawal management",
         "safe alcohol and drug withdrawal management",
+        "competing risks (e.g. withdrawal, sickness)",
+        "referral to detox (withdrawal), rehabilitation",
     ),
 }
 
@@ -154,6 +197,13 @@ def test_a_sentence_is_judged_on_its_own() -> None:
     found, replaced = terms_in(text, "zh"), protect(text, "zh")[1]
     assert "成绩" in [agreed for _written, agreed in found]
     assert replaced.count("成绩") == 1
+
+
+def test_a_thesis_is_examined_not_sat() -> None:
+    text = "Graduate Research Thesis Examination Procedure"
+    assert "学位论文评审" in [agreed for _written, agreed in terms_in(text, "zh")]
+    assert not stored_ok(text, "研究生学位论文考试程序")
+    assert stored_ok(text, "研究生学位论文评审程序")
 
 
 def test_every_sense_belongs_to_a_glossary_entry() -> None:
