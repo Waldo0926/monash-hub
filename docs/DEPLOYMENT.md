@@ -336,6 +336,41 @@ gunzip -c monashhub-<stamp>.sql.gz | docker compose -p monash-hub exec -T postgr
   psql -U monashhub -d monashhub
 ```
 
+### Backup freshness alerts and restore drills
+
+Two companion scripts verify that backups stay current and can actually be
+restored without touching the live `monashhub` database:
+
+- `deployment/check-backup-freshness.sh` verifies that the newest
+  `monashhub-*.sql.gz` dump in `/opt/monash-hub/backups` passes `gzip -t` and is
+  no older than `MAX_AGE_HOURS` (36 hours by default). When a backup is missing,
+  corrupt, or stale, it sends an alert through `app.core.notify` (throttled to
+  once every 24 hours).
+- `deployment/backup-drill.sh` restores the newest dump (or a specified path)
+  into a disposable temporary database named `monashhub_drill_<timestamp>_<pid>`,
+  runs `python -m app.core.backup_check verify-db` to check total table count
+  and core row counts (`users`, `units`, `courses`, `official_pages`,
+  `faq_entries`, `content_translations`, `community_posts`), and always drops
+  the temporary database on exit via a `trap`.
+
+Install and enable both timers alongside the daily backup timer:
+
+```bash
+sudo install -m 644 \
+  deployment/systemd/monash-hub-backup-check.* \
+  deployment/systemd/monash-hub-backup-drill.* \
+  /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monash-hub-backup-check.timer monash-hub-backup-drill.timer
+```
+
+Run a manual check or scratch restore drill at any time:
+
+```bash
+./deployment/check-backup-freshness.sh
+./deployment/backup-drill.sh
+```
+
 ## Auth table cleanup
 
 `deployment/prune-auth.sh` runs `python -m app.core.prune_auth` inside the `api`

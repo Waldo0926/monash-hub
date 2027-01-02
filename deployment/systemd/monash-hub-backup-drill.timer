@@ -1,0 +1,12 @@
+# Weekly restore drill on Sunday 05:30 host local time.
+[Unit]
+Description=Run Monash Hub backup restore drill weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 05:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=monash-hub-backup-drill.service
+
+[Install]
+WantedBy=timers.target
