@@ -51,6 +51,10 @@ workers="$(sed -n 's/^TRANSLATE_WORKERS=//p' .env 2>/dev/null | tail -1)"
 official_fetch="$(sed -n 's/^OFFICIAL_FETCH=//p' .env 2>/dev/null | tail -1 | tr -d '[:space:]')"
 harvest_max_hours="$(sed -n 's/^OFFICIAL_HARVEST_MAX_HOURS=//p' .env 2>/dev/null \
   | tail -1 | tr -d '[:space:]')"
+# The machines that should each deliver, separated by commas. Empty: only the
+# newest harvest is checked, whoever stored it.
+harvest_sources="$(sed -n 's/^OFFICIAL_HARVEST_SOURCES=//p' .env 2>/dev/null \
+  | tail -1 | tr -d "\"'\r" | tr ',' ' ')"
 
 # One failed pass (a provider that stops answering, one language the engine
 # cannot do) is logged and the next one still runs, as does the reindex.
@@ -130,6 +134,23 @@ if [[ -n "$problems" && ! -f "$marker" ]]; then
 
 journalctl -u monash-hub-refresh@$1 has the full log; /api/health shows
 the last run of each kind." || true
+fi
+
+# Each harvest machine on its own: one that stopped is hidden above for as long
+# as another still delivers. Apart from the mail above, which is sent at most
+# once a day and would otherwise swallow this one.
+if [[ "$1" == official && "$official_fetch" == harvest && -n "$harvest_sources" ]]; then
+  read -r -a sources <<<"$harvest_sources"
+  silent="$(STATE_DIR="$STATE_DIR" deployment/harvest-sources.sh check \
+    "${harvest_max_hours:-240}" "${sources[@]}" || echo "could not check the harvest machines")"
+  if [[ -n "$silent" ]]; then
+    echo "$silent"
+    "${COMPOSE[@]}" exec -T api python -m app.core.notify \
+      "Monash Hub: a harvest machine has stopped" \
+      "$silent
+
+See \"The harvest machine\" in docs/DEPLOYMENT.md." || true
+  fi
 fi
 
 # Is next year's Handbook out? One request. When it first is, say so once -

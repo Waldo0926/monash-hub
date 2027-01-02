@@ -115,9 +115,12 @@ on a home machine instead and sent to the server:
    hashing and failure rules as any other crawl.
 
 `deployment/harvest-relay.sh` and `monash-hub-harvest.timer` do this once a
-day. On the server, `OFFICIAL_FETCH=harvest` stops the six-hourly refresh from
+week. On the server, `OFFICIAL_FETCH=harvest` stops the six-hourly refresh from
 fetching pages itself, and the crawl alert mails when the newest stored harvest
-is older than `OFFICIAL_HARVEST_MAX_HOURS`. Setup is in
+is older than `OFFICIAL_HARVEST_MAX_HOURS`. With more than one machine, list them
+in `OFFICIAL_HARVEST_SOURCES`, separated by commas: each reports a finished run with
+`deployment/harvest-sources.sh seen NAME`, and a mail names the one that has been
+silent for that long, even while the others still deliver. Setup is in
 [deployment](DEPLOYMENT.md#the-harvest-machine). The Handbook is still read
 from the server.
 
