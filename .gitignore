@@ -15,6 +15,7 @@ credentials/
 # Python
 __pycache__/
 *.py[cod]
+*.whl
 .venv/
 .venv-crawler/
 .pytest_cache/
