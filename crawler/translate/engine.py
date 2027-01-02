@@ -235,7 +235,7 @@ def _invented(result: str, source: str) -> bool:
 # Wording the glossary used to put together and no longer does. "Coursework
 # Courses" came out 授课型课程学位课程 before "coursework course" had its own
 # entry; the site's reviewed pages say 授课型学位课程.
-_STALE_WORDING = re.compile(r"授课型课程学位")
+_STALE_WORDING = re.compile(r"授课型课程学位|论文考试|考试展览")
 
 
 # A code with a digit in it, or an address: the same in every language.

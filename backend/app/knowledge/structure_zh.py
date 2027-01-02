@@ -45,6 +45,9 @@ English only - it has not been read by a native-speaking reviewer, and the
 from __future__ import annotations
 
 STRUCTURE_ZH: dict[str, str] = {
+    # ACW3120. The model reads this "examination" as an exam every time.
+    "present examination on contemporary financial accounting issues":
+        "分析当代财务会计问题并作展示",
     '(1000 words)': '（1000 字）',
     '(1250 words)': '（1250 字）',
     '(1500 words)': '（1500 字）',
