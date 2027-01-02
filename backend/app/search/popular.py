@@ -39,7 +39,21 @@ KEEP_DAYS = 60
 CACHE_SECONDS = 600
 
 _CODE = re.compile(r"^(?:[a-z]{3}\d{4}|[a-z]\d{4})$")
+_SPACED_CODE = re.compile(r"^([a-z]{3}|[a-z])\s+(\d{4})$", re.I)
+_PARTIAL_CODE = re.compile(r"^[a-z]{3}\s*\d{1,3}$", re.I)
+_SHORT_LATIN = re.compile(r"^[a-z]{2,4}$", re.I)
 _LONG_NUMBER = re.compile(r"\d{6,}")
+
+IGNORED_USER_AGENT_TOKENS = ("monash-hub-smoke",)
+
+# Standalone 2-4 letter acronyms and words students genuinely search for.
+# Other 2-4 letter Latin strings (such as "Etw", "Mg", "Fit") are treated as
+# incomplete unit-code prefixes and left out of popular searches.
+KNOWN_SHORT_TERMS = frozenset({
+    "ai", "cs", "ds", "it", "se",
+    "wam", "gpa", "cgpa", "wes", "coe", "emgs", "eval", "oshc", "sst",
+    "fee", "fees", "exam", "visa", "phd", "mba", "gip", "meb", "msu",
+})
 
 ZERO_PREFIX = "zero:"
 MAX_ZERO_LENGTH = 40
@@ -52,9 +66,20 @@ _FIVE_PLUS_DIGITS = re.compile(r"\d{5,}")
 _cache: dict[int, tuple[float, list[dict]]] = {}
 
 
+def is_ignored_user_agent(user_agent: str | None) -> bool:
+    """Return True for automated smoke probes that should not skew search stats."""
+    if not user_agent:
+        return False
+    lowered = user_agent.lower()
+    return any(token in lowered for token in IGNORED_USER_AGENT_TOKENS)
+
+
 def normalise(query: str) -> str | None:
     """The term to count, or None when the query is not one to keep."""
     term = " ".join(query.split())
+    spaced = _SPACED_CODE.fullmatch(term)
+    if spaced:
+        term = f"{spaced.group(1)}{spaced.group(2)}".upper()
     if not MIN_LENGTH <= len(term) <= MAX_LENGTH:
         return None
     if len(term.split()) > MAX_WORDS:
@@ -62,6 +87,12 @@ def normalise(query: str) -> str | None:
     # An email address, a phone or student number, a pasted link: none of them
     # is a search anyone else should see, whatever it found.
     if "@" in term or "://" in term or _LONG_NUMBER.search(term):
+        return None
+    # Incomplete unit-code prefixes ("Etw", "Mg", "FIT21") appear when a visitor
+    # pauses or submits mid-typing.
+    if _PARTIAL_CODE.fullmatch(term):
+        return None
+    if _SHORT_LATIN.fullmatch(term) and term.lower() not in KNOWN_SHORT_TERMS:
         return None
     return term
 
@@ -217,20 +248,40 @@ def popular(db: Session, limit: int = 6, *, today: date | None = None) -> list[d
 
     day = today or date.today()
     since = day - timedelta(days=DAYS - 1)
-    capped = func.sum(func.least(SearchTerm.hits, DAILY_CAP))
     rows = db.execute(
-        select(SearchTerm.term, func.max(SearchTerm.label), capped.label("hits"))
+        select(SearchTerm.term, SearchTerm.label, SearchTerm.day, SearchTerm.hits)
         .where(
             SearchTerm.day >= since,
             ~SearchTerm.term.like("missing:%"),
             ~SearchTerm.term.like(f"{ZERO_PREFIX}%"),
         )
-        .group_by(SearchTerm.term)
-        .having(func.count(func.distinct(SearchTerm.day)) >= MIN_DAYS)
-        .order_by(capped.desc(), SearchTerm.term)
-        .limit(limit)
     ).all()
-    found = [{"term": term, "label": label, "hits": int(hits)} for term, label, hits in rows]
+
+    by_day: dict[str, dict[date, int]] = {}
+    labels: dict[str, str] = {}
+    for raw_term, raw_label, row_day, hits in rows:
+        norm = normalise(raw_term)
+        if norm is None:
+            continue
+        key = norm.lower()
+        day_hits = by_day.setdefault(key, {})
+        day_hits[row_day] = day_hits.get(row_day, 0) + int(hits)
+        candidate = label_for(norm) if _CODE.match(key) else raw_label
+        if key not in labels or candidate > labels[key]:
+            labels[key] = candidate
+
+    aggregated: list[tuple[int, str, str]] = []
+    for key, day_hits in by_day.items():
+        if len(day_hits) < MIN_DAYS:
+            continue
+        total_hits = sum(min(h, DAILY_CAP) for h in day_hits.values())
+        aggregated.append((total_hits, key, labels[key]))
+
+    aggregated.sort(key=lambda item: (-item[0], item[1]))
+    found = [
+        {"term": key, "label": label, "hits": total_hits}
+        for total_hits, key, label in aggregated[:limit]
+    ]
 
     try:
         db.query(SearchTerm).filter(SearchTerm.day < day - timedelta(days=KEEP_DAYS)).delete()
