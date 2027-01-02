@@ -124,6 +124,18 @@ silent for that long, even while the others still deliver. Setup is in
 [deployment](DEPLOYMENT.md#the-harvest-machine). The Handbook is still read
 from the server.
 
+To inspect due-page backlog per host without fetching or writing anything, run:
+
+```bash
+deployment/crawl.sh official-backlog
+deployment/crawl.sh official-backlog --json
+```
+
+This command (`python -m crawler.official.backlog`) reuses `crawler.sync.refresh.is_due`
+and `crawler.official.due.HOST_LIMITS` to print total pages, due pages, due `stable`
+pages, never-checked pages, oldest unchecked days, the per-run cap, and the estimated
+number of runs to clear the current backlog.
+
 ## Failure handling
 
 | Case | What happens |

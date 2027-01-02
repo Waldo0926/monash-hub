@@ -12,6 +12,8 @@
 #                                           # (crawler.official.harvest)
 #   deployment/crawl.sh official-due www.monash.edu.my   # capped, see crawler/official/due.py
 #                                           # slugs a harvest should read
+#   deployment/crawl.sh official-backlog    # due-page backlog per host (read-only)
+#   deployment/crawl.sh official-backlog --json
 #   deployment/crawl.sh gaps                # linked official pages not indexed
 #                                           # (reads the database only)
 #   deployment/crawl.sh seed                # curated FAQ rows
@@ -56,6 +58,10 @@ case "$target" in
     # another machine (deployment/harvest-relay.sh asks for this over ssh).
     "${COMPOSE[@]}" run --rm -T crawler python -m crawler.official.due "$@"
     ;;
+  official-backlog)
+    # Read-only: per-host due-page backlog using refresh.is_due and HOST_LIMITS.
+    "${COMPOSE[@]}" run --rm -T crawler python -m crawler.official.backlog "$@"
+    ;;
   gaps)
     # Read-only: official pages the stored pages link to that no seed covers.
     "${COMPOSE[@]}" run --rm crawler python -m crawler.official.gaps "$@"
@@ -70,7 +76,7 @@ case "$target" in
     "${COMPOSE[@]}" run --rm crawler python -m app.search.reindex_zh "$@"
     ;;
   *)
-    echo "usage: $0 {handbook|official|official-harvest|gaps|seed|reindex-zh} [args]" >&2
+    echo "usage: $0 {handbook|official|official-harvest|official-due|official-backlog|gaps|seed|reindex-zh} [args]" >&2
     exit 2
     ;;
 esac
