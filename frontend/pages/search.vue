@@ -101,6 +101,14 @@ async function sendMissingFeedback() {
 const showAnswer = computed(
   () => !cnReadonly.value && !!answer.value && !!query.value && answer.value.answer_type !== 'community_fallback'
 )
+const showNoResults = computed(() =>
+  shouldShowNoResults({
+    query: query.value,
+    hasResults: hasResults.value,
+    showAnswer: showAnswer.value,
+    answer: answer.value
+  })
+)
 const emptyQueryHint = computed(() => (
   cnReadonly.value
     ? (locale.value === 'zh'
@@ -137,7 +145,7 @@ useSeoMeta({
 
       <Skeleton v-if="pending" :lines="6" class="mt" />
 
-      <div v-else-if="query && !hasResults" class="mt">
+      <div v-else-if="showNoResults" class="mt">
         <EmptyState :title="$t('search.nothing')" :hint="nothingFoundHint">
           <template v-if="cnReadonly">
             <NuxtLink to="/units" class="btn btn--ghost">{{ $t('nav.units') }}</NuxtLink>
@@ -167,7 +175,7 @@ useSeoMeta({
         </div>
       </div>
 
-      <div v-else-if="query" class="groups mt">
+      <div v-else-if="query && hasResults" class="groups mt">
         <section v-for="group in data.groups" :key="group.kind" class="group">
           <div v-if="group.results.length" class="sec-line head">
             <h2>
@@ -225,7 +233,7 @@ useSeoMeta({
         </section>
       </div>
 
-      <EmptyState v-else class="mt" :title="$t('search.title')" :hint="emptyQueryHint" />
+      <EmptyState v-else-if="!query" class="mt" :title="$t('search.title')" :hint="emptyQueryHint" />
     </template>
   </div>
 </template>
