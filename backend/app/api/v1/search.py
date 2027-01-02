@@ -1,7 +1,7 @@
 """Unified search: one query, results grouped by how much they can be trusted."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,7 @@ router = APIRouter(tags=["search"])
 
 @router.get("/search")
 def unified_search(
+    request: Request,
     q: str = Query(
         "", max_length=300, description="Free text: unit code, policy keyword or question"
     ),
@@ -43,10 +44,12 @@ def unified_search(
 
     # A search that found something is counted, by term and day only; see
     # app/search/popular.py for what is kept and what the home page shows.
-    if unit_total or course_total or page_total or faqs:
-        popular.record(db, q)
-    elif not readonly and not post_total and q.strip():
-        popular.record_zero_result(db, q)
+    # Automated smoke probes are skipped so deployment checks never enter the list.
+    if not popular.is_ignored_user_agent(request.headers.get("user-agent")):
+        if unit_total or course_total or page_total or faqs:
+            popular.record(db, q)
+        elif not readonly and not post_total and q.strip():
+            popular.record_zero_result(db, q)
 
     # Three lookups for the whole page rather than one per result. Community
     # posts are what a student wrote, so they are never translated.

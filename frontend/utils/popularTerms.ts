@@ -7,17 +7,28 @@
  * suggestion row stays readable on a single line.
  */
 const CODE_RE = /^(?:[A-Z]{3}\d{4}|[A-Z]\d{4})$/
+const SPACED_CODE_RE = /^([A-Za-z]{3}|[A-Za-z])\s+(\d{4})$/
+const PARTIAL_CODE_RE = /^[A-Za-z]{3}\s*\d{1,3}$/
 const QUESTION_PUNCT_RE = /[?？!！。；;]/
 const KNOWN_SHORT_LOWER = new Set([
-  'ai', 'cs', 'ds', 'it', 'se', 'my', 'au', 'uk', 'us',
-  'wam', 'gpa', 'wes', 'coe', 'fee', 'fit', 'eng', 'law', 'med', 'psy', 'sci', 'phd', 'sst', 'emgs', 'eval', 'oshc'
+  'ai', 'cs', 'ds', 'it', 'se',
+  'wam', 'gpa', 'cgpa', 'wes', 'coe', 'emgs', 'eval', 'oshc', 'sst',
+  'fee', 'fees', 'exam', 'visa', 'phd', 'mba', 'gip', 'meb', 'msu'
 ])
 
+export function normalisePopularTerm(raw: string): string {
+  const collapsed = raw.trim().replace(/\s+/g, ' ')
+  const spaced = SPACED_CODE_RE.exec(collapsed)
+  if (spaced) return `${spaced[1]}${spaced[2]}`.toUpperCase()
+  return collapsed
+}
+
 export function isCleanPopularTerm(raw: string): boolean {
-  const term = raw.trim()
+  const term = normalisePopularTerm(raw)
   if (!term) return false
   if (CODE_RE.test(term)) return true
   if (QUESTION_PUNCT_RE.test(term)) return false
+  if (PARTIAL_CODE_RE.test(term)) return false
 
   // Count CJK characters with double visual weight so mixed Chinese/English
   // suggestions stay within a compact chip width.
@@ -27,8 +38,9 @@ export function isCleanPopularTerm(raw: string): boolean {
   }
   if (weight > 22) return false
 
-  // Drop 1-3 character all-lowercase Latin typos that are not known acronyms.
-  if (/^[a-z]{1,3}$/.test(term) && !KNOWN_SHORT_LOWER.has(term)) return false
+  // Drop 1-4 character Latin-only strings (regardless of case) unless they are
+  // known standalone terms; this filters partial unit prefixes such as "Etw" or "Mg".
+  if (/^[A-Za-z]{1,4}$/.test(term) && !KNOWN_SHORT_LOWER.has(term.toLowerCase())) return false
 
   return true
 }
@@ -37,7 +49,7 @@ export function cleanPopularTerms(labels: readonly string[], limit = 6): string[
   const seen = new Set<string>()
   const out: string[] = []
   for (const raw of labels) {
-    const term = raw.trim()
+    const term = normalisePopularTerm(raw)
     if (!isCleanPopularTerm(term)) continue
     const key = term.toLowerCase()
     if (seen.has(key)) continue

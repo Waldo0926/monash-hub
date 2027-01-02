@@ -15,15 +15,34 @@ from app.search import popular
 
 
 def test_normalise_keeps_searches_and_drops_what_looks_personal():
-    assert popular.normalise("  FIT2004 ") == "FIT2004"
+    assert popular.normalise("  FIT2102 ") == "FIT2102"
+    assert popular.normalise("Etw 2001") == "ETW2001"
+    assert popular.normalise("etw   2001") == "ETW2001"
+    assert popular.normalise("c 2001") == "C2001"
     assert popular.normalise("census   date") == "census date"
     assert popular.normalise("特殊考虑") == "特殊考虑"
+    assert popular.normalise("WAM") == "WAM"
+    assert popular.normalise("EMGS") == "EMGS"
     assert popular.normalise("a") is None
+    assert popular.normalise("Etw") is None
+    assert popular.normalise("Mg") is None
+    assert popular.normalise("FIT") is None
+    assert popular.normalise("mgmt") is None
+    assert popular.normalise("ETW 20") is None
+    assert popular.normalise("FIT21") is None
     assert popular.normalise("someone@student.monash.edu") is None
     assert popular.normalise("0123456789") is None
     assert popular.normalise("https://monash.edu/students") is None
     assert popular.normalise("how do I apply for special consideration late") is None
     assert popular.normalise("x" * 61) is None
+
+
+def test_ignored_user_agent_recognises_smoke_checks():
+    assert popular.is_ignored_user_agent("monash-hub-smoke") is True
+    assert popular.is_ignored_user_agent("Monash-Hub-Smoke/1.0") is True
+    assert popular.is_ignored_user_agent("Mozilla/5.0") is False
+    assert popular.is_ignored_user_agent("") is False
+    assert popular.is_ignored_user_agent(None) is False
 
 
 def test_label_capitalises_codes_only():
@@ -52,20 +71,27 @@ def test_a_search_that_finds_something_is_counted_once_per_search(client, one_un
     ]
 
 
+def test_smoke_user_agent_is_not_counted(client, one_unit):
+    headers = {"User-Agent": "monash-hub-smoke"}
+    assert client.get("/api/v1/search", params={"q": "FIT2102"}, headers=headers).status_code == 200
+    assert client.get("/api/v1/search", params={"q": "ZZZ9999"}, headers=headers).status_code == 200
+    assert one_unit.query(SearchTerm).count() == 0
+
+
 def test_popular_needs_two_days_and_caps_one_day(one_unit):
     today = date.today()
     yesterday = today - timedelta(days=1)
     # One person hammering a term on one day: capped, and not shown at all
     # until it has been searched on another day.
-    one_unit.add(SearchTerm(term="spam", label="spam", day=today, hits=500))
+    one_unit.add(SearchTerm(term="enrolment", label="enrolment", day=today, hits=500))
     # A term people come back to.
     one_unit.add(SearchTerm(term="fit2102", label="FIT2102", day=today, hits=15))
     one_unit.add(SearchTerm(term="fit2102", label="FIT2102", day=yesterday, hits=15))
     one_unit.add(SearchTerm(term="census date", label="census date", day=today, hits=2))
     one_unit.add(SearchTerm(term="census date", label="census date", day=yesterday, hits=3))
     # Outside the window: ignored.
-    one_unit.add(SearchTerm(term="old", label="old", day=today - timedelta(days=20), hits=99))
-    one_unit.add(SearchTerm(term="old", label="old", day=today - timedelta(days=21), hits=99))
+    one_unit.add(SearchTerm(term="oldterm", label="oldterm", day=today - timedelta(days=20), hits=99))
+    one_unit.add(SearchTerm(term="oldterm", label="oldterm", day=today - timedelta(days=21), hits=99))
     one_unit.commit()
 
     found = popular.popular(one_unit, 6, today=today)
@@ -74,12 +100,35 @@ def test_popular_needs_two_days_and_caps_one_day(one_unit):
         {"term": "census date", "label": "census date", "hits": 5},
     ]
 
-    one_unit.add(SearchTerm(term="spam", label="spam", day=yesterday, hits=1))
+    one_unit.add(SearchTerm(term="enrolment", label="enrolment", day=yesterday, hits=1))
     one_unit.commit()
     found = popular.popular(one_unit, 6, today=today)
     # Two days now, but one day's 500 searches count as DAILY_CAP.
     assert found[0]["term"] == "fit2102"
-    assert {"term": "spam", "label": "spam", "hits": popular.DAILY_CAP + 1} in found
+    assert {"term": "enrolment", "label": "enrolment", "hits": popular.DAILY_CAP + 1} in found
+
+
+def test_popular_merges_spaced_codes_and_hides_prefix_fragments(one_unit):
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    # Legacy fragments already stored over multiple days stay hidden.
+    one_unit.add(SearchTerm(term="etw", label="Etw", day=today, hits=10))
+    one_unit.add(SearchTerm(term="etw", label="Etw", day=yesterday, hits=10))
+    one_unit.add(SearchTerm(term="mg", label="Mg", day=today, hits=8))
+    one_unit.add(SearchTerm(term="mg", label="Mg", day=yesterday, hits=8))
+    # Spaced and unspaced unit codes collapse into one canonical code.
+    one_unit.add(SearchTerm(term="etw 2001", label="Etw 2001", day=today, hits=4))
+    one_unit.add(SearchTerm(term="etw2001", label="ETW2001", day=yesterday, hits=6))
+    # Chinese queries continue to be shown normally.
+    one_unit.add(SearchTerm(term="特殊考虑", label="特殊考虑", day=today, hits=3))
+    one_unit.add(SearchTerm(term="特殊考虑", label="特殊考虑", day=yesterday, hits=2))
+    one_unit.commit()
+
+    found = popular.popular(one_unit, 6, today=today)
+    assert found == [
+        {"term": "etw2001", "label": "ETW2001", "hits": 10},
+        {"term": "特殊考虑", "label": "特殊考虑", "hits": 5},
+    ]
 
 
 def test_popular_endpoint_shape_and_pruning(client, one_unit):
