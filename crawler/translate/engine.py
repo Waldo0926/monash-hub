@@ -35,7 +35,7 @@ from app.knowledge.glossary import (
     has_verbatim,
     is_critical,
     is_only_placeholders,
-    misread_exclusion,
+    misread_sense,
     placeholders_survived,
     protect,
     restore,
@@ -275,7 +275,7 @@ def stored_ok(source: str, target: str) -> bool:
         return False  # 练习/s, stored before the marker was dropped
     if _STALE_WORDING.search(target) or degrees.read_as_one_wrongly(source, target):
         return False
-    if misread_exclusion(source, target):
+    if misread_sense(source, target):
         return False
     return facts_kept(source, target)
 

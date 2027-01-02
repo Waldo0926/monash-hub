@@ -53,6 +53,7 @@ from crawler.translate.engine import (
     Translator,
     english_left,
     has_words,
+    misread_sense,
     quieten,
     stored_ok,
 )
@@ -335,10 +336,16 @@ def store(db, *, locale: str, target_type: str, target_key: str,
         rejected.pop(string_id(key), None)
         if found := _rejection(key, strings.get(key), rejections or {}):
             rejected[string_id(key)] = found
-        if key in strings and not english_left(key, strings[key]):
+        fresh = key in strings and not english_left(key, strings[key])
+        if fresh and not misread_sense(key, strings[key]):
             failed.pop(string_id(key), None)
             continue
         failed[string_id(key)] = failed.get(string_id(key), 0) + 1
+        if fresh:
+            # The model chose the term's wording by itself. Kept, because one
+            # wrong word reads better than English, and counted, because
+            # `stored_ok` would otherwise send it back every night.
+            continue
         # A stored value that is itself broken (练习/s) is worse than English,
         # and it only reaches here because a retry did not replace it.
         if key in merged and not stored_ok(key, merged[key]):
@@ -402,7 +409,7 @@ MAX_RETRIES = 3
 
 #: Raised when a check changes what it lets through. Counts from before are
 #: dropped, so a sentence an old check gave up on is tried again.
-CHECKS_VERSION = 3
+CHECKS_VERSION = 4
 
 
 def _failed(data: dict | None) -> dict[str, int]:
