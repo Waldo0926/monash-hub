@@ -228,8 +228,13 @@ def verify(db: Session, email: str, purpose: str, code: str, *, consume: bool = 
     db.expire(row)
 
 
-def prune(db: Session, older_than_days: int = 30) -> int:
+DEFAULT_RETENTION_DAYS = 30
+
+
+def prune(db: Session, older_than_days: int = DEFAULT_RETENTION_DAYS) -> int:
     """Drop codes old enough that no rate-limit window still counts them."""
+    if older_than_days < 1:
+        raise ValueError("older_than_days must be at least 1")
     cutoff = _now() - timedelta(days=older_than_days)
     result = db.execute(
         delete(EmailVerificationCode).where(EmailVerificationCode.created_at < cutoff)

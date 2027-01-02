@@ -63,8 +63,9 @@ NICKNAME_ALLOWED = re.compile(r"^[\w.\-]+$", re.UNICODE)
 # one, and the difference was the whole secret the identical message kept.
 _NO_ACCOUNT_HASH = hash_password("no-account-placeholder-Aa1!")
 
-# One request in this many also clears out old rate-limit and code rows. There
-# is no scheduler in this app, and these tables only need to be roughly tidy.
+# Probabilistic fallback cleanup on 1 in 200 auth requests. Routine daily
+# cleanup runs via `python -m app.core.prune_auth`
+# (deployment/systemd/monash-hub-prune-auth.timer).
 PRUNE_ONE_IN = 200
 
 
