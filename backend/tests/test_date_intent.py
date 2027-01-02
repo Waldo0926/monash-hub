@@ -105,6 +105,9 @@ SAMPLE_COLLECTED = {
         ("final exam dates", "exams", None, None),
         ("27S1 start date", "teaching_start", "S1-01", 2027),
         ("when is census date", "census", None, None),
+        ("这学期有哪些截止日期", "census", None, None),
+        ("key deadlines", "census", None, None),
+        ("When do results come out?", "results", None, None),
     ],
 )
 def test_detect_date_query_recognises_zh_and_en_calendar_questions(
@@ -124,9 +127,37 @@ def test_detect_date_query_recognises_zh_and_en_calendar_questions(
 @pytest.mark.parametrize(
     "query",
     [
+        # Unit-code questions must stay on Handbook routing.
         "FIT2102 什么时候考试",
         "when is FIT2102 exam",
         "FIT2102 exam",
+        # Deadlines for non-calendar processes (including unseen topics).
+        "special consideration deadline",
+        "特殊考虑截止日期",
+        "scholarship deadline",
+        "奖学金截止日期",
+        "student pass renewal deadline",
+        "assignment extension deadline",
+        "延期提交截止日期",
+        "housing application deadline",
+        "宿舍申请截止日期",
+        # External exams.
+        "IELTS exam date",
+        "雅思考试时间",
+        "TOEFL exam date",
+        # Rules, costs, refunds, or durations.
+        "can I withdraw after the census date",
+        "census date 之后还能退课吗",
+        "census date之后退课要交钱吗",
+        "退课截止后还能退吗",
+        "when can I withdraw without penalty",
+        "fees due how much",
+        "学费什么时候退",
+        "考试时间多长",
+        # Appeals.
+        "exam results appeal deadline",
+        "成绩什么时候可以申诉",
+        # Definitions, procedures, clashes, and unrelated queries.
         "census date 是什么",
         "what is census date",
         "how do I withdraw from a unit",
@@ -142,6 +173,17 @@ def test_detect_date_query_recognises_zh_and_en_calendar_questions(
 )
 def test_detect_date_query_ignores_unit_policy_and_non_date_questions(query: str):
     assert date_intent.detect_date_query(query) is None
+
+
+def test_faq_seeds_are_not_intercepted_except_results_release():
+    from app.knowledge.faq_seed import FAQ_SEEDS
+
+    intercepted = [
+        entry.slug
+        for entry in FAQ_SEEDS
+        if date_intent.detect_date_query(entry.question) is not None
+    ]
+    assert intercepted == ["when-do-results-come-out"]
 
 
 def test_detect_date_query_respects_campus_override():

@@ -562,3 +562,19 @@ def test_unit_exam_question_still_uses_handbook_answer(client, seeded_with_dates
 def test_date_question_falls_back_when_no_date_rows_exist(client, seeded):
     body = ask(client, "什么时候放假", "zh")
     assert body["answer_type"] != "key_dates"
+
+
+@pytest.mark.parametrize(
+    ("query", "locale", "expected_faq"),
+    [
+        ("special consideration deadline", "en", "how-to-apply-special-consideration"),
+        ("can I withdraw after the census date", "en", "census-date-meaning"),
+        ("退课截止后还能退吗", "zh", "census-date-meaning"),
+    ],
+)
+def test_non_calendar_deadlines_and_policy_questions_keep_faq_answers(
+    client, seeded_with_dates, query, locale, expected_faq
+):
+    body = ask(client, query, locale)
+    assert body["answer_type"] == "official_faq"
+    assert body["faq_slug"] == expected_faq

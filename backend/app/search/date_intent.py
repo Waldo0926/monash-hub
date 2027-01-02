@@ -1,4 +1,12 @@
-"""Detect calendar/date questions in /ask and format answers from key_dates.collect()."""
+"""Detect calendar/date questions in /ask and format answers from key_dates.collect().
+
+Only questions whose entire wording asks for Monash academic calendar dates
+(topic + optional scope + date/question words, with no leftover subject words)
+are handled here. Questions about rules, fees, durations, appeals, or
+deadlines for non-calendar processes (such as special consideration,
+scholarships, extensions, or external exams) return ``None`` so existing FAQ
+and official-page routing answers them.
+"""
 from __future__ import annotations
 
 import re
@@ -13,23 +21,23 @@ AUSTRALIA_WORDS = (
 )
 MALAYSIA_WORDS = ("马来西亚", "马莫", "马校", "大马", "malaysia")
 
-# Questions that ask for policy, definition, or conflict handling rather than calendar dates.
-_NON_DATE_RE = re.compile(
-    r"怎么|如何|怎样|流程|步骤|办法|申请|退费|影响|冲突|撞课|撞了|打工|兼职|实习|工作|宿舍|住宿|"
-    r"活动|旅游|玩|图书馆|作业|请假|病假|事假|签证|机票|回国|挂科|什么意思|是(?:什么|啥)(?!时|日)|"
-    r"\b(?:how\s+(?:do|to|can)|what\s+(?:is|does)|meaning|define|clash|conflict|policy|rules?|apply|"
-    r"defer|work|visa|library|accommodation)\b",
+# Definition asks ("what is census date", "census date 是什么") use only words
+# from the allowlist below, so guard them explicitly.
+_DEFINITION_RE = re.compile(
+    r"是(?:什么|啥)(?!时|日)|什么意思|(?<![a-z0-9])what\s+(?:is|does)(?![a-z0-9])",
     re.I,
 )
 
+# Words that explicitly ask *when* something happens.
 DATE_WHEN = (
-    "什么时候", "啥时候", "几号", "几月", "哪天", "日期", "什么时间", "时间表", "时间",
+    "什么时候", "啥时候", "几号", "几月", "哪天", "哪几天", "日期", "什么时间", "时间表", "时间",
     "选课时间", "排课时间", "考试时间", "开学时间", "放假时间", "缴费时间", "交费时间", "毕业时间",
-    "截止", "开始", "开放", "关闭", "结束", "公布", "发布",
-    "还有多久", "还有几天", "哪几天", "哪些",
+    "截止日期", "截止日", "截止", "开始", "开放", "关闭", "结束",
+    "公布", "发布", "还有多久", "还有几天",
     "when", "date", "dates", "deadline", "deadlines", "schedule", "calendar",
-    "start", "starts", "begin", "begins", "end", "ends", "open", "opens",
-    "close", "closes", "due", "release", "released", "period", "upcoming", "next",
+    "start", "starts", "starting", "begin", "begins", "end", "ends", "open", "opens",
+    "close", "closes", "due", "release", "released", "come out", "comes out",
+    "period", "upcoming", "next",
 )
 
 DATE_ALL = (
@@ -37,52 +45,66 @@ DATE_ALL = (
     "key dates", "academic calendar", "principal dates",
 )
 
+# Topics that unambiguously ask for calendar dates even without an extra "when" word.
+# Policy-heavy nouns (such as bare "census date", "withdraw", "results", "graduation",
+# "fees") are intentionally excluded so bare queries stay with FAQs/official guides.
 BARE_TOPICS = (
-    "放假", "假期", "公共假", "公假", "节假日", "假日", "休息日", "holiday", "holidays",
+    "放假", "假期", "公共假期", "公共假", "公假", "节假日", "假日", "休息日",
+    "holiday", "holidays", "public holiday", "public holidays",
     "寒假", "暑假", "winter break", "summer break",
-    "期中假", "期中休", "mid-semester", "mid semester", "mid break", "mid sem",
-    "sem break", "semester break",
-    "开学", "迎新", "迎新周", "orientation", "o-week", "o week", "oweek",
-    "复习周", "swot", "swot vac", "考试周", "exam period", "final exam dates",
-    "final assessment dates", "census", "出成绩", "出分", "考表", "期末考试时间",
+    "期中假", "期中假期", "期中休",
+    "mid-semester break", "mid semester break", "mid-semester", "mid semester",
+    "mid break", "mid sem break", "mid sem", "sem break", "semester break",
+    "开学", "迎新", "迎新周", "orientation week", "orientation", "o-week", "o week", "oweek",
+    "复习周", "swot vac", "swotvac", "swot",
+    "考试周", "期末考试周", "期末考试时间", "exam period", "final exam dates",
+    "final assessment dates", "考表", "考试时间表", "exam timetable",
+    "出成绩", "出分",
 )
 
 SCHOOL_BREAK = ("寒假", "暑假", "winter break", "summer break")
 
 DATE_TOPICS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
-    (("allocate", "排课", "调课", "课表", "选时间", "抢课"),
+    (("allocate+", "allocate", "排课", "调课", "课表", "选时间", "抢课"),
      (
          "allocate_pref_open", "allocate_pref_close",
          "allocate_adjust_open", "allocate_adjust_close",
      )),
-    (("wes", "续注册", "注册课", "re-enrol", "reenrol"), ("wes_open", "reenrol", "reenrol_late")),
+    (("wes", "续注册", "注册课", "re-enrol", "reenrol", "re-enrolment"),
+     ("wes_open", "reenrol", "reenrol_late")),
     (("选课", "enrol", "enrolment"),
      ("wes_open", "reenrol", "reenrol_late", "allocate_pref_open", "allocate_pref_close")),
     (("加课", "补选", "add unit", "add units"), ("add_unit",)),
-    (("census",), ("census",)),
+    (("census date", "census dates", "census", "学籍统计日"), ("census",)),
     (("退课", "withdraw", "withdrawal"), ("census", "withdraw", "teaching_end")),
     (("语言班", "monash english"), ("me_apply_close", "me_visa_close", "me_start")),
-    (("开学", "开课", "迎新", "新生报到", "orientation", "o-week", "o week", "oweek",
-      "semester start", "teaching start", "classes start", "start date", "starts"),
+    (("开学", "开课", "迎新周", "迎新", "新生报到", "orientation week", "orientation",
+      "o-week", "o week", "oweek", "semester start", "teaching start", "classes start",
+      "start date"),
      ("orientation", "teaching_start")),
     (("考完什么时候放假", "考完多久放假", "期末假", "学期结束", "学期什么时候结束",
       "考完", "考试结束", "semester end", "teaching end"), ("exams", "teaching_end")),
-    (("期中假", "期中休", "mid-semester", "mid semester", "mid break", "mid sem",
+    (("期中假期", "期中假", "期中休", "mid-semester break", "mid semester break",
+      "mid-semester", "mid semester", "mid break", "mid sem break", "mid sem",
       "sem break", "semester break"), ("mid_break",)),
     (("补考", "延考", "延期考", "重考", "deferred", "supplementary"),
      ("deferred_timetable", "deferred_exams", "deferred_results", "rescheduled_exams")),
     (("考表", "考试时间表", "exam timetable"), ("exam_timetable", "deferred_timetable")),
-    (("复习周", "swot"), ("swot_vac",)),
-    (("考试", "exam", "exams", "final assessment", "final assessments"),
+    (("复习周", "swot vac", "swotvac", "swot"), ("swot_vac",)),
+    (("期末考试周", "期末考试", "期末考", "期末考核", "考试周", "考试",
+      "final assessments", "final assessment", "final exams", "final exam",
+      "exam period", "exams", "exam"),
      ("exam_timetable", "swot_vac", "exams")),
-    (("出成绩", "公布成绩", "成绩公布", "成绩什么时候", "出分", "results"), ("results",)),
-    (("学费", "缴费", "交学费", "交费", "fees due", "fee payment", "tuition due"), ("fees_due",)),
+    (("出成绩", "公布成绩", "成绩公布", "成绩什么时候", "出分", "成绩", "results"), ("results",)),
+    (("学费", "缴费", "交学费", "交费", "fees due", "fee payment", "tuition due", "fees"),
+     ("fees_due",)),
     (("转澳", "转澳洲", "跨校区转", "转校区", "internal transfer"),
      ("transfer_open", "transfer_close")),
     (("毕业典礼", "毕业申请", "毕业季", "graduation"),
      ("graduation_apply_open", "graduation_apply_close", "graduation_ceremony")),
     (("寒假", "暑假", "winter break", "summer break"), ("exams", "teaching_start")),
-    (("放假", "假期", "公共假", "公假", "节假日", "假日", "休息日", "什么假", "哪些假", "几个假",
+    (("放假", "假期", "公共假期", "公共假", "公假", "节假日", "假日", "休息日",
+      "什么假", "哪些假", "几个假",
       "public holiday", "public holidays", "holiday", "holidays", "break"), ("holiday",)),
 )
 
@@ -90,7 +112,7 @@ HOLIDAYS_ZH: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("silver jubilee", "雪兰莪苏丹登基银禧", ("登基银禧", "silver jubilee")),
     ("birthday of the sultan", "雪兰莪苏丹诞辰", ("苏丹诞辰", "苏丹生日", "sultan")),
     ("deepavali", "屠妖节 Deepavali", ("屠妖节", "排灯节", "deepavali", "diwali")),
-    ("christmas", "圣诞节", ("圣诞", "christmas", "xmas")),
+    ("christmas", "圣诞节", ("圣诞节", "圣诞", "christmas", "xmas")),
     ("boxing day", "节礼日", ("节礼日", "boxing day")),
     ("new year's day", "元旦", ("元旦", "new year's day", "new year day")),
     (
@@ -98,25 +120,25 @@ HOLIDAYS_ZH: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "农历新年",
         ("农历新年", "春节", "过年", "华人新年", "chinese new year", "cny"),
     ),
-    ("thaipusam", "大宝森节", ("大宝森", "thaipusam")),
-    ("nuzul", "古兰经降示日", ("古兰经降示", "nuzul")),
+    ("thaipusam", "大宝森节", ("大宝森节", "大宝森", "thaipusam")),
+    ("nuzul", "古兰经降示日", ("古兰经降示日", "古兰经降示", "nuzul")),
     ("aidilfitri", "开斋节", ("开斋节", "aidilfitri", "hari raya puasa")),
     ("hari raya haji", "哈芝节", ("哈芝节", "宰牲节", "hari raya haji", "aidiladha")),
     ("labour day", "劳动节", ("劳动节", "五一", "labour day")),
-    ("wesak", "卫塞节", ("卫塞", "wesak")),
+    ("wesak", "卫塞节", ("卫塞节", "卫塞", "wesak")),
     ("king's birthday", "最高元首诞辰", ("元首诞辰", "元首生日", "king's birthday")),
     ("awal muharram", "回历新年", ("回历新年", "伊斯兰新年", "awal muharram")),
-    ("prophet muhammad", "先知穆罕默德诞辰", ("先知", "maulidur")),
-    ("national day", "国庆日", ("独立日", "merdeka", "national day")),
+    ("prophet muhammad", "先知穆罕默德诞辰", ("先知穆罕默德诞辰", "先知", "maulidur")),
+    ("national day", "国庆日", ("国庆日", "独立日", "merdeka", "national day")),
     ("malaysia day", "马来西亚日", ("马来西亚日", "malaysia day")),
-    ("good friday", "耶稣受难日", ("耶稣受难", "good friday")),
+    ("good friday", "耶稣受难日", ("耶稣受难日", "耶稣受难", "good friday")),
     ("easter", "复活节", ("复活节", "easter")),
-    ("anzac", "Anzac Day", ("anzac",)),
+    ("anzac", "Anzac Day", ("anzac day", "anzac")),
     ("grand final", "AFL 总决赛前一天", ("grand final", "总决赛")),
 )
 
 HOLIDAY_OFF = (
-    "假", "休息", "关门", "开门", "上课", "有课", "上学", "几天", "多久", "closed", "day off",
+    "放假", "休息", "关门", "开门", "上课", "有课", "上学", "几天假", "closed", "day off",
 )
 
 DEADLINES = (
@@ -247,6 +269,95 @@ _DATE_YEAR = re.compile(
     rf"(?<![0-9])(?:20([0-9]{{2}})(?![0-9])|(2[0-9])(?=\s*(?:年|s[12]{_END})))", re.I
 )
 
+# Strict residual-free allowlist for only_asks_date().
+# Only calendar topics, year/semester/campus scope, and neutral "when/date" words
+# are accepted; any leftover word (an unfamiliar topic, rule, fee, duration,
+# appeal, or external exam) causes fullmatch to fail and returns None.
+_ZH_SCOPE_AND_FILLERS = (
+    "请问", "想问", "问下", "问一下", "一下", "帮我", "查", "看看",
+    "马莫", "莫纳什", "马来西亚", "马来", "马校", "大马", "澳洲", "澳大利亚", "澳莫",
+    "校区", "学校", "大学", "我们",
+    "今年", "明年", "后年", "这学期", "本学期", "下学期", "下个学期", "新学期", "这学年",
+    "第一学期", "第1学期", "第二学期", "第2学期", "十月入学", "10月入学", "学期",
+    "什么时候", "啥时候", "什么时间", "什么", "啥", "哪些", "哪几天", "哪天",
+    "几号", "几月", "几个", "几天", "还有多久", "还有几天",
+    "时间表", "时间", "日期", "安排", "日历", "关键日期", "截止日期", "截止日",
+    "接下来", "下一个", "下一次", "下次", "下个", "最近", "近期", "具体", "大概", "到底",
+    "开始", "截止", "结束", "开放", "关闭", "公布", "发布", "出来",
+    "期末", "期中", "缴纳", "交", "缴", "出", "有", "是",
+    "的", "了", "吗", "嘛", "呢", "啊", "呀", "吧",
+)
+
+_EN_SCOPE_AND_FILLERS = (
+    "monash", "malaysia", "australia", "clayton", "caulfield", "peninsula", "parkville",
+    "campus", "university",
+    "semester", "semesters", "term", "terms", "teaching", "classes", "class",
+    "intake", "october", "one", "two",
+    "this", "next", "upcoming", "current", "new", "year",
+    "when", "what", "which", "date", "dates", "time", "times", "schedule", "calendar",
+    "deadline", "deadlines", "key", "important", "all", "full",
+    "start", "starts", "starting", "begin", "begins", "end", "ends",
+    "open", "opens", "close", "closes", "come", "comes", "out",
+    "release", "released", "due", "period", "periods",
+    "final", "mid", "public", "day", "off", "closed",
+    "is", "are", "do", "does", "will", "the", "a", "an", "for", "of", "in", "at", "on", "to",
+    "my", "our", "please",
+)
+
+_SCOPE_PATTERNS = (
+    r"20\d{2}\s*年?",
+    r"(?<![0-9a-z])2\d\s*s[12](?![0-9a-z])",
+    r"2\d\s*年",
+    r"(?<![0-9a-z])s[12](?:-01)?(?![0-9a-z])",
+    r"(?<![0-9a-z])oct(?:-my-01|\s*intake)(?![0-9a-z])",
+    r"(?:1[0-2]|[1-9]|十[一二]|[一二三四五六七八九十])月(?:份)?(?:\d{1,2}[日号])?",
+    r"(?<![0-9a-z])semester\s*(?:one|two|1|2)(?![0-9a-z])",
+)
+
+
+def _build_date_only_regex() -> re.Pattern[str]:
+    all_tokens = [
+        *(w for words, _ in DATE_TOPICS for w in words),
+        *DATE_ALL,
+        *BARE_TOPICS,
+        *(w for _, _, words in HOLIDAYS_ZH for w in words),
+        *HOLIDAY_OFF,
+        *_ZH_SCOPE_AND_FILLERS,
+        *_EN_SCOPE_AND_FILLERS,
+    ]
+    ascii_tokens: list[str] = []
+    non_ascii_tokens: list[str] = []
+    for tok in dict.fromkeys(all_tokens):
+        if tok.isascii():
+            ascii_tokens.append(tok)
+        else:
+            non_ascii_tokens.append(tok)
+
+    ascii_tokens.sort(key=len, reverse=True)
+    non_ascii_tokens.sort(key=len, reverse=True)
+
+    parts: list[str] = list(_SCOPE_PATTERNS)
+    if ascii_tokens:
+        # Word-boundary guards stop short English tokens from matching inside
+        # unrelated words such as "appeal", "ielts", or "scholarship".
+        ascii_alt = "|".join(re.escape(t) for t in ascii_tokens)
+        parts.append(rf"(?<![a-z0-9])(?:{ascii_alt})(?![a-z0-9])")
+    if non_ascii_tokens:
+        parts.append("|".join(re.escape(t) for t in non_ascii_tokens))
+    parts.append(r"[\s,，.。?？!！:：;；·/()（）\-–—]+")
+    return re.compile(rf"(?:{'|'.join(parts)})+", re.I)
+
+
+_DATE_ONLY = _build_date_only_regex()
+
+
+def only_asks_date(question: str) -> bool:
+    """Return True only when the whole question asks for calendar dates and nothing else."""
+    text = (question or "").strip()
+    if not text or _DEFINITION_RE.search(text):
+        return False
+    return bool(_DATE_ONLY.fullmatch(text))
+
 
 @dataclass(frozen=True)
 class DateQuery:
@@ -291,14 +402,14 @@ def resolve_campus(question: str, default_campus: str | None = None) -> str:
 
 
 def detect_date_query(question: str, *, default_campus: str | None = None) -> DateQuery | None:
-    """Return a DateQuery when the question asks for official calendar dates, else None."""
+    """Return a DateQuery when the question asks only for official calendar dates, else None."""
     text = (question or "").strip()
     if not text or extract_unit_codes(text):
         return None
-    low = text.lower()
-    if _NON_DATE_RE.search(low):
+    if not only_asks_date(text):
         return None
 
+    low = text.lower()
     campus = resolve_campus(text, default_campus)
     period, year = date_scope(text)
     named = holidays_named(text)
@@ -333,7 +444,9 @@ def detect_date_query(question: str, *, default_campus: str | None = None) -> Da
     has_scope = period is not None or year is not None
 
     if not kinds and not named:
-        if any(_has_phrase(low, w) for w in ("截止日期", "deadline", "deadlines")):
+        # Whole sentence is asking for general calendar deadlines (e.g.
+        # "这学期有哪些截止日期" or "key deadlines") with no extra topic words.
+        if any(_has_phrase(low, w) for w in ("截止日期", "截止日", "deadline", "deadlines")):
             return DateQuery(kinds=DEADLINES, campus=campus, period=period, year=year)
         if when and (period is not None or "学期" in low or _has_phrase(low, "semester")):
             return DateQuery(
@@ -351,7 +464,7 @@ def detect_date_query(question: str, *, default_campus: str | None = None) -> Da
         return None
 
     if "holiday" in kinds and not named:
-        public_words = ("公共假", "公假", "public holiday", "public holidays", "节假日")
+        public_words = ("公共假期", "公共假", "公假", "public holiday", "public holidays", "节假日")
         if any(_has_phrase(low, w) for w in public_words):
             pass
         elif any(k in kinds for k in ("mid_break", "exams")):
