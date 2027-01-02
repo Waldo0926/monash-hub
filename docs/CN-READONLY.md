@@ -34,11 +34,14 @@ tracking is hosted on `mumguide.cn`.
 | `deployment/nginx/mumguide-limits.conf` | its rate limit zone, goes in `/etc/nginx/conf.d/` |
 | `deployment/nginx/monash-hub-log.conf` | the access log format both sites use, goes in `/etc/nginx/conf.d/` |
 | `deployment/sync-cn-public-data.sh` | copies the public tables from the main server |
+| `deployment/push-cn.sh` | sends a commit to the server and runs `deploy-cn.sh` there, used by `deploy-cn.yml` |
 | `deployment/deploy-cn.sh` | rebuilds, migrates and verifies `monash-hub-cn` with automatic rollback |
 
 ## Automated sync with main site
 
-After GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (optional: `CN_APP_DIR`, default `/opt/monash-hub-cn`; `CN_SITE_URL=https://mumguide.cn` after ICP approval). Every merge to `main` deploys the overseas VPS and then packages the exact tested commit with `git archive`, uploads it over SSH to `/opt/monash-hub-cn` (preserving `.env.cn`, with no outbound GitHub access needed from Guangzhou), and runs `deployment/deploy-cn.sh --at <sha>`.
+After GitHub secrets are configured in the `production-cn` environment (`CN_DEPLOY_HOST`, `CN_DEPLOY_USER`, `CN_DEPLOY_PORT`, `CN_DEPLOY_SSH_KEY`, `CN_DEPLOY_KNOWN_HOSTS`), set the repository variable `CN_AUTO_DEPLOY=true` (optional: `CN_APP_DIR`, default `/opt/monash-hub-cn`; `CN_SITE_URL=https://mumguide.cn` after ICP approval). Every merge to `main` deploys the overseas VPS and then starts `.github/workflows/deploy-cn.yml` for the same commit. That workflow runs `deployment/push-cn.sh`, which sends the files that changed over SSH to `/opt/monash-hub-cn` (preserving `.env.cn`, with no outbound GitHub access needed from Guangzhou) and runs `deployment/deploy-cn.sh --at <sha>`.
+
+It has its own `cn-deploy` concurrency group, so a slow upload does not hold up the next production deploy. A stopped upload is tried four times and continues where it stopped; the running release is not touched until everything has arrived. When a run fails, an issue titled "China mainland deploy is failing" is opened and assigned to the owner, and the next successful run closes it. To deploy by hand, run the workflow from the Actions tab, with a commit on `main` or nothing for the latest.
 
 Read-only public content endpoints `/api/v1/public/mamo`, `/api/v1/public/parents`, `/api/v1/public/tools` and `/api/v1/public/consulting` are enabled in `CN_READONLY_MODE=true` so the WeChat Mini Program and mainland site share consistent articles, rankings, entry scores, living costs, operator info and consulting packages.
 
@@ -88,6 +91,8 @@ otherwise the mini program shows a different Handbook year from the website.
 
 ## 与海外主站自动同步部署
 
-在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_APP_DIR`，默认`/opt/monash-hub-cn`；备案通过后再配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，工作流会在海外站部署通过后自动用`git archive`打包该提交并经SSH推送到`/opt/monash-hub-cn`（完整保留`.env.cn`，国内服务器无需直连GitHub），再执行`deployment/deploy-cn.sh`重建并验活。
+在GitHub仓库的`production-cn`环境配置`CN_DEPLOY_HOST`、`CN_DEPLOY_USER`、`CN_DEPLOY_PORT`、`CN_DEPLOY_SSH_KEY`、`CN_DEPLOY_KNOWN_HOSTS`，并将仓库变量`CN_AUTO_DEPLOY`设为`true`（可选配`CN_APP_DIR`，默认`/opt/monash-hub-cn`；备案通过后再配`CN_SITE_URL=https://mumguide.cn`）。此后每次合入`main`，海外站部署通过后，会为同一个提交启动`.github/workflows/deploy-cn.yml`，由`deployment/push-cn.sh`经SSH把有变化的文件推送到`/opt/monash-hub-cn`（完整保留`.env.cn`，国内服务器无需直连GitHub），再执行`deployment/deploy-cn.sh`重建并验活。
+
+它有自己的并发组`cn-deploy`，上传再慢也不会挡住主站的下一次部署。上传中断会重试，最多四次，从断开的地方接着传；全部传完之前不会动正在运行的版本。失败时会自动开一个标题为「China mainland deploy is failing」的Issue并指派给仓库所有者，下次成功后自动关闭。需要手动部署时，在Actions页面运行这个工作流，填`main`上的提交，留空就是最新的。
 
 后端同时在只读模式下开放`/api/v1/public/mamo`、`/api/v1/public/parents`、`/api/v1/public/tools`与`/api/v1/public/consulting`，供微信小程序与国内站同步攻略目录、家长参考、开源工具及运营主体/咨询展示文案，更新文案无需重新提审小程序。

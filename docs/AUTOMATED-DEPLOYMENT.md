@@ -112,7 +112,9 @@ is the commit that was tested even if `main` has moved on by then. A manual
 any commit that is not on `origin/main`.
 
 Deployments are serialized with a `production-deploy` concurrency group so two
-production rebuilds cannot run at the same time. After the VPS script finishes,
+production rebuilds cannot run at the same time. The China mainland site is
+deployed by its own workflow in its own group, see
+[CN-READONLY](CN-READONLY.md#automated-sync-with-main-site). After the VPS script finishes,
 the workflow runs the same `deployment/smoke.sh` against
 `https://monashhub.secureview.tech` from the GitHub runner, so the check goes
 through nginx like a visitor would, and fails the run if the site reports a
