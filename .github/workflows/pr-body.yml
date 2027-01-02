@@ -1,10 +1,10 @@
 name: PR body
 
-# Removes tool signature lines from the description of my own pull requests.
-# pull_request_target runs the copy on the default branch, so it also works when
-# a PR has conflicts. Nothing from the PR is checked out or executed here.
+# Removes tool signature lines from the description of my own same-repo pull requests.
+# Uses pull_request (not pull_request_target, which GitHub blocks by default on public
+# repositories) and skips fork PRs. Nothing from the PR is checked out or executed here.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
 
 permissions: {}
@@ -15,6 +15,7 @@ concurrency:
 jobs:
   clean:
     if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == github.repository_owner && (
         contains(github.event.pull_request.body, ' Code') ||
         contains(github.event.pull_request.body, '/code/') ||
