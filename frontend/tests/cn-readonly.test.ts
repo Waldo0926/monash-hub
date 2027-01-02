@@ -60,11 +60,33 @@ describe('CN readonly & consulting visibility policy', () => {
 
     const cnRobots = getRobotsDisallowPaths({ cnReadonly: true, showConsulting: true })
     expect(cnRobots).toContain('/community')
+    expect(cnRobots).toContain('/tree?')
+    expect(cnRobots).toContain('/units/compare?')
+    expect(cnRobots).not.toContain('/tree')
+    expect(cnRobots).not.toContain('/units/compare')
     expect(cnRobots).not.toContain('/exchange')
+
+    const overseasRobots = getRobotsDisallowPaths({ cnReadonly: false, showConsulting: true })
+    expect(overseasRobots).toContain('/tree?')
+    expect(overseasRobots).toContain('/units/compare?')
+    expect(overseasRobots).toContain('/community?')
+    expect(overseasRobots).not.toContain('/community')
+    expect(overseasRobots).not.toContain('/tree')
+    expect(overseasRobots).not.toContain('/units/compare')
+
+    const overseasSitemap = getStaticSitemapPaths({ cnReadonly: false, showConsulting: true })
+    expect(overseasSitemap).toContain('/tree')
+    expect(overseasSitemap).toContain('/community')
 
     const hiddenConsultingSitemap = getStaticSitemapPaths({ cnReadonly: true, showConsulting: false })
     expect(hiddenConsultingSitemap).not.toContain('/exchange')
     expect(getRobotsDisallowPaths({ cnReadonly: true, showConsulting: false })).toContain('/exchange')
+  })
+
+  it('sets a clean canonical URL on /tree without query parameters', () => {
+    const treeSource = readFileSync(resolve(__dirname, '../pages/tree.vue'), 'utf8')
+    expect(treeSource).toContain("rel: 'canonical'")
+    expect(treeSource).toContain('/tree`')
   })
 })
 

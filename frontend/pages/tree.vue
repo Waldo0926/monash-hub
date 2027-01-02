@@ -21,8 +21,11 @@ import { chainOf } from '~/utils/treeChain'
 const route = useRoute()
 const router = useRouter()
 const { $t } = useNuxtApp()
+const config = useRuntimeConfig()
+const site = config.public.siteUrl.replace(/\/$/, '')
 
 useSeoMeta({ title: () => $t('tree.title') })
+useHead({ link: [{ rel: 'canonical', href: `${site}/tree` }] })
 
 // The graph opens on a unit in both the 2026 and 2027 Handbooks, taught at
 // Malaysia, with prerequisites to walk back through and plenty it unlocks. It
