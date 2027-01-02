@@ -240,7 +240,7 @@ export function weekdayName(iso: string, lang: 'en' | 'zh'): string {
 }
 
 /** Monday to Sunday of the week `today` is in. */
-export function weekOf(today: string): { iso: string; day: number }[] {
+export function keyDateWeekOf(today: string): { iso: string; day: number }[] {
   const n = dayNumber(today)
   const monday = n - ((new Date(n * 86_400_000).getUTCDay() + 6) % 7)
   return Array.from({ length: 7 }, (_, i) => {
