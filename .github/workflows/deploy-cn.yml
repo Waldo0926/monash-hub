@@ -1,0 +1,148 @@
+name: Deploy China mainland site
+
+# Started by deploy.yml once production serves the commit, or by hand. It has
+# its own concurrency group: while it was a job of deploy.yml, a slow upload to
+# Guangzhou held the production-deploy group and the next production deploy
+# waited for it (17 minutes on 2027-01-02).
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit sha on main (empty for the latest)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# A run is never cancelled half way through a deploy. Of the runs that wait,
+# GitHub keeps only the newest.
+concurrency:
+  group: cn-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-cn:
+    name: Deploy China mainland read-only site
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production-cn
+    env:
+      DEPLOY_SHA: ${{ inputs.sha || github.sha }}
+      CN_DEPLOY_HOST: ${{ secrets.CN_DEPLOY_HOST }}
+      CN_DEPLOY_USER: ${{ secrets.CN_DEPLOY_USER }}
+      CN_DEPLOY_PORT: ${{ secrets.CN_DEPLOY_PORT }}
+      CN_APP_DIR: ${{ vars.CN_APP_DIR }}
+      CN_SITE_URL: ${{ vars.CN_SITE_URL }}
+
+    steps:
+      - name: Check the commit to deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Not a full commit sha: '$DEPLOY_SHA'"
+            exit 1
+          fi
+
+      - name: Check out the commit being deployed
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+          fetch-depth: 0
+
+      - name: Refuse a commit that is not on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$DEPLOY_SHA" origin/main; then
+            echo "::error::$DEPLOY_SHA is not on main; only reviewed commits are deployed"
+            exit 1
+          fi
+
+      - name: Validate CN deployment secrets
+        shell: bash
+        env:
+          CN_DEPLOY_SSH_KEY: ${{ secrets.CN_DEPLOY_SSH_KEY }}
+          CN_DEPLOY_KNOWN_HOSTS: ${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in CN_DEPLOY_HOST CN_DEPLOY_USER CN_DEPLOY_SSH_KEY CN_DEPLOY_KNOWN_HOSTS; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error::Missing required CN deployment secret(s): %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+      - name: Prepare SSH for CN host
+        shell: bash
+        env:
+          CN_DEPLOY_SSH_KEY: ${{ secrets.CN_DEPLOY_SSH_KEY }}
+          CN_DEPLOY_KNOWN_HOSTS: ${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$CN_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/monash-hub-cn-deploy-key"
+          chmod 600 "$RUNNER_TEMP/monash-hub-cn-deploy-key"
+          printf '%s\n' "$CN_DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Send the commit and deploy it
+        shell: bash
+        run: |
+          set -euo pipefail
+          SSH_KEY_FILE="$RUNNER_TEMP/monash-hub-cn-deploy-key" \
+            deployment/push-cn.sh "$DEPLOY_SHA"
+
+      - name: Verify public CN hostname when configured
+        if: env.CN_SITE_URL != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          health="$(curl -fsS "${CN_SITE_URL%/}/api/health")"
+          echo "$health"
+          grep -q "$DEPLOY_SHA" <<<"$health"
+
+  # A run started by another workflow belongs to github-actions, so GitHub
+  # mails nobody when it fails. An open issue assigned to the owner does.
+  report:
+    name: Report the result
+    needs: deploy-cn
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ needs.deploy-cn.result }}
+      DEPLOY_SHA: ${{ inputs.sha || github.sha }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: China mainland deploy is failing
+    steps:
+      - name: Open, update or close the issue
+        shell: bash
+        run: |
+          set -euo pipefail
+          open="$(gh issue list --state open --author 'app/github-actions' --limit 100 \
+            --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")"
+          if [[ "$RESULT" == success ]]; then
+            if [[ -n "$open" ]]; then
+              gh issue close "$open" --comment "Deployed again at $DEPLOY_SHA: $RUN_URL"
+            fi
+            exit 0
+          fi
+          body="The mainland site did not get $DEPLOY_SHA ($RESULT): $RUN_URL
+
+          Production is not affected. Run the workflow again once the cause is fixed."
+          if [[ -n "$open" ]]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body" --assignee "$OWNER"
+          fi

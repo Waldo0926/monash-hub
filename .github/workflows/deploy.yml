@@ -100,131 +100,20 @@ jobs:
           # commit the site reports is the one this workflow deployed.
           deployment/smoke.sh --base https://monashhub.secureview.tech --commit "$DEPLOY_SHA"
 
-  deploy-cn:
-    name: Deploy China mainland read-only site
+  # Only starts the mainland deploy. It runs in deploy-cn.yml, in its own
+  # concurrency group, so a slow upload there never holds up production.
+  start-cn:
+    name: Start the China mainland deploy
     needs: deploy
-    if: >-
-      vars.CN_AUTO_DEPLOY == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'main'))
+    if: vars.CN_AUTO_DEPLOY == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: production-cn
+    timeout-minutes: 5
+    permissions:
+      actions: write
     env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       DEPLOY_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
-      CN_DEPLOY_HOST: ${{ secrets.CN_DEPLOY_HOST }}
-      CN_DEPLOY_USER: ${{ secrets.CN_DEPLOY_USER }}
-      CN_DEPLOY_PORT: ${{ secrets.CN_DEPLOY_PORT }}
-      CN_DEPLOY_SSH_KEY: ${{ secrets.CN_DEPLOY_SSH_KEY }}
-      CN_DEPLOY_KNOWN_HOSTS: ${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}
-      CN_APP_DIR: ${{ vars.CN_APP_DIR }}
-      CN_SITE_URL: ${{ vars.CN_SITE_URL }}
-
     steps:
-      - name: Check out the commit being deployed
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ env.DEPLOY_SHA }}
-
-      - name: Validate CN deployment secrets
-        shell: bash
-        run: |
-          set -euo pipefail
-          missing=()
-          for name in CN_DEPLOY_HOST CN_DEPLOY_USER CN_DEPLOY_SSH_KEY CN_DEPLOY_KNOWN_HOSTS; do
-            if [[ -z "${!name:-}" ]]; then
-              missing+=("$name")
-            fi
-          done
-          if (( ${#missing[@]} > 0 )); then
-            printf '::error::Missing required CN deployment secret(s): %s\n' "${missing[*]}"
-            exit 1
-          fi
-
-      - name: Prepare SSH for CN host
-        shell: bash
-        run: |
-          set -euo pipefail
-          install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$CN_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/monash-hub-cn-deploy-key"
-          chmod 600 "$RUNNER_TEMP/monash-hub-cn-deploy-key"
-          printf '%s\n' "$CN_DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-
-      - name: Package and deploy tested commit to CN server
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::No commit to deploy (DEPLOY_SHA='$DEPLOY_SHA')"
-            exit 1
-          fi
-          head_sha="$(git rev-parse HEAD)"
-          if [[ "$head_sha" != "$DEPLOY_SHA" ]]; then
-            echo "::error::Checked out HEAD ($head_sha) does not match DEPLOY_SHA ($DEPLOY_SHA)"
-            exit 1
-          fi
-
-          port="${CN_DEPLOY_PORT:-22}"
-          app_dir="${CN_APP_DIR:-/opt/monash-hub-cn}"
-          archive="$RUNNER_TEMP/monash-hub-cn-${DEPLOY_SHA}.tar.gz"
-          remote_archive="/tmp/monash-hub-cn-${DEPLOY_SHA}.tar.gz"
-          ssh_opts=(
-            -i "$RUNNER_TEMP/monash-hub-cn-deploy-key"
-            -o BatchMode=yes
-            -o IdentitiesOnly=yes
-            -o StrictHostKeyChecking=yes
-            -o ConnectTimeout=20
-          )
-
-          echo "Packing archive for $DEPLOY_SHA"
-          git archive --format=tar.gz HEAD -o "$archive"
-
-          echo "Uploading archive to CN host"
-          scp -P "$port" "${ssh_opts[@]}" "$archive" "$CN_DEPLOY_USER@$CN_DEPLOY_HOST:$remote_archive"
-
-          echo "Extracting into $app_dir and running deploy-cn.sh"
-          ssh -p "$port" "${ssh_opts[@]}" "$CN_DEPLOY_USER@$CN_DEPLOY_HOST" \
-            "bash -s" -- "$app_dir" "$DEPLOY_SHA" "$remote_archive" <<'REMOTE'
-          set -euo pipefail
-          app_dir="$1"
-          deploy_sha="$2"
-          remote_archive="$3"
-          stage="/tmp/monash-hub-cn-stage-${deploy_sha}"
-
-          if [[ ! -d "$app_dir" ]]; then
-            echo "error: target directory $app_dir does not exist on CN host" >&2
-            exit 1
-          fi
-          if [[ ! -f "$app_dir/.env.cn" ]]; then
-            echo "error: $app_dir/.env.cn is missing" >&2
-            exit 1
-          fi
-
-          rm -rf "$stage"
-          mkdir -p "$stage"
-          tar -xzf "$remote_archive" -C "$stage"
-          rm -f "$remote_archive"
-
-          if command -v rsync >/dev/null 2>&1; then
-            rsync -a --delete --exclude='.env.cn' --exclude='.git' "$stage/" "$app_dir/"
-          else
-            find "$app_dir" -mindepth 1 -maxdepth 1 ! -name '.env.cn' ! -name '.git' -exec rm -rf {} +
-            cp -a "$stage/." "$app_dir/"
-          fi
-          rm -rf "$stage"
-
-          chmod +x "$app_dir/deployment/deploy-cn.sh"
-          PROJECT_DIR="$app_dir" "$app_dir/deployment/deploy-cn.sh" --at "$deploy_sha"
-          REMOTE
-
-      - name: Verify public CN hostname when configured
-        if: env.CN_SITE_URL != ''
-        shell: bash
-        run: |
-          set -euo pipefail
-          health="$(curl -fsS "${CN_SITE_URL%/}/api/health")"
-          echo "$health"
-          grep -q "$DEPLOY_SHA" <<<"$health"
+      - name: Start deploy-cn.yml for this commit
+        run: gh workflow run deploy-cn.yml --ref main -f sha="$DEPLOY_SHA"
